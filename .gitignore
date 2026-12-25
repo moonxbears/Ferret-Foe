@@ -1,0 +1,19 @@
+# Rust build outputs (Cargo target-dir is configured to godot/.cargo-target in .cargo/config.toml)
+/target/
+/godot/.cargo-target/
+**/*.rs.bk
+*.pdb
+
+# Godot 4 generated cache & local build files
+.godot/
+*.translation
+.mono/
+data_*/
+mono_crash.*.json
+
+# OS & editor temporary files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
