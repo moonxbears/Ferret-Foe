@@ -1,11 +1,14 @@
 //! Sculpted terrain elevation, layered Frontier mountain ridges, natural valleys, SW waterfall cliff amphitheater, pond basins, and monotonic river profiles (Godot-free).
 
+use crate::world::caves::geometry::cave_interior_floor_local_bounds;
+use crate::world::caves::registry::{SECRET_SITE_COUNT, SECRET_SITES};
 use crate::world::landmarks::{LANDMARKS, LandmarkId};
 use crate::world::map::coastline::{
-    ShoreKind, channel_center_x, classify_shore_kind, fbm2, landmark_coast_anchors, lerp,
-    ridged_fbm, smoothstep,
+    ShoreKind, channel_center_x, classify_shore_kind, fbm2, land_mask, landmark_coast_anchors,
+    lerp, ridged_fbm, smoothstep,
 };
 use crate::world::map::{District, IslandMap, PondSpec};
+use std::sync::OnceLock;
 
 const FRONTIER_TERRACE_START_M: f32 = 16.0;
 const FRONTIER_TERRACE_STEP_M: f32 = 7.0;
@@ -20,6 +23,88 @@ const INLAND_MIN_HEIGHT_M: f32 = 2.8;
 const FRONTIER_MIN_HEIGHT_M: f32 = 6.0;
 const URBAN_LIFT_M: f32 = 1.4;
 const MEGA_LIFT_M: f32 = 2.0;
+/// Flat pad margin beyond rotated cave interior chamber bounds so every vertex of any `6.25 m`
+/// terrain quad intersecting a cave floor (`diag = 8.84 m`) stays strictly locked at `pad_y`.
+const CAVE_PAD_FLAT_MARGIN_M: f32 = 9.0;
+/// Smoothstep blend skirt outside `CAVE_PAD_FLAT_MARGIN_M` grading the flat cave pad back into hills.
+const CAVE_PAD_BLEND_RING_M: f32 = 14.0;
+/// Extra `+Z` pad clearance extending past the entrance ramp and fast-travel threshold.
+const CAVE_PAD_ENTRANCE_EXTRA_M: f32 = 2.6;
+
+#[derive(Clone, Copy)]
+struct CavePadSpec {
+    cx: f32,
+    cz: f32,
+    sin_yaw: f32,
+    cos_yaw: f32,
+    min_x: f32,
+    max_x: f32,
+    min_z: f32,
+    max_z: f32,
+    bound_r_sq: f32,
+    pad_y: f32,
+}
+
+static CAVE_PAD_SPECS: OnceLock<[CavePadSpec; SECRET_SITE_COUNT]> = OnceLock::new();
+
+fn cave_pad_specs() -> &'static [CavePadSpec; SECRET_SITE_COUNT] {
+    CAVE_PAD_SPECS.get_or_init(|| {
+        std::array::from_fn(|i| {
+            let spec = &SECRET_SITES[i];
+            let (lmin, lmax) = cave_interior_floor_local_bounds(spec);
+            let min_x = lmin[0];
+            let max_x = lmax[0];
+            let min_z = lmin[1];
+            let max_z = lmax[1] + CAVE_PAD_ENTRANCE_EXTRA_M;
+            let far_x = min_x.abs().max(max_x.abs());
+            let far_z = min_z.abs().max(max_z.abs());
+            let bound_r = far_x.hypot(far_z) + CAVE_PAD_FLAT_MARGIN_M + CAVE_PAD_BLEND_RING_M;
+            let (sin_yaw, cos_yaw) = spec.yaw_rad.sin_cos();
+            let center_mask = land_mask(spec.x_m, spec.z_m);
+            let pad_y = raw_height_base(spec.x_m, spec.z_m, center_mask).max(INLAND_MIN_HEIGHT_M);
+            CavePadSpec {
+                cx: spec.x_m,
+                cz: spec.z_m,
+                sin_yaw,
+                cos_yaw,
+                min_x,
+                max_x,
+                min_z,
+                max_z,
+                bound_r_sq: bound_r * bound_r,
+                pad_y,
+            }
+        })
+    })
+}
+
+/// Flatten terrain beneath every authored cave's rotated exterior + interior footprint and `+Z`
+/// entrance threshold so zero `6.25 m` terrain triangles ever poke through cave floors or pools.
+fn apply_cave_pad_blends(x: f32, z: f32, mask: f32, mut h: f32) -> f32 {
+    let shore_gate = smoothstep(-0.01, 0.06, mask);
+    if shore_gate <= 0.001 {
+        return h;
+    }
+    let outer_sdf = CAVE_PAD_FLAT_MARGIN_M + CAVE_PAD_BLEND_RING_M;
+    for pad in cave_pad_specs() {
+        let dx = x - pad.cx;
+        let dz = z - pad.cz;
+        if dx * dx + dz * dz >= pad.bound_r_sq {
+            continue;
+        }
+        // Inverse of `local_to_world_arr`: local +Z faces (sin(yaw), cos(yaw)).
+        let lx = dx * pad.cos_yaw - dz * pad.sin_yaw;
+        let lz = dx * pad.sin_yaw + dz * pad.cos_yaw;
+        let qx = (pad.min_x - lx).max(lx - pad.max_x).max(0.0);
+        let qz = (pad.min_z - lz).max(lz - pad.max_z).max(0.0);
+        let dist = qx.hypot(qz);
+        if dist < outer_sdf {
+            let t = smoothstep(outer_sdf, CAVE_PAD_FLAT_MARGIN_M, dist) * shore_gate;
+            h = lerp(h, pad.pad_y, t);
+        }
+    }
+    h
+}
 
 /// Oriented elliptical topographic landform (`gain_m > 0` hill/ridge, `gain_m < 0` valley/bowl).
 /// All radii stay `>= 95 m` so rolling terrain reads naturally with zero blotchy pimple bumps.
@@ -173,8 +258,18 @@ fn eval_east_elevation(x: f32, z: f32) -> f32 {
     damped.max(INLAND_MIN_HEIGHT_M)
 }
 
-/// Evaluate unflattened terrain elevation from a pre-evaluated `land_mask(x, z)` value.
+/// Evaluate unflattened terrain elevation from a pre-evaluated `land_mask(x, z)` value,
+/// including canonical flattened terrain pads beneath all 12 authored secret caves.
 pub fn raw_height_with_mask(x: f32, z: f32, mask: f32) -> f32 {
+    let h = raw_height_base(x, z, mask);
+    if mask <= -0.04 {
+        return h;
+    }
+    apply_cave_pad_blends(x, z, mask, h)
+}
+
+/// Evaluate unflattened terrain elevation prior to cave pad flattening.
+fn raw_height_base(x: f32, z: f32, mask: f32) -> f32 {
     let seabed = lerp(0.0, -14.0, smoothstep(0.0, -0.22, mask));
     if mask <= -0.04 {
         return seabed;
@@ -514,4 +609,57 @@ pub fn apply_river_carve(
     let target_bed = (water_y - bed_depth).min(h - 0.65);
     let bank_floor = if is_main { -1.9 } else { -0.4 };
     lerp(h, target_bed.max(bank_floor), carve_t)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::world::caves::geometry::{CAVE_FLOOR_TOP_Y_M, cave_interior_floor_local_bounds};
+    use crate::world::caves::registry::{SECRET_SITES, local_to_world_arr};
+    use crate::world::road_mesh::sample_terrain_mesh_y;
+
+    const MIN_FLOOR_CLEARANCE_M: f32 = 0.15;
+
+    #[test]
+    fn all_twelve_caves_keep_terrain_mesh_strictly_below_interior_floors() {
+        let map = IslandMap::new();
+        let mut failures = Vec::new();
+        for spec in &SECRET_SITES {
+            let origin_y = map.height(spec.x_m, spec.z_m);
+            let floor_world_y = origin_y + CAVE_FLOOR_TOP_Y_M;
+            let (lmin, lmax) = cave_interior_floor_local_bounds(spec);
+            let mut max_intrusion = f32::NEG_INFINITY;
+            let mut worst_pt = [0.0_f32; 2];
+
+            // Sample dense grid across the entire rotated chamber floor footprint (step 1.0 m).
+            let mut lx = lmin[0];
+            while lx <= lmax[0] + 0.01 {
+                let cx = lx.min(lmax[0]);
+                let mut lz = lmin[1];
+                while lz <= lmax[1] + 0.01 {
+                    let cz = lz.min(lmax[1]);
+                    let w = local_to_world_arr([spec.x_m, origin_y, spec.z_m], spec.yaw_rad, [cx, 0.0, cz]);
+                    let terr_y = sample_terrain_mesh_y(&map, w[0], w[2]);
+                    let intrusion = terr_y - floor_world_y;
+                    if intrusion > max_intrusion {
+                        max_intrusion = intrusion;
+                        worst_pt = [w[0], w[2]];
+                    }
+                    lz += 1.0;
+                }
+                lx += 1.0;
+            }
+            if max_intrusion > -MIN_FLOOR_CLEARANCE_M {
+                failures.push(format!(
+                    "{:?} ({:.1},{:.1}): terr-floor={max_intrusion:+.3} m at ({:.1},{:.1}) (floor_y={floor_world_y:.2}, origin_y={origin_y:.2})",
+                    spec.id, spec.x_m, spec.z_m, worst_pt[0], worst_pt[1]
+                ));
+            }
+        }
+        assert!(
+            failures.is_empty(),
+            "Terrain intrudes within {MIN_FLOOR_CLEARANCE_M:.2} m of cave floor:\n{}",
+            failures.join("\n")
+        );
+    }
 }

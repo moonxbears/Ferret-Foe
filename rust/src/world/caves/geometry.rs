@@ -1,9 +1,11 @@
 //! Deterministic pure-Rust exterior massif and multi-chamber interior geometry planner for caves and secret areas (Godot-free).
 //!
 //! Coordinate convention: local origin `(0, 0, 0)` sits at the ground anchor near the geometric
-//! center of the footprint, floor top is at `y = 0.0 m`, and the open entrance portal faces `+Z`.
-//! Every outer wall carries a `-6.0 m` downward foundation skirt so sloped island terrain never
-//! exposes floating gaps.
+//! center of the footprint, walkable interior floor top is raised to `CAVE_FLOOR_TOP_Y_M`
+//! (`0.56 m`) above the flattened `y = 0.0 m` terrain pad so `6.25 m` terrain triangles (even near
+//! adjacent roadbed grading skirts) never poke through any chamber floor or centerpiece pool, a
+//! beveled entrance ramp grades smoothly down to the pad at `+Z`, and every outer wall carries a
+//! `-8.0 m` downward foundation skirt so sloped island terrain never exposes floating gaps.
 
 use crate::world::builders::PropKind;
 use crate::world::catalog::{CatalogAssetId, CatalogPlacement};
@@ -12,13 +14,18 @@ use rand::rngs::StdRng;
 use rand::{Rng, SeedableRng};
 use std::f32::consts::{FRAC_PI_2, PI, TAU};
 
+/// Raised walkable cave floor top above the flattened local `y = 0.0 m` terrain pad so
+/// `6.25 m` terrain mesh triangles (including adjacent urban roadbed grading skirts) never
+/// intrude or z-fight with interior floors or pools.
+pub const CAVE_FLOOR_TOP_Y_M: f32 = 0.56;
+
 // Shared placement offsets keeping `registry.rs` and generated geometry locked together.
 pub const CAVE_SYSTEM_DISCOVERY_OFFSET_LOCAL: [f32; 3] = [0.0, 1.4, 5.5];
-pub const CAVE_SYSTEM_RELIC_OFFSET_LOCAL: [f32; 3] = [0.0, 1.65, -10.8];
+pub const CAVE_SYSTEM_RELIC_OFFSET_LOCAL: [f32; 3] = [0.0, 1.65 + CAVE_FLOOR_TOP_Y_M, -10.8];
 pub const CAVE_SYSTEM_FAST_TRAVEL_OFFSET_LOCAL: [f32; 3] = [0.0, 0.6, 15.0];
 
 pub const SECRET_AREA_DISCOVERY_OFFSET_LOCAL: [f32; 3] = [0.0, 1.4, 3.8];
-pub const SECRET_AREA_RELIC_OFFSET_LOCAL: [f32; 3] = [0.0, 1.55, -4.0];
+pub const SECRET_AREA_RELIC_OFFSET_LOCAL: [f32; 3] = [0.0, 1.55 + CAVE_FLOOR_TOP_Y_M, -4.0];
 pub const SECRET_AREA_FAST_TRAVEL_OFFSET_LOCAL: [f32; 3] = [0.0, 0.6, 10.2];
 
 // Visibility cull ranges matching `world::builders` conventions.
@@ -38,10 +45,13 @@ pub const CAVE_STALACTITE_BASE_HEIGHT_M: f32 = 1.40;
 pub const CAVE_SECRET_RELIC_NODE_NAME: &str = "SecretRelic";
 
 /// Structural dimensions (meters).
-const SKIRT_DEPTH_M: f32 = 6.0;
-const FLOOR_THICK_M: f32 = 0.8;
+const SKIRT_DEPTH_M: f32 = 8.0;
+const FLOOR_THICK_M: f32 = 1.36;
 const WALL_THICK_M: f32 = 1.2;
 const CEIL_THICK_M: f32 = 1.4;
+const ENTRY_RAMP_LEN_M: f32 = 2.8;
+const ENTRY_RAMP_THICK_M: f32 = 0.30;
+const ENTRY_RAMP_END_Y_M: f32 = -0.02;
 
 // `CaveSystem` layout bounds (all inside `exterior_radius_m = 16.0`).
 const CS_PORTAL_Z_M: f32 = 9.5;
@@ -597,6 +607,61 @@ fn side_branch_sign(spec: &SecretSiteSpec) -> f32 {
     if spec.seed & 1 == 0 { 1.0 } else { -1.0 }
 }
 
+/// Canonical cave-local XZ bounds `(min_xz, max_xz)` of the interior chamber floor and outer
+/// perimeter walls (shared by `heightfield.rs` pad flattening, `grass_maps.rs` exclusions, and tests).
+pub fn cave_interior_floor_local_bounds(spec: &SecretSiteSpec) -> ([f32; 2], [f32; 2]) {
+    match spec.kind {
+        SecretSiteKind::CaveSystem => {
+            let branch_s = side_branch_sign(spec);
+            let min_x = if branch_s < 0.0 {
+                -(CS_SIDE_OUTER_X_M + 0.7)
+            } else {
+                -(CS_MAIN_HALF_W_M + 0.6)
+            };
+            let max_x = if branch_s > 0.0 {
+                CS_SIDE_OUTER_X_M + 0.7
+            } else {
+                CS_MAIN_HALF_W_M + 0.6
+            };
+            ([min_x, CS_SANCTUM_Z_MIN_M - 0.4], [max_x, CS_PORTAL_Z_M + 0.5])
+        }
+        SecretSiteKind::SecretArea => (
+            [-(SA_ROOM_HALF_W_M + 0.6), SA_ROOM_Z_MIN_M - 0.4],
+            [SA_ROOM_HALF_W_M + 0.6, SA_PORTAL_Z_M + 0.5],
+        ),
+    }
+}
+
+/// Emit a smooth beveled threshold ramp descending from `(z_top, CAVE_FLOOR_TOP_Y_M)` to
+/// `(z_top + ENTRY_RAMP_LEN_M, ENTRY_RAMP_END_Y_M)` so the raised cave floor meets the flattened
+/// terrain pad with zero step or gap.
+fn push_entry_ramp(
+    out: &mut Vec<CaveBoxPart>,
+    z_top: f32,
+    width_m: f32,
+    material: CaveMaterial,
+) {
+    let drop_m = CAVE_FLOOR_TOP_Y_M - ENTRY_RAMP_END_Y_M;
+    let slant_len = ENTRY_RAMP_LEN_M.hypot(drop_m);
+    let pitch_x = drop_m.atan2(ENTRY_RAMP_LEN_M);
+    let (sp, cp) = pitch_x.sin_cos();
+    let mid_y = 0.5 * (CAVE_FLOOR_TOP_Y_M + ENTRY_RAMP_END_Y_M);
+    let mid_z = z_top + ENTRY_RAMP_LEN_M * 0.5;
+    let half_t = ENTRY_RAMP_THICK_M * 0.5;
+    // Offset along inward face normal `(0, -cp, -sp)` so the top face connects flush at `z_top`.
+    push_box(
+        out,
+        "Floor_EntryRamp",
+        [0.0, mid_y - half_t * cp, mid_z - half_t * sp],
+        [width_m, ENTRY_RAMP_THICK_M, slant_len],
+        [pitch_x, 0.0, 0.0],
+        material,
+        true,
+        false,
+        VIS_RANGE_INTERIOR_M,
+    );
+}
+
 fn push_object(
     out: &mut Vec<CaveObjectPlacement>,
     kind: CaveObjectKind,
@@ -1093,11 +1158,11 @@ fn build_cave_system_exterior(
         };
         let cx = angle.sin() * r * 0.92;
         let cz = angle.cos() * r - 1.8;
-        let h = rng.gen_range(6.8..10.2);
+        let h = rng.gen_range(8.8..12.2);
         push_cyl(
             &mut cyls,
             format!("MassifButtress_{i:02}"),
-            [cx, h * 0.5 - 3.0, cz],
+            [cx, h * 0.5 - 5.0, cz],
             rng.gen_range(1.6..2.8),
             rng.gen_range(3.1..4.2),
             h,
@@ -1235,11 +1300,11 @@ fn build_secret_area_exterior(
         VIS_RANGE_EXTERIOR_M,
     );
     for (i, (cx, cz, top_r, bot_r, h)) in [
-        (-5.2, -3.2, 1.4, 2.6, 5.4),
-        (5.2, -3.0, 1.5, 2.5, 5.2),
-        (-4.6, 1.5, 1.1, 2.2, 4.6),
-        (4.6, 1.6, 1.1, 2.2, 4.8),
-        (0.0, -6.2, 1.8, 2.8, 5.6),
+        (-5.2, -3.2, 1.4, 2.6, 7.9),
+        (5.2, -3.0, 1.5, 2.5, 7.7),
+        (-4.6, 1.5, 1.1, 2.2, 7.1),
+        (4.6, 1.6, 1.1, 2.2, 7.3),
+        (0.0, -6.2, 1.8, 2.8, 8.1),
     ]
     .into_iter()
     .enumerate()
@@ -1247,7 +1312,7 @@ fn build_secret_area_exterior(
         push_cyl(
             &mut cyls,
             format!("AreaFlank_{i:02}"),
-            [cx, h * 0.5 - 2.0, cz],
+            [cx, h * 0.5 - 4.5, cz],
             top_r,
             bot_r,
             h,
@@ -1289,7 +1354,7 @@ fn push_relic_and_pedestal(
     push_object(
         objects,
         relic_pedestal_kind(theme),
-        [relic_pos[0], 0.0, relic_pos[2]],
+        [relic_pos[0], CAVE_FLOOR_TOP_Y_M, relic_pos[2]],
         0.0,
         [0.0, 0.0],
         [1.0, 1.0, 1.0],
@@ -1318,23 +1383,28 @@ fn build_cave_system_interior(
     let mut props = Vec::new();
     let mut gags = Vec::new();
     let branch_s = side_branch_sign(spec);
+    let fy = CAVE_FLOOR_TOP_Y_M;
+    let floor_cy = fy - FLOOR_THICK_M * 0.5;
 
-    // Continuous walkable floors (`top y = 0.0 m`) spanning entrance apron through sanctum + side branch.
+    // Continuous walkable floors (`top y = CAVE_FLOOR_TOP_Y_M`) spanning entry through sanctum + side branch.
+    let entry_z_min = CS_ENTRY_Z_MIN_M - 0.4;
+    let entry_z_max = CS_PORTAL_Z_M + 0.4;
     push_box(
         &mut boxes,
         "Floor_EntryAndApron",
-        [0.0, -FLOOR_THICK_M * 0.5, 6.8],
-        [(CS_ENTRY_HALF_W_M + 0.6) * 2.0, FLOOR_THICK_M, 9.6],
+        [0.0, floor_cy, (entry_z_min + entry_z_max) * 0.5],
+        [(CS_ENTRY_HALF_W_M + 0.6) * 2.0, FLOOR_THICK_M, entry_z_max - entry_z_min],
         [0.0, 0.0, 0.0],
         pal.floor,
         true,
         false,
         VIS_RANGE_INTERIOR_M,
     );
+    push_entry_ramp(&mut boxes, CS_PORTAL_Z_M + 0.35, CS_PORTAL_CLEAR_W_M, pal.floor);
     push_box(
         &mut boxes,
         "Floor_MainCavern",
-        [0.0, -FLOOR_THICK_M * 0.5, (CS_MAIN_Z_MAX_M + CS_MAIN_Z_MIN_M) * 0.5],
+        [0.0, floor_cy, (CS_MAIN_Z_MAX_M + CS_MAIN_Z_MIN_M) * 0.5],
         [(CS_MAIN_HALF_W_M + 0.6) * 2.0, FLOOR_THICK_M, (CS_MAIN_Z_MAX_M - CS_MAIN_Z_MIN_M) + 0.8],
         [0.0, 0.0, 0.0],
         pal.floor,
@@ -1347,7 +1417,7 @@ fn build_cave_system_interior(
     push_box(
         &mut boxes,
         "Floor_SideBranch",
-        [side_mid_x, -FLOOR_THICK_M * 0.5, (CS_SIDE_Z_MAX_M + CS_SIDE_Z_MIN_M) * 0.5],
+        [side_mid_x, floor_cy, (CS_SIDE_Z_MAX_M + CS_SIDE_Z_MIN_M) * 0.5],
         [side_depth_x + 1.4, FLOOR_THICK_M, (CS_SIDE_Z_MAX_M - CS_SIDE_Z_MIN_M) + 0.8],
         [0.0, 0.0, 0.0],
         pal.floor,
@@ -1358,7 +1428,7 @@ fn build_cave_system_interior(
     push_box(
         &mut boxes,
         "Floor_Sanctum",
-        [0.0, -FLOOR_THICK_M * 0.5, (CS_SANCTUM_Z_MAX_M + CS_SANCTUM_Z_MIN_M) * 0.5],
+        [0.0, floor_cy, (CS_SANCTUM_Z_MAX_M + CS_SANCTUM_Z_MIN_M) * 0.5],
         [(CS_SANCTUM_HALF_W_M + 0.6) * 2.0, FLOOR_THICK_M, (CS_SANCTUM_Z_MAX_M - CS_SANCTUM_Z_MIN_M) + 0.8],
         [0.0, 0.0, 0.0],
         pal.floor,
@@ -1367,7 +1437,7 @@ fn build_cave_system_interior(
         VIS_RANGE_INTERIOR_M,
     );
 
-    // Interior throat lintels framing transitions (leaving full `4.4 × 3.9 m` clear walkway!).
+    // Interior throat lintels framing transitions (leaving full `4.4 × 3.66 m` clear walkway!).
     for (name, z_pos, total_w, h) in [
         ("ThroatArch_Entry", CS_ENTRY_Z_MIN_M, CS_ENTRY_HALF_W_M * 2.0, CS_ENTRY_H_M),
         ("ThroatArch_Sanctum", CS_SANCTUM_Z_MAX_M, CS_SANCTUM_HALF_W_M * 2.0, CS_SANCTUM_H_M),
@@ -1385,12 +1455,13 @@ fn build_cave_system_interior(
             VIS_RANGE_INTERIOR_M,
         );
         let pillar_w = ((total_w - CS_THROAT_W_M) * 0.5).max(0.5);
+        let post_h = CS_THROAT_H_M - fy;
         for (side, sx) in [("L", -1.0_f32), ("R", 1.0_f32)] {
             push_box(
                 &mut boxes,
                 format!("{name}_Post_{side}"),
-                [sx * (CS_THROAT_W_M * 0.5 + pillar_w * 0.5), CS_THROAT_H_M * 0.5, z_pos],
-                [pillar_w * 0.72, CS_THROAT_H_M, 0.62],
+                [sx * (CS_THROAT_W_M * 0.5 + pillar_w * 0.5), fy + post_h * 0.5, z_pos],
+                [pillar_w * 0.72, post_h, 0.62],
                 [0.0, 0.0, 0.0],
                 pal.trim,
                 false,
@@ -1408,7 +1479,7 @@ fn build_cave_system_interior(
             push_cyl(
                 &mut cyls,
                 "CenterpiecePool",
-                [feature_x, 0.04, -1.8],
+                [feature_x, fy + 0.04, -1.8],
                 2.5,
                 2.6,
                 0.08,
@@ -1422,7 +1493,7 @@ fn build_cave_system_interior(
             push_cyl(
                 &mut cyls,
                 "CenterpiecePoolRim",
-                [feature_x, 0.14, -1.8],
+                [feature_x, fy + 0.14, -1.8],
                 2.75,
                 2.9,
                 0.22,
@@ -1449,7 +1520,7 @@ fn build_cave_system_interior(
                     } else {
                         CaveObjectKind::CaveCrystalAmethyst
                     },
-                    [feature_x + ang.cos() * 0.8, -0.05 * h, -1.8 + ang.sin() * 0.8],
+                    [feature_x + ang.cos() * 0.8, fy - 0.05 * h, -1.8 + ang.sin() * 0.8],
                     ang,
                     [rx, rz],
                     [r_scale, h / CAVE_CRYSTAL_BASE_HEIGHT_M, r_scale],
@@ -1472,7 +1543,7 @@ fn build_cave_system_interior(
                     } else {
                         CaveObjectKind::GlowshroomAmber
                     },
-                    [ox, 0.0, oz],
+                    [ox, fy, oz],
                     0.0,
                     [0.0, lean],
                     [r_scale, h / CAVE_GLOWSHROOM_BASE_HEIGHT_M, r_scale],
@@ -1485,7 +1556,7 @@ fn build_cave_system_interior(
             push_box(
                 &mut boxes,
                 "CenterpieceLedge",
-                [feature_x - branch_s * 0.8, 0.55, -1.8],
+                [feature_x - branch_s * 0.8, fy + 0.55, -1.8],
                 [3.4, 1.1, 4.4],
                 [0.0, 0.0, 0.0],
                 pal.trim,
@@ -1496,7 +1567,7 @@ fn build_cave_system_interior(
             push_box(
                 &mut boxes,
                 "CenterpieceRamp",
-                [feature_x - branch_s * 0.8, 0.50, 1.35],
+                [feature_x - branch_s * 0.8, fy + 0.50, 1.35],
                 [2.2, 0.28, 2.5],
                 [-0.42, 0.0, 0.0],
                 CaveMaterial::WoodPlank,
@@ -1568,7 +1639,7 @@ fn build_cave_system_interior(
     push_object(
         &mut objects,
         sb_kind,
-        [side_mid_x + branch_s * 0.7, 0.0, -2.0],
+        [side_mid_x + branch_s * 0.7, fy, -2.0],
         sb_yaw,
         [sb_rx, sb_rz],
         sb_scale,
@@ -1588,7 +1659,7 @@ fn build_cave_system_interior(
             CaveObjectKind::CaveGeyserPad,
         ),
     };
-    let gag_pos = [-branch_s * 2.5, 0.0, -9.2];
+    let gag_pos = [-branch_s * 2.5, fy, -9.2];
     push_object(
         &mut objects,
         gag_obj_kind,
@@ -1600,7 +1671,7 @@ fn build_cave_system_interior(
     );
     gags.push(CaveGagSpec {
         kind: gag_kind,
-        pos: [gag_pos[0], 0.25, gag_pos[2]],
+        pos: [gag_pos[0], fy + 0.25, gag_pos[2]],
         dir: [branch_s * 0.12, 0.92, 0.37],
         radius_m: 1.55,
         power: 24.0,
@@ -1616,12 +1687,12 @@ fn build_cave_system_interior(
         CaveTheme::MaintenanceTunnel => [PropKind::TrafficCone, PropKind::TrashCan, PropKind::Barrel, PropKind::CanStack],
     };
     for (i, pos) in [
-        [branch_s * 2.6, 0.35, 5.2],
-        [branch_s * 4.8, 0.35, 0.8],
-        [side_mid_x - branch_s * 0.2, 0.35, -3.2],
-        [side_mid_x + branch_s * 0.6, 0.35, -0.6],
-        [branch_s * 3.1, 0.35, -10.2],
-        [-branch_s * 3.2, 0.35, -11.4],
+        [branch_s * 2.6, fy + 0.35, 5.2],
+        [branch_s * 4.8, fy + 0.35, 0.8],
+        [side_mid_x - branch_s * 0.2, fy + 0.35, -3.2],
+        [side_mid_x + branch_s * 0.6, fy + 0.35, -0.6],
+        [branch_s * 3.1, fy + 0.35, -10.2],
+        [-branch_s * 3.2, fy + 0.35, -11.4],
     ]
     .into_iter()
     .enumerate()
@@ -1688,22 +1759,28 @@ fn build_secret_area_interior(
     let mut lights = Vec::new();
     let mut props = Vec::new();
 
-    // Continuous walkable floors (`top y = 0.0 m`).
+    let fy = CAVE_FLOOR_TOP_Y_M;
+    let floor_cy = fy - FLOOR_THICK_M * 0.5;
+
+    // Continuous walkable floors (`top y = CAVE_FLOOR_TOP_Y_M`).
+    let vest_z_min = SA_VEST_Z_MIN_M - 0.2;
+    let vest_z_max = SA_PORTAL_Z_M + 0.4;
     push_box(
         &mut boxes,
         "Floor_VestibuleAndApron",
-        [0.0, -FLOOR_THICK_M * 0.5, 5.2],
-        [(SA_VEST_HALF_W_M + 0.6) * 2.0, FLOOR_THICK_M, 6.8],
+        [0.0, floor_cy, (vest_z_min + vest_z_max) * 0.5],
+        [(SA_VEST_HALF_W_M + 0.6) * 2.0, FLOOR_THICK_M, vest_z_max - vest_z_min],
         [0.0, 0.0, 0.0],
         pal.floor,
         true,
         false,
         VIS_RANGE_INTERIOR_M,
     );
+    push_entry_ramp(&mut boxes, SA_PORTAL_Z_M + 0.35, SA_PORTAL_CLEAR_W_M, pal.floor);
     push_box(
         &mut boxes,
         "Floor_MainChamber",
-        [0.0, -FLOOR_THICK_M * 0.5, (SA_ROOM_Z_MAX_M + SA_ROOM_Z_MIN_M) * 0.5],
+        [0.0, floor_cy, (SA_ROOM_Z_MAX_M + SA_ROOM_Z_MIN_M) * 0.5],
         [(SA_ROOM_HALF_W_M + 0.6) * 2.0, FLOOR_THICK_M, (SA_ROOM_Z_MAX_M - SA_ROOM_Z_MIN_M) + 0.8],
         [0.0, 0.0, 0.0],
         pal.floor,
@@ -1733,7 +1810,7 @@ fn build_secret_area_interior(
                 push_object(
                     &mut objects,
                     CaveObjectKind::VaultColumnBrass,
-                    [ax, 0.0, -1.6],
+                    [ax, fy, -1.6],
                     0.0,
                     [0.0, 0.0],
                     [1.0, 1.0, 1.0],
@@ -1744,7 +1821,7 @@ fn build_secret_area_interior(
                 push_object(
                     &mut objects,
                     CaveObjectKind::VaultColumnStone,
-                    [ax, 0.0, -1.6],
+                    [ax, fy, -1.6],
                     0.0,
                     [0.0, 0.0],
                     [1.0, 1.0, 1.0],
@@ -1756,7 +1833,7 @@ fn build_secret_area_interior(
                 push_object(
                     &mut objects,
                     CaveObjectKind::CaveCrystalCyan,
-                    [ax, 0.0, -1.8],
+                    [ax, fy, -1.8],
                     rng.gen_range(0.0..TAU),
                     [0.0, sx * 0.22],
                     [r_scale, 1.7 / CAVE_CRYSTAL_BASE_HEIGHT_M, r_scale],
@@ -1768,7 +1845,7 @@ fn build_secret_area_interior(
                 push_object(
                     &mut objects,
                     CaveObjectKind::GlowshroomCyan,
-                    [ax, 0.0, -1.8],
+                    [ax, fy, -1.8],
                     rng.gen_range(0.0..TAU),
                     [0.0, sx * 0.22],
                     [r_scale, 1.7 / CAVE_GLOWSHROOM_BASE_HEIGHT_M, r_scale],
@@ -1779,7 +1856,7 @@ fn build_secret_area_interior(
                 push_object(
                     &mut objects,
                     CaveObjectKind::CellarStorageShelfWood,
-                    [ax, 0.0, -1.8],
+                    [ax, fy, -1.8],
                     0.0,
                     [0.0, 0.0],
                     [1.0, 1.0, 1.0],
@@ -1790,7 +1867,7 @@ fn build_secret_area_interior(
                 push_object(
                     &mut objects,
                     CaveObjectKind::CellarStorageShelfSteel,
-                    [ax, 0.0, -1.8],
+                    [ax, fy, -1.8],
                     0.0,
                     [0.0, 0.0],
                     [1.0, 1.0, 1.0],
@@ -1810,10 +1887,10 @@ fn build_secret_area_interior(
         _ => [PropKind::GlassCase, PropKind::PottedPlant, PropKind::Barrel, PropKind::MarbleBust],
     };
     for (i, pos) in [
-        [-2.8, 0.35, 0.6],
-        [2.8, 0.35, 0.6],
-        [-2.9, 0.35, -3.9],
-        [2.9, 0.35, -3.9],
+        [-2.8, fy + 0.35, 0.6],
+        [2.8, fy + 0.35, 0.6],
+        [-2.9, fy + 0.35, -3.9],
+        [2.9, fy + 0.35, -3.9],
     ]
     .into_iter()
     .enumerate()
@@ -2023,7 +2100,11 @@ mod tests {
             assert_eq!(pedestals.len(), 1, "{:?}: expected exactly 1 RelicPedestal", spec.id);
             assert_eq!(
                 pedestals[0].pos_m,
-                [spec.relic_offset_local[0], 0.0, spec.relic_offset_local[2]]
+                [
+                    spec.relic_offset_local[0],
+                    CAVE_FLOOR_TOP_Y_M,
+                    spec.relic_offset_local[2]
+                ]
             );
 
             // Verify every separated cave object converts cleanly to a valid CatalogPlacement.
@@ -2063,7 +2144,7 @@ mod tests {
 
             // Check no colliding box or catalogue object blocks the entrance portal opening.
             let pz = ext.entrance_portal_center[2];
-            let p_min = [-min_pw * 0.48, 0.05, pz - 1.5];
+            let p_min = [-min_pw * 0.48, CAVE_FLOOR_TOP_Y_M + 0.05, pz - 1.5];
             let p_max = [min_pw * 0.48, min_ph - 0.1, pz + 1.5];
             for b in ext.boxes.iter().chain(intr.boxes.iter()).filter(|b| b.collider) {
                 assert!(
@@ -2084,13 +2165,13 @@ mod tests {
                 }
             }
 
-            // Check interior runway clearance (3.6 m wide × 3.2 m high) down the central corridor.
+            // Check interior runway clearance (3.6 m wide × ~3.0 m high) down the central corridor.
             let z_start = if spec.kind == SecretSiteKind::CaveSystem {
                 -9.2
             } else {
                 -2.6
             };
-            let run_min = [-1.8, 0.05, z_start];
+            let run_min = [-1.8, CAVE_FLOOR_TOP_Y_M + 0.05, z_start];
             let run_max = [1.8, 3.2, pz - 0.5];
             for b in ext.boxes.iter().chain(intr.boxes.iter()).filter(|b| b.collider) {
                 assert!(
@@ -2111,12 +2192,12 @@ mod tests {
                 }
             }
 
-            // Check CaveSystem side-branch doorway clearance (3.6 m wide × 3.2 m high).
+            // Check CaveSystem side-branch doorway clearance (3.6 m wide × ~3.0 m high).
             if spec.kind == SecretSiteKind::CaveSystem {
                 let s = side_branch_sign(spec);
                 let x_lo = (s * 5.8).min(s * 9.0);
                 let x_hi = (s * 5.8).max(s * 9.0);
-                let sb_min = [x_lo, 0.05, -3.8];
+                let sb_min = [x_lo, CAVE_FLOOR_TOP_Y_M + 0.05, -3.8];
                 let sb_max = [x_hi, 3.25, -0.2];
                 for b in ext.boxes.iter().chain(intr.boxes.iter()).filter(|b| b.collider) {
                     assert!(
@@ -2151,7 +2232,7 @@ mod tests {
                 .map(|b| b.center[1] - b.size[1] * 0.5)
                 .fold(f32::INFINITY, f32::min);
             assert!(
-                deepest_y <= -5.5,
+                deepest_y <= -7.5,
                 "{:?} missing deep foundation skirt (deepest={deepest_y:.2})",
                 spec.id
             );

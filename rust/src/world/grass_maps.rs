@@ -50,8 +50,8 @@ const RIVER_EXTRA_INNER_M: f32 = 2.2;
 const RIVER_EXTRA_OUTER_M: f32 = 5.0;
 const POND_INNER_CLEAR_FACTOR: f32 = 1.04;
 const POND_OUTER_CLEAR_FACTOR: f32 = 1.24;
-const BRIDGE_EXTRA_INNER_M: f32 = 1.4;
-const BRIDGE_EXTRA_OUTER_M: f32 = 3.2;
+const BRIDGE_EXTRA_INNER_M: f32 = 3.8;
+const BRIDGE_EXTRA_OUTER_M: f32 = 5.8;
 /// Matches stepped abutment footing width (`spec.half_width * 2.42`) in `river_bridge_mesh.rs`.
 const RIVER_BRIDGE_FOOTING_HALF_W_FACTOR: f32 = 1.22;
 const BRIDGE_FEATHER_WIDTH_M: f32 = BRIDGE_EXTRA_OUTER_M - BRIDGE_EXTRA_INNER_M;
@@ -63,11 +63,16 @@ const SEAWALL_TABLE_STEP_M: f32 = 4.0;
 const SEAWALL_BOARDWALK_Z_MIN_M: f32 = 56.0;
 const SEAWALL_BOARDWALK_Z_MAX_M: f32 = 704.0;
 
-// Terrain slope/elevation thresholds matching terrain.gdshader.
-const MIN_LAND_MASK: f32 = 0.08;
-const FULL_LAND_MASK: f32 = 0.22;
-const MIN_BEACH_HEIGHT_M: f32 = 1.65;
-const FULL_BEACH_HEIGHT_M: f32 = 2.85;
+// Terrain slope/elevation thresholds matching terrain.gdshader and grass.gdshader.
+const MIN_LAND_MASK: f32 = 0.10;
+const FULL_LAND_MASK: f32 = 0.24;
+const MIN_BEACH_HEIGHT_M: f32 = 1.90;
+const FULL_BEACH_HEIGHT_M: f32 = 3.10;
+const COAST_GUARD_MAX_MASK: f32 = 0.30;
+const COAST_GUARD_MAX_HEIGHT_M: f32 = 4.20;
+const COAST_NEIGHBOR_OFFSET_M: f32 = 2.05;
+const COAST_NEIGHBOR_MIN_LAND_MASK: f32 = 0.04;
+const COAST_NEIGHBOR_MIN_HEIGHT_M: f32 = 1.10;
 const MIN_GRASS_NORMAL_Y: f32 = 0.76;
 const FULL_GRASS_NORMAL_Y: f32 = 0.86;
 const ALPINE_ROCK_START_M: f32 = 60.0;
@@ -78,18 +83,26 @@ const MEGA_DOME_PARK_INNER_R_M: f32 = 80.0;
 const MEGA_DOME_PARK_OUTER_R_M: f32 = 125.0;
 const MEGA_FORT_PARK_INNER_R_M: f32 = 48.0;
 const MEGA_FORT_PARK_OUTER_R_M: f32 = 80.0;
-const MEGA_COAST_PARK_MIN_LAND: f32 = 0.08;
-const MEGA_COAST_PARK_MAX_LAND: f32 = 0.34;
+const MEGA_COAST_PARK_MIN_LAND: f32 = 0.14;
+const MEGA_COAST_PARK_MAX_LAND: f32 = 0.36;
+const MEGA_COAST_PARK_MIN_HEIGHT_M: f32 = 3.0;
 const MEGA_COAST_SLOPE_MIN_NY: f32 = 0.84;
 const MEGA_COAST_SLOPE_MAX_NY: f32 = 0.92;
 const MEGA_PARK_GRASS_DENSITY: f32 = 0.78;
 
-// Rural parcel dimensions matching terrain.gdshader `sample_rural_fields`.
-const RURAL_PARCEL_W_M: f32 = 110.0;
-const RURAL_PARCEL_D_M: f32 = 95.0;
-const RURAL_LOAM_HASH_MIN: f32 = 0.80;
-const RURAL_WHEAT_HASH_MAX: f32 = 0.30;
+// Rural parcel dimensions and warp matching terrain.gdshader `sample_rural_fields` and grass.gdshader.
+const RURAL_FIELD_ANGLE_RAD: f32 = 0.46;
+const RURAL_PARCEL_W_M: f32 = 128.0;
+const RURAL_PARCEL_D_M: f32 = 96.0;
+const RURAL_WARP_FREQ: f32 = 0.0022;
+const RURAL_WARP_SCALE_XZ: [f32; 2] = [18.0, 14.0];
+const RURAL_WARP_OFF_X: [f32; 2] = [1.1, -0.8];
+const RURAL_WARP_OFF_Z: [f32; 2] = [-2.3, 1.7];
+const RURAL_PASTURE_HASH_MIN: f32 = 0.56;
 const RURAL_PARCEL_HASH_OFFSET_XZ: [f32; 2] = [17.5, 15.0];
+const RURAL_HEDGE_SOLID_M: f32 = 1.6;
+const RURAL_HEDGE_OUTER_M: f32 = 2.5;
+const RURAL_MIN_BIOME_WEIGHT: f32 = 0.24;
 
 // Auto Showcase asphalt lot OBB (local center shifted +1.5 along staggered 2x6 rows).
 const SHOWCASE_LOT_LOCAL_CX_M: f32 = 1.5;
@@ -288,27 +301,78 @@ fn glsl_hash21(mut px: f32, mut py: f32) -> f32 {
     (px * py).rem_euclid(1.0)
 }
 
-/// Return density multiplier suppressing grass inside bare tilled loam (`>= 0.80`) and
-/// furrowed golden wheat (`< 0.30`) parcels so 3D grass only grows on clover/pasture and borders.
+/// Exact match to GLSL `vnoise(vec2)` used in `terrain.gdshader` and `grass.gdshader`.
+#[inline]
+fn glsl_vnoise(px: f32, py: f32) -> f32 {
+    let ix = px.floor();
+    let iy = py.floor();
+    let mut fx = px - ix;
+    let mut fy = py - iy;
+    fx = fx * fx * (3.0 - 2.0 * fx);
+    fy = fy * fy * (3.0 - 2.0 * fy);
+    let a = glsl_hash21(ix, iy);
+    let b = glsl_hash21(ix + 1.0, iy);
+    let c = glsl_hash21(ix, iy + 1.0);
+    let d = glsl_hash21(ix + 1.0, iy + 1.0);
+    let ab = a + (b - a) * fx;
+    let cd = c + (d - c) * fx;
+    ab + (cd - ab) * fy
+}
+
+/// Exact match to GLSL `fbm3(vec2)` used in `terrain.gdshader`'s `sample_rural_fields` and
+/// `grass.gdshader`'s `eval_rural_grass_color`.
+#[inline]
+fn glsl_fbm3(mut px: f32, mut py: f32) -> f32 {
+    let mut v = 0.0_f32;
+    let mut amp = 0.5_f32;
+    for _ in 0..3 {
+        v += amp * glsl_vnoise(px, py);
+        // GLSL mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * p
+        let rx = 0.8 * px - 0.6 * py;
+        let ry = 0.6 * px + 0.8 * py;
+        px = rx * 2.04 + 17.1;
+        py = ry * 2.04 + 31.7;
+        amp *= 0.5;
+    }
+    v
+}
+
+/// Return rotated, domain-warped Rural parcel coordinates `(rot_x, rot_z)` matching
+/// `terrain.gdshader` and `grass.gdshader` identically.
+#[inline]
+fn rural_parcel_coords(x: f32, z: f32) -> (f32, f32) {
+    let (fs, fc) = RURAL_FIELD_ANGLE_RAD.sin_cos();
+    let fx = x * fc + z * fs;
+    let fz = -x * fs + z * fc;
+    let wx = (glsl_fbm3(x * RURAL_WARP_FREQ + RURAL_WARP_OFF_X[0], z * RURAL_WARP_FREQ + RURAL_WARP_OFF_X[1]) - 0.5)
+        * RURAL_WARP_SCALE_XZ[0];
+    let wz = (glsl_fbm3(x * RURAL_WARP_FREQ + RURAL_WARP_OFF_Z[0], z * RURAL_WARP_FREQ + RURAL_WARP_OFF_Z[1]) - 0.5)
+        * RURAL_WARP_SCALE_XZ[1];
+    (fx + wx, fz + wz)
+}
+
+/// Return density multiplier suppressing grass inside bare golden wheat (`< 0.30`) and sunny
+/// straw oat (`0.30..0.56`) parcels while keeping clover pasture (`0.56..0.80`), meadow-sage
+/// hayfield (`>= 0.80`), and narrow outer green hedgerow borders lush.
 #[inline]
 fn rural_parcel_density_mult(x: f32, z: f32) -> f32 {
-    let cx = (x / RURAL_PARCEL_W_M).floor();
-    let cz = (z / RURAL_PARCEL_D_M).floor();
+    let (rot_x, rot_z) = rural_parcel_coords(x, z);
+    let cx = (rot_x / RURAL_PARCEL_W_M).floor();
+    let cz = (rot_z / RURAL_PARCEL_D_M).floor();
     let h = glsl_hash21(
         cx + RURAL_PARCEL_HASH_OFFSET_XZ[0],
         cz + RURAL_PARCEL_HASH_OFFSET_XZ[1],
     );
-    if h >= RURAL_WHEAT_HASH_MAX && h < RURAL_LOAM_HASH_MIN {
+    if h >= RURAL_PASTURE_HASH_MIN {
         return 1.0;
     }
-    let lx = x.rem_euclid(RURAL_PARCEL_W_M);
-    let lz = z.rem_euclid(RURAL_PARCEL_D_M);
+    let lx = rot_x.rem_euclid(RURAL_PARCEL_W_M);
+    let lz = rot_z.rem_euclid(RURAL_PARCEL_D_M);
     let edge = lx.min(RURAL_PARCEL_W_M - lx).min(lz.min(RURAL_PARCEL_D_M - lz));
-    // Preserve lush grassy hedgerow strips around cultivated parcels with a crisp 1.2 m feather.
-    if edge < 2.6 {
+    if edge < RURAL_HEDGE_SOLID_M {
         1.0
     } else {
-        1.0 - smoothstep(2.6, 3.8, edge)
+        1.0 - smoothstep(RURAL_HEDGE_SOLID_M, RURAL_HEDGE_OUTER_M, edge)
     }
 }
 
@@ -555,7 +619,7 @@ fn seawall_clear_mult(table: &[Option<f32>], x: f32, z: f32) -> f32 {
         2.2
     };
     let edge_inland = sx - inland_w - 0.8;
-    if x >= edge_inland && x <= sx + 1.5 {
+    if x >= edge_inland && x <= sx + 8.0 {
         0.0
     } else if x >= edge_inland - 1.4 && x < edge_inland {
         smoothstep(edge_inland, edge_inland - 1.4, x)
@@ -977,11 +1041,11 @@ pub fn build_grass_bake_maps(
         let row = py * mw;
         for px in 0..mw {
             let (wx, wz) = px_center_world(px, py);
-            let mask = sample_coarse_bilinear(&land_grid, wx, wz);
+            let mut mask = sample_coarse_bilinear(&land_grid, wx, wz);
             if mask <= MIN_LAND_MASK {
                 continue;
             }
-            let h = sample_coarse_bilinear(&height_values, wx, wz);
+            let mut h = sample_coarse_bilinear(&height_values, wx, wz);
             if h <= MIN_BEACH_HEIGHT_M {
                 continue;
             }
@@ -990,10 +1054,42 @@ pub fn build_grass_bake_maps(
                 continue;
             }
 
+            // Defeat 6.25 m heightgrid bilinear bleeding & ~1.95 m mask linear filtering along
+            // steep seawalls, coastal cliffs, and bridge shoreline edges.
+            if mask < COAST_GUARD_MAX_MASK || h < COAST_GUARD_MAX_HEIGHT_M {
+                let exact_mask = map.land_mask(wx, wz);
+                if exact_mask <= MIN_LAND_MASK {
+                    continue;
+                }
+                let exact_h = map.height(wx, wz);
+                if exact_h <= MIN_BEACH_HEIGHT_M {
+                    continue;
+                }
+                let mut wet_neighbor = false;
+                for (ox, oz) in [
+                    (COAST_NEIGHBOR_OFFSET_M, 0.0),
+                    (-COAST_NEIGHBOR_OFFSET_M, 0.0),
+                    (0.0, COAST_NEIGHBOR_OFFSET_M),
+                    (0.0, -COAST_NEIGHBOR_OFFSET_M),
+                ] {
+                    if map.land_mask(wx + ox, wz + oz) <= COAST_NEIGHBOR_MIN_LAND_MASK
+                        || map.height(wx + ox, wz + oz) <= COAST_NEIGHBOR_MIN_HEIGHT_M
+                    {
+                        wet_neighbor = true;
+                        break;
+                    }
+                }
+                if wet_neighbor {
+                    continue;
+                }
+                mask = exact_mask;
+                h = exact_h;
+            }
+
             let mut d = sample_coarse_bilinear(&dist_dens, wx, wz);
             let mw_val = sample_coarse_bilinear(&mega_w, wx, wz);
             if mw_val > 0.01 {
-                // Keep concrete city blocks grass-free; allow blades only on natural park hills & coastal fringes.
+                // Keep concrete city blocks grass-free; allow blades only on natural park hills & grassy cliff bluffs.
                 let dome_d = 1.0
                     - smoothstep(
                         MEGA_DOME_PARK_INNER_R_M,
@@ -1006,8 +1102,12 @@ pub fn build_grass_bake_maps(
                         MEGA_FORT_PARK_OUTER_R_M,
                         (wx - historic_fort.x).hypot(wz - historic_fort.z),
                     );
-                let coast_fringe = (1.0 - smoothstep(MEGA_COAST_PARK_MIN_LAND, MEGA_COAST_PARK_MAX_LAND, mask))
-                    * (1.0 - smoothstep(MEGA_COAST_SLOPE_MIN_NY, MEGA_COAST_SLOPE_MAX_NY, ny));
+                let coast_fringe = if h >= MEGA_COAST_PARK_MIN_HEIGHT_M {
+                    (1.0 - smoothstep(MEGA_COAST_PARK_MIN_LAND, MEGA_COAST_PARK_MAX_LAND, mask))
+                        * (1.0 - smoothstep(MEGA_COAST_SLOPE_MIN_NY, MEGA_COAST_SLOPE_MAX_NY, ny))
+                } else {
+                    0.0
+                };
                 let mega_park = dome_d.max(fort_d).max(coast_fringe * 0.65);
                 d = d.max(mega_park * MEGA_PARK_GRASS_DENSITY * mw_val);
             }
@@ -1028,8 +1128,8 @@ pub fn build_grass_bake_maps(
             }
 
             let rw = sample_coarse_bilinear(&rural_w, wx, wz);
-            if rw > 0.22 {
-                // Hard-clear cultivated loam/wheat parcel interiors so zero tufts sprout on bare mud or wheat.
+            if rw > RURAL_MIN_BIOME_WEIGHT {
+                // Hard-clear cultivated golden wheat/straw oat interiors using exact rotated/warped parcel math.
                 d *= rural_parcel_density_mult(wx, wz);
             }
 
@@ -1294,5 +1394,111 @@ mod tests {
             fort_bluff_max >= 100,
             "expected HistoricFort bluff grass >= 100, got {fort_bluff_max}"
         );
+    }
+
+    #[test]
+    fn grass_maps_exclude_caves_coasts_bay_bridges_and_align_rural_parcels() {
+        use crate::world::caves::geometry::cave_interior_floor_local_bounds;
+        use crate::world::caves::registry::local_to_world_arr;
+
+        let map = IslandMap::new();
+        let districts = compute_district_layouts(&map);
+        let dressing = compute_world_dressing(&map, &districts);
+        let maps = build_grass_bake_maps(&map, &districts, &dressing);
+
+        // 1. All 12 caves must have strictly zero grass density across interior & exterior footprints.
+        for spec in &SECRET_SITES {
+            let (lmin, lmax) = cave_interior_floor_local_bounds(spec);
+            let mut lx = lmin[0];
+            while lx <= lmax[0] + 0.01 {
+                let mut lz = lmin[1];
+                while lz <= lmax[1] + 0.01 {
+                    let w = local_to_world_arr(
+                        [spec.x_m, 0.0, spec.z_m],
+                        spec.yaw_rad,
+                        [lx.min(lmax[0]), 0.0, lz.min(lmax[1])],
+                    );
+                    let d = sample_mask_at(&maps, w[0], w[2])[0];
+                    assert_eq!(d, 0, "cave {:?} had grass {d} at ({:.1},{:.1})", spec.id, w[0], w[2]);
+                    lz += 2.0;
+                }
+                lx += 2.0;
+            }
+        }
+
+        // 2. All bay bridges & approaches must stay strictly grass-free across deck + abutment flank margins.
+        for b in &map.bridges {
+            let (ts, te) = bridge_touchdown_points(b);
+            let dx = te[0] - ts[0];
+            let dz = te[1] - ts[1];
+            let len = dx.hypot(dz).max(1.0);
+            let rx = -dz / len;
+            let rz = dx / len;
+            for t in [0.02_f32, 0.15, 0.5, 0.85, 0.98] {
+                let bx = ts[0] + dx * t;
+                let bz = ts[1] + dz * t;
+                for lat in [-(b.half_width + 2.0), 0.0, b.half_width + 2.0] {
+                    let d = sample_mask_at(&maps, bx + rx * lat, bz + rz * lat)[0];
+                    assert_eq!(
+                        d, 0,
+                        "bay bridge {} had grass {d} at t={t:.2} lat={lat:.1}",
+                        b.name
+                    );
+                }
+            }
+        }
+
+        // 3. No grass pixel may land on ocean/low-beach water cells.
+        let mw = GRASS_MASK_W_PX as usize;
+        let mh = GRASS_MASK_H_PX as usize;
+        for py in (0..mh).step_by(4) {
+            for px in (0..mw).step_by(4) {
+                let d = maps.mask_rgba[(py * mw + px) * 4];
+                if d > 0 {
+                    let (wx, wz) = px_center_world(px, py);
+                    assert!(
+                        map.land_mask(wx, wz) > MIN_LAND_MASK - 1e-4,
+                        "grass {d} on water land_mask={} at ({wx:.1},{wz:.1})",
+                        map.land_mask(wx, wz)
+                    );
+                    assert!(
+                        map.height(wx, wz) > MIN_BEACH_HEIGHT_M - 1e-4,
+                        "grass {d} on low coast h={} at ({wx:.1},{wz:.1})",
+                        map.height(wx, wz)
+                    );
+                }
+            }
+        }
+
+        // 4. Rural rotated+warped parcel classifier suppresses < 0.56 interiors and keeps >= 0.56 lush.
+        let mut saw_suppressed = false;
+        let mut saw_pasture = false;
+        for iz in -4..=4 {
+            for ix in -4..=4 {
+                let wx = -520.0 + ix as f32 * 52.0;
+                let wz = 140.0 + iz as f32 * 48.0;
+                let (rx, rz) = rural_parcel_coords(wx, wz);
+                let edge = rx
+                    .rem_euclid(RURAL_PARCEL_W_M)
+                    .min(RURAL_PARCEL_W_M - rx.rem_euclid(RURAL_PARCEL_W_M))
+                    .min(rz.rem_euclid(RURAL_PARCEL_D_M).min(RURAL_PARCEL_D_M - rz.rem_euclid(RURAL_PARCEL_D_M)));
+                if edge < 8.0 {
+                    continue;
+                }
+                let h = glsl_hash21(
+                    (rx / RURAL_PARCEL_W_M).floor() + RURAL_PARCEL_HASH_OFFSET_XZ[0],
+                    (rz / RURAL_PARCEL_D_M).floor() + RURAL_PARCEL_HASH_OFFSET_XZ[1],
+                );
+                let m = rural_parcel_density_mult(wx, wz);
+                if h < RURAL_PASTURE_HASH_MIN {
+                    assert_eq!(m, 0.0, "expected bare wheat/oat interior suppressed at ({wx},{wz}) h={h}");
+                    saw_suppressed = true;
+                } else {
+                    assert_eq!(m, 1.0, "expected pasture/hayfield interior kept at ({wx},{wz}) h={h}");
+                    saw_pasture = true;
+                }
+            }
+        }
+        assert!(saw_suppressed && saw_pasture, "expected both bare and pasture rural parcels sampled");
     }
 }

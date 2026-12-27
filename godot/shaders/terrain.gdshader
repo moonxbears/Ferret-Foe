@@ -357,7 +357,7 @@ void sample_rural_fields(
 		rough = 0.90;
 		furrow_strength = 0.32;
 	} else {
-		field_col = srgb_to_lin(vec3(0.59, 0.65, 0.27)); // sunlit golden-sage hayfield
+		field_col = srgb_to_lin(vec3(0.48, 0.65, 0.23)); // sunlit meadow-sage hayfield (matches grass.gdshader)
 		rough = 0.91;
 		furrow_strength = 0.36;
 	}
@@ -386,7 +386,8 @@ void sample_rural_fields(
 	float border_z = 1.0 - smoothstep(2.4 - max(fw_z, 0.05), 2.4 + max(fw_z, 0.05), edge_z);
 	float border = max(border_x, border_z) * interior_fade;
 
-	float headland = (1.0 - smoothstep(2.4, 5.8, min(edge_x, edge_z))) * (1.0 - border) * interior_fade;
+	float is_cultivated = step(cell_hash, 0.56);
+	float headland = (1.0 - smoothstep(2.4, 5.8, min(edge_x, edge_z))) * (1.0 - border) * interior_fade * is_cultivated;
 	vec3 loam_track = srgb_to_lin(vec3(0.60, 0.49, 0.33)) * mix(0.92, 1.06, org_det.z);
 	field_col = mix(field_col, loam_track, headland * 0.42);
 
