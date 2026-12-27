@@ -5,16 +5,16 @@
 //! seawall/boardwalk, rivers, freshwater ponds, bridges, landmarks, `SKYLINE_SPIRES`, parked
 //! vehicles, district item OBBs (including building front doors), and hero vista corridors.
 
-use crate::physics::vehicles::SHOWCASE_ANCHOR_XZ;
+use crate::physics::vehicles::{SHOWCASE_ANCHOR_XZ, SHOWCASE_LOT_YAW_RAD};
 use crate::world::caves::SECRET_SITES;
 use crate::world::districts::{DistrictItemKind, DistrictLayouts, SKYLINE_SPIRES};
 use crate::world::landmarks::{LANDMARKS, LandmarkId};
 use crate::world::main_hoard_den::{in_main_hoard_den_clearing, in_main_hoard_den_pad};
-use crate::world::map::coastline::{channel_center_x, segment_dist};
+use crate::world::map::coastline::{channel_center_x, segment_dist, value_noise2};
 use crate::world::map::networks::bridge_touchdown_points;
 use crate::world::map::{
-    IslandMap, RAIL_BALLAST_HALF_W_M, RoadCorridorKind, SKYLINE_SPIRE_PLINTH_EXTRA_M,
-    SKYLINE_SPIRE_YAW_RAD,
+    District, IslandMap, RAIL_BALLAST_HALF_W_M, RoadCorridorKind, SKYLINE_SPIRE_PLINTH_EXTRA_M,
+    SKYLINE_SPIRE_YAW_RAD, ShoreKind,
 };
 use crate::world::terrain_chunk::in_museum_bay_sightline_wedge;
 use std::collections::HashMap;
@@ -56,6 +56,177 @@ const RIVER_BRIDGE_FOOTING_HALF_W_FACTOR: f32 = 1.22;
 const COASTAL_CRAG_MIN_MASK: f32 = -0.14;
 const COASTAL_CRAG_MAX_MASK: f32 = 0.14;
 const COASTAL_CRAG_CHANNEL_CLEAR_M: f32 = 34.0;
+
+// Mirror canonical terrain.gdshader & grass_maps.rs surface rules for tree planter placement.
+const SHOWCASE_LOT_LOCAL_CX_M: f32 = 1.5;
+const SHOWCASE_LOT_HX_M: f32 = 22.5;
+const SHOWCASE_LOT_HZ_M: f32 = 9.5;
+const CULDESAC_APRON_RADIUS_M: f32 = 14.65;
+const CULDESAC_POOL_DECK_LOCAL_Z_M: f32 = 19.0;
+const CULDESAC_POOL_DECK_HX_M: f32 = 7.4;
+const CULDESAC_POOL_DECK_HZ_M: f32 = 5.4;
+const URBAN_PARK_NOISE_SCALE: f32 = 0.012;
+const URBAN_PARK_NOISE_OFFSET_XZ: [f32; 2] = [3.1, -2.4];
+/// Midpoint of `grass_maps.rs` `smoothstep(0.56, 0.78, park_n)` pocket-park grass boost.
+const URBAN_PARK_NOISE_MIN: f32 = 0.67;
+/// Returns `true` when an Urban `value_noise2` sample clears the pocket-park grass threshold.
+/// Note: `coastline::hash2i` currently caps at `< 0.5` due to signed `i32` shift, so live Urban
+/// tiles all evaluate as cobblestone (`false`), matching `grass_maps.rs:1025-1026`.
+#[inline]
+fn urban_park_noise_is_natural(park_n: f32) -> bool {
+    park_n >= URBAN_PARK_NOISE_MIN
+}
+/// Midpoint-plus-feather of `terrain.gdshader` `dome_park` (`80..135 m`) and `grass_maps.rs` (`80..125 m`).
+const MEGA_DOME_PARK_NATURAL_R_M: f32 = 115.0;
+/// Midpoint of `grass_maps.rs` `MEGA_FORT_PARK_INNER_R_M..OUTER_R_M` (48..80 m).
+const MEGA_FORT_PARK_NATURAL_R_M: f32 = 64.0;
+/// `LAND_BEACH_MASK_SPAN` in `map_render.rs` (normalizes `land_mask` to `water_sdf`).
+const LAND_BEACH_MASK_SPAN: f32 = 0.11;
+const MEGA_BLUFF_MAX_WATER_SDF: f32 = 0.62;
+const MEGA_BLUFF_MAX_NORMAL_Y: f32 = 0.84;
+const SEAWALL_APRON_MAX_HEIGHT_M: f32 = 10.5;
+const TREE_ROAD_OUTER_CLEAR_M: f32 = 0.25;
+const TREE_RAIL_CLEAR_M: f32 = RAIL_BALLAST_HALF_W_M + 0.5;
+const TREE_SEAWALL_CLEAR_M: f32 = 0.5;
+const TREE_STATION_CLEAR_M: f32 = 0.5;
+const TREE_BRIDGE_CLEAR_M: f32 = 1.0;
+
+/// Paved inner courtyard radius (meters) matching `grass_maps.rs::landmark_clear_spec`.
+/// Returns `None` for natural green/dirt landmarks (orchard, barn, ranch, lodge, etc.).
+pub fn paved_landmark_plaza_radius_m(id: LandmarkId) -> Option<f32> {
+    match id {
+        LandmarkId::CityArtMuseum => Some(28.0),
+        LandmarkId::FountainSquare => Some(26.0),
+        LandmarkId::ClockTowerPlaza => Some(22.0),
+        LandmarkId::StripMall => Some(32.0),
+        LandmarkId::BoardwalkMarina => Some(26.0),
+        LandmarkId::SeafoodMarket => Some(24.0),
+        LandmarkId::Aquarium => Some(25.0),
+        LandmarkId::CarnivalPier => Some(28.0),
+        LandmarkId::FoodTruckPlaza => Some(24.0),
+        LandmarkId::ArcadeBazaar => Some(24.0),
+        LandmarkId::MetroSkybridgePlaza => Some(26.0),
+        LandmarkId::Planetarium => Some(22.0),
+        LandmarkId::SuburbanSkatePark => Some(22.0),
+        LandmarkId::HistoricFort => Some(28.0),
+        LandmarkId::ObservationDome => Some(25.0),
+        _ => None,
+    }
+}
+
+/// True if `(x, z)` lies on a paved landmark courtyard/plaza, `CulDeSacsPools` apron/pool deck,
+/// Auto Showcase asphalt lot, or a `SKYLINE_SPIRES` podium plinth.
+pub fn is_paved_landmark_plaza(x: f32, z: f32) -> bool {
+    for spec in LANDMARKS.iter() {
+        if let Some(radius_m) = paved_landmark_plaza_radius_m(spec.id) {
+            let dx = x - spec.x;
+            let dz = z - spec.z;
+            if dx * dx + dz * dz <= radius_m * radius_m {
+                return true;
+            }
+        } else if spec.id == LandmarkId::CulDeSacsPools {
+            let dx = x - spec.x;
+            let dz = z - spec.z;
+            if dx * dx + dz * dz <= CULDESAC_APRON_RADIUS_M * CULDESAC_APRON_RADIUS_M {
+                return true;
+            }
+            let [px, pz] = landmark_local_xz(spec.id, 0.0, CULDESAC_POOL_DECK_LOCAL_Z_M);
+            let pool_obb = Obb2 {
+                cx: px,
+                cz: pz,
+                hx: CULDESAC_POOL_DECK_HX_M,
+                hz: CULDESAC_POOL_DECK_HZ_M,
+                yaw: spec.yaw,
+            };
+            if pool_obb.contains_point_within(x, z, 0.0) {
+                return true;
+            }
+        }
+    }
+
+    let (sy, cy) = SHOWCASE_LOT_YAW_RAD.sin_cos();
+    let lot_obb = Obb2 {
+        cx: SHOWCASE_ANCHOR_XZ[0] + SHOWCASE_LOT_LOCAL_CX_M * cy,
+        cz: SHOWCASE_ANCHOR_XZ[1] - SHOWCASE_LOT_LOCAL_CX_M * sy,
+        hx: SHOWCASE_LOT_HX_M,
+        hz: SHOWCASE_LOT_HZ_M,
+        yaw: SHOWCASE_LOT_YAW_RAD,
+    };
+    if lot_obb.contains_point_within(x, z, 0.0) {
+        return true;
+    }
+
+    for &(sx, sz, sw, _) in SKYLINE_SPIRES {
+        let half = (sw + SKYLINE_SPIRE_PLINTH_EXTRA_M) * 0.5 + 1.0;
+        let spire_obb = Obb2 {
+            cx: sx,
+            cz: sz,
+            hx: half,
+            hz: half,
+            yaw: SKYLINE_SPIRE_YAW_RAD,
+        };
+        if spire_obb.contains_point_within(x, z, 0.0) {
+            return true;
+        }
+    }
+    false
+}
+
+/// Canonical pure-Rust classifier mirroring `terrain.gdshader` and `grass_maps.rs` surface rules.
+///
+/// Returns `true` when `(x, z)` sits on natural grass, meadow, dirt, Rural parcels, Urban green
+/// pocket parks, or Megalopolis park hills (`ObservationDome` / `HistoricFort` hillsides and
+/// bluff slopes), so trees stay bare-rooted. Returns `false` for non-grass/non-dirt paved surfaces
+/// (Megalopolis concrete tiles, Urban cobblestone plazas, sidewalks, boardwalks, seawall aprons,
+/// roads, rails/stations, bridges, and paved landmark courtyards) requiring a `TreePlanter`.
+pub fn is_natural_tree_ground(map: &IslandMap, x: f32, z: f32) -> bool {
+    let mask = map.land_mask(x, z);
+    if mask <= 0.0 {
+        return false;
+    }
+    if is_paved_landmark_plaza(x, z)
+        || map.road_corridor.query_outer_clearance(x, z, 0.5).0 < TREE_ROAD_OUTER_CLEAR_M
+        || map.rail_dist(x, z) < TREE_RAIL_CLEAR_M
+        || map.near_rail_station(x, z, TREE_STATION_CLEAR_M)
+        || map.near_urban_seawall_or_boardwalk(x, z, TREE_SEAWALL_CLEAR_M)
+        || near_any_bridge_or_approach(map, x, z, TREE_BRIDGE_CLEAR_M)
+    {
+        return false;
+    }
+
+    match map.district_at(x, z) {
+        District::Ocean => false,
+        District::Frontier
+        | District::Rural
+        | District::Rurban
+        | District::Suburban
+        | District::PeriUrban => true,
+        District::Urban => {
+            let park_n = value_noise2(
+                x * URBAN_PARK_NOISE_SCALE + URBAN_PARK_NOISE_OFFSET_XZ[0],
+                z * URBAN_PARK_NOISE_SCALE + URBAN_PARK_NOISE_OFFSET_XZ[1],
+            );
+            urban_park_noise_is_natural(park_n)
+        }
+        District::Megalopolis => {
+            let dome = LandmarkId::ObservationDome.spec();
+            if (x - dome.x).hypot(z - dome.z) <= MEGA_DOME_PARK_NATURAL_R_M {
+                return true;
+            }
+            let fort = LandmarkId::HistoricFort.spec();
+            if (x - fort.x).hypot(z - fort.z) <= MEGA_FORT_PARK_NATURAL_R_M {
+                return true;
+            }
+            let water_sdf = (mask / LAND_BEACH_MASK_SPAN).clamp(0.0, 1.0);
+            let is_seawall_apron = map.height(x, z) < SEAWALL_APRON_MAX_HEIGHT_M
+                && map.shore_kind_at(x, z) == ShoreKind::Seawall;
+            !is_seawall_apron
+                && mask > 0.02
+                && water_sdf < MEGA_BLUFF_MAX_WATER_SDF
+                && map.normal(x, z)[1] < MEGA_BLUFF_MAX_NORMAL_Y
+        }
+    }
+}
 
 /// Minimal 2D oriented bounding box for fast exact SAT overlap and point containment checks.
 #[derive(Debug, Clone, Copy)]
@@ -702,4 +873,168 @@ pub(crate) fn validate_coastal_crag_footprint(
         return None;
     }
     Some(min_y)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::world::districts::compute_district_layouts;
+
+    #[test]
+    fn natural_tree_ground_classifies_megalopolis_urban_parks_and_plazas() {
+        let map = IslandMap::new();
+
+        // Megalopolis concrete city-block tiles require planters.
+        for &(x, z) in &[(1320.0_f32, -260.0_f32), (1420.0, -140.0), (1380.0, 20.0)] {
+            if map.district_at(x, z) == District::Megalopolis
+                && !is_paved_landmark_plaza(x, z)
+                && map.road_corridor.query_outer_clearance(x, z, 0.5).0 >= TREE_ROAD_OUTER_CLEAR_M
+                && map.rail_dist(x, z) >= TREE_RAIL_CLEAR_M
+            {
+                assert!(
+                    !is_natural_tree_ground(&map, x, z),
+                    "expected Megalopolis concrete tile at ({x}, {z}) to require TreePlanter"
+                );
+            }
+        }
+
+        // Megalopolis park hills outside paved landmark pads stay bare-rooted.
+        let dome = LandmarkId::ObservationDome.spec();
+        assert!(
+            !is_natural_tree_ground(&map, dome.x, dome.z),
+            "ObservationDome paved courtyard must require TreePlanter"
+        );
+        let dome_hill = (0..16)
+            .map(|i| {
+                let a = i as f32 * std::f32::consts::TAU / 16.0;
+                (dome.x + a.cos() * 58.0, dome.z + a.sin() * 58.0)
+            })
+            .find(|&(x, z)| {
+                map.district_at(x, z) == District::Megalopolis
+                    && map.road_corridor.query_outer_clearance(x, z, 0.5).0
+                        >= TREE_ROAD_OUTER_CLEAR_M
+                    && map.rail_dist(x, z) >= TREE_RAIL_CLEAR_M
+            })
+            .expect("expected clear ObservationDome hillside point");
+        assert!(
+            is_natural_tree_ground(&map, dome_hill.0, dome_hill.1),
+            "ObservationDome park hill at {dome_hill:?} should be natural ground"
+        );
+
+        let fort = LandmarkId::HistoricFort.spec();
+        assert!(
+            !is_natural_tree_ground(&map, fort.x, fort.z),
+            "HistoricFort paved courtyard must require TreePlanter"
+        );
+        let fort_hill = (0..16)
+            .map(|i| {
+                let a = i as f32 * std::f32::consts::TAU / 16.0;
+                (fort.x + a.cos() * 46.0, fort.z + a.sin() * 46.0)
+            })
+            .find(|&(x, z)| {
+                map.district_at(x, z) == District::Megalopolis
+                    && map.road_corridor.query_outer_clearance(x, z, 0.5).0
+                        >= TREE_ROAD_OUTER_CLEAR_M
+                    && map.rail_dist(x, z) >= TREE_RAIL_CLEAR_M
+            })
+            .expect("expected clear HistoricFort hillside point");
+        assert!(
+            is_natural_tree_ground(&map, fort_hill.0, fort_hill.1),
+            "HistoricFort park hill at {fort_hill:?} should be natural ground"
+        );
+
+        // Scan inland Urban samples to confirm live cobblestone plazas return false.
+        // Because `coastline::hash2i` currently returns `[0.0, 0.5)`, `grass_maps.rs`'s pocket-park
+        // threshold (`>= 0.56`) is never hit on the live map; verify the threshold helper directly too.
+        let mut urban_cobble_count = 0usize;
+        let mut z = -780.0_f32;
+        while z <= 860.0 {
+            let mut x = 460.0_f32;
+            while x <= 1280.0 {
+                if map.district_at(x, z) == District::Urban
+                    && !is_paved_landmark_plaza(x, z)
+                    && map.road_corridor.query_outer_clearance(x, z, 0.5).0
+                        >= TREE_ROAD_OUTER_CLEAR_M
+                    && map.rail_dist(x, z) >= TREE_RAIL_CLEAR_M
+                    && !map.near_urban_seawall_or_boardwalk(x, z, TREE_SEAWALL_CLEAR_M)
+                    && !map.near_rail_station(x, z, TREE_STATION_CLEAR_M)
+                    && !near_any_bridge_or_approach(&map, x, z, TREE_BRIDGE_CLEAR_M)
+                {
+                    assert!(
+                        !is_natural_tree_ground(&map, x, z),
+                        "Urban cobblestone at ({x}, {z}) must require TreePlanter"
+                    );
+                    urban_cobble_count += 1;
+                }
+                x += 20.0;
+            }
+            z += 20.0;
+        }
+        assert!(urban_cobble_count >= 50, "expected >= 50 Urban cobblestone probes, got {urban_cobble_count}");
+        assert!(!urban_park_noise_is_natural(0.45), "low Urban park noise must require planter");
+        assert!(urban_park_noise_is_natural(0.72), "high Urban park noise must stay bare-rooted");
+
+        // All paved landmark plazas must return false.
+        for id in [
+            LandmarkId::CityArtMuseum,
+            LandmarkId::FountainSquare,
+            LandmarkId::ClockTowerPlaza,
+            LandmarkId::StripMall,
+            LandmarkId::BoardwalkMarina,
+            LandmarkId::SeafoodMarket,
+            LandmarkId::Aquarium,
+            LandmarkId::CarnivalPier,
+            LandmarkId::FoodTruckPlaza,
+            LandmarkId::ArcadeBazaar,
+            LandmarkId::MetroSkybridgePlaza,
+            LandmarkId::Planetarium,
+            LandmarkId::SuburbanSkatePark,
+            LandmarkId::HistoricFort,
+            LandmarkId::ObservationDome,
+        ] {
+            let sp = id.spec();
+            assert!(is_paved_landmark_plaza(sp.x, sp.z), "{id:?} plaza center not marked paved");
+            assert!(
+                !is_natural_tree_ground(&map, sp.x, sp.z),
+                "{id:?} plaza center must require TreePlanter"
+            );
+        }
+
+        // Suburban, Rural, and Frontier grass & dirt sites stay bare-rooted.
+        let districts = compute_district_layouts(&map);
+        for (label, items) in [
+            ("Frontier", &districts.frontier_forest),
+            ("Rural", &districts.rural_farmland),
+            ("Suburban", &districts.suburban_neighborhood),
+        ] {
+            let mut natural_trees = 0usize;
+            for it in items.iter().filter(|it| {
+                matches!(
+                    it.kind,
+                    DistrictItemKind::TreeOakPark
+                        | DistrictItemKind::TreePineForest
+                        | DistrictItemKind::TreeApple
+                )
+            }) {
+                if !is_paved_landmark_plaza(it.x, it.z) {
+                    assert!(
+                        is_natural_tree_ground(&map, it.x, it.z),
+                        "{label} tree at ({:.1}, {:.1}) unexpectedly flagged for planter",
+                        it.x,
+                        it.z
+                    );
+                    natural_trees += 1;
+                }
+            }
+            assert!(natural_trees >= 40, "expected >= 40 natural {label} trees, got {natural_trees}");
+        }
+
+        // Confirm Auto Showcase asphalt lot and CulDeSacsPools apron return false.
+        let (sy, cy) = SHOWCASE_LOT_YAW_RAD.sin_cos();
+        let lot_x = SHOWCASE_ANCHOR_XZ[0] + SHOWCASE_LOT_LOCAL_CX_M * cy;
+        let lot_z = SHOWCASE_ANCHOR_XZ[1] - SHOWCASE_LOT_LOCAL_CX_M * sy;
+        assert!(!is_natural_tree_ground(&map, lot_x, lot_z), "Showcase asphalt lot must require planter");
+        let cds = LandmarkId::CulDeSacsPools.spec();
+        assert!(!is_natural_tree_ground(&map, cds.x, cds.z), "CulDeSacsPools apron must require planter");
+    }
 }

@@ -343,6 +343,7 @@ pub enum CatalogAssetId {
     // -----------------------------------------------------------------------
     TreePine,
     TreeOak,
+    TreePlanter,
     HangingApple,
     PottedMiniTree,
     PottedShrub,
@@ -650,9 +651,10 @@ impl CatalogAssetId {
         Self::StoneMarkerCairnWarm,
         Self::StoneMarkerCairnGold,
         Self::StoneMarkerCairnSea,
-        // Foliage (24)
+        // Foliage (25)
         Self::TreePine,
         Self::TreeOak,
+        Self::TreePlanter,
         Self::HangingApple,
         Self::PottedMiniTree,
         Self::PottedShrub,
@@ -1056,8 +1058,33 @@ const COL_MUSEUM_COLUMN: &[CatalogColliderSpec] = &[
 const COL_RELIC_PEDESTAL: &[CatalogColliderSpec] = &[
     CatalogColliderSpec::cyl_from_y("PedestalCol", 0.0, 0.0, 0.0, 2.30, 1.11),
 ];
+/// Outer masonry wall width (meters) of the canonical [`CatalogAssetId::TreePlanter`] box.
+pub const TREE_PLANTER_OUTER_W_M: f32 = 2.40;
+/// Overhanging beveled limestone coping rim width (meters) of [`CatalogAssetId::TreePlanter`].
+pub const TREE_PLANTER_RIM_W_M: f32 = 2.64;
+/// Top Y (meters) of the coping rim above the plaza/sidewalk datum (`y = 0.0`).
+pub const TREE_PLANTER_WALL_H_M: f32 = 0.52;
+/// Deep sub-grade grounding skirt bottom Y (meters) so sloped plazas/hillsides never expose a gap.
+pub const TREE_PLANTER_SKIRT_BOTTOM_M: f32 = -1.95;
+/// Top Y (meters) of the recessed dark soil fill bed inside [`CatalogAssetId::TreePlanter`].
+pub const TREE_PLANTER_SOIL_TOP_Y_M: f32 = 0.36;
+/// Seating Y (meters) for a tree trunk root base inside [`CatalogAssetId::TreePlanter`]
+/// (sunk `0.08 m` into the `0.36 m` soil bed so flared roots never float or bury).
+pub const TREE_PLANTER_TRUNK_SEAT_Y_M: f32 = 0.28;
+
 const COL_TREE_TRUNK: &[CatalogColliderSpec] = &[
     CatalogColliderSpec::cyl_from_y("TrunkCol", 0.0, 0.0, 0.0, 0.72, 3.00),
+];
+const COL_TREE_PLANTER: &[CatalogColliderSpec] = &[
+    CatalogColliderSpec::box_from_y(
+        "PlanterCol",
+        0.0,
+        TREE_PLANTER_SKIRT_BOTTOM_M,
+        0.0,
+        TREE_PLANTER_OUTER_W_M,
+        TREE_PLANTER_WALL_H_M - TREE_PLANTER_SKIRT_BOTTOM_M,
+        TREE_PLANTER_OUTER_W_M,
+    ),
 ];
 const COL_BOULDER: &[CatalogColliderSpec] = &[
     CatalogColliderSpec::box_from_y("BoulderCol", 0.0, 0.0, 0.0, 2.40, 1.75, 2.20),
@@ -1093,7 +1120,7 @@ const COL_RAIL_PLATFORM: &[CatalogColliderSpec] = &[
     CatalogColliderSpec::box_from_y("PlatformCol", 0.0, 0.0, 0.0, 4.60, 0.55, 16.00),
 ];
 const COL_RAIL_CROSSING: &[CatalogColliderSpec] = &[
-    CatalogColliderSpec::cyl_from_y("PostCol", 0.0, 0.0, 0.0, 0.30, 3.20),
+    CatalogColliderSpec::box_from_y("DeckCol", 0.0, 0.0, 0.0, 4.60, 0.16, 9.00),
 ];
 const COL_BACKYARD_POOL: &[CatalogColliderSpec] = &[
     CatalogColliderSpec::box_from_y("CopingNorth", 0.0, 0.0, -2.60, 8.20, 0.36, 0.55),
@@ -2062,7 +2089,7 @@ pub const fn catalog_spec(id: CatalogAssetId) -> &'static CatalogAssetSpec {
         ),
         RailGradeCrossing => spec!(
             RailGradeCrossing, "rail_grade_crossing", Outdoor, FloorGrounded, false,
-            min: [-0.80, 0.0, -0.80], max: [0.80, 3.40, 0.80], cols: COL_RAIL_CROSSING, vis: 180.0, shadow: true
+            min: [-2.30, 0.0, -4.50], max: [2.30, 0.16, 4.50], cols: COL_RAIL_CROSSING, vis: 180.0, shadow: true
         ),
         FencePanel4m => spec!(
             FencePanel4m, "fence_panel_4m", Outdoor, FloorGrounded, false,
@@ -2199,6 +2226,12 @@ pub const fn catalog_spec(id: CatalogAssetId) -> &'static CatalogAssetSpec {
         TreeOak => spec!(
             TreeOak, "tree_oak", Foliage, FloorGrounded, false,
             min: [-4.40, 0.0, -4.40], max: [4.40, 9.60, 4.40], cols: COL_TREE_TRUNK, vis: VIS_TREE_M, shadow: true
+        ),
+        TreePlanter => spec!(
+            TreePlanter, "tree_planter", Foliage, EmbeddedFoundation, false,
+            min: [-(TREE_PLANTER_RIM_W_M * 0.5), TREE_PLANTER_SKIRT_BOTTOM_M, -(TREE_PLANTER_RIM_W_M * 0.5)],
+            max: [TREE_PLANTER_RIM_W_M * 0.5, TREE_PLANTER_WALL_H_M, TREE_PLANTER_RIM_W_M * 0.5],
+            cols: COL_TREE_PLANTER, vis: VIS_TREE_M, shadow: true
         ),
         HangingApple => spec!(
             HangingApple, "hanging_apple", Foliage, FloorGrounded, false,

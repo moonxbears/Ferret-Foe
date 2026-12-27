@@ -15,9 +15,11 @@ pub use vents::{
 };
 
 use crate::world::catalog::companions::APPLE_TREE_RECIPE;
+use crate::world::catalog::defs::TREE_PLANTER_TRUNK_SEAT_Y_M;
 use crate::world::catalog::{CatalogAssetId, CatalogLibrary, CompanionOffset};
+use crate::world::dressing::spatial::is_natural_tree_ground;
 use crate::world::landmarks::LandmarkId;
-use crate::world::map::District;
+use crate::world::map::{District, IslandMap};
 use crate::world::materials::{MaterialKey, MaterialPalette};
 use crate::world::mesh_cache::MeshCache;
 
@@ -88,6 +90,10 @@ pub fn build_landmark_static_scene(
     }?;
 
     let spawns = collect_landmark_spawns(id, Vector3::ZERO, 0.0);
+    if let Err(err) = apply_landmark_tree_planters(id, &mut root, catalog) {
+        root.free();
+        return Err(err);
+    }
     let mut chaos_props = Node3D::new_alloc();
     chaos_props.set_name("ChaosProps");
     root.add_child(&chaos_props);
@@ -1196,23 +1202,136 @@ pub fn add_pedestal(
     Ok(())
 }
 
-/// Add a pine, oak, or decomposed apple (`TreeOak` + `HangingApple` siblings) tree scaled uniformly by `scale`.
-pub fn add_tree_part(
+/// Pure-Rust rule checking whether a landmark-local tree position sits on non-natural paved ground
+/// and returning `(needs_planter, adjusted_local_pos)`.
+pub fn resolve_landmark_tree_placement(
+    map: &IslandMap,
+    id: LandmarkId,
+    local_pos: [f32; 3],
+) -> (bool, [f32; 3]) {
+    let spec = id.spec();
+    let world = local_to_world(
+        Vector3::new(spec.x, 0.0, spec.z),
+        spec.yaw,
+        Vector3::new(local_pos[0], local_pos[1], local_pos[2]),
+    );
+    if is_natural_tree_ground(map, world.x, world.z) {
+        (false, local_pos)
+    } else {
+        (
+            true,
+            [local_pos[0], local_pos[1] + TREE_PLANTER_TRUNK_SEAT_Y_M, local_pos[2]],
+        )
+    }
+}
+
+fn is_landmark_tree_node_name(name: &str) -> bool {
+    (name.starts_with("PineTree_") || name.starts_with("OakTree_") || name.starts_with("AppleTree_"))
+        && !name.contains("_Apple")
+        && !name.ends_with("_Planter")
+}
+
+/// Ensure every tree child placed inside a landmark scene sits inside a [`CatalogAssetId::TreePlanter`]
+/// whenever its world XZ lies on non-natural paved ground.
+fn apply_landmark_tree_planters(
+    id: LandmarkId,
+    root: &mut Gd<Node3D>,
+    catalog: &CatalogLibrary,
+) -> Result<(), String> {
+    let count = root.get_child_count();
+    let mut trees = Vec::new();
+    for i in 0..count {
+        let Some(node) = root.get_child(i) else {
+            continue;
+        };
+        let Ok(node3d) = node.try_cast::<Node3D>() else {
+            continue;
+        };
+        let name = node3d.get_name().to_string();
+        if is_landmark_tree_node_name(&name) {
+            trees.push((name, node3d));
+        }
+    }
+    if trees.is_empty() {
+        return Ok(());
+    }
+
+    let map = IslandMap::new();
+    let mut lifted_apple_prefixes = Vec::new();
+    for (name, mut tree_node) in trees {
+        let pos = tree_node.get_position();
+        let (needs_planter, adj) =
+            resolve_landmark_tree_placement(&map, id, [pos.x, pos.y, pos.z]);
+        if !needs_planter {
+            continue;
+        }
+        let planter = catalog.instantiate_at(
+            CatalogAssetId::TreePlanter,
+            &format!("{name}_Planter"),
+            pos,
+            Vector3::ZERO,
+            Vector3::ONE,
+        )?;
+        root.add_child(&planter);
+        tree_node.set_position(Vector3::new(adj[0], adj[1], adj[2]));
+        if name.starts_with("AppleTree_") {
+            lifted_apple_prefixes.push(format!("{name}_Apple"));
+        }
+    }
+
+    if !lifted_apple_prefixes.is_empty() {
+        let total = root.get_child_count();
+        for i in 0..total {
+            let Some(node) = root.get_child(i) else {
+                continue;
+            };
+            let Ok(mut node3d) = node.try_cast::<Node3D>() else {
+                continue;
+            };
+            let cname = node3d.get_name().to_string();
+            if lifted_apple_prefixes.iter().any(|p| cname.starts_with(p)) {
+                let mut cpos = node3d.get_position();
+                cpos.y += TREE_PLANTER_TRUNK_SEAT_Y_M;
+                node3d.set_position(cpos);
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Add a pine, oak, or decomposed apple (`TreeOak` + `HangingApple` siblings) tree scaled uniformly
+/// by `scale`, optionally seating it inside a canonical [`CatalogAssetId::TreePlanter`].
+#[allow(clippy::too_many_arguments)]
+pub fn add_tree_part_with_planter(
     parent: &mut Gd<Node3D>,
     name: &str,
     pos: Vector3,
     scale: f32,
     is_pine: bool,
     is_apple: bool,
+    needs_planter: bool,
     catalog: &CatalogLibrary,
 ) -> Result<(), String> {
+    let tree_pos = if needs_planter {
+        let planter = catalog.instantiate_at(
+            CatalogAssetId::TreePlanter,
+            &format!("{name}_Planter"),
+            pos,
+            Vector3::ZERO,
+            Vector3::ONE,
+        )?;
+        parent.add_child(&planter);
+        Vector3::new(pos.x, pos.y + TREE_PLANTER_TRUNK_SEAT_Y_M, pos.z)
+    } else {
+        pos
+    };
     if !is_pine && is_apple {
         return place_with_companions(
             parent,
             catalog,
             CatalogAssetId::TreeOak,
             name,
-            pos,
+            tree_pos,
             0.0,
             scale,
             APPLE_TREE_RECIPE,
@@ -1223,9 +1342,23 @@ pub fn add_tree_part(
     } else {
         CatalogAssetId::TreeOak
     };
-    let node = catalog.instantiate_at(id, name, pos, Vector3::ZERO, Vector3::splat(scale))?;
+    let node = catalog.instantiate_at(id, name, tree_pos, Vector3::ZERO, Vector3::splat(scale))?;
     parent.add_child(&node);
     Ok(())
+}
+
+/// Add a pine, oak, or decomposed apple (`TreeOak` + `HangingApple` siblings) tree scaled uniformly by `scale`.
+/// [`build_landmark_static_scene`] subsequently wraps any tree landing on non-natural paved ground in a [`CatalogAssetId::TreePlanter`].
+pub fn add_tree_part(
+    parent: &mut Gd<Node3D>,
+    name: &str,
+    pos: Vector3,
+    scale: f32,
+    is_pine: bool,
+    is_apple: bool,
+    catalog: &CatalogLibrary,
+) -> Result<(), String> {
+    add_tree_part_with_planter(parent, name, pos, scale, is_pine, is_apple, false, catalog)
 }
 
 /// Spawn a low-poly `MeshInstance3D` directly using a cached mesh.
@@ -1342,6 +1475,33 @@ mod tests {
             PropKind::PicnicBasket,
         ] {
             assert!(props_seen.contains(&kind), "New PropKind {kind:?} never spawned");
+        }
+    }
+
+    #[test]
+    fn landmark_tree_placement_wraps_paved_courtyards_only() {
+        let map = IslandMap::new();
+        // Natural Frontier/Rural landmarks stay bare-rooted.
+        let (lookout_planter, lookout_pos) =
+            resolve_landmark_tree_placement(&map, LandmarkId::FireLookout, [-14.0, 0.0, -10.0]);
+        assert!(!lookout_planter);
+        assert_eq!(lookout_pos, [-14.0, 0.0, -10.0]);
+
+        let (orchard_planter, orchard_pos) =
+            resolve_landmark_tree_placement(&map, LandmarkId::AppleOrchardMarket, [15.0, 0.0, -2.0]);
+        assert!(!orchard_planter);
+        assert_eq!(orchard_pos, [15.0, 0.0, -2.0]);
+
+        // Paved Urban/Megalopolis landmark courtyards receive planters & trunk Y lift.
+        for id in [
+            LandmarkId::CityArtMuseum,
+            LandmarkId::FountainSquare,
+            LandmarkId::HistoricFort,
+            LandmarkId::ObservationDome,
+        ] {
+            let (needs_planter, adj) = resolve_landmark_tree_placement(&map, id, [4.0, 0.0, 4.0]);
+            assert!(needs_planter, "{id:?} courtyard tree must receive TreePlanter");
+            assert!((adj[1] - TREE_PLANTER_TRUNK_SEAT_Y_M).abs() < 1e-4);
         }
     }
 }
