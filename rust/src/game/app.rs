@@ -1168,8 +1168,10 @@ impl INode3D for FrizzyFoeGame {
             input_srv.connect("joy_connection_changed", &joy_cb);
         }
 
-        // Guard startup shader pre-warmer behind live RenderingDevice so --headless stays clean.
-        let (prewarm_rig, prewarm_done) = if perf_collector.has_rendering_device() {
+        // Guard startup shader pre-warmer behind live desktop RenderingDevice so --headless and
+        // mobile GPUs (Android/iOS) avoid 381 synchronous boot shader compiles and driver RSS spikes.
+        let (prewarm_rig, prewarm_done) =
+            if perf_collector.has_rendering_device() && !input.platform_caps().is_mobile_os {
             hud.set_prewarm_active(true);
             underwater.set_prewarm_active(true);
             // Aim camera at the landing orchard right away so real terrain/shadow passes warm during prewarm.
@@ -1210,7 +1212,7 @@ impl INode3D for FrizzyFoeGame {
 
         let bstats = streamer.building_stream_stats();
         godot_print!(
-            "Frizzy Foe ready! Chunks={} Landmarks={} Bldgs={}/{} Floors={}/{} Cache={} Lights={} Props={} Npcs={} Traffic={} WorldPeds={} GpuTelemetry={} PrewarmActive={}",
+            "Frizzy Foe ready! Chunks={} Landmarks={} Bldgs={}/{} Floors={}/{} Cache={} Lights={} Props={} Npcs={} Traffic={} WorldPeds={} GpuTelemetry={} PrewarmActive={} MobileOs={} Quality={:?}",
             streamer.loaded_chunk_count(),
             streamer.loaded_landmark_count(),
             bstats.loaded_buildings,
@@ -1224,7 +1226,9 @@ impl INode3D for FrizzyFoeGame {
             vehicles.traffic_vehicle_count(),
             npcs.pedestrian_sim_count(),
             perf_collector.has_rendering_device(),
-            !prewarm_done
+            !prewarm_done,
+            input.platform_caps().is_mobile_os,
+            initial_quality_tier
         );
 
         self.state = Some(GameState {

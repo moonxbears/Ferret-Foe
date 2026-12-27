@@ -35,11 +35,12 @@ on:
       macos_runner:
         description: "GitHub macOS runner for iOS/iPad build"
         required: true
-        default: "macos-15-intel"
+        default: "macos-26-intel"
         type: choice
         options:
+          - macos-26-intel
+          - macos-26
           - macos-15-intel
-          - macos-15
           - macos-latest
 
 permissions:
@@ -169,8 +170,25 @@ jobs:
           set -euo pipefail
           mkdir -p "$HOME/.android" "$HOME/.config/godot" godot/android
           unzip -q "$HOME/.local/share/godot/export_templates/${GODOT_TEMPLATE_DIR}/android_source.zip" -d godot/android/build
-          touch godot/android/.build_version
+          # Prevent Godot from scanning/exporting res://android/build/ during export.
+          touch godot/android/.gdignore
           printf '%s\n' "${GODOT_TEMPLATE_DIR}" > godot/android/.build_version
+
+          # Enable android:largeHeap="true" so Android grants the full large-heap budget.
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          for manifest in [
+              Path("godot/android/build/AndroidManifest.xml"),
+              Path("godot/android/build/src/main/AndroidManifest.xml"),
+          ]:
+              if manifest.exists():
+                  text = manifest.read_text(encoding="utf-8")
+                  if "android:largeHeap=" not in text:
+                      text = re.sub(r"<application\b", '<application android:largeHeap="true"', text, count=1)
+                      manifest.write_text(text, encoding="utf-8")
+                      print(f"Patched largeHeap=true in {manifest}")
+          PY
 
           if [[ -n "${ANDROID_KEYSTORE_B64:-}" && -n "${ANDROID_KEYSTORE_USER:-}" && -n "${ANDROID_KEYSTORE_PASS:-}" ]]; then
             echo "$ANDROID_KEYSTORE_B64" | base64 -d > "$HOME/.android/ci-release.jks"
@@ -223,6 +241,8 @@ jobs:
           mkdir -p dist/android
           GODOT_BIN="/tmp/godot_bin/Godot_v${GODOT_VERSION}_linux.x86_64" \
             ./scripts/build_android.sh release apk "$PWD/dist/android/FrizzyFoe-Android-arm64.apk"
+          # Clean staged APK assets so the subsequent AAB export does not double-pack them.
+          rm -rf godot/android/build/assets godot/android/build/dataLib/src/main/assets
           SKIP_CARGO_NDK=1 GODOT_BIN="/tmp/godot_bin/Godot_v${GODOT_VERSION}_linux.x86_64" \
             ./scripts/build_android.sh release aab "$PWD/dist/android/FrizzyFoe-Android-arm64.aab"
           ls -lh dist/android/
@@ -238,7 +258,7 @@ jobs:
 
   build-ios-ipad:
     name: iOS / iPad 10th Gen (arm64 IPA)
-    runs-on: ${{ github.event_name == 'workflow_dispatch' && inputs.macos_runner || 'macos-15-intel' }}
+    runs-on: ${{ github.event_name == 'workflow_dispatch' && inputs.macos_runner || 'macos-26-intel' }}
     timeout-minutes: 60
     steps:
       - name: Checkout repository
@@ -256,7 +276,7 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             godot/.cargo-target/aarch64-apple-ios
-          key: cargo-ios-${{ hashFiles('Cargo.lock', 'rust/Cargo.toml') }}
+          key: cargo-ios-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock', 'rust/Cargo.toml') }}
 
       - name: Download Godot 4.8 (macOS) & export templates
         run: |

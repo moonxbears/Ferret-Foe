@@ -1926,7 +1926,11 @@ impl PreviewStage3D {
         viewport.set_size(Vector2i::new(PREVIEW_VP_W_PX, PREVIEW_VP_H_PX));
         viewport.set_use_own_world_3d(true);
         viewport.set_handle_input_locally(false);
-        viewport.set_msaa_3d(Msaa::MSAA_2X);
+        viewport.set_msaa_3d(if crate::game::settings::is_mobile_platform_os() {
+            Msaa::DISABLED
+        } else {
+            Msaa::MSAA_2X
+        });
         viewport.set_update_mode(SubViewportUpdateMode::DISABLED);
 
         // Sunny storybook island sky & AGX tonemap matching `Environment_island` and `sky.res`.

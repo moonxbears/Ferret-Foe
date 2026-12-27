@@ -84,14 +84,22 @@ if [[ ! -d "$XCODEPROJ" ]]; then
 fi
 
 echo "5/5 Building iOS IPA (mode=$MODE)..."
+xcodebuild -version
+xcodebuild -showsdks
 LIB_INSIDE_APP="$(find "$BUILD_DIR" -name 'libfrizzy_foe.a' | head -n 1 || true)"
-FORCE_LOAD_FLAGS="-ObjC -Wl,-u,_gdext_rust_init"
+XCCONFIG_FILE="$BUILD_DIR/gdext.xcconfig"
 if [[ -n "$LIB_INSIDE_APP" ]]; then
   echo "Using force_load on: $LIB_INSIDE_APP"
-  FORCE_LOAD_FLAGS="$FORCE_LOAD_FLAGS -Wl,-force_load,\"$LIB_INSIDE_APP\""
+  cat > "$XCCONFIG_FILE" <<EOF
+OTHER_LDFLAGS = \$(inherited) -ObjC -Wl,-u,_gdext_rust_init -Wl,-force_load,"${LIB_INSIDE_APP}"
+EOF
 else
   echo "WARNING: libfrizzy_foe.a not found under $BUILD_DIR; relying on -ObjC -Wl,-u,_gdext_rust_init"
+  cat > "$XCCONFIG_FILE" <<'EOF'
+OTHER_LDFLAGS = $(inherited) -ObjC -Wl,-u,_gdext_rust_init
+EOF
 fi
+cat "$XCCONFIG_FILE"
 
 SCHEME="$(xcodebuild -list -project "$XCODEPROJ" | awk '/Schemes:/{flag=1; next} flag && NF{print $1; exit}')"
 SCHEME="${SCHEME:-FrizzyFoe}"
@@ -104,11 +112,11 @@ if [[ "$MODE" == "unsigned" ]]; then
     -configuration Release \
     -destination "generic/platform=iOS" \
     -derivedDataPath "$BUILD_DIR/DerivedData" \
+    -xcconfig "$XCCONFIG_FILE" \
     DEVELOPMENT_TEAM="" \
     CODE_SIGNING_ALLOWED=NO \
     CODE_SIGNING_REQUIRED=NO \
-    CODE_SIGN_IDENTITY="" \
-    'OTHER_LDFLAGS=$(inherited) '"$FORCE_LOAD_FLAGS"
+    CODE_SIGN_IDENTITY=""
 
   APP_PATH="$(find "$BUILD_DIR/DerivedData/Build/Products/Release-iphoneos" -maxdepth 1 -name '*.app' | head -n 1)"
   if [[ -z "$APP_PATH" ]]; then
@@ -136,7 +144,7 @@ elif [[ "$MODE" == "signed" ]]; then
     -configuration Release \
     -destination "generic/platform=iOS" \
     -archivePath "$ARCHIVE_PATH" \
-    'OTHER_LDFLAGS=$(inherited) '"$FORCE_LOAD_FLAGS"
+    -xcconfig "$XCCONFIG_FILE"
   xcodebuild -exportArchive \
     -archivePath "$ARCHIVE_PATH" \
     -exportPath "$OUT_DIR" \

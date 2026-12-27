@@ -139,24 +139,22 @@ pub fn apply_graphics_quality_profile(
     }
 
     if apply_scene_culling && profile.cull_distant_probes_lights {
-        apply_mobile_light_and_probe_budgets(&root_node, profile);
+        if let Some(landmarks) = root_node.get_node_or_null("IslandWorld/Landmarks") {
+            apply_mobile_light_and_probe_budgets(&landmarks, profile);
+        }
     }
 }
 
-fn find_sun_light(node: &Gd<Node>) -> Option<Gd<DirectionalLight3D>> {
-    if node.get_name() == StringName::from(SUN_LIGHT_NODE_NAME)
-        && let Ok(sun) = node.clone().try_cast::<DirectionalLight3D>()
+fn find_sun_light(root: &Gd<Node>) -> Option<Gd<DirectionalLight3D>> {
+    if let Some(node) = root.get_node_or_null("IslandWorld/SunLight")
+        && let Ok(sun) = node.try_cast::<DirectionalLight3D>()
     {
         return Some(sun);
     }
-    let count = node.get_child_count();
-    for i in 0..count {
-        if let Some(child) = node.get_child(i) {
-            // Restrict recursive search to shallow world subtrees first.
-            if let Some(sun) = find_sun_light(&child) {
-                return Some(sun);
-            }
-        }
+    if let Some(node) = root.get_node_or_null(SUN_LIGHT_NODE_NAME)
+        && let Ok(sun) = node.try_cast::<DirectionalLight3D>()
+    {
+        return Some(sun);
     }
     None
 }
