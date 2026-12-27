@@ -167,8 +167,12 @@ const BOARDWALK_END_CAP_LEN_M: f32 = 2.4;
 const BOARDWALK_COLLIDER_THICK_M: f32 = 0.85;
 const BOARDWALK_COLLIDER_OVERLAP_M: f32 = 0.24;
 
-/// Exclusion radius around `CoveredBridge` where the highway hands off to the timber bridge deck.
-const COVERED_BRIDGE_SKIP_R_M: f32 = 22.0;
+/// Exclusion radius around `CoveredBridge` where the road hands off flush to the extended `±36 m` ramps.
+const COVERED_BRIDGE_SKIP_R_M: f32 = 35.5;
+/// Semicircular subdivision count for dressed dead-end road caps and curb wraps.
+const DEAD_END_CAP_SEGS: usize = 12;
+/// Minimum cap radius (meters) before falling back to a sealed vertical end skirt only.
+const DEAD_END_MIN_CAP_R_M: f32 = 0.45;
 /// Turnaround bulb rim geometry and safety bollard ring constants at `highway[0]`.
 const TURNAROUND_SEGS: usize = 32;
 const TURNAROUND_BOLLARD_COUNT: usize = 12;
@@ -617,6 +621,7 @@ pub fn sample_terrain_mesh_y(map: &IslandMap, x: f32, z: f32) -> f32 {
 /// (shared by `road_mesh`, `rail_mesh`, and `road_graph`).
 pub fn sample_road_ground_y(map: &IslandMap, x: f32, z: f32) -> f32 {
     let h = sample_terrain_mesh_y(map, x, z);
+    let mut y = h;
     let (rd, rw, _) = map.river_dist(x, z);
     let bank_edge = rw + 2.0;
     let approach_outer = bank_edge + RIVER_BRIDGE_APPROACH_PAD_M;
@@ -625,13 +630,24 @@ pub fn sample_road_ground_y(map: &IslandMap, x: f32, z: f32) -> f32 {
         if rd <= bank_edge {
             let arch = smoothstep(bank_edge, 0.0, rd);
             let deck_y = wy + lerp(1.15, RIVER_BRIDGE_DECK_CLEARANCE_M, arch);
-            return h.max(deck_y);
+            y = y.max(deck_y);
+        } else {
+            let t = smoothstep(approach_outer, bank_edge, rd);
+            let bridge_y = lerp(h, wy + 1.15, t);
+            y = y.max(bridge_y);
         }
-        let t = smoothstep(approach_outer, bank_edge, rd);
-        let bridge_y = lerp(h, wy + 1.15, t);
-        return h.max(bridge_y);
     }
-    h
+    // Smoothly blend the `6.25 m` riverbank quad sag immediately abutting CoveredBridge's extended
+    // `±36 m` timber ramps up to the landmark pad elevation so road asphalt meets ramp tops flush.
+    let cb = LandmarkId::CoveredBridge.spec();
+    let cb_d = (x - cb.x).hypot(z - cb.z);
+    let cb_blend_outer = COVERED_BRIDGE_SKIP_R_M + 8.0;
+    if cb_d < cb_blend_outer {
+        let pad_y = map.landmark_pad_heights[LandmarkId::CoveredBridge as usize];
+        let t = smoothstep(cb_blend_outer, COVERED_BRIDGE_SKIP_R_M, cb_d);
+        y = y.max(lerp(h, pad_y, t));
+    }
+    y
 }
 
 #[derive(Clone, Copy)]
@@ -1376,6 +1392,24 @@ fn point_hits_any_bridge(map: &IslandMap, x: f32, z: f32, s_inset_m: f32) -> boo
         || is_inside_river_bridge_span_margin(&map.river_bridges, x, z, s_inset_m)
 }
 
+fn segment_hits_covered_bridge(
+    s0: &RibbonSample,
+    s1: &RibbonSample,
+    half_width_m: f32,
+) -> bool {
+    let mid = interpolate_sample(s0, s1, 0.5);
+    for s in [s0, &mid, s1] {
+        let rx = -s.tz;
+        let rz = s.tx;
+        for lat in [-half_width_m, 0.0_f32, half_width_m] {
+            if is_inside_covered_bridge_deck(s.x + rx * lat, s.z + rz * lat) {
+                return true;
+            }
+        }
+    }
+    false
+}
+
 fn segment_hits_bridge_or_tuck(
     map: &IslandMap,
     s0: &RibbonSample,
@@ -1761,7 +1795,9 @@ fn emit_road_span_with_bridge_tuck(
     check_covered_bridge: bool,
 ) -> bool {
     let clear_hw = off_l.abs().max(off_r.abs());
-    if !segment_hits_bridge_or_tuck(map, s0, s1, clear_hw) {
+    let hits_bridge = segment_hits_bridge_or_tuck(map, s0, s1, clear_hw);
+    let hits_covered = check_covered_bridge && segment_hits_covered_bridge(s0, s1, clear_hw);
+    if !hits_bridge && !hits_covered {
         if !segment_clear_of_non_bridge(map, s0, s1, clear_hw, check_covered_bridge) {
             return false;
         }
@@ -3859,6 +3895,201 @@ struct RibbonDetailOut<'a> {
     stripe_sections: &'a mut Vec<MeshBuffer>,
 }
 
+/// Emit a downward transverse asphalt skirt closing an open road end cut into sloped terrain.
+fn emit_transverse_asphalt_skirt(
+    buf: &mut MeshBuffer,
+    s: &RibbonSample,
+    half_width_m: f32,
+    dir_sign: f32,
+) {
+    let rx = -s.tz;
+    let rz = s.tx;
+    let l = [s.x - rx * half_width_m, s.y_left, s.z - rz * half_width_m];
+    let r = [s.x + rx * half_width_m, s.y_right, s.z + rz * half_width_m];
+    let bl = [l[0], s.y_skirt_left.min(l[1] - 0.35), l[2]];
+    let br = [r[0], s.y_skirt_right.min(r[1] - 0.35), r[2]];
+    let u1 = (half_width_m * 2.0) / UV_METERS_PER_TILE;
+    if dir_sign >= 0.0 {
+        push_flat_cw_quad(buf, r, l, br, bl, [0.0, 0.0], [u1, 0.0], [0.0, 1.0], [u1, 1.0]);
+    } else {
+        push_flat_cw_quad(buf, l, r, bl, br, [0.0, 0.0], [u1, 0.0], [0.0, 1.0], [u1, 1.0]);
+    }
+}
+
+/// Emit a rounded skirted semicircular asphalt cap (plus beveled outer concrete curb wrap when
+/// clear of rails, landmarks, and intersecting roads) at genuine exposed dead-end road termini,
+/// eliminating bare floating 90-degree square stubs on cobblestone or grass.
+#[allow(clippy::too_many_arguments)]
+fn emit_dressed_road_end_cap(
+    map: &IslandMap,
+    index: &RibbonIntersectionIndex,
+    my_id: u32,
+    my_seg_idx: u32,
+    surf_buf: &mut MeshBuffer,
+    curb_buf: &mut MeshBuffer,
+    s: &RibbonSample,
+    half_width_m: f32,
+    dir_sign: f32,
+    surface_lift_m: f32,
+) {
+    let dx = s.tx * dir_sign;
+    let dz = s.tz * dir_sign;
+    let rx = -s.tz;
+    let rz = s.tx;
+
+    let blocked_pt = |px: f32, pz: f32, road_pad_m: f32, rail_pad_m: Option<f32>| -> bool {
+        map.land_mask(px, pz) <= 0.02
+            || is_inside_bridge_span(&map.bridges, px, pz)
+            || is_inside_river_bridge_span(&map.river_bridges, px, pz)
+            || is_inside_covered_bridge_deck(px, pz)
+            || is_inside_landmark_footprint(px, pz)
+            || index.point_hits_other_carriageway(px, pz, my_id, my_seg_idx, road_pad_m, rail_pad_m)
+    };
+
+    // Skip rounding when meeting a crossing carriageway (T-junction), bridge head, or landmark apron.
+    if blocked_pt(s.x, s.z, 0.5, Some(CURB_RAIL_PAD_M))
+        || index.point_hits_other_carriageway(
+            s.x - dx * 0.8,
+            s.z - dz * 0.8,
+            my_id,
+            my_seg_idx,
+            0.5,
+            None,
+        )
+        || index.point_hits_other_carriageway(
+            s.x + dx * (half_width_m + 1.0),
+            s.z + dz * (half_width_m + 1.0),
+            my_id,
+            my_seg_idx,
+            0.5,
+            None,
+        )
+    {
+        return;
+    }
+
+    // Shrink cap length cleanly if close to rail ballast, landmarks, or water so nothing overlaps.
+    let mut cap_r = half_width_m;
+    while cap_r >= DEAD_END_MIN_CAP_R_M {
+        let mut clear = true;
+        for k in 0..=DEAD_END_CAP_SEGS {
+            let t = k as f32 / DEAD_END_CAP_SEGS as f32;
+            let ang = lerp(-std::f32::consts::FRAC_PI_2, std::f32::consts::FRAC_PI_2, t);
+            let (sa, ca) = ang.sin_cos();
+            let px = s.x + rx * (sa * half_width_m) + dx * (ca * cap_r);
+            let pz = s.z + rz * (sa * half_width_m) + dz * (ca * cap_r);
+            if blocked_pt(px, pz, 0.25, Some(CURB_RAIL_PAD_M + 0.15)) {
+                clear = false;
+                break;
+            }
+        }
+        if clear {
+            break;
+        }
+        cap_r -= 0.35;
+    }
+
+    if cap_r < DEAD_END_MIN_CAP_R_M {
+        emit_transverse_asphalt_skirt(surf_buf, s, half_width_m, dir_sign);
+        return;
+    }
+
+    let c_pt = [s.x, s.y_center, s.z];
+    let c_idx = surf_buf.positions.len() as i32;
+    surf_buf.positions.push(c_pt);
+    surf_buf.normals.push([0.0, 1.0, 0.0]);
+    surf_buf
+        .uvs
+        .push([s.x / UV_METERS_PER_TILE, s.z / UV_METERS_PER_TILE]);
+
+    let mut rim_pts = Vec::with_capacity(DEAD_END_CAP_SEGS + 1);
+    let mut rim_ys = Vec::with_capacity(DEAD_END_CAP_SEGS + 1);
+    for k in 0..=DEAD_END_CAP_SEGS {
+        let t = k as f32 / DEAD_END_CAP_SEGS as f32;
+        let ang = lerp(-std::f32::consts::FRAC_PI_2, std::f32::consts::FRAC_PI_2, t);
+        let (sa, ca) = ang.sin_cos();
+        let px = s.x + rx * (sa * half_width_m) + dx * (ca * cap_r);
+        let pz = s.z + rz * (sa * half_width_m) + dz * (ca * cap_r);
+        let gy = sample_road_ground_y(map, px, pz);
+        let py = (gy + surface_lift_m).clamp(gy + MIN_EDGE_LIFT_M, gy + MAX_EDGE_FLOAT_M);
+        rim_pts.push([px, py, pz]);
+        rim_ys.push(gy);
+    }
+
+    let mut rim_idx = Vec::with_capacity(DEAD_END_CAP_SEGS + 1);
+    for &p in &rim_pts {
+        let idx = surf_buf.positions.len() as i32;
+        surf_buf.positions.push(p);
+        surf_buf.normals.push([0.0, 1.0, 0.0]);
+        surf_buf
+            .uvs
+            .push([p[0] / UV_METERS_PER_TILE, p[2] / UV_METERS_PER_TILE]);
+        rim_idx.push(idx);
+    }
+    for k in 0..DEAD_END_CAP_SEGS {
+        let a = rim_pts[k];
+        let b = rim_pts[k + 1];
+        let e1x = a[0] - c_pt[0];
+        let e1z = a[2] - c_pt[2];
+        let e2x = b[0] - c_pt[0];
+        let e2z = b[2] - c_pt[2];
+        let area_y = e1z * e2x - e1x * e2z;
+        if area_y < -1e-5 {
+            surf_buf.indices.extend_from_slice(&[c_idx, rim_idx[k], rim_idx[k + 1]]);
+        } else if area_y > 1e-5 {
+            surf_buf.indices.extend_from_slice(&[c_idx, rim_idx[k + 1], rim_idx[k]]);
+        }
+        let ba = [a[0], rim_ys[k].min(a[1] - SKIRT_DROP_M) - 0.18, a[2]];
+        let bb = [b[0], rim_ys[k + 1].min(b[1] - SKIRT_DROP_M) - 0.18, b[2]];
+        push_skirt_side(surf_buf, a, ba, b, bb, area_y > 0.0, k as f32, (k + 1) as f32);
+    }
+
+    // Wrap the rounded end-cap with a beveled concrete curb arc wherever clear of rails/roads/landmarks.
+    for k in 0..DEAD_END_CAP_SEGS {
+        let t0 = k as f32 / DEAD_END_CAP_SEGS as f32;
+        let t1 = (k + 1) as f32 / DEAD_END_CAP_SEGS as f32;
+        let a0 = lerp(-std::f32::consts::FRAC_PI_2, std::f32::consts::FRAC_PI_2, t0);
+        let a1 = lerp(-std::f32::consts::FRAC_PI_2, std::f32::consts::FRAC_PI_2, t1);
+        let curb_pt = |ang: f32, dr: f32, y_off: f32| -> ([f32; 3], f32) {
+            let (sa, ca) = ang.sin_cos();
+            let px = s.x + rx * (sa * (half_width_m + dr)) + dx * (ca * (cap_r + dr));
+            let pz = s.z + rz * (sa * (half_width_m + dr)) + dz * (ca * (cap_r + dr));
+            let gy = sample_road_ground_y(map, px, pz);
+            let py = (gy + surface_lift_m + y_off)
+                .min(gy + CURB_SIDEWALK_MAX_FLOAT_M)
+                .max(gy + MIN_EDGE_LIFT_M);
+            ([px, py, pz], gy)
+        };
+        let (r3_a, g_a) = curb_pt(a0, CURB_ONLY_W_M, CURB_HEIGHT_M - 0.04);
+        let (r3_b, g_b) = curb_pt(a1, CURB_ONLY_W_M, CURB_HEIGHT_M - 0.04);
+        if blocked_pt(r3_a[0], r3_a[2], CURB_INTERSECTION_PAD_M, Some(CURB_RAIL_PAD_M))
+            || blocked_pt(r3_b[0], r3_b[2], CURB_INTERSECTION_PAD_M, Some(CURB_RAIL_PAD_M))
+        {
+            continue;
+        }
+        let r0_a = curb_pt(a0, -0.02, -0.02).0;
+        let r0_b = curb_pt(a1, -0.02, -0.02).0;
+        let r1_a = curb_pt(a0, CURB_BEVEL_M, CURB_HEIGHT_M).0;
+        let r1_b = curb_pt(a1, CURB_BEVEL_M, CURB_HEIGHT_M).0;
+        let r2_a = curb_pt(a0, CURB_ONLY_W_M - CURB_OUTER_BEVEL_M, CURB_HEIGHT_M).0;
+        let r2_b = curb_pt(a1, CURB_ONLY_W_M - CURB_OUTER_BEVEL_M, CURB_HEIGHT_M).0;
+        let flip = dir_sign < 0.0;
+        let bot_a = [r3_a[0], g_a.min(r3_a[1] - SKIRT_DROP_M) - 0.18, r3_a[2]];
+        let bot_b = [r3_b[0], g_b.min(r3_b[1] - SKIRT_DROP_M) - 0.18, r3_b[2]];
+        if !flip {
+            push_flat_cw_quad(curb_buf, r1_a, r0_a, r1_b, r0_b, [t0, 0.2], [t0, 0.0], [t1, 0.2], [t1, 0.0]);
+            push_flat_cw_quad(curb_buf, r2_a, r1_a, r2_b, r1_b, [t0, 0.8], [t0, 0.2], [t1, 0.8], [t1, 0.2]);
+            push_flat_cw_quad(curb_buf, r3_a, r2_a, r3_b, r2_b, [t0, 1.0], [t0, 0.8], [t1, 1.0], [t1, 0.8]);
+            push_skirt_side(curb_buf, r3_a, bot_a, r3_b, bot_b, false, t0, t1);
+        } else {
+            push_flat_cw_quad(curb_buf, r0_a, r1_a, r0_b, r1_b, [t0, 0.0], [t0, 0.2], [t1, 0.0], [t1, 0.2]);
+            push_flat_cw_quad(curb_buf, r1_a, r2_a, r1_b, r2_b, [t0, 0.2], [t0, 0.8], [t1, 0.2], [t1, 0.8]);
+            push_flat_cw_quad(curb_buf, r2_a, r3_a, r2_b, r3_b, [t0, 0.8], [t0, 1.0], [t1, 0.8], [t1, 1.0]);
+            push_skirt_side(curb_buf, r3_a, bot_a, r3_b, bot_b, true, t0, t1);
+        }
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 fn emit_ribbon_with_details(
     map: &IslandMap,
@@ -3926,13 +4157,33 @@ fn emit_ribbon_with_details(
     };
 
     let mut out = out;
+    let mut emitted_any_seg = false;
+    let mut last_emitted: Option<(RibbonSample, u32)> = None;
     for i in 0..samples.len().saturating_sub(1) {
         let s0 = &samples[i];
         let s1 = &samples[i + 1];
         let straddles_bridge = segment_hits_bridge_or_tuck(map, s0, s1, half_width_m);
+        let straddles_covered =
+            check_covered_bridge && segment_hits_covered_bridge(s0, s1, half_width_m);
         if !segment_clear_of_non_bridge(map, s0, s1, half_width_m, check_covered_bridge)
             && !straddles_bridge
+            && !straddles_covered
         {
+            if let Some((end_s, end_seg)) = last_emitted.take() {
+                emit_dressed_road_end_cap(
+                    map,
+                    index,
+                    my_id,
+                    end_seg,
+                    &mut surf_cur,
+                    &mut curb_cur,
+                    &end_s,
+                    half_width_m,
+                    1.0,
+                    surface_lift_m,
+                );
+            }
+            emitted_any_seg = false;
             flush_all(
                 &mut surf_cur,
                 &mut curb_cur,
@@ -3967,6 +4218,21 @@ fn emit_ribbon_with_details(
             check_covered_bridge,
         );
         if !emitted {
+            if let Some((end_s, end_seg)) = last_emitted.take() {
+                emit_dressed_road_end_cap(
+                    map,
+                    index,
+                    my_id,
+                    end_seg,
+                    &mut surf_cur,
+                    &mut curb_cur,
+                    &end_s,
+                    half_width_m,
+                    1.0,
+                    surface_lift_m,
+                );
+            }
+            emitted_any_seg = false;
             flush_all(
                 &mut surf_cur,
                 &mut curb_cur,
@@ -3983,7 +4249,25 @@ fn emit_ribbon_with_details(
             stripe_slicer.reset();
             continue;
         }
-        if straddles_bridge {
+        if !emitted_any_seg {
+            emitted_any_seg = true;
+            if !straddles_bridge && !straddles_covered {
+                emit_dressed_road_end_cap(
+                    map,
+                    index,
+                    my_id,
+                    i as u32,
+                    &mut surf_cur,
+                    &mut curb_cur,
+                    s0,
+                    half_width_m,
+                    -1.0,
+                    surface_lift_m,
+                );
+            }
+        }
+        last_emitted = (!straddles_bridge && !straddles_covered).then_some((*s1, i as u32));
+        if straddles_bridge || straddles_covered {
             curb_runs.flush_all(
                 map,
                 half_width_m,
@@ -4039,6 +4323,20 @@ fn emit_ribbon_with_details(
                 half_width_m,
             );
         }
+    }
+    if let Some((end_s, end_seg)) = last_emitted.take() {
+        emit_dressed_road_end_cap(
+            map,
+            index,
+            my_id,
+            end_seg,
+            &mut surf_cur,
+            &mut curb_cur,
+            &end_s,
+            half_width_m,
+            1.0,
+            surface_lift_m,
+        );
     }
     flush_all(
         &mut surf_cur,
@@ -7292,6 +7590,107 @@ mod tests {
         }
         for (i, buf) in flare_sidewalks.iter().enumerate() {
             assert_buffer_valid_cw(buf, &format!("bridge_flare_sidewalk[{i}]"));
+        }
+    }
+
+    #[test]
+    fn covered_bridge_road_reaches_extended_ramps_flush() {
+        let map = IslandMap::new();
+        let parts = build_road_network_parts(&map);
+        let cb = LandmarkId::CoveredBridge.spec();
+        let cb_road = parts
+            .secondary_roads
+            .iter()
+            .find(|r| r.slug == "rural_covered_bridge_road")
+            .expect("rural_covered_bridge_road missing");
+        let mut west_max = f32::NEG_INFINITY;
+        let mut east_min = f32::INFINITY;
+        let mut west_y = 0.0_f32;
+        let mut east_y = 0.0_f32;
+        for buf in &cb_road.asphalt_sections {
+            for (vi, p) in buf.positions.iter().enumerate() {
+                if buf.normals[vi][1] < 0.5 {
+                    continue;
+                }
+                let d = (p[0] - cb.x).hypot(p[2] - cb.z);
+                assert!(
+                    d >= COVERED_BRIDGE_SKIP_R_M - 0.15,
+                    "covered bridge road vertex ({:.2},{:.2}) intrudes inside skip radius {COVERED_BRIDGE_SKIP_R_M:.1} (d={d:.2})",
+                    p[0], p[2]
+                );
+                if (p[2] - cb.z).abs() < 6.0 && p[0] > cb.x - 50.0 && p[0] < cb.x + 50.0 {
+                    if p[0] < cb.x && p[0] > west_max {
+                        west_max = p[0];
+                        west_y = p[1];
+                    } else if p[0] > cb.x && p[0] < east_min {
+                        east_min = p[0];
+                        east_y = p[1];
+                    }
+                }
+            }
+        }
+        assert!(
+            west_max >= -461.2 && west_max <= -460.0,
+            "west CoveredBridge road stopped at x={west_max:.2} (expected ~-460.5)"
+        );
+        assert!(
+            east_min >= -390.0 && east_min <= -388.8,
+            "east CoveredBridge road stopped at x={east_min:.2} (expected ~-389.5)"
+        );
+        let bank_ramp_top_y = map.landmark_pad_heights[LandmarkId::CoveredBridge as usize] + 0.10;
+        let ty_w = sample_terrain_mesh_y(&map, west_max, cb.z);
+        let ty_e = sample_terrain_mesh_y(&map, east_min, cb.z);
+        let (rd_w, rw_w, _) = map.river_dist(west_max, cb.z);
+        let (rd_e, rw_e, _) = map.river_dist(east_min, cb.z);
+        assert!(
+            (west_y - bank_ramp_top_y).abs() < 0.08 && (east_y - bank_ramp_top_y).abs() < 0.08,
+            "CoveredBridge handoff Y mismatch: west=({west_max:.2},{west_y:.3},ty={ty_w:.3},h={:.3},rd-rw={:.2}) east=({east_min:.2},{east_y:.3},ty={ty_e:.3},h={:.3},rd-rw={:.2}) pad={:.3} ramp_top={bank_ramp_top_y:.3}",
+            map.height(west_max, cb.z), rd_w - rw_w,
+            map.height(east_min, cb.z), rd_e - rw_e,
+            map.landmark_pad_heights[LandmarkId::CoveredBridge as usize]
+        );
+    }
+
+    #[test]
+    fn dressed_dead_end_caps_emit_cw_and_clear_rails_and_landmarks() {
+        let map = IslandMap::new();
+        let prepared = prepare_road_set(&map);
+        let mut surf = MeshBuffer::new();
+        let mut curb = MeshBuffer::new();
+        let urban_road = prepared
+            .secondary
+            .iter()
+            .zip(map.secondary_road_meta.iter())
+            .find(|(_, m)| m.slug == "urban_marina_avenue")
+            .expect("urban_marina_avenue missing")
+            .0;
+        let last = urban_road.samples.last().expect("samples missing");
+        let last_seg = urban_road.samples.len().saturating_sub(2) as u32;
+        emit_dressed_road_end_cap(
+            &map,
+            &prepared.index,
+            urban_road.ribbon_id,
+            last_seg,
+            &mut surf,
+            &mut curb,
+            last,
+            SECONDARY_HALF_W_M,
+            1.0,
+            urban_road.lift_m,
+        );
+        assert_buffer_valid_cw(&surf, "dead_end_cap_surf");
+        assert_buffer_valid_cw(&curb, "dead_end_cap_curb");
+        for p in surf.positions.iter().chain(curb.positions.iter()) {
+            assert!(
+                map.rail_dist(p[0], p[2]) >= RAIL_BALLAST_HALF_W_M,
+                "dead-end cap vertex ({:.2},{:.2}) intrudes onto rail ballast",
+                p[0], p[2]
+            );
+            assert!(
+                !is_inside_landmark_footprint(p[0], p[2]),
+                "dead-end cap vertex ({:.2},{:.2}) intrudes into landmark footprint",
+                p[0], p[2]
+            );
         }
     }
 }

@@ -64,24 +64,36 @@ const SKIRT_GROUND_HALF_W_M: f32 = BALLAST_SKIRT_HALF_W_M;
 const CROSSING_DECK_THICK_M: f32 = 0.16;
 const CROSSING_DECK_HALF_THICK_M: f32 = CROSSING_DECK_THICK_M * 0.5;
 const CROSSING_DECK_PROUD_OF_ROAD_M: f32 = 0.016;
+const CROSSING_DECK_CLEAR_TERRAIN_M: f32 = 0.016;
 const CROSSING_ROAD_AXIS_LIFT_MARGIN_M: f32 = 0.004;
 const CROSSING_RAIL_TOP_PROUD_OF_ROAD_M: f32 = 0.048;
-const CROSSING_RAIL_FEATHER_M: f32 = 5.0;
+const CROSSING_RAIL_MIN_GROUND_CLEAR_M: f32 = 0.035;
+const CROSSING_RAIL_FEATHER_M: f32 = 3.4;
 const CROSSING_APRON_RADIUS_M: f32 = 12.0;
 const CROSSING_DECK_CORE_RADIUS_M: f32 = 3.5;
 const CROSSING_MAX_ELEV_ABOVE_ROAD_M: f32 = 2.5;
+const CROSSING_PLANE_HALF_W_M: f32 = CROSSING_HALF_W_M + 0.4;
+const CROSSING_PLANE_HALF_L_M: f32 = CROSSING_DECK_LEN_M * 0.5 + 0.5;
 const RAIL_SYMMETRIC_SMOOTH_PASSES: usize = 6;
 const RAIL_ENVELOPE_SMOOTH_PASSES: usize = 16;
 const RAIL_SKIRT_SMOOTH_PASSES: usize = 8;
 const RAIL_ENVELOPE_MAX_LIFT_M: f32 = 0.45;
-const CROSSING_BALLAST_SINK_RADIUS_M: f32 = 9.0;
-const CROSSING_BALLAST_SINK_START_M: f32 = 0.22;
-const CROSSING_BALLAST_SINK_END_M: f32 = -0.18;
-const CROSSING_BALLAST_EXTRA_SINK_M: f32 = 0.14;
+// Kept strictly below `3.70 m` (distance from `rail_main` to parallel `urban_grid_u_12`)
+// so parallel streets never suppress ballast while every crossing finishes sinking before `clr = 0.0`.
+const CROSSING_BALLAST_SINK_RADIUS_M: f32 = 9.5;
+const CROSSING_BALLAST_SINK_START_M: f32 = 3.0;
+const CROSSING_BALLAST_SINK_END_M: f32 = 0.60;
+const CROSSING_BALLAST_EXTRA_SINK_M: f32 = 0.24;
 const CROSSING_BALLAST_MIN_ABOVE_GROUND_M: f32 = 0.035;
-const CROSSING_SLEEPER_HIDE_THRESHOLD: f32 = 0.72;
+const CROSSING_SLEEPER_HIDE_THRESHOLD: f32 = 0.45;
 const CROSSING_SLOPE_SAMPLE_M: f32 = 2.0;
 const I_RAIL_HEIGHT_M: f32 = 0.220;
+const BALLAST_CROWN_HALF_W_M: f32 = 1.62;
+const BALLAST_CROWN_COLLIDER_OFFSET_M: f32 = 0.03;
+const BALLAST_SHOULDER_OUTER_W_M: f32 = 2.62;
+const BALLAST_SHOULDER_DROP_M: f32 = 0.27;
+const GROUND_COLLIDER_THICK_M: f32 = 0.80;
+const GROUND_COLLIDER_OVERLAP_M: f32 = 0.28;
 /// Rounded 9-point ballast cross-section `(lateral_offset_m, y_offset_m)` excluding the outer terrain skirt drop.
 const BALLAST_CROWN_PROFILE: &[[f32; 2]] = &[
     [-2.62, -0.24],
@@ -220,6 +232,11 @@ struct TrackSample {
     crossing_rail_blend: f32,
     /// Target road asphalt elevation at this sample when a crossing blend is active.
     crossing_road_y: f32,
+    /// Minimum dry-land rail-head elevation floor for left/right rails (prevents dips or cross-slope bleed).
+    rail_top_floor_l: f32,
+    rail_top_floor_r: f32,
+    /// `true` when locked onto a verified crossing deck plane (already cleared against terrain & asphalt).
+    crossing_core_lock: bool,
     /// Exact crossing deck transform when inside a crossing apron, so twin rails bank flush with the deck plane.
     crossing_plane: Option<GradeCrossingPlacement>,
 }
@@ -233,6 +250,20 @@ pub fn crossing_deck_top_y_at(c: &GradeCrossingPlacement, px: f32, pz: f32) -> f
         return top_c[1];
     }
     top_c[1] - (n[0] * (px - top_c[0]) + n[2] * (pz - top_c[2])) / n[1]
+}
+
+/// Evaluate a tilted crossing deck's top plane clamped strictly to the deck footprint plus margin
+/// so steep banked crossings never extrapolate downward into surrounding ground or roads.
+fn crossing_deck_top_y_clamped(c: &GradeCrossingPlacement, px: f32, pz: f32) -> f32 {
+    let dx = px - c.pos[0];
+    let dz = pz - c.pos[2];
+    let (sy, cy) = c.yaw_rad.sin_cos();
+    // Inverse yaw rotation into crossing local XZ (`+X = (cy, -sy)`, `+Z = (sy, cy)`).
+    let lx = (dx * cy - dz * sy).clamp(-CROSSING_PLANE_HALF_W_M, CROSSING_PLANE_HALF_W_M);
+    let lz = (dx * sy + dz * cy).clamp(-CROSSING_PLANE_HALF_L_M, CROSSING_PLANE_HALF_L_M);
+    let cx = c.pos[0] + lx * cy + lz * sy;
+    let cz = c.pos[2] - lx * sy + lz * cy;
+    crossing_deck_top_y_at(c, cx, cz)
 }
 
 #[inline]
@@ -411,6 +442,8 @@ fn build_track_samples_with_crossings(
     let mut crossing_rail_blend = Vec::with_capacity(n);
     let mut crossing_core_lock = Vec::with_capacity(n);
     let mut crossing_road_y = Vec::with_capacity(n);
+    let mut rail_top_floor_l = Vec::with_capacity(n);
+    let mut rail_top_floor_r = Vec::with_capacity(n);
     let mut crossing_plane: Vec<Option<GradeCrossingPlacement>> = Vec::with_capacity(n);
     for (i, p) in xz.iter().enumerate() {
         let il = if closed { (i + n - 1) % n } else { i.saturating_sub(1) };
@@ -425,6 +458,8 @@ fn build_track_samples_with_crossings(
         tangents.push([tx, tz]);
 
         let g = sample_terrain_mesh_y(map, p[0], p[1]);
+        let g_rail_l = sample_terrain_mesh_y(map, p[0] - rx * RAIL_HALF_GAUGE_M, p[1] - rz * RAIL_HALF_GAUGE_M);
+        let g_rail_r = sample_terrain_mesh_y(map, p[0] + rx * RAIL_HALF_GAUGE_M, p[1] + rz * RAIL_HALF_GAUGE_M);
         let mut max_slp_g = g;
         let mut min_skt_g = g;
         for &lat in &BALLAST_SAMPLE_OFFS_M {
@@ -465,31 +500,56 @@ fn build_track_samples_with_crossings(
         } else {
             f32::NEG_INFINITY
         };
+        let approx_base_y = g.max(SEA_LEVEL + RAIL_MIN_Y_ABOVE_SEA_M) + RAIL_BASE_LIFT_M;
+        let t_norm = i as f32 / (n - 1).max(1) as f32;
+        let bay_arch = smoothstep(0.0, 0.25, t_norm) * smoothstep(1.0, 0.75, t_norm);
+        let bay_elev_above_ground = if is_bay_bridge && (water || bay_arch > 0.15) {
+            lerp(approx_base_y, RAIL_CROSS_BAY_DECK_Y_M.max(approx_base_y), bay_arch) - g
+        } else {
+            0.0
+        };
         let nearest_crossing = crossings
             .iter()
             .map(|&(pl, ry)| ((p[0] - pl.pos[0]).hypot(p[1] - pl.pos[2]), pl, ry))
             .min_by(|a, b| a.0.total_cmp(&b.0))
             .filter(|&(d, _, _)| d <= CROSSING_APRON_RADIUS_M);
-        let (b_blend, r_blend, core_lock, c_road_y, c_plane) = if water {
-            (0.0, 0.0, false, g, None)
+        let (clr, kind) = if water {
+            (f32::INFINITY, RoadCorridorKind::FrontierTrail)
+        } else {
+            map.road_corridor
+                .query_asphalt_clearance(p[0], p[1], CROSSING_RAIL_FEATHER_M)
+        };
+        let on_non_trail_road = kind != RoadCorridorKind::FrontierTrail
+            && clr < CROSSING_RAIL_FEATHER_M
+            && bay_elev_above_ground < CROSSING_MAX_ELEV_ABOVE_ROAD_M;
+        let (b_blend, r_blend, core_lock, c_road_y, c_plane, r_floor_l, r_floor_r) = if water {
+            (0.0, 0.0, false, g, None, f32::NEG_INFINITY, f32::NEG_INFINITY)
         } else if let Some((d_cross, pl, exact_cr_y)) = nearest_crossing {
-            let (clr, kind) = map
-                .road_corridor
-                .query_asphalt_clearance(p[0], p[1], CROSSING_RAIL_FEATHER_M);
+            let in_core = d_cross <= CROSSING_DECK_CORE_RADIUS_M;
             let grid_y = asphalt_grid.and_then(|ag| sample_asphalt_grid_y(ag, p[0], p[1]));
-            let fallback_y = g + corridor_profile(kind).surface_offset_m + CROSSING_ROAD_AXIS_LIFT_MARGIN_M;
-            let road_y = if d_cross <= CROSSING_DECK_CORE_RADIUS_M {
+            let fallback_y =
+                g + corridor_profile(kind).surface_offset_m + CROSSING_ROAD_AXIS_LIFT_MARGIN_M;
+            let road_y = if in_core {
                 grid_y.unwrap_or(exact_cr_y).max(exact_cr_y)
             } else {
                 grid_y.unwrap_or(fallback_y)
             };
-            let in_core = d_cross <= CROSSING_DECK_CORE_RADIUS_M;
-            if kind == RoadCorridorKind::FrontierTrail && !in_core {
-                (0.0, 0.0, false, g, None)
+            if !on_non_trail_road && !in_core {
+                (
+                    0.0,
+                    0.0,
+                    false,
+                    g,
+                    None,
+                    g.max(g_rail_l) + CROSSING_RAIL_MIN_GROUND_CLEAR_M,
+                    g.max(g_rail_r) + CROSSING_RAIL_MIN_GROUND_CLEAR_M,
+                )
             } else {
-                let bb = if d_cross <= CROSSING_BALLAST_SINK_RADIUS_M
+                let bb = if in_core {
+                    1.0
+                } else if on_non_trail_road
+                    && d_cross <= CROSSING_BALLAST_SINK_RADIUS_M
                     && clr < CROSSING_BALLAST_SINK_START_M
-                    && kind != RoadCorridorKind::FrontierTrail
                 {
                     smoothstep(CROSSING_BALLAST_SINK_START_M, CROSSING_BALLAST_SINK_END_M, clr)
                 } else {
@@ -497,15 +557,36 @@ fn build_track_samples_with_crossings(
                 };
                 let rb = if in_core {
                     1.0
-                } else if clr < CROSSING_RAIL_FEATHER_M && kind != RoadCorridorKind::FrontierTrail {
+                } else if on_non_trail_road {
                     smoothstep(CROSSING_RAIL_FEATHER_M, -0.15, clr)
                 } else {
                     0.0
                 };
-                (bb, rb, in_core, road_y, (rb > 0.0).then_some(pl))
+                let road_floor = if bb > 0.0 || in_core {
+                    road_y + CROSSING_DECK_PROUD_OF_ROAD_M + 0.022
+                } else {
+                    f32::NEG_INFINITY
+                };
+                (
+                    bb,
+                    rb,
+                    in_core,
+                    road_y,
+                    (rb > 0.0 && d_cross <= CROSSING_PLANE_HALF_L_M + 2.5).then_some(pl),
+                    (g.max(g_rail_l) + CROSSING_RAIL_MIN_GROUND_CLEAR_M).max(road_floor),
+                    (g.max(g_rail_r) + CROSSING_RAIL_MIN_GROUND_CLEAR_M).max(road_floor),
+                )
             }
         } else {
-            (0.0, 0.0, false, g, None)
+            (
+                0.0,
+                0.0,
+                false,
+                g,
+                None,
+                g.max(g_rail_l) + CROSSING_RAIL_MIN_GROUND_CLEAR_M,
+                g.max(g_rail_r) + CROSSING_RAIL_MIN_GROUND_CLEAR_M,
+            )
         };
         let support_g = if !water && b_blend <= 0.0 && r_blend < 0.5 {
             max_slp_g
@@ -515,10 +596,8 @@ fn build_track_samples_with_crossings(
         let mut y = support_g.max(SEA_LEVEL + RAIL_MIN_Y_ABOVE_SEA_M) + RAIL_BASE_LIFT_M;
         y = y.max(river_floor);
         if is_bay_bridge && b_blend <= 0.0 && r_blend <= 0.0 {
-            let t = i as f32 / (n - 1).max(1) as f32;
-            let arch = smoothstep(0.0, 0.25, t) * smoothstep(1.0, 0.75, t);
-            let bridge_y = lerp(y, RAIL_CROSS_BAY_DECK_Y_M.max(y), arch);
-            if water || arch > 0.15 {
+            let bridge_y = lerp(y, RAIL_CROSS_BAY_DECK_Y_M.max(y), bay_arch);
+            if water || bay_arch > 0.15 {
                 y = y.max(bridge_y);
             }
         }
@@ -531,6 +610,8 @@ fn build_track_samples_with_crossings(
         crossing_rail_blend.push(r_blend);
         crossing_core_lock.push(core_lock);
         crossing_road_y.push(if b_blend > 0.0 || r_blend > 0.0 { c_road_y } else { y });
+        rail_top_floor_l.push(r_floor_l);
+        rail_top_floor_r.push(r_floor_r);
         crossing_plane.push(c_plane);
     }
 
@@ -654,6 +735,9 @@ fn build_track_samples_with_crossings(
             crossing_ballast_blend: crossing_ballast_blend[i],
             crossing_rail_blend: smooth_rail_blend[i],
             crossing_road_y: crossing_road_y[i],
+            rail_top_floor_l: rail_top_floor_l[i],
+            rail_top_floor_r: rail_top_floor_r[i],
+            crossing_core_lock: crossing_core_lock[i],
             crossing_plane: crossing_plane[i],
         });
     }
@@ -687,21 +771,28 @@ fn push_cw_strip_quad_smooth(
 /// rails never dip below ballast or sleepers along grade-crossing approach ramps.
 #[inline]
 fn track_rail_base_y(s: &TrackSample) -> f32 {
-    track_rail_base_y_at(s, s.x, s.z)
+    track_rail_base_y_at(s, s.x, s.z, 0.5 * (s.rail_top_floor_l + s.rail_top_floor_r))
 }
 
 #[inline]
-fn track_rail_base_y_at(s: &TrackSample, px: f32, pz: f32) -> f32 {
+fn track_rail_base_y_at(s: &TrackSample, px: f32, pz: f32, rail_top_floor_y: f32) -> f32 {
     let open_base = s.y + TIE_HEIGHT_M;
     let crossing_base = match s.crossing_plane {
         Some(c) => {
-            crossing_deck_top_y_at(&c, px, pz)
+            crossing_deck_top_y_clamped(&c, px, pz)
                 + (CROSSING_RAIL_TOP_PROUD_OF_ROAD_M - CROSSING_DECK_PROUD_OF_ROAD_M)
                 - I_RAIL_HEIGHT_M
         }
         None => s.crossing_road_y + CROSSING_RAIL_TOP_PROUD_OF_ROAD_M - I_RAIL_HEIGHT_M,
     };
-    lerp(open_base, crossing_base, s.crossing_rail_blend)
+    let blended = lerp(open_base, crossing_base, s.crossing_rail_blend);
+    // Crossing decks are already lifted clear of terrain and asphalt across a 5x5 grid, so locked
+    // deck samples track the exact banked plane without uphill cross-slope bleed.
+    if s.over_water || (s.crossing_core_lock && s.crossing_plane.is_some()) {
+        blended
+    } else {
+        blended.max(rail_top_floor_y - I_RAIL_HEIGHT_M)
+    }
 }
 
 fn track_ballast_center_y(s: &TrackSample) -> f32 {
@@ -712,7 +803,8 @@ fn track_ballast_center_y(s: &TrackSample) -> f32 {
         s.ground_y + CROSSING_BALLAST_MIN_ABOVE_GROUND_M
     };
     let open_deck_y = (rail_base_y - TIE_HEIGHT_M).max(clear_floor);
-    let crossing_sink_y = s.crossing_road_y - CROSSING_BALLAST_EXTRA_SINK_M;
+    let crossing_sink_y =
+        s.crossing_road_y.min(s.ground_y + CROSSING_DECK_PROUD_OF_ROAD_M) - CROSSING_BALLAST_EXTRA_SINK_M;
     lerp(open_deck_y, open_deck_y.min(crossing_sink_y), s.crossing_ballast_blend)
 }
 
@@ -794,7 +886,152 @@ fn oriented_slab_collider(
     })
 }
 
-/// Shared visual + collider box specs `(name, local_center_y_from_base, size)` for one concrete bay pier.
+fn oriented_slab_collider_rolled(
+    p0: [f32; 3],
+    p1: [f32; 3],
+    width_m: f32,
+    thick_m: f32,
+    overlap_m: f32,
+    roll_rad: f32,
+) -> Option<RailColliderBox> {
+    let dx = p1[0] - p0[0];
+    let dz = p1[2] - p0[2];
+    let horiz = dx.hypot(dz);
+    if horiz < 0.05 {
+        return None;
+    }
+    let dy = p1[1] - p0[1];
+    let seg_len = horiz.hypot(dy) + overlap_m;
+    let pitch = -(dy.atan2(horiz));
+    let yaw = dx.atan2(dz);
+    let (sin_p, cos_p) = pitch.sin_cos();
+    let (sin_r, cos_r) = roll_rad.sin_cos();
+    let (sin_y, cos_y) = yaw.sin_cos();
+    let hh = thick_m * 0.5;
+    // Offset center by local `(0, -hh, 0)` transformed by Godot `EulerOrder::YXZ` (`R = Ry * Rx * Rz`).
+    let lx = hh * sin_r;
+    let ly = -hh * cos_r;
+    let wy = ly * cos_p;
+    let wz_p = ly * sin_p;
+    let center = [
+        (p0[0] + p1[0]) * 0.5 + lx * cos_y + wz_p * sin_y,
+        (p0[1] + p1[1]) * 0.5 + wy,
+        (p0[2] + p1[2]) * 0.5 - lx * sin_y + wz_p * cos_y,
+    ];
+    Some(RailColliderBox {
+        center,
+        size: [width_m, thick_m, seg_len],
+        rot_yxz: [pitch, yaw, roll_rad],
+    })
+}
+
+/// Top elevation of the road/crossing deck supporting a grounded track sample at world `(px, pz)`.
+#[inline]
+fn crossing_support_top_y_at(s: &TrackSample, px: f32, pz: f32) -> f32 {
+    match s.crossing_plane {
+        Some(c) => crossing_deck_top_y_clamped(&c, px, pz),
+        None => s.crossing_road_y + CROSSING_DECK_PROUD_OF_ROAD_M,
+    }
+}
+
+/// Canonical grounded track collision surface height matching ballast crown on open land and
+/// crossing deck plane seamlessly through grade crossings.
+#[inline]
+fn track_support_top_y_at(s: &TrackSample, px: f32, pz: f32) -> f32 {
+    let crown_y = track_ballast_center_y(s) + BALLAST_CROWN_COLLIDER_OFFSET_M;
+    if s.crossing_ballast_blend > 0.0 {
+        lerp(
+            crown_y,
+            crown_y.max(crossing_support_top_y_at(s, px, pz)),
+            s.crossing_ballast_blend,
+        )
+    } else {
+        crown_y
+    }
+}
+
+/// Emit continuous grounded ballast-crown + gentle sloped shoulder slabs (or flush banked
+/// crossing deck slab inside grade crossings) so ferrets and roller skates glide snag-free.
+fn emit_grounded_track_colliders(out: &mut Vec<RailColliderBox>, s0: &TrackSample, s1: &TrackSample) {
+    let dx = s1.x - s0.x;
+    let dz = s1.z - s0.z;
+    let horiz = dx.hypot(dz);
+    if horiz < 0.05 {
+        return;
+    }
+    let rx = -dz / horiz;
+    let rz = dx / horiz;
+    let p0 = [s0.x, track_support_top_y_at(s0, s0.x, s0.z), s0.z];
+    let p1 = [s1.x, track_support_top_y_at(s1, s1.x, s1.z), s1.z];
+    let full_crossing = s0.crossing_ballast_blend >= 0.5 && s1.crossing_ballast_blend >= 0.5;
+    if full_crossing {
+        let hw = CROSSING_HALF_W_M;
+        let l0 = track_support_top_y_at(s0, s0.x - rx * hw, s0.z - rz * hw);
+        let r0 = track_support_top_y_at(s0, s0.x + rx * hw, s0.z + rz * hw);
+        let l1 = track_support_top_y_at(s1, s1.x - rx * hw, s1.z - rz * hw);
+        let r1 = track_support_top_y_at(s1, s1.x + rx * hw, s1.z + rz * hw);
+        // Local `+X` in Godot YXZ with yaw=atan2(dx,dz) points along `-right` (left side of track).
+        let dy_left_minus_right = 0.5 * ((l0 - r0) + (l1 - r1));
+        let roll_rad = dy_left_minus_right.atan2(hw * 2.0).clamp(-0.22, 0.22);
+        if let Some(col) = oriented_slab_collider_rolled(
+            p0,
+            p1,
+            hw * 2.0,
+            GROUND_COLLIDER_THICK_M,
+            GROUND_COLLIDER_OVERLAP_M,
+            roll_rad,
+        ) {
+            out.push(col);
+        }
+        return;
+    }
+
+    if let Some(col) = oriented_slab_collider(
+        p0,
+        p1,
+        BALLAST_CROWN_HALF_W_M * 2.0,
+        GROUND_COLLIDER_THICK_M,
+        GROUND_COLLIDER_OVERLAP_M,
+    ) {
+        out.push(col);
+    }
+
+    // Add gentle left/right sloped shoulder ramps (~15.1 deg) matching BALLAST_CROWN_PROFILE
+    // so ferrets never catch vertical edges when mounting the ballast from ground or roads.
+    if s0.crossing_ballast_blend < 0.75 || s1.crossing_ballast_blend < 0.75 {
+        let shoulder_run_m = BALLAST_SHOULDER_OUTER_W_M - BALLAST_CROWN_HALF_W_M;
+        let shoulder_w_m = shoulder_run_m.hypot(BALLAST_SHOULDER_DROP_M);
+        let slope_rad = BALLAST_SHOULDER_DROP_M.atan2(shoulder_run_m);
+        let mid_off_m = (BALLAST_CROWN_HALF_W_M + BALLAST_SHOULDER_OUTER_W_M) * 0.5;
+        let mid_y_drop_m = BALLAST_SHOULDER_DROP_M * 0.5;
+        // Left shoulder (`-right` = local `+X`) tilts downward outward (`-slope_rad`);
+        // right shoulder (`+right` = local `-X`) tilts downward outward (`+slope_rad`).
+        for (side_sign, roll_rad) in [(-1.0_f32, -slope_rad), (1.0_f32, slope_rad)] {
+            let sp0 = [
+                p0[0] + rx * (side_sign * mid_off_m),
+                p0[1] - mid_y_drop_m,
+                p0[2] + rz * (side_sign * mid_off_m),
+            ];
+            let sp1 = [
+                p1[0] + rx * (side_sign * mid_off_m),
+                p1[1] - mid_y_drop_m,
+                p1[2] + rz * (side_sign * mid_off_m),
+            ];
+            if let Some(col) = oriented_slab_collider_rolled(
+                sp0,
+                sp1,
+                shoulder_w_m,
+                GROUND_COLLIDER_THICK_M,
+                GROUND_COLLIDER_OVERLAP_M,
+                roll_rad,
+            ) {
+                out.push(col);
+            }
+        }
+    }
+}
+
+/// Shared visual + collider box specs `(name, local_offset, size)` for one concrete bay pier.
 fn bay_pier_boxes(s: &RailSupportPlacement) -> [(&'static str, f32, [f32; 3]); 4] {
     let h = (s.top_y - 0.35 - s.base_y).max(1.0);
     let collar_top = (SEA_LEVEL + 1.4).min(s.top_y - 0.9);
@@ -813,6 +1050,16 @@ fn bay_pier_boxes(s: &RailSupportPlacement) -> [(&'static str, f32, [f32; 3]); 4
             [5.3, 0.9, 2.8],
         ),
         ("CapBeam", (s.top_y - 0.48) - s.base_y, [6.0, 0.60, 3.0]),
+    ]
+}
+
+/// Shared visual + collider box specs `(name, local_offset, size)` for one timber ravine trestle bent.
+fn ravine_trestle_boxes(s: &RailSupportPlacement) -> [(&'static str, [f32; 3], [f32; 3]); 3] {
+    let h = (s.top_y - 0.35 - s.base_y).max(1.0);
+    [
+        ("LegLeft", [-1.6, h * 0.5, 0.0], [0.45, h, 0.45]),
+        ("LegRight", [1.6, h * 0.5, 0.0], [0.45, h, 0.45]),
+        ("CapBeam", [0.0, (s.top_y - 0.46) - s.base_y, 0.0], [4.8, 0.42, 0.8]),
     ]
 }
 
@@ -887,8 +1134,28 @@ fn emit_ballast_and_rails(samples: &[TrackSample], closed: bool, is_bay_bridge: 
 
         // Twin extruded steel I-rails (±RAIL_HALF_GAUGE_M), banked flush with tilted crossing decks.
         for side in [-RAIL_HALF_GAUGE_M, RAIL_HALF_GAUGE_M] {
-            let rail_base0 = track_rail_base_y_at(s0, s0.x + r0[0] * side, s0.z + r0[1] * side);
-            let rail_base1 = track_rail_base_y_at(s1, s1.x + r1[0] * side, s1.z + r1[1] * side);
+            let floor0 = if side < 0.0 {
+                s0.rail_top_floor_l
+            } else {
+                s0.rail_top_floor_r
+            };
+            let floor1 = if side < 0.0 {
+                s1.rail_top_floor_l
+            } else {
+                s1.rail_top_floor_r
+            };
+            let rail_base0 = track_rail_base_y_at(
+                s0,
+                s0.x + r0[0] * side,
+                s0.z + r0[1] * side,
+                floor0,
+            );
+            let rail_base1 = track_rail_base_y_at(
+                s1,
+                s1.x + r1[0] * side,
+                s1.z + r1[1] * side,
+                floor1,
+            );
             for w in I_RAIL_PROFILE.windows(2) {
                 let pa = w[0];
                 let pb = w[1];
@@ -918,8 +1185,12 @@ fn emit_ballast_and_rails(samples: &[TrackSample], closed: bool, is_bay_bridge: 
         let rail_base0 = track_rail_base_y(s0);
         let rail_base1 = track_rail_base_y(s1);
 
-        // Emit Jolt deck/girder collider slabs for the cross-bay bridge and any over-water viaduct spans.
-        if is_bay_bridge || s0.over_water || s1.over_water {
+        // Emit canonical Jolt track collision slabs across ALL tracks: full 5.24 m deck slabs on
+        // cross-bay bridge, over-water viaducts, and elevated ravine trestles; smooth crown + beveled
+        // shoulder slabs (or flush crossing deck slabs) on grounded land sections.
+        let is_elevated_trestle =
+            s0.y - s0.ground_y > PIER_MIN_CLEARANCE_M || s1.y - s1.ground_y > PIER_MIN_CLEARANCE_M;
+        if is_bay_bridge || s0.over_water || s1.over_water || is_elevated_trestle {
             if let Some(col) = oriented_slab_collider(
                 [s0.x, s0.y + DECK_TOP_OFFSET_M, s0.z],
                 [s1.x, s1.y + DECK_TOP_OFFSET_M, s1.z],
@@ -929,6 +1200,8 @@ fn emit_ballast_and_rails(samples: &[TrackSample], closed: bool, is_bay_bridge: 
             ) {
                 out.colliders.push(col);
             }
+        } else {
+            emit_grounded_track_colliders(&mut out.colliders, s0, s1);
         }
 
         if seg_len < 0.05 {
@@ -992,6 +1265,18 @@ fn emit_ballast_and_rails(samples: &[TrackSample], closed: bool, is_bay_bridge: 
                     }
                     out.bay_piers.push(placement);
                 } else {
+                    for (_, local_off, size) in ravine_trestle_boxes(&placement) {
+                        let world_off = rotate_yxz([0.0, yaw, 0.0], local_off);
+                        out.colliders.push(RailColliderBox {
+                            center: [
+                                px + world_off[0],
+                                base_y + world_off[1],
+                                pz + world_off[2],
+                            ],
+                            size,
+                            rot_yxz: [0.0, yaw, 0.0],
+                        });
+                    }
                     out.ravine_trestles.push(placement);
                 }
             }
@@ -1149,20 +1434,21 @@ fn collect_grade_crossings(
         // Grounded catalog crossing mesh spans local y=[0.0, 0.16], so subtract full thickness.
         let mut iy = road_y + CROSSING_DECK_PROUD_OF_ROAD_M - CROSSING_DECK_THICK_M;
         let rot = [pitch_rad, yaw, roll_rad];
-        // Lift if any point across a 3x3 grid on the crossing deck sits below conformed road asphalt
-        // (prevents far-edge notches on oblique crossings).
+        // Lift if any point across a 9x9 grid on the crossing deck sits below conformed road asphalt
+        // OR rendered terrain mesh (prevents buried edges/mid-span ridges on sloped cobblestone crossings).
         let half_len = CROSSING_DECK_LEN_M * 0.5;
         let mut extra_lift = 0.0_f32;
-        for lx in [-CROSSING_HALF_W_M, 0.0, CROSSING_HALF_W_M] {
-            for lz in [-half_len, 0.0, half_len] {
+        for ix in 0..9 {
+            let lx = lerp(-CROSSING_HALF_W_M, CROSSING_HALF_W_M, ix as f32 / 8.0);
+            for iz in 0..9 {
+                let lz = lerp(-half_len, half_len, iz as f32 / 8.0);
                 let sample_pt =
                     transform_point_yxz([rc.ix, iy, rc.iz], rot, [lx, CROSSING_DECK_THICK_M, lz]);
                 if let Some(ay) = sample_asphalt_grid_y(&asphalt_grid, sample_pt[0], sample_pt[2]) {
-                    let needed = (ay + 0.006) - sample_pt[1];
-                    if needed > extra_lift {
-                        extra_lift = needed;
-                    }
+                    extra_lift = extra_lift.max((ay + 0.010) - sample_pt[1]);
                 }
+                let ty = sample_terrain_mesh_y(map, sample_pt[0], sample_pt[2]);
+                extra_lift = extra_lift.max((ty + CROSSING_DECK_CLEAR_TERRAIN_M) - sample_pt[1]);
             }
         }
         iy += extra_lift;
@@ -1252,7 +1538,6 @@ pub fn build_rail_network_parts(map: &IslandMap) -> RailNetworkParts {
 }
 
 fn append_support_buffer(buf: &mut MeshBuffer, s: &RailSupportPlacement) {
-    let h = (s.top_y - 0.35 - s.base_y).max(1.0);
     if s.is_bay_pier {
         for (_, local_y, size) in bay_pier_boxes(s) {
             buf.push_box(
@@ -1262,20 +1547,18 @@ fn append_support_buffer(buf: &mut MeshBuffer, s: &RailSupportPlacement) {
             );
         }
     } else {
-        let rx = s.yaw_rad.cos();
-        let rz = -s.yaw_rad.sin();
-        for side in [-1.6_f32, 1.6_f32] {
+        for (_, local_off, size) in ravine_trestle_boxes(s) {
+            let world_off = rotate_yxz([0.0, s.yaw_rad, 0.0], local_off);
             buf.push_box(
-                [s.pos[0] + rx * side, s.base_y + h * 0.5, s.pos[2] + rz * side],
-                [0.45, h, 0.45],
+                [
+                    s.pos[0] + world_off[0],
+                    s.base_y + world_off[1],
+                    s.pos[2] + world_off[2],
+                ],
+                size,
                 [0.0, s.yaw_rad, 0.0],
             );
         }
-        buf.push_box(
-            [s.pos[0], s.top_y - 0.46, s.pos[2]],
-            [4.8, 0.42, 0.8],
-            [0.0, s.yaw_rad, 0.0],
-        );
     }
 }
 
@@ -1527,7 +1810,6 @@ fn spawn_support_group(
     let mut group = Node3D::new_alloc();
     group.set_name(group_name);
     for (i, s) in supports.iter().enumerate() {
-        let h = (s.top_y - 0.35 - s.base_y).max(1.0);
         let mut node = Node3D::new_alloc();
         node.set_name(&format!("{item_prefix}_{:02}", i + 1));
         node.set_position(Vector3::new(
@@ -1549,33 +1831,17 @@ fn spawn_support_group(
                 );
             }
         } else {
-            spawn_box_part(
-                &mut node,
-                "LegLeft",
-                Vector3::new(0.45, h, 0.45),
-                Vector3::new(-1.6, h * 0.5, 0.0),
-                mat,
-                false,
-                RAVINE_TRESTLE_VIS_RANGE_END_M,
-            );
-            spawn_box_part(
-                &mut node,
-                "LegRight",
-                Vector3::new(0.45, h, 0.45),
-                Vector3::new(1.6, h * 0.5, 0.0),
-                mat,
-                false,
-                RAVINE_TRESTLE_VIS_RANGE_END_M,
-            );
-            spawn_box_part(
-                &mut node,
-                "CapBeam",
-                Vector3::new(4.8, 0.42, 0.8),
-                Vector3::new(0.0, (s.top_y - 0.46) - s.base_y, 0.0),
-                mat,
-                false,
-                RAVINE_TRESTLE_VIS_RANGE_END_M,
-            );
+            for (part_name, local_off, size) in ravine_trestle_boxes(s) {
+                spawn_box_part(
+                    &mut node,
+                    part_name,
+                    Vector3::new(size[0], size[1], size[2]),
+                    Vector3::new(local_off[0], local_off[1], local_off[2]),
+                    mat,
+                    false,
+                    RAVINE_TRESTLE_VIS_RANGE_END_M,
+                );
+            }
         }
         group.add_child(&node);
     }
@@ -1698,7 +1964,11 @@ fn build_track_object(
 
     if !parts.colliders.is_empty() {
         let mut body = StaticBody3D::new_alloc();
-        body.set_name("BridgeCollision");
+        body.set_name(if is_bay_bridge {
+            "BridgeCollision"
+        } else {
+            "TrackCollision"
+        });
         body.set_collision_layer(COLLISION_LAYER_WORLD);
         for (i, col) in parts.colliders.iter().enumerate() {
             let mut shape = BoxShape3D::new_gd();
@@ -2196,6 +2466,255 @@ mod tests {
                 max_ballast_d2 <= max_rail_d2 + 0.01,
                 "{label}: ballast floor re-injected sawtooth steps (ballast_d2={max_ballast_d2:.4}m > rail_d2={max_rail_d2:.4}m)"
             );
+        }
+    }
+
+    #[test]
+    fn oriented_and_rolled_track_colliders_match_exact_yxz_top_corners() {
+        let p0 = [10.0, 5.0, 20.0];
+        let p1 = [13.0, 5.6, 24.0];
+        let width_m = 4.6_f32;
+        let thick_m = 0.80_f32;
+        let slab = oriented_slab_collider(p0, p1, width_m, thick_m, 0.0).expect("valid slab");
+        let mid_top = transform_point_yxz(slab.center, slab.rot_yxz, [0.0, thick_m * 0.5, 0.0]);
+        for k in 0..3 {
+            assert!(
+                (mid_top[k] - 0.5 * (p0[k] + p1[k])).abs() < 1e-4,
+                "unrolled slab top mismatch axis {k}: {mid_top:?} vs {p0:?}..{p1:?}"
+            );
+        }
+
+        // Verify left/right rolled gravel shoulders stay flush at inner edge (±1.62) and drop 0.27 m at ±2.62.
+        let s0 = TrackSample {
+            x: 10.0,
+            y: 4.78,
+            z: 20.0,
+            ground_y: 4.7,
+            smooth_sleeper_floor_y: 4.7,
+            min_skirt_ground_y: 4.0,
+            tx: 0.6,
+            tz: 0.8,
+            arc_m: 0.0,
+            over_water: false,
+            crossing_ballast_blend: 0.0,
+            crossing_rail_blend: 0.0,
+            crossing_road_y: 4.7,
+            rail_top_floor_l: 4.735,
+            rail_top_floor_r: 4.735,
+            crossing_core_lock: false,
+            crossing_plane: None,
+        };
+        let s1 = TrackSample {
+            x: 11.8,
+            y: 4.98,
+            z: 22.4,
+            ground_y: 4.9,
+            smooth_sleeper_floor_y: 4.9,
+            min_skirt_ground_y: 4.2,
+            arc_m: 3.0,
+            ..s0
+        };
+        let mut cols = Vec::new();
+        emit_grounded_track_colliders(&mut cols, &s0, &s1);
+        assert_eq!(cols.len(), 3, "expected crown + left + right shoulder slabs");
+        let mid_crown_y =
+            0.5 * (track_support_top_y_at(&s0, s0.x, s0.z) + track_support_top_y_at(&s1, s1.x, s1.z));
+        let (left_sh, right_sh) = (&cols[1], &cols[2]);
+        // Left shoulder sits at local +X relative to track centerline, so its inner edge is local -shoulder_w/2.
+        let l_in = transform_point_yxz(left_sh.center, left_sh.rot_yxz, [-left_sh.size[0] * 0.5, GROUND_COLLIDER_THICK_M * 0.5, 0.0]);
+        let l_out = transform_point_yxz(left_sh.center, left_sh.rot_yxz, [left_sh.size[0] * 0.5, GROUND_COLLIDER_THICK_M * 0.5, 0.0]);
+        let r_in = transform_point_yxz(right_sh.center, right_sh.rot_yxz, [right_sh.size[0] * 0.5, GROUND_COLLIDER_THICK_M * 0.5, 0.0]);
+        let r_out = transform_point_yxz(right_sh.center, right_sh.rot_yxz, [-right_sh.size[0] * 0.5, GROUND_COLLIDER_THICK_M * 0.5, 0.0]);
+        assert!((l_in[1] - mid_crown_y).abs() < 0.01 && (r_in[1] - mid_crown_y).abs() < 0.01);
+        assert!(
+            (l_out[1] - (mid_crown_y - BALLAST_SHOULDER_DROP_M)).abs() < 0.01
+                && (r_out[1] - (mid_crown_y - BALLAST_SHOULDER_DROP_M)).abs() < 0.01
+        );
+    }
+
+    #[test]
+    fn all_three_tracks_have_continuous_colliders_including_trestles_and_crossings() {
+        let map = IslandMap::new();
+        let parts = build_rail_network_parts(&map);
+        let ([_, _, _], [main_cr, mega_cr, link_cr], _) = collect_grade_crossings(
+            &map,
+            &[
+                (map.rail_main.as_slice(), true),
+                (map.rail_mega.as_slice(), true),
+                (map.rail_cross_bay_link.as_slice(), false),
+            ],
+        );
+        for (label, pts, closed, is_bridge, cr, track) in [
+            ("main_loop", &map.rail_main, true, false, &main_cr, &parts.main_loop),
+            ("mega_loop", &map.rail_mega, true, false, &mega_cr, &parts.mega_loop),
+            (
+                "cross_bay_bridge",
+                &map.rail_cross_bay_link,
+                false,
+                true,
+                &link_cr,
+                &parts.cross_bay_bridge,
+            ),
+        ] {
+            let samples = build_track_samples_with_crossings(&map, pts, closed, is_bridge, cr, None);
+            assert!(
+                track.colliders.len() >= samples.len().saturating_sub(1),
+                "{label}: expected full-track collider coverage (got {} for {} samples)",
+                track.colliders.len(),
+                samples.len()
+            );
+            // Every sample point along all 3 tracks must sit directly over a valid collider slab.
+            for (i, s) in samples.iter().enumerate() {
+                let covered = track.colliders.iter().any(|c| {
+                    let dx = s.x - c.center[0];
+                    let dz = s.z - c.center[2];
+                    let (sy, cy) = c.rot_yxz[1].sin_cos();
+                    let lat = (dx * cy - dz * sy).abs();
+                    let along = (dx * sy + dz * cy).abs();
+                    lat <= c.size[0] * 0.5 + 0.10 && along <= c.size[2] * 0.5 + 0.25
+                });
+                assert!(
+                    covered,
+                    "{label}[{i}] ({:.1},{:.1}) uncovered by TrackCollision/BridgeCollision",
+                    s.x, s.z
+                );
+            }
+            // Verify every ravine trestle bent emits all 3 structural colliders (2 legs + cap beam).
+            for (ti, t) in track.ravine_trestles.iter().enumerate() {
+                let matched = track
+                    .colliders
+                    .iter()
+                    .filter(|c| (c.center[0] - t.pos[0]).hypot(c.center[2] - t.pos[2]) <= 2.2)
+                    .count();
+                assert!(
+                    matched >= 3,
+                    "{label} ravine_trestle[{ti}] ({:.1},{:.1}) missing support colliders (matched={matched})",
+                    t.pos[0], t.pos[2]
+                );
+            }
+        }
+        assert!(
+            !parts.main_loop.ravine_trestles.is_empty(),
+            "expected main_loop ravine trestles covered by colliders"
+        );
+    }
+
+    #[test]
+    fn grade_crossings_clear_terrain_suppress_ballast_and_keep_rails_continuous() {
+        let map = IslandMap::new();
+        let parts = build_rail_network_parts(&map);
+        let road_parts = build_road_network_parts(&map);
+        let crossing_xzs: Vec<[f32; 2]> = [&parts.main_loop, &parts.mega_loop, &parts.cross_bay_bridge]
+            .into_iter()
+            .flat_map(|t| t.crossings.iter().map(|c| [c.pos[0], c.pos[2]]))
+            .collect();
+        let asphalt_grid = build_crossing_asphalt_grid(&road_parts, &crossing_xzs);
+
+        // 1. Every crossing deck corner & interior clears BOTH rendered terrain AND asphalt.
+        for (lbl, tr) in [
+            ("main_loop", &parts.main_loop),
+            ("mega_loop", &parts.mega_loop),
+            ("cross_bay_bridge", &parts.cross_bay_bridge),
+        ] {
+            for (ci, c) in tr.crossings.iter().enumerate() {
+                let rot = [c.pitch_rad, c.yaw_rad, c.roll_rad];
+                let half_len = CROSSING_DECK_LEN_M * 0.5;
+                for ix in 0..5 {
+                    let lx = lerp(-CROSSING_HALF_W_M, CROSSING_HALF_W_M, ix as f32 / 4.0);
+                    for iz in 0..5 {
+                        let lz = lerp(-half_len, half_len, iz as f32 / 4.0);
+                        let pt = transform_point_yxz(c.pos, rot, [lx, CROSSING_DECK_THICK_M, lz]);
+                        let ty = sample_terrain_mesh_y(&map, pt[0], pt[2]);
+                        assert!(
+                            pt[1] >= ty + 0.010,
+                            "{lbl}.crossing[{ci}] ({:.1},{:.1}) deck pt ({:.1},{:.1}) y={:.3} buried under terrain {ty:.3}",
+                            c.pos[0], c.pos[2], pt[0], pt[2], pt[1]
+                        );
+                        if let Some(ay) = sample_asphalt_grid_y(&asphalt_grid, pt[0], pt[2]) {
+                            assert!(
+                                pt[1] >= ay + 0.004,
+                                "{lbl}.crossing[{ci}] ({:.1},{:.1}) deck pt ({:.1},{:.1}) y={:.3} buried under asphalt {ay:.3}",
+                                c.pos[0], c.pos[2], pt[0], pt[2], pt[1]
+                            );
+                        }
+                    }
+                }
+            }
+        }
+
+        // 2. Zero ballast crown protrudes above road asphalt anywhere on dry land, and zero
+        //    steel rail heads dip below terrain or road surface on non-water samples.
+        let ([_, _, _], [main_cr, mega_cr, link_cr], _) = collect_grade_crossings(
+            &map,
+            &[
+                (map.rail_main.as_slice(), true),
+                (map.rail_mega.as_slice(), true),
+                (map.rail_cross_bay_link.as_slice(), false),
+            ],
+        );
+        for (lbl, pts, closed, is_bridge, cr) in [
+            ("main_loop", &map.rail_main, true, false, &main_cr),
+            ("mega_loop", &map.rail_mega, true, false, &mega_cr),
+            ("cross_bay_bridge", &map.rail_cross_bay_link, false, true, &link_cr),
+        ] {
+            let samples = build_track_samples_with_crossings(
+                &map,
+                pts,
+                closed,
+                is_bridge,
+                cr,
+                Some(&asphalt_grid),
+            );
+            for (i, s) in samples.iter().enumerate() {
+                if s.over_water {
+                    continue;
+                }
+                let rail_top = track_rail_base_y(s) + I_RAIL_HEIGHT_M;
+                let terr_y = sample_terrain_mesh_y(&map, s.x, s.z);
+                assert!(
+                    rail_top >= terr_y + 0.030,
+                    "{lbl}[{i}] ({:.1},{:.1}): rail head {rail_top:.3} dips below terrain {terr_y:.3}",
+                    s.x, s.z
+                );
+                let near_xing = cr.iter().any(|&(pl, _)| {
+                    (s.x - pl.pos[0]).hypot(s.z - pl.pos[2]) <= CROSSING_APRON_RADIUS_M
+                });
+                let in_ballast_sink = cr.iter().any(|&(pl, _)| {
+                    (s.x - pl.pos[0]).hypot(s.z - pl.pos[2]) <= CROSSING_BALLAST_SINK_RADIUS_M
+                });
+                let (clr, kind) = map.road_corridor.query_asphalt_clearance(s.x, s.z, 1.0);
+                if near_xing
+                    && clr <= 0.0
+                    && kind != RoadCorridorKind::FrontierTrail
+                    && (!is_bridge || s.y - terr_y < CROSSING_MAX_ELEV_ABOVE_ROAD_M)
+                {
+                    let grid_y = sample_asphalt_grid_y(&asphalt_grid, s.x, s.z);
+                    let road_y = grid_y.unwrap_or(s.crossing_road_y);
+                    if in_ballast_sink {
+                        let ballast_top = track_ballast_center_y(s) + BALLAST_CROWN_PROFILE[3][1];
+                        assert!(
+                            ballast_top <= road_y - 0.05,
+                            "{lbl}[{i}] ({:.1},{:.1}) clr={clr:.2} kind={kind:?} bb={:.2} rb={:.2} cr_y={:.3} g={:.3} y={:.3} core={} plane={}: ballast crown {ballast_top:.3} protrudes onto road {road_y:.3}",
+                            s.x, s.z, s.crossing_ballast_blend, s.crossing_rail_blend, s.crossing_road_y, s.ground_y, s.y, s.crossing_core_lock, s.crossing_plane.is_some()
+                        );
+                    }
+                    if let Some(ay) = grid_y {
+                        assert!(
+                            rail_top >= ay + 0.020,
+                            "{lbl}[{i}] ({:.1},{:.1}) clr={clr:.2}: rail head {rail_top:.3} dips near/under asphalt {ay:.3}",
+                            s.x, s.z
+                        );
+                    }
+                    if let Some(pl) = s.crossing_plane.filter(|_| s.crossing_core_lock) {
+                        let deck_y = crossing_deck_top_y_at(&pl, s.x, s.z);
+                        assert!(
+                            rail_top >= deck_y + 0.020,
+                            "{lbl}[{i}] ({:.1},{:.1}) clr={clr:.2}: rail head {rail_top:.3} dips near/under crossing deck {deck_y:.3}",
+                            s.x, s.z
+                        );
+                    }
+                }
+            }
         }
     }
 }
