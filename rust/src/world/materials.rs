@@ -1196,11 +1196,6 @@ impl MaterialPalette {
         glass_dome.set_specular(0.92);
         apply_clearcoat(&mut glass_dome, 1.0, 0.03);
 
-        let mut vent_metal = make_solid(0.38, 0.86, 0.94, 0.32, 0.75);
-        vent_metal.set_feature(Feature::EMISSION, true);
-        vent_metal.set_emission(Color::from_rgb(0.14, 0.62, 0.72));
-        vent_metal.set_emission_energy_multiplier(0.65);
-
         let mut hoard_glow = make_transparent(1.0, 0.84, 0.24, 0.88, 1.0, 0.0);
         hoard_glow.set_shading_mode(ShadingMode::UNSHADED);
 
@@ -1255,6 +1250,22 @@ impl MaterialPalette {
         let marble_tex = save_pbr_texture_set(&gen_marble_vein_pbr(sz), "marble_vein")?;
         let bark_tex = save_pbr_texture_set(&gen_tree_bark_pbr(sz), "tree_bark")?;
         let metal_tex = save_pbr_texture_set(&gen_painted_metal_pbr(sz), "painted_metal")?;
+        // Industrial galvanized mint-steel duct material: PBR brushed/painted metal texture with
+        // cool mint-teal tint, subtle clearcoat, and restrained glow so ducts stay clearly
+        // readable as playable crawl vents without looking like untextured neon cyan blocks.
+        let mut vent_metal = make_pbr_from_baked(
+            &metal_tex,
+            Color::from_rgb(0.46, 0.68, 0.72),
+            0.38,
+            0.68,
+            0.30,
+            2.5,
+        );
+        vent_metal.set_specular(0.62);
+        apply_clearcoat(&mut vent_metal, 0.32, 0.24);
+        vent_metal.set_feature(Feature::EMISSION, true);
+        vent_metal.set_emission(Color::from_rgb(0.12, 0.36, 0.40));
+        vent_metal.set_emission_energy_multiplier(0.14);
         let upholstery_tex = save_pbr_texture_set(
             &gen_woven_fabric_pbr(sz, 32.0, 0.88, 2371),
             "upholstery_weave",

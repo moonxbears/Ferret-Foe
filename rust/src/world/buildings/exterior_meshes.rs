@@ -50,8 +50,8 @@ const GLASS_RAIL_HEIGHT_M: f32 = 1.02;
 const MIN_SETBACK_STRIP_M: f32 = 0.14;
 /// Curved glass corner arc tessellation count for `MegaBlockGlass`.
 const CURVE_ARC_SEGS: usize = 8;
-/// High-contrast cyan ferret vent header affordance color (RGBA).
-const VENT_TRIM_RGBA: [f32; 4] = [0.38, 0.86, 0.94, 1.0];
+/// High-contrast mint-steel ferret vent header affordance color (RGBA).
+const VENT_TRIM_RGBA: [f32; 4] = [0.36, 0.72, 0.76, 1.0];
 
 // Shared matte-clay palette accents harmonized with Frizzy Foe's toy-box world.
 const CONCRETE_FOUNDATION: [f32; 4] = [0.66, 0.64, 0.60, 1.0];
@@ -799,8 +799,24 @@ fn push_oriented_quad_colored(
     b.push_prism_triangle(bl, tr, br, outward_hint, color);
 }
 
-/// Pushes a watertight sloped entry ramp wedge along `+Z` with a dressed paver walking deck,
-/// masonry foundation skirts, and flanking stone cheek curbs strictly outside `±door_w_m / 2`.
+/// Number of alternating stone tread bands subdivided along a dressed entry ramp slope.
+const RAMP_TREAD_COURSES: usize = 8;
+/// Horizontal depth of the contrasting stone threshold sill strip flush at `y_top` (meters).
+const RAMP_THRESHOLD_RUN_M: f32 = 0.16;
+
+#[inline]
+fn tint_rgb_keep_alpha(c: [f32; 4], mul: f32) -> [f32; 4] {
+    [
+        (c[0] * mul).clamp(0.0, 1.0),
+        (c[1] * mul).clamp(0.0, 1.0),
+        (c[2] * mul).clamp(0.0, 1.0),
+        c[3],
+    ]
+}
+
+/// Pushes a watertight sloped entry ramp wedge along `+Z` with a flush threshold sill, alternating
+/// stone tread paver courses, masonry foundation skirts, and contrasting flanking stone cheek curbs
+/// strictly outside `±door_w_m / 2`.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn push_dressed_ramp_with_curbs(
     b: &mut MeshBuffer,
@@ -829,13 +845,56 @@ pub(crate) fn push_dressed_ramp_with_curbs(
     let b_fl = [-hw, y_skirt_bot, z_bot];
     let b_fr = [hw, y_skirt_bot, z_bot];
 
-    // Dressed paver top walking surface; darker masonry skirts and front riser.
-    push_oriented_quad_colored(b, tl, tr, fr, fl, slope_n, deck_col);
+    // Flush threshold sill + alternating dressed stone tread bands strictly on the ramp plane so
+    // partially buried hillside ramps read unmistakably as walkable ramps rather than flat white walls.
+    let sill_t = (RAMP_THRESHOLD_RUN_M / dz.max(0.01)).clamp(0.0, 0.20);
+    let lerp_ramp_y = |t: f32| y_top - dy * t;
+    let lerp_ramp_z = |t: f32| z_top + dz * t;
+    if sill_t > 1e-4 {
+        let z0 = z_top;
+        let z1 = lerp_ramp_z(sill_t);
+        let y0 = y_top;
+        let y1 = lerp_ramp_y(sill_t);
+        push_oriented_quad_colored(
+            b,
+            [-hw, y0, z0],
+            [hw, y0, z0],
+            [hw, y1, z1],
+            [-hw, y1, z1],
+            slope_n,
+            tint_rgb_keep_alpha(skirt_col, 0.86),
+        );
+    }
+    let course_a = tint_rgb_keep_alpha(deck_col, 0.86);
+    let course_b = tint_rgb_keep_alpha(deck_col, 0.68);
+    let span_t = 1.0 - sill_t;
+    for i in 0..RAMP_TREAD_COURSES {
+        let t0 = sill_t + span_t * (i as f32 / RAMP_TREAD_COURSES as f32);
+        let t1 = sill_t + span_t * ((i + 1) as f32 / RAMP_TREAD_COURSES as f32);
+        let z0 = lerp_ramp_z(t0);
+        let z1 = lerp_ramp_z(t1);
+        let y0 = lerp_ramp_y(t0);
+        let y1 = lerp_ramp_y(t1);
+        let col = if i % 2 == 0 { course_a } else { course_b };
+        push_oriented_quad_colored(
+            b,
+            [-hw, y0, z0],
+            [hw, y0, z0],
+            [hw, y1, z1],
+            [-hw, y1, z1],
+            slope_n,
+            col,
+        );
+    }
+
+    // Darker masonry foundation skirts and front riser.
     push_oriented_quad_colored(b, b_fl, fl, fr, b_fr, [0.0, 0.0, 1.0], skirt_col);
     push_oriented_quad_colored(b, b_tl, tl, fl, b_fl, [-1.0, 0.0, 0.0], skirt_col);
     push_oriented_quad_colored(b, b_fr, fr, tr, b_tr, [1.0, 0.0, 0.0], skirt_col);
 
-    // Flanking sloped stone cheek curbs (`0.16 m` wide, `0.10 m` proud) centered at `±(door_w_m/2 + 0.12)`.
+    // Contrasting flanking sloped stone cheek curbs (`0.16 m` wide, `0.10 m` proud) outside `±door_w_m/2`.
+    let curb_top_col = tint_rgb_keep_alpha(curb_col, 0.76);
+    let curb_side_col = tint_rgb_keep_alpha(curb_col, 0.66);
     let curb_inner = door_w_m * 0.5 + 0.04;
     let curb_outer = curb_inner + RAMP_CURB_WIDTH_M;
     for side in [-1.0_f32, 1.0] {
@@ -853,12 +912,12 @@ pub(crate) fn push_dressed_ramp_with_curbs(
         let fl_bot = [xl, y_slope_bot, z_bot];
         let fr_bot = [xr, y_slope_bot, z_bot];
 
-        push_oriented_quad_colored(b, tl_top, tr_top, fr_top, fl_top, slope_n, curb_col);
-        push_oriented_quad_colored(b, fl_bot, fl_top, fr_top, fr_bot, [0.0, 0.0, 1.0], curb_col);
-        push_oriented_quad_colored(b, tr_bot, tr_top, tl_top, tl_bot, [0.0, 0.0, -1.0], curb_col);
-        push_oriented_quad_colored(b, tl_bot, tl_top, fl_top, fl_bot, [-1.0, 0.0, 0.0], curb_col);
-        push_oriented_quad_colored(b, fr_bot, fr_top, tr_top, tr_bot, [1.0, 0.0, 0.0], curb_col);
-        push_oriented_quad_colored(b, fl_bot, fr_bot, tr_bot, tl_bot, [0.0, -1.0, 0.0], curb_col);
+        push_oriented_quad_colored(b, tl_top, tr_top, fr_top, fl_top, slope_n, curb_top_col);
+        push_oriented_quad_colored(b, fl_bot, fl_top, fr_top, fr_bot, [0.0, 0.0, 1.0], curb_side_col);
+        push_oriented_quad_colored(b, tr_bot, tr_top, tl_top, tl_bot, [0.0, 0.0, -1.0], curb_side_col);
+        push_oriented_quad_colored(b, tl_bot, tl_top, fl_top, fl_bot, [-1.0, 0.0, 0.0], curb_side_col);
+        push_oriented_quad_colored(b, fr_bot, fr_top, tr_top, tr_bot, [1.0, 0.0, 0.0], curb_side_col);
+        push_oriented_quad_colored(b, fl_bot, fr_bot, tr_bot, tl_bot, [0.0, -1.0, 0.0], curb_side_col);
     }
 }
 
@@ -1541,11 +1600,25 @@ fn build_urban_midrise_brick(spec: &MultiFloorBuildingSpec) -> BusinessShellBuff
         true, true, 0.0,
     );
 
-    // Rusticated limestone ground bands (entry sconces, sidewalk trees, and side awnings are
-    // emitted separately via `exterior_accessories_for_spec`).
+    // Rusticated limestone ground bands split strictly outside the +Z doorway jamb/lintel surround
+    // (entry sconces, sidewalk trees, and side awnings are emitted via `exterior_accessories_for_spec`).
+    let jamb_outer_x = spec.door_w_m * 0.5 + 0.28;
+    let band_outer_x = hw + 0.07;
+    let band_h_m = 0.10_f32;
+    let door_surround_top_y = fy + spec.door_h_m + 0.28;
     for ry in [fy + 1.05, fy + 2.05, fy + 3.05] {
-        b.push_box_colored([0.0, ry, hd + 0.04], [spec.base_width_m + 0.14, 0.10, 0.14], [0.0; 3], BRICK_LIMESTONE_BAND);
-        b.push_box_colored([hw + 0.04, ry, 0.0], [0.14, 0.10, spec.base_depth_m + 0.14], [0.0; 3], BRICK_LIMESTONE_BAND);
+        if ry - band_h_m * 0.5 < door_surround_top_y {
+            let seg_w = band_outer_x - jamb_outer_x;
+            if seg_w > 0.02 {
+                let seg_cx = jamb_outer_x + seg_w * 0.5;
+                for sx in [-1.0_f32, 1.0] {
+                    b.push_box_colored([sx * seg_cx, ry, hd + 0.04], [seg_w, band_h_m, 0.14], [0.0; 3], BRICK_LIMESTONE_BAND);
+                }
+            }
+        } else {
+            b.push_box_colored([0.0, ry, hd + 0.04], [spec.base_width_m + 0.14, band_h_m, 0.14], [0.0; 3], BRICK_LIMESTONE_BAND);
+        }
+        b.push_box_colored([hw + 0.04, ry, 0.0], [0.14, band_h_m, spec.base_depth_m + 0.14], [0.0; 3], BRICK_LIMESTONE_BAND);
     }
 
     // Limestone belt course between ground arcade and brick middle stories.
@@ -2049,6 +2122,102 @@ mod tests {
                 assert!(slope <= 32.0, "{:?} floor {f} slope {slope:.2} > 32 deg", style);
             }
             assert!(spec.floor_count() >= 4);
+        }
+    }
+
+    /// Exact triangle-vs-AABB overlap test via Akenine-Möller Separating Axis Theorem.
+    fn tri_overlaps_aabb(p0: [f32; 3], p1: [f32; 3], p2: [f32; 3], bmin: [f32; 3], bmax: [f32; 3]) -> bool {
+        let center = [
+            0.5 * (bmin[0] + bmax[0]),
+            0.5 * (bmin[1] + bmax[1]),
+            0.5 * (bmin[2] + bmax[2]),
+        ];
+        let ext = [
+            0.5 * (bmax[0] - bmin[0]),
+            0.5 * (bmax[1] - bmin[1]),
+            0.5 * (bmax[2] - bmin[2]),
+        ];
+        let v0 = sub3(p0, center);
+        let v1 = sub3(p1, center);
+        let v2 = sub3(p2, center);
+        // 3 box face axes.
+        for k in 0..3 {
+            let lo = v0[k].min(v1[k]).min(v2[k]);
+            let hi = v0[k].max(v1[k]).max(v2[k]);
+            if lo > ext[k] || hi < -ext[k] {
+                return false;
+            }
+        }
+        // 9 edge cross-product axes.
+        let edges = [sub3(v1, v0), sub3(v2, v1), sub3(v0, v2)];
+        let axes = [[1.0_f32, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
+        for e in &edges {
+            for a in &axes {
+                let axis = cross3(*e, *a);
+                let len_sq = dot3(axis, axis);
+                if len_sq < 1e-10 {
+                    continue;
+                }
+                let q0 = dot3(v0, axis);
+                let q1 = dot3(v1, axis);
+                let q2 = dot3(v2, axis);
+                let r = ext[0] * axis[0].abs() + ext[1] * axis[1].abs() + ext[2] * axis[2].abs();
+                if q0.min(q1).min(q2) > r || q0.max(q1).max(q2) < -r {
+                    return false;
+                }
+            }
+        }
+        // Triangle plane axis.
+        let n = cross3(edges[0], edges[1]);
+        let r = ext[0] * n[0].abs() + ext[1] * n[1].abs() + ext[2] * n[2].abs();
+        let d = dot3(n, v0);
+        d.abs() <= r
+    }
+
+    fn assert_buffer_clear_of_aabb(label: &str, buf: &MeshBuffer, bmin: [f32; 3], bmax: [f32; 3]) {
+        for (ti, tri) in buf.indices.chunks_exact(3).enumerate() {
+            let p0 = buf.positions[tri[0] as usize];
+            let p1 = buf.positions[tri[1] as usize];
+            let p2 = buf.positions[tri[2] as usize];
+            assert!(
+                !tri_overlaps_aabb(p0, p1, p2, bmin, bmax),
+                "{label} tri {ti} ({p0:?}, {p1:?}, {p2:?}) blocks opening {bmin:?}..{bmax:?}"
+            );
+        }
+    }
+
+    fn assert_spec_visual_openings_clear(label: &str, spec: &MultiFloorBuildingSpec, bufs: &BusinessShellBuffers) {
+        let eps = 0.05_f32;
+        let hw = spec.base_width_m * 0.5;
+        let hd = spec.base_depth_m * 0.5;
+        let fy = spec.base_floor_y_m;
+        let wt = spec.tiers[0].wall_thick_m;
+        let door_min = [-spec.door_w_m * 0.5 + eps, fy + eps, hd - wt];
+        let door_max = [spec.door_w_m * 0.5 - eps, fy + spec.door_h_m - eps, hd + 0.30];
+        let vent_min = [-hw - 0.30, fy + eps, -spec.vent_w_m * 0.5 + eps];
+        let vent_max = [-hw + wt, fy + spec.vent_h_m - eps, spec.vent_w_m * 0.5 - eps];
+
+        assert_buffer_clear_of_aabb(&format!("{label}/opaque/door"), &bufs.opaque, door_min, door_max);
+        assert_buffer_clear_of_aabb(&format!("{label}/glass/door"), &bufs.glass, door_min, door_max);
+        assert_buffer_clear_of_aabb(&format!("{label}/opaque/vent"), &bufs.opaque, vent_min, vent_max);
+        assert_buffer_clear_of_aabb(&format!("{label}/glass/vent"), &bufs.glass, vent_min, vent_max);
+    }
+
+    #[test]
+    fn all_business_and_spire_visual_meshes_have_clear_doorway_and_vent() {
+        for &style in BusinessBuildingStyle::ALL {
+            let spec = business_building_spec(style);
+            let bufs = build_business_shell_buffers(&spec);
+            assert_spec_visual_openings_clear(&format!("{style:?}"), &spec, &bufs);
+        }
+        for (idx, style, w, h) in [
+            (1, BusinessBuildingStyle::MegaBlockArtDeco, 24.0, 168.0),
+            (2, BusinessBuildingStyle::MegaBlockGlass, 28.0, 122.0),
+            (3, BusinessBuildingStyle::MegaBlockSlate, 26.0, 96.0),
+        ] {
+            let spec = skyline_tower_spec(idx, style, w, h);
+            let bufs = build_business_shell_buffers(&spec);
+            assert_spec_visual_openings_clear(&format!("spire_{idx}_{style:?}"), &spec, &bufs);
         }
     }
 
