@@ -24,6 +24,23 @@ on:
         required: true
         default: true
         type: boolean
+      targets:
+        description: "Which platforms to build"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - all
+          - ios-only
+      macos_runner:
+        description: "GitHub macOS runner for iOS/iPad build"
+        required: true
+        default: "macos-15-intel"
+        type: choice
+        options:
+          - macos-15-intel
+          - macos-15
+          - macos-latest
 
 permissions:
   contents: write
@@ -35,6 +52,7 @@ env:
 jobs:
   build-linux:
     name: Linux (x86_64 portable)
+    if: github.event_name == 'push' || inputs.targets != 'ios-only'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
@@ -95,6 +113,7 @@ jobs:
 
   build-android:
     name: Android (arm64-v8a APK & AAB)
+    if: github.event_name == 'push' || inputs.targets != 'ios-only'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -219,8 +238,8 @@ jobs:
 
   build-ios-ipad:
     name: iOS / iPad 10th Gen (arm64 IPA)
-    runs-on: macos-15
-    timeout-minutes: 45
+    runs-on: ${{ github.event_name == 'workflow_dispatch' && inputs.macos_runner || 'macos-15-intel' }}
+    timeout-minutes: 60
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -239,10 +258,17 @@ jobs:
             godot/.cargo-target/aarch64-apple-ios
           key: cargo-ios-${{ hashFiles('Cargo.lock', 'rust/Cargo.toml') }}
 
-      - name: Download Godot 4.8 (macOS arm64) & export templates
+      - name: Download Godot 4.8 (macOS) & export templates
         run: |
           set -euo pipefail
-          curl -fsSL -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_macos.arm64.zip"
+          ARCH="$(uname -m)"
+          if [[ "$ARCH" == "arm64" ]]; then
+            GODOT_MAC_ZIP="Godot_v${GODOT_VERSION}_macos.arm64.zip"
+          else
+            GODOT_MAC_ZIP="Godot_v${GODOT_VERSION}_macos.x86_64.zip"
+          fi
+          echo "Downloading ${GODOT_MAC_ZIP} for host arch ${ARCH}..."
+          curl -fsSL -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/${GODOT_MAC_ZIP}"
           unzip -q /tmp/godot.zip -d /tmp/godot_app
           ln -sf "/tmp/godot_app/Godot.app/Contents/MacOS/Godot" /usr/local/bin/godot
           mkdir -p "$HOME/Library/Application Support/Godot/export_templates/${GODOT_TEMPLATE_DIR}"
@@ -293,7 +319,12 @@ jobs:
   publish-release:
     name: Publish GitHub Release
     needs: [build-linux, build-android, build-ios-ipad]
-    if: success() && (github.event_name == 'push' || inputs.publish_release == true)
+    if: >-
+      always()
+      && needs.build-ios-ipad.result == 'success'
+      && (needs.build-linux.result == 'success' || needs.build-linux.result == 'skipped')
+      && (needs.build-android.result == 'success' || needs.build-android.result == 'skipped')
+      && (github.event_name == 'push' || inputs.publish_release == true)
     runs-on: ubuntu-24.04
     steps:
       - name: Download all platform artifacts
