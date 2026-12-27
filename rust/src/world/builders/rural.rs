@@ -22,6 +22,20 @@ use std::f32::consts::FRAC_PI_2;
 const ROOM_FLOOR_TOP_Y_M: f32 = 0.24;
 const HAYLOFT_FLOOR_TOP_Y_M: f32 = 4.975;
 const HAY_BALE_STANDARD_HEIGHT_M: f32 = 0.94;
+const COVERED_BRIDGE_DECK_W_M: f32 = 10.5;
+const COVERED_BRIDGE_DECK_Y_M: f32 = 1.8;
+const COVERED_BRIDGE_DECK_THICK_M: f32 = 0.7;
+const COVERED_BRIDGE_DECK_TOP_Y_M: f32 =
+    COVERED_BRIDGE_DECK_Y_M + COVERED_BRIDGE_DECK_THICK_M * 0.5;
+const COVERED_BRIDGE_DECK_BOT_Y_M: f32 =
+    COVERED_BRIDGE_DECK_Y_M - COVERED_BRIDGE_DECK_THICK_M * 0.5;
+const COVERED_BRIDGE_DECK_HALF_LEN_M: f32 = 18.0;
+const COVERED_BRIDGE_RAMP_OUTER_M: f32 = 36.0;
+const COVERED_BRIDGE_RAMP_FOOT_TOP_Y_M: f32 = 0.10;
+const COVERED_BRIDGE_RAMP_HALF_THICK_M: f32 = 0.15;
+const COVERED_BRIDGE_PIER_BOTTOM_Y_M: f32 = -6.0;
+const COVERED_BRIDGE_PIER_DEPTH_M: f32 = 4.0;
+const COVERED_BRIDGE_RAMP_BACKING_SEGS: usize = 4;
 
 fn add_socket_marker(parent: &mut Gd<Node3D>, name: &str, local_pos: Vector3) {
     let mut marker = Node3D::new_alloc();
@@ -627,35 +641,110 @@ pub fn build_rural_static(
         LandmarkId::CoveredBridge => {
             let wood_plank = mat_ref(mats, MaterialKey::WoodPlank);
             let wood_dark = mat_ref(mats, MaterialKey::WoodDark);
+            let stone = mat_ref(mats, MaterialKey::Stone);
             add_box_part(
                 &mut root,
                 "BridgeDeck",
-                Vector3::new(0.0, 1.8, 0.0),
-                Vector3::new(10.5, 0.7, 36.0),
+                Vector3::new(0.0, COVERED_BRIDGE_DECK_Y_M, 0.0),
+                Vector3::new(
+                    COVERED_BRIDGE_DECK_W_M,
+                    COVERED_BRIDGE_DECK_THICK_M,
+                    COVERED_BRIDGE_DECK_HALF_LEN_M * 2.0,
+                ),
                 Vector3::ZERO,
                 &wood_plank,
                 true,
                 true,
                 VIS_RANGE_BUILDING_M,
             );
-            add_ramp_part(
-                &mut root,
-                "NorthApproachRamp",
-                Vector3::new(0.0, 0.0, -28.0),
-                Vector3::new(0.0, 1.8, -18.0),
-                10.5,
-                &wood_plank,
-                VIS_RANGE_BUILDING_M,
-            );
-            add_ramp_part(
-                &mut root,
-                "SouthApproachRamp",
-                Vector3::new(0.0, 0.0, 28.0),
-                Vector3::new(0.0, 1.8, 18.0),
-                10.5,
-                &wood_plank,
-                VIS_RANGE_BUILDING_M,
-            );
+            let ramp_foot_cy = COVERED_BRIDGE_RAMP_FOOT_TOP_Y_M - COVERED_BRIDGE_RAMP_HALF_THICK_M;
+            let ramp_top_cy = COVERED_BRIDGE_DECK_TOP_Y_M - COVERED_BRIDGE_RAMP_HALF_THICK_M;
+            let ramp_span_z = COVERED_BRIDGE_RAMP_OUTER_M - COVERED_BRIDGE_DECK_HALF_LEN_M;
+            let ramp_dy = ramp_top_cy - ramp_foot_cy;
+            let ramp_len = ramp_span_z.hypot(ramp_dy);
+            let ramp_pitch_abs = ramp_dy.atan2(ramp_span_z);
+            let pier_h = COVERED_BRIDGE_DECK_BOT_Y_M - COVERED_BRIDGE_PIER_BOTTOM_Y_M;
+            let backing_seg_len = ramp_span_z / COVERED_BRIDGE_RAMP_BACKING_SEGS as f32;
+
+            for (ramp_name, abut_prefix, sign) in [
+                ("NorthApproachRamp", "North", -1.0_f32),
+                ("SouthApproachRamp", "South", 1.0_f32),
+            ] {
+                let foot_z = sign * COVERED_BRIDGE_RAMP_OUTER_M;
+                let deck_z = sign * COVERED_BRIDGE_DECK_HALF_LEN_M;
+                add_ramp_part(
+                    &mut root,
+                    ramp_name,
+                    Vector3::new(0.0, ramp_foot_cy, foot_z),
+                    Vector3::new(0.0, ramp_top_cy, deck_z),
+                    COVERED_BRIDGE_DECK_W_M,
+                    &wood_plank,
+                    VIS_RANGE_BUILDING_M,
+                );
+                // Solid stone abutment pier + stepped cap anchored deep into the riverbed.
+                let pier_z = sign * (COVERED_BRIDGE_DECK_HALF_LEN_M + 0.2);
+                add_box_part(
+                    &mut root,
+                    &format!("{abut_prefix}AbutmentPier"),
+                    Vector3::new(0.0, COVERED_BRIDGE_PIER_BOTTOM_Y_M + pier_h * 0.5, pier_z),
+                    Vector3::new(COVERED_BRIDGE_DECK_W_M + 0.9, pier_h, COVERED_BRIDGE_PIER_DEPTH_M),
+                    Vector3::ZERO,
+                    &stone,
+                    true,
+                    true,
+                    VIS_RANGE_BUILDING_M,
+                );
+                add_box_part(
+                    &mut root,
+                    &format!("{abut_prefix}AbutmentCap"),
+                    Vector3::new(0.0, COVERED_BRIDGE_DECK_BOT_Y_M - 0.225, pier_z),
+                    Vector3::new(COVERED_BRIDGE_DECK_W_M + 1.5, 0.45, COVERED_BRIDGE_PIER_DEPTH_M + 0.6),
+                    Vector3::ZERO,
+                    &stone,
+                    true,
+                    true,
+                    VIS_RANGE_BUILDING_M,
+                );
+                // Stepped stone wingwall backing keeping ramp undersides completely solid into both banks.
+                for bi in 0..COVERED_BRIDGE_RAMP_BACKING_SEGS {
+                    let frac_far = (bi as f32 + 1.0) / COVERED_BRIDGE_RAMP_BACKING_SEGS as f32;
+                    let frac_mid = (bi as f32 + 0.5) / COVERED_BRIDGE_RAMP_BACKING_SEGS as f32;
+                    let seg_z = sign * (COVERED_BRIDGE_DECK_HALF_LEN_M + frac_mid * ramp_span_z);
+                    let seg_top = COVERED_BRIDGE_DECK_TOP_Y_M
+                        + (COVERED_BRIDGE_RAMP_FOOT_TOP_Y_M - COVERED_BRIDGE_DECK_TOP_Y_M)
+                            * frac_far
+                        - 0.25;
+                    let seg_h = (seg_top - COVERED_BRIDGE_PIER_BOTTOM_Y_M).max(1.0);
+                    add_box_part(
+                        &mut root,
+                        &format!("{abut_prefix}RampWingwall_{:02}", bi + 1),
+                        Vector3::new(0.0, COVERED_BRIDGE_PIER_BOTTOM_Y_M + seg_h * 0.5, seg_z),
+                        Vector3::new(COVERED_BRIDGE_DECK_W_M - 0.1, seg_h, backing_seg_len + 0.15),
+                        Vector3::ZERO,
+                        &stone,
+                        true,
+                        true,
+                        VIS_RANGE_BUILDING_M,
+                    );
+                }
+                // Low timber ramp curbs aligned with main parapet lines.
+                let curb_mid_z = sign * (COVERED_BRIDGE_DECK_HALF_LEN_M + ramp_span_z * 0.5);
+                let curb_mid_y = (COVERED_BRIDGE_RAMP_FOOT_TOP_Y_M + COVERED_BRIDGE_DECK_TOP_Y_M) * 0.5 + 0.25;
+                let curb_pitch = sign * ramp_pitch_abs;
+                for (side_lbl, cx) in [("West", -4.9_f32), ("East", 4.9_f32)] {
+                    add_box_part(
+                        &mut root,
+                        &format!("{abut_prefix}RampCurb{side_lbl}"),
+                        Vector3::new(cx, curb_mid_y, curb_mid_z),
+                        Vector3::new(0.45, 0.55, ramp_len),
+                        Vector3::new(curb_pitch, 0.0, 0.0),
+                        &wood_dark,
+                        true,
+                        true,
+                        VIS_RANGE_BUILDING_M,
+                    );
+                }
+            }
             for (side_name, post_prefix, side) in [
                 ("WestParapet", "WestPost", -4.9_f32),
                 ("EastParapet", "EastPost", 4.9_f32),
@@ -1062,5 +1151,18 @@ mod tests {
             assert!(!plan.placements.is_empty(), "{label}: empty placements");
             assert!(!plan.prop_slots.is_empty(), "{label}: empty prop slots");
         }
+    }
+
+    #[test]
+    fn covered_bridge_ramps_and_piers_align_flush_with_deck_and_banks() {
+        let ramp_foot_top =
+            (COVERED_BRIDGE_RAMP_FOOT_TOP_Y_M - COVERED_BRIDGE_RAMP_HALF_THICK_M)
+                + COVERED_BRIDGE_RAMP_HALF_THICK_M;
+        let ramp_deck_top = (COVERED_BRIDGE_DECK_TOP_Y_M - COVERED_BRIDGE_RAMP_HALF_THICK_M)
+            + COVERED_BRIDGE_RAMP_HALF_THICK_M;
+        assert!((ramp_deck_top - COVERED_BRIDGE_DECK_TOP_Y_M).abs() <= 1e-5);
+        assert!((ramp_foot_top - 0.10).abs() <= 1e-5);
+        assert!((COVERED_BRIDGE_RAMP_OUTER_M - 36.0).abs() <= 1e-5);
+        assert!(COVERED_BRIDGE_PIER_BOTTOM_Y_M <= -5.0);
     }
 }

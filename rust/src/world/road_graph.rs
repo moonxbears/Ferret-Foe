@@ -44,12 +44,14 @@ const BRIDGE_TOUCHDOWN_MIN_Y_ABOVE_SEA_M: f32 = 0.5;
 
 /// CoveredBridge deck half-length along its E-W span (`BridgeDeck` length 36 m in `rural.rs`).
 const COVERED_BRIDGE_DECK_HALF_LEN_M: f32 = 18.0;
-/// CoveredBridge ramp outer end along its E-W span (`ApproachRamp` reaches ±28 m in `rural.rs`).
-const COVERED_BRIDGE_RAMP_OUTER_M: f32 = 28.0;
+/// CoveredBridge ramp outer end along its E-W span (`ApproachRamp` reaches ±36 m in `rural.rs`).
+const COVERED_BRIDGE_RAMP_OUTER_M: f32 = 36.0;
 /// CoveredBridge lateral half-width clearance.
 const COVERED_BRIDGE_HALF_W_M: f32 = 6.5;
 /// CoveredBridge deck top offset above landmark origin (`y = 1.8 + 0.7 * 0.5`).
 const COVERED_BRIDGE_DECK_TOP_LOCAL_M: f32 = 2.15;
+/// CoveredBridge ramp foot top offset above landmark origin matching `builders/rural.rs`.
+const COVERED_BRIDGE_RAMP_FOOT_LOCAL_M: f32 = 0.10;
 /// Minimum clearance of CoveredBridge deck above river water.
 const COVERED_BRIDGE_WATER_CLEARANCE_M: f32 = 0.85;
 
@@ -876,7 +878,7 @@ pub fn road_surface_y(map: &IslandMap, x: f32, z: f32) -> f32 {
     let along = rx * sin_cb + rz * cos_cb;
     let lat = (-rx * cos_cb + rz * sin_cb).abs();
     if lat <= COVERED_BRIDGE_HALF_W_M && along.abs() <= COVERED_BRIDGE_RAMP_OUTER_M {
-        let cb_origin_y = map.height(cb.x, cb.z);
+        let cb_origin_y = map.landmark_pad_heights[LandmarkId::CoveredBridge as usize];
         let deck_top = (cb_origin_y + COVERED_BRIDGE_DECK_TOP_LOCAL_M).max(
             map.river_water_y(cb.x, cb.z)
                 .max(map.river_water_y(x, z))
@@ -885,13 +887,10 @@ pub fn road_surface_y(map: &IslandMap, x: f32, z: f32) -> f32 {
         if along.abs() <= COVERED_BRIDGE_DECK_HALF_LEN_M {
             return deck_top;
         }
-        let ground_y = sample_road_ground_with_river_y(map, x, z);
-        let blend = smoothstep(
-            COVERED_BRIDGE_RAMP_OUTER_M,
-            COVERED_BRIDGE_DECK_HALF_LEN_M,
-            along.abs(),
-        );
-        return lerp(ground_y, deck_top, blend);
+        let t = ((COVERED_BRIDGE_RAMP_OUTER_M - along.abs())
+            / (COVERED_BRIDGE_RAMP_OUTER_M - COVERED_BRIDGE_DECK_HALF_LEN_M))
+            .clamp(0.0, 1.0);
+        return lerp(cb_origin_y + COVERED_BRIDGE_RAMP_FOOT_LOCAL_M, deck_top, t);
     }
 
     // 4. Rivers & standard terrain roads.
@@ -2604,14 +2603,34 @@ mod tests {
             );
         }
 
-        // Covered bridge over river_main must sit flush above river surface.
+        // Covered bridge over river_main must match dry pad elevation, clear water, and meet banks seamlessly.
         let cb = LandmarkId::CoveredBridge.spec();
+        let cb_pad = map.landmark_pad_heights[LandmarkId::CoveredBridge as usize];
         let cb_y = road_surface_y(&map, cb.x, cb.z);
         let river_y = map.river_water_y(cb.x, cb.z);
         assert!(
-            cb_y > river_y + 0.5,
-            "CoveredBridge surface {cb_y:.2} must clear river_main water {river_y:.2}"
+            (cb_y - (cb_pad + COVERED_BRIDGE_DECK_TOP_LOCAL_M)).abs() < 0.02,
+            "CoveredBridge deck y={cb_y:.3} != pad+deck {:.3}",
+            cb_pad + COVERED_BRIDGE_DECK_TOP_LOCAL_M
         );
+        assert!(
+            cb_y > river_y + 2.5,
+            "CoveredBridge surface {cb_y:.2} must clear river_main water {river_y:.2} generously"
+        );
+        for sign in [-1.0_f32, 1.0_f32] {
+            let deck_edge = road_surface_y(&map, cb.x + sign * COVERED_BRIDGE_DECK_HALF_LEN_M, cb.z);
+            assert!((deck_edge - cb_y).abs() < 0.02, "CoveredBridge deck edge step at sign={sign}");
+            let mid_ramp = road_surface_y(&map, cb.x + sign * 27.0, cb.z);
+            let exp_mid = cb_pad + 0.5 * (COVERED_BRIDGE_RAMP_FOOT_LOCAL_M + COVERED_BRIDGE_DECK_TOP_LOCAL_M);
+            assert!((mid_ramp - exp_mid).abs() < 0.02, "CoveredBridge ramp mid {mid_ramp:.3} != {exp_mid:.3}");
+            let ramp_toe = road_surface_y(&map, cb.x + sign * COVERED_BRIDGE_RAMP_OUTER_M, cb.z);
+            let road_y = map.height(cb.x + sign * 36.2, cb.z)
+                + corridor_profile(RoadCorridorKind::SecondaryPaved).surface_offset_m;
+            assert!(
+                (ramp_toe - road_y).abs() < 0.08,
+                "CoveredBridge ramp toe {ramp_toe:.3} mismatches road {road_y:.3} at sign={sign}"
+            );
+        }
     }
 
     #[test]
