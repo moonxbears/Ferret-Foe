@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/bathroom_vanity.res" id="1_j6b1v"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wvj13"]
+size = Vector3(1.06, 0.76, 0.52)
+
+[node name="BathroomVanity" type="StaticBody3D" unique_id=1833854590]
+metadata/_edit_group_ = true
+metadata/catalog_id = "bathroom_vanity"
+metadata/catalog_category = "furniture"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1306761370]
+visibility_range_end = 75.0
+mesh = ExtResource("1_j6b1v")
+
+[node name="CabinetCol" type="CollisionShape3D" parent="." unique_id=1784275333]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45999998, 0)
+shape = SubResource("BoxShape3D_wvj13")

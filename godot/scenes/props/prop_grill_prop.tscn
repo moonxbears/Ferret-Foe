@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/prop_grill_prop.res" id="1_nqdlw"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_nqdlw"]
+friction = 0.58
+bounce = 0.22
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_cyajb"]
+radius = 0.42
+
+[node name="Prop_GrillProp" type="RigidBody3D" unique_id=1801015724]
+mass = 7.0
+physics_material_override = SubResource("PhysicsMaterial_nqdlw")
+linear_damp = 0.14
+angular_damp = 0.3
+metadata/prop_kind = "grill_prop"
+metadata/_edit_group_ = true
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=679202190]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+shape = SubResource("SphereShape3D_cyajb")
+
+[node name="Visuals" type="Node3D" parent="." unique_id=1518767063]
+
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=1627564756]
+visibility_range_end = 85.0
+mesh = ExtResource("1_nqdlw")

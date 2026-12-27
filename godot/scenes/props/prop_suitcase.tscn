@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/world/materials/vertex_color_lit.res" id="1_7mma7"]
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/prop_suitcase.res" id="2_rwjpl"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_7mma7"]
+friction = 0.18
+bounce = 0.25
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rwjpl"]
+size = Vector3(0.56, 0.74, 0.28)
+
+[node name="Prop_Suitcase" type="RigidBody3D" unique_id=694299045]
+mass = 6.2
+physics_material_override = SubResource("PhysicsMaterial_7mma7")
+linear_damp = 0.14
+angular_damp = 0.28
+metadata/prop_kind = "suitcase"
+metadata/_edit_group_ = true
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1443947312]
+shape = SubResource("BoxShape3D_rwjpl")
+
+[node name="Visuals" type="Node3D" parent="." unique_id=948076120]
+
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=688663754]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.37, 0)
+material_override = ExtResource("1_7mma7")
+cast_shadow = 0
+visibility_range_end = 85.0
+mesh = ExtResource("2_rwjpl")

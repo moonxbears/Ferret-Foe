@@ -35,7 +35,7 @@ const SPRINT_START_X_M: f32 = -460.0;
 /// End X coordinate for the eastbound sprint (Urban district, `1320 m` / `8.25` chunks traversed).
 const SPRINT_END_X_M: f32 = 860.0;
 
-/// Constant Z coordinate keeping the streaming sprint safely north of `river_main`.
+/// Constant Z coordinate keeping the streaming sprint safely on dry land north of `river_main` (`z >= 120 m`) and `CoveredBridge` (`z = 225 m`).
 const SPRINT_Z_M: f32 = -160.0;
 
 /// Facing yaw in radians for `+X` eastbound motion (`forward = (sin(yaw), 0, cos(yaw))`).
@@ -585,8 +585,8 @@ fn build_phase_command(
                 cmd.ferret_local_pose = Some((lm, [1.5, 0.4, 14.5], 1.1));
                 cmd.camera_pose = Some(BenchCameraPose::LandmarkLocal {
                     landmark: lm,
-                    pos: [-4.5, 3.6, 23.0],
-                    look_at: [4.0, 2.2, 6.0],
+                    pos: [12.0, 5.5, 24.0],
+                    look_at: [-6.0, 3.5, 2.0],
                 });
             }
         }
@@ -599,8 +599,8 @@ fn build_phase_command(
                 cmd.ferret_local_pose = Some((lm, [-1.8, 0.5, 0.2], 0.65));
                 cmd.camera_pose = Some(BenchCameraPose::LandmarkLocal {
                     landmark: lm,
-                    pos: [-3.8, 2.3, -4.6],
-                    look_at: [1.2, 2.1, 6.0],
+                    pos: [-0.4, 2.4, -5.8],
+                    look_at: [0.0, 2.1, 6.0],
                 });
             } else if phase_frame == 12 {
                 cmd.trigger_attack = true;
@@ -612,8 +612,8 @@ fn build_phase_command(
                 cmd.teleport_landmark = Some(LandmarkId::ObservationDome);
                 cmd.recover_ragdoll = true;
                 cmd.camera_pose = Some(BenchCameraPose::World {
-                    pos: [980.0, 130.0, 340.0],
-                    look_at: [1580.0, 26.0, -140.0],
+                    pos: [920.0, 145.0, 360.0],
+                    look_at: [1520.0, 24.0, -180.0],
                 });
             }
         }

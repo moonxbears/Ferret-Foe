@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/skate_bench.res" id="1_lcsm4"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lcsm4"]
+size = Vector3(2.8, 0.36, 0.76)
+
+[node name="SkateBench" type="StaticBody3D" unique_id=749508140]
+metadata/_edit_group_ = true
+metadata/catalog_id = "skate_bench"
+metadata/catalog_category = "furniture"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=431529271]
+visibility_range_end = 120.0
+mesh = ExtResource("1_lcsm4")
+
+[node name="BenchCol" type="CollisionShape3D" parent="." unique_id=415331057]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0)
+shape = SubResource("BoxShape3D_lcsm4")

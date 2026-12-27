@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/relic_pedestal_brass.res" id="1_2ily6"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_y1ahy"]
+height = 1.11
+radius = 1.15
+
+[node name="RelicPedestalBrass" type="StaticBody3D" unique_id=915624692]
+metadata/_edit_group_ = true
+metadata/catalog_id = "relic_pedestal_brass"
+metadata/catalog_category = "outdoor"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=688192614]
+visibility_range_end = 95.0
+mesh = ExtResource("1_2ily6")
+
+[node name="PedestalCol" type="CollisionShape3D" parent="." unique_id=904116836]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.555, 0)
+shape = SubResource("CylinderShape3D_y1ahy")

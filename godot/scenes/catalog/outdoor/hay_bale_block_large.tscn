@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/hay_bale_block_large.res" id="1_8kmjg"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8kmjg"]
+size = Vector3(2.4, 1.2, 2.2)
+
+[node name="HayBaleBlockLarge" type="StaticBody3D" unique_id=213948870]
+metadata/_edit_group_ = true
+metadata/catalog_id = "hay_bale_block_large"
+metadata/catalog_category = "outdoor"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1579657684]
+visibility_range_end = 120.0
+mesh = ExtResource("1_8kmjg")
+
+[node name="BaleCol" type="CollisionShape3D" parent="." unique_id=299617687]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("BoxShape3D_8kmjg")

@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/water_cooler.res" id="1_6daem"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6daem"]
+size = Vector3(0.42, 0.96, 0.42)
+
+[node name="WaterCooler" type="StaticBody3D" unique_id=824690135]
+metadata/_edit_group_ = true
+metadata/catalog_id = "water_cooler"
+metadata/catalog_category = "appliances"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=508364304]
+visibility_range_end = 75.0
+mesh = ExtResource("1_6daem")
+
+[node name="BodyCol" type="CollisionShape3D" parent="." unique_id=383577516]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48, 0)
+shape = SubResource("BoxShape3D_6daem")

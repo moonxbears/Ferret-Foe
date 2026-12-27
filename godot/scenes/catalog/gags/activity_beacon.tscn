@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/activity_beacon.res" id="1_04s3m"]
+
+[node name="ActivityBeacon" type="Node3D" unique_id=1664186048]
+metadata/_edit_group_ = true
+metadata/catalog_id = "activity_beacon"
+metadata/catalog_category = "gags"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1590574259]
+cast_shadow = 0
+visibility_range_end = 155.0
+mesh = ExtResource("1_04s3m")

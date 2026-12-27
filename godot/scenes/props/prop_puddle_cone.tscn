@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/world/materials/vertex_color_lit.res" id="1_ygmdd"]
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/prop_puddle_cone.res" id="2_kcm80"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_lxe3r"]
+friction = 0.36
+bounce = 0.48
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_xxeya"]
+height = 0.7
+radius = 0.24
+
+[node name="Prop_PuddleCone" type="RigidBody3D" unique_id=1523194155]
+mass = 1.4
+physics_material_override = SubResource("PhysicsMaterial_lxe3r")
+linear_damp = 0.16
+angular_damp = 0.2
+metadata/prop_kind = "puddle_cone"
+metadata/_edit_group_ = true
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=824076445]
+shape = SubResource("CylinderShape3D_xxeya")
+
+[node name="Visuals" type="Node3D" parent="." unique_id=1009141162]
+
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=727040024]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.35, 0)
+material_override = ExtResource("1_ygmdd")
+cast_shadow = 0
+visibility_range_end = 85.0
+mesh = ExtResource("2_kcm80")

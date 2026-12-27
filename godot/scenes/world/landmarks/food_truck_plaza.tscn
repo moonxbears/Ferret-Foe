@@ -1,0 +1,265 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/world/materials/stone.res" id="1_rbxdt"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/outdoor/food_truck.tscn" id="2_rbxdt"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/furniture/picnic_table.tscn" id="3_gh82p"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/lighting/plaza_light_pole.tscn" id="4_tjsa8"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/gags/geyser_pad.tscn" id="5_ld78y"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/gags/hoard_den.tscn" id="6_i4sw7"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_pizza_box.tscn" id="7_6fhps"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_coffee_cup.tscn" id="8_ttcd8"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_pie_tray.tscn" id="9_p3qm4"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_picnic_basket.tscn" id="10_6xaew"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_red_solo_cup_prop.tscn" id="11_jyfkn"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_trash_can.tscn" id="12_ao6f5"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_traffic_cone.tscn" id="13_b63ov"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_rbxdt"]
+size = Vector3(32, 0.2, 26)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gh82p"]
+size = Vector3(32, 0.2, 26)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_uqd6k"]
+friction = 0.22
+bounce = 0.38
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_18gqo"]
+friction = 0.35
+bounce = 0.46
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_nyond"]
+friction = 0.2
+bounce = 0.36
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_w1503"]
+friction = 0.44
+bounce = 0.34
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_fq7na"]
+friction = 0.32
+bounce = 0.5
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_5gku1"]
+friction = 0.42
+bounce = 0.36
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_lxe3r"]
+friction = 0.36
+bounce = 0.48
+
+[node name="LM_FoodTruckPlaza" type="Node3D" unique_id=339624873]
+
+[node name="FoodCourtPlaza" type="StaticBody3D" parent="." unique_id=49121675]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="FoodCourtPlaza" unique_id=584094113]
+material_override = ExtResource("1_rbxdt")
+cast_shadow = 0
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_rbxdt")
+
+[node name="Collision" type="CollisionShape3D" parent="FoodCourtPlaza" unique_id=1008663919]
+shape = SubResource("BoxShape3D_gh82p")
+
+[node name="FoodTruck_01" type="StaticBody3D" parent="." unique_id=1438633759 instance=ExtResource("2_rbxdt")]
+transform = Transform3D(0.9393727, 0, 0.3428978, 0, 1, 0, -0.3428978, 0, 0.9393727, -9.5, 0.2, -6.5)
+metadata/_edit_group_ = true
+metadata/catalog_id = "food_truck"
+metadata/catalog_category = "outdoor"
+
+[node name="FoodTruck_02" type="StaticBody3D" parent="." unique_id=1698941444 instance=ExtResource("2_rbxdt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -8)
+metadata/_edit_group_ = true
+metadata/catalog_id = "food_truck"
+metadata/catalog_category = "outdoor"
+
+[node name="FoodTruck_03" type="StaticBody3D" parent="." unique_id=984678086 instance=ExtResource("2_rbxdt")]
+transform = Transform3D(0.9393727, 0, -0.3428978, 0, 1, 0, 0.3428978, 0, 0.9393727, 9.5, 0.2, -6.5)
+metadata/_edit_group_ = true
+metadata/catalog_id = "food_truck"
+metadata/catalog_category = "outdoor"
+
+[node name="PicnicTable_01" type="StaticBody3D" parent="." unique_id=19497524 instance=ExtResource("3_gh82p")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0.2, 5.5)
+metadata/_edit_group_ = true
+metadata/catalog_id = "picnic_table"
+metadata/catalog_category = "furniture"
+
+[node name="PicnicTable_02" type="StaticBody3D" parent="." unique_id=2126767470 instance=ExtResource("3_gh82p")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 7)
+metadata/_edit_group_ = true
+metadata/catalog_id = "picnic_table"
+metadata/catalog_category = "furniture"
+
+[node name="PicnicTable_03" type="StaticBody3D" parent="." unique_id=1154297248 instance=ExtResource("3_gh82p")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0.2, 5.5)
+metadata/_edit_group_ = true
+metadata/catalog_id = "picnic_table"
+metadata/catalog_category = "furniture"
+
+[node name="LightPole_NW" type="StaticBody3D" parent="." unique_id=2101830197 instance=ExtResource("4_tjsa8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0.2, -10.5)
+metadata/_edit_group_ = true
+metadata/catalog_id = "plaza_light_pole"
+metadata/catalog_category = "lighting"
+
+[node name="LightPole_NE" type="StaticBody3D" parent="." unique_id=1693248086 instance=ExtResource("4_tjsa8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0.2, -10.5)
+metadata/_edit_group_ = true
+metadata/catalog_id = "plaza_light_pole"
+metadata/catalog_category = "lighting"
+
+[node name="LightPole_SW" type="StaticBody3D" parent="." unique_id=988859224 instance=ExtResource("4_tjsa8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0.2, 10.5)
+metadata/_edit_group_ = true
+metadata/catalog_id = "plaza_light_pole"
+metadata/catalog_category = "lighting"
+
+[node name="LightPole_SE" type="StaticBody3D" parent="." unique_id=366468250 instance=ExtResource("4_tjsa8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0.2, 10.5)
+metadata/_edit_group_ = true
+metadata/catalog_id = "plaza_light_pole"
+metadata/catalog_category = "lighting"
+
+[node name="SodaGeyserPad" type="StaticBody3D" parent="." unique_id=1656888354 instance=ExtResource("5_ld78y")]
+transform = Transform3D(0.88888896, 0, 0, 0, 1, 0, 0, 0, 0.88888896, 0, 0.2, 0.5)
+metadata/_edit_group_ = true
+metadata/catalog_id = "geyser_pad"
+metadata/catalog_category = "gags"
+
+[node name="HoardDen" type="Node3D" parent="." unique_id=801616731 instance=ExtResource("6_i4sw7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0.28, -9)
+metadata/_edit_group_ = true
+metadata/catalog_id = "hoard_den"
+metadata/catalog_category = "gags"
+
+[node name="ChaosProps" type="Node3D" parent="." unique_id=528369479]
+
+[node name="PizzaBox_01" type="RigidBody3D" parent="ChaosProps" unique_id=844016231 instance=ExtResource("7_6fhps")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.1, 1.35, 5.5)
+mass = 1.2
+physics_material_override = SubResource("PhysicsMaterial_uqd6k")
+linear_damp = 0.26
+angular_damp = 0.22
+metadata/prop_kind = "pizza_box"
+metadata/_edit_group_ = true
+
+[node name="CoffeeCup_02" type="RigidBody3D" parent="ChaosProps" unique_id=1308514598 instance=ExtResource("8_ttcd8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.9, 1.3, 5.5)
+mass = 0.8
+physics_material_override = SubResource("PhysicsMaterial_18gqo")
+linear_damp = 0.14
+angular_damp = 0.18
+metadata/prop_kind = "coffee_cup"
+metadata/_edit_group_ = true
+
+[node name="PizzaBox_03" type="RigidBody3D" parent="ChaosProps" unique_id=2143271148 instance=ExtResource("7_6fhps")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 1.35, 7)
+mass = 1.2
+physics_material_override = SubResource("PhysicsMaterial_uqd6k")
+linear_damp = 0.26
+angular_damp = 0.22
+metadata/prop_kind = "pizza_box"
+metadata/_edit_group_ = true
+
+[node name="CoffeeCup_04" type="RigidBody3D" parent="ChaosProps" unique_id=1715719333 instance=ExtResource("8_ttcd8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.3, 7)
+mass = 0.8
+physics_material_override = SubResource("PhysicsMaterial_18gqo")
+linear_damp = 0.14
+angular_damp = 0.18
+metadata/prop_kind = "coffee_cup"
+metadata/_edit_group_ = true
+
+[node name="PizzaBox_05" type="RigidBody3D" parent="ChaosProps" unique_id=2039888981 instance=ExtResource("7_6fhps")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9, 1.35, 5.5)
+mass = 1.2
+physics_material_override = SubResource("PhysicsMaterial_uqd6k")
+linear_damp = 0.26
+angular_damp = 0.22
+metadata/prop_kind = "pizza_box"
+metadata/_edit_group_ = true
+
+[node name="CoffeeCup_06" type="RigidBody3D" parent="ChaosProps" unique_id=126154498 instance=ExtResource("8_ttcd8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.1, 1.3, 5.5)
+mass = 0.8
+physics_material_override = SubResource("PhysicsMaterial_18gqo")
+linear_damp = 0.14
+angular_damp = 0.18
+metadata/prop_kind = "coffee_cup"
+metadata/_edit_group_ = true
+
+[node name="PieTray_07" type="RigidBody3D" parent="ChaosProps" unique_id=715072821 instance=ExtResource("9_p3qm4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.6, -2.5)
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_nyond")
+linear_damp = 0.16
+angular_damp = 0.24
+metadata/prop_kind = "pie_tray"
+metadata/_edit_group_ = true
+
+[node name="PieTray_08" type="RigidBody3D" parent="ChaosProps" unique_id=422274751 instance=ExtResource("9_p3qm4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.6, -2.5)
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_nyond")
+linear_damp = 0.16
+angular_damp = 0.24
+metadata/prop_kind = "pie_tray"
+metadata/_edit_group_ = true
+
+[node name="PicnicBasket_09" type="RigidBody3D" parent="ChaosProps" unique_id=373799128 instance=ExtResource("10_6xaew")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 7.8)
+mass = 2.8
+physics_material_override = SubResource("PhysicsMaterial_w1503")
+linear_damp = 0.14
+angular_damp = 0.22
+metadata/prop_kind = "picnic_basket"
+metadata/_edit_group_ = true
+
+[node name="RedSoloCupProp_10" type="RigidBody3D" parent="ChaosProps" unique_id=1777000213 instance=ExtResource("11_jyfkn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 1.3, 6.2)
+mass = 0.4
+physics_material_override = SubResource("PhysicsMaterial_fq7na")
+linear_damp = 0.22
+angular_damp = 0.16
+metadata/prop_kind = "red_solo_cup_prop"
+metadata/_edit_group_ = true
+metadata/prop_scale = 1.1
+
+[node name="TrashCan_11" type="RigidBody3D" parent="ChaosProps" unique_id=1238128961 instance=ExtResource("12_ao6f5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0.6, 2)
+mass = 5.8
+physics_material_override = SubResource("PhysicsMaterial_5gku1")
+linear_damp = 0.12
+angular_damp = 0.22
+metadata/prop_kind = "trash_can"
+metadata/_edit_group_ = true
+
+[node name="TrashCan_12" type="RigidBody3D" parent="ChaosProps" unique_id=1465142431 instance=ExtResource("12_ao6f5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0.6, 2)
+mass = 5.8
+physics_material_override = SubResource("PhysicsMaterial_5gku1")
+linear_damp = 0.12
+angular_damp = 0.22
+metadata/prop_kind = "trash_can"
+metadata/_edit_group_ = true
+
+[node name="TrafficCone_13" type="RigidBody3D" parent="ChaosProps" unique_id=307427976 instance=ExtResource("13_b63ov")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0.4, 9.5)
+mass = 1.4
+physics_material_override = SubResource("PhysicsMaterial_lxe3r")
+linear_damp = 0.16
+angular_damp = 0.2
+metadata/prop_kind = "traffic_cone"
+metadata/_edit_group_ = true
+
+[node name="TrafficCone_14" type="RigidBody3D" parent="ChaosProps" unique_id=760910196 instance=ExtResource("13_b63ov")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0.4, 9.5)
+mass = 1.4
+physics_material_override = SubResource("PhysicsMaterial_lxe3r")
+linear_damp = 0.16
+angular_damp = 0.2
+metadata/prop_kind = "traffic_cone"
+metadata/_edit_group_ = true

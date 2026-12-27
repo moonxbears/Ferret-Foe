@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/marina_finger_pier.res" id="1_3x00p"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3x00p"]
+size = Vector3(3.8, 0.45, 24)
+
+[node name="MarinaFingerPier" type="StaticBody3D" unique_id=186414444]
+metadata/_edit_group_ = true
+metadata/catalog_id = "marina_finger_pier"
+metadata/catalog_category = "outdoor"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1246158191]
+visibility_range_end = 480.0
+mesh = ExtResource("1_3x00p")
+
+[node name="DeckCol" type="CollisionShape3D" parent="." unique_id=1579104617]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
+shape = SubResource("BoxShape3D_3x00p")

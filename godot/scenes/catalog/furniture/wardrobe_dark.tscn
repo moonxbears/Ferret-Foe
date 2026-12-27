@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/wardrobe_dark.res" id="1_17uuw"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4vse4"]
+size = Vector3(1.12, 1.94, 0.56)
+
+[node name="WardrobeDark" type="StaticBody3D" unique_id=2002694310]
+metadata/_edit_group_ = true
+metadata/catalog_id = "wardrobe_dark"
+metadata/catalog_category = "furniture"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=198809827]
+visibility_range_end = 95.0
+mesh = ExtResource("1_17uuw")
+
+[node name="BodyCol" type="CollisionShape3D" parent="." unique_id=1320242207]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0500001, 0)
+shape = SubResource("BoxShape3D_4vse4")

@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/world/materials/wood_dark.res" id="1_55qyy"]
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/box_unit.res" id="2_wcb6g"]
+[ext_resource type="Material" path="res://assets/world/materials/ancient_relic_gold.res" id="3_8f0sb"]
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/cyl_8.res" id="4_44f5l"]
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/cyl_12.res" id="5_qv4rn"]
+[ext_resource type="Material" path="res://assets/world/materials/hoard_glow.res" id="6_8f0sb"]
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/sphere_12x6.res" id="7_44f5l"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_8f0sb"]
+friction = 0.36
+bounce = 0.36
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_44f5l"]
+height = 0.56
+radius = 0.24
+
+[node name="Prop_StoryGlowingTrophy" type="RigidBody3D" unique_id=1557962797]
+mass = 2.2
+physics_material_override = SubResource("PhysicsMaterial_8f0sb")
+continuous_cd = true
+linear_damp = 0.12
+angular_damp = 0.2
+metadata/prop_kind = "story_glowing_trophy"
+metadata/story_shiny_id = "glowing_kids_trophy"
+metadata/_edit_group_ = true
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=212227174]
+shape = SubResource("CylinderShape3D_44f5l")
+
+[node name="Visuals" type="Node3D" parent="." unique_id=777591670]
+
+[node name="Base" type="MeshInstance3D" parent="Visuals" unique_id=1527209786]
+transform = Transform3D(0.34, 0, 0, 0, 0.12, 0, 0, 0, 0.34, 0, -0.22, 0)
+material_override = ExtResource("1_55qyy")
+visibility_range_end = 85.0
+mesh = ExtResource("2_wcb6g")
+
+[node name="Stem" type="MeshInstance3D" parent="Visuals" unique_id=201756059]
+transform = Transform3D(0.18, 0, 0, 0, 0.2, 0, 0, 0, 0.18, 0, -0.06, 0)
+material_override = ExtResource("3_8f0sb")
+visibility_range_end = 85.0
+mesh = ExtResource("4_44f5l")
+
+[node name="Cup" type="MeshInstance3D" parent="Visuals" unique_id=1601254348]
+transform = Transform3D(0.34, 0, 0, 0, 0.26, 0, 0, 0, 0.34, 0, 0.15, 0)
+material_override = ExtResource("3_8f0sb")
+visibility_range_end = 85.0
+mesh = ExtResource("5_qv4rn")
+
+[node name="GlowCore" type="MeshInstance3D" parent="Visuals" unique_id=1606579089]
+transform = Transform3D(0.26, 0, 0, 0, 0.2, 0, 0, 0, 0.26, 0, 0.27, 0)
+material_override = ExtResource("6_8f0sb")
+cast_shadow = 0
+visibility_range_end = 85.0
+mesh = ExtResource("7_44f5l")
+
+[node name="HandleL" type="MeshInstance3D" parent="Visuals" unique_id=1970944488]
+transform = Transform3D(0.1, 0, 0, 0, 0.14, 0, 0, 0, 0.04, -0.2, 0.16, 0)
+material_override = ExtResource("3_8f0sb")
+cast_shadow = 0
+visibility_range_end = 85.0
+mesh = ExtResource("2_wcb6g")
+
+[node name="HandleR" type="MeshInstance3D" parent="Visuals" unique_id=3555400]
+transform = Transform3D(0.1, 0, 0, 0, 0.14, 0, 0, 0, 0.04, 0.2, 0.16, 0)
+material_override = ExtResource("3_8f0sb")
+cast_shadow = 0
+visibility_range_end = 85.0
+mesh = ExtResource("2_wcb6g")

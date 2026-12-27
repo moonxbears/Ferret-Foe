@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/world/materials/sidewalk.res" id="1_cr37e"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/bridge_flare_curbs/bridge_flare_curbs_flare_curb_01.res" id="2_mh04b"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/bridge_flare_curbs/bridge_flare_curbs_flare_curb_02.res" id="3_gtkhx"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/bridge_flare_curbs/bridge_flare_curbs_flare_curb_03.res" id="4_secp1"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/bridge_flare_curbs/bridge_flare_curbs_flare_curb_04.res" id="5_em7y1"]
+
+[node name="BridgeFlareCurbs" type="Node3D" unique_id=2096810503]
+
+[node name="FlareCurb_01" type="MeshInstance3D" parent="." unique_id=1995450049]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -233.61688, 4.903247, -28.42714)
+material_override = ExtResource("1_cr37e")
+cast_shadow = 0
+visibility_range_end = 750.0
+mesh = ExtResource("2_mh04b")
+
+[node name="FlareCurb_02" type="MeshInstance3D" parent="." unique_id=1112126954]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 89.37866, -2.7594833, -234.82588)
+material_override = ExtResource("1_cr37e")
+cast_shadow = 0
+visibility_range_end = 750.0
+mesh = ExtResource("3_gtkhx")
+
+[node name="FlareCurb_03" type="MeshInstance3D" parent="." unique_id=1301935791]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51.11731, -5.4711037, 235.3087)
+material_override = ExtResource("1_cr37e")
+cast_shadow = 0
+visibility_range_end = 750.0
+mesh = ExtResource("4_secp1")
+
+[node name="FlareCurb_04" type="MeshInstance3D" parent="." unique_id=1273875547]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 233.9187, -2.320387, 61.738808)
+material_override = ExtResource("1_cr37e")
+cast_shadow = 0
+visibility_range_end = 750.0
+mesh = ExtResource("5_em7y1")

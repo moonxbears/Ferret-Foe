@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/mooring_bollard.res" id="1_1r7gv"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_1r7gv"]
+height = 0.65
+radius = 0.2
+
+[node name="MooringBollard" type="StaticBody3D" unique_id=1367173077]
+metadata/_edit_group_ = true
+metadata/catalog_id = "mooring_bollard"
+metadata/catalog_category = "outdoor"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1017135224]
+visibility_range_end = 80.0
+mesh = ExtResource("1_1r7gv")
+
+[node name="BollardCol" type="CollisionShape3D" parent="." unique_id=1942563233]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.325, 0)
+shape = SubResource("CylinderShape3D_1r7gv")

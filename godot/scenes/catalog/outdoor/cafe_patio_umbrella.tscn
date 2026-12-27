@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/cafe_patio_umbrella.res" id="1_byc24"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_byc24"]
+height = 2.57
+radius = 0.055
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_scew4"]
+height = 0.44
+radius = 1.55
+
+[node name="CafePatioUmbrella" type="StaticBody3D" unique_id=1380398795]
+metadata/_edit_group_ = true
+metadata/catalog_id = "cafe_patio_umbrella"
+metadata/catalog_category = "outdoor"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=545863085]
+visibility_range_end = 76.0
+mesh = ExtResource("1_byc24")
+
+[node name="PoleCol" type="CollisionShape3D" parent="." unique_id=183577362]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.285, 0)
+shape = SubResource("CylinderShape3D_byc24")
+
+[node name="CanopyCol" type="CollisionShape3D" parent="." unique_id=1985588654]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.52, 0)
+shape = SubResource("CylinderShape3D_scew4")

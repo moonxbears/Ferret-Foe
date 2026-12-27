@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/livestock_stall.res" id="1_puswu"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_puswu"]
+size = Vector3(0.14, 1.32, 2.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_j71mg"]
+size = Vector3(0.14, 1.32, 2.4)
+
+[node name="LivestockStall" type="StaticBody3D" unique_id=652366552]
+metadata/_edit_group_ = true
+metadata/catalog_id = "livestock_stall"
+metadata/catalog_category = "furniture"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=503410338]
+visibility_range_end = 95.0
+mesh = ExtResource("1_puswu")
+
+[node name="LeftWallCol" type="CollisionShape3D" parent="." unique_id=1047650099]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.22, 0.66, 0)
+shape = SubResource("BoxShape3D_puswu")
+
+[node name="RightWallCol" type="CollisionShape3D" parent="." unique_id=1963851907]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.22, 0.66, 0)
+shape = SubResource("BoxShape3D_j71mg")

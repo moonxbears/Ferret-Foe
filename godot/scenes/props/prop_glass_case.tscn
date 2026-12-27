@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/prop_glass_case.res" id="1_px5l2"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_px5l2"]
+friction = 0.62
+bounce = 0.18
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_p3oo6"]
+size = Vector3(0.88, 0.65, 0.88)
+
+[node name="Prop_GlassCase" type="RigidBody3D" unique_id=1489401508]
+mass = 10.0
+physics_material_override = SubResource("PhysicsMaterial_px5l2")
+linear_damp = 0.14
+angular_damp = 0.32
+metadata/prop_kind = "glass_case"
+metadata/_edit_group_ = true
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=754626428]
+shape = SubResource("BoxShape3D_p3oo6")
+
+[node name="Visuals" type="Node3D" parent="." unique_id=1448575814]
+
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=1056967730]
+cast_shadow = 0
+visibility_range_end = 85.0
+mesh = ExtResource("1_px5l2")

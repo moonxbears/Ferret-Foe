@@ -1,0 +1,683 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/world/materials/rail_ballast.res" id="1_sdy3w"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_ballast.res" id="2_fksky"]
+[ext_resource type="Material" path="res://assets/world/materials/steel.res" id="3_btpwv"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_steel_rails.res" id="4_vwn47"]
+[ext_resource type="Material" path="res://assets/world/materials/rail_tie.res" id="5_ctmak"]
+[ext_resource type="MultiMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_sleepers.res" id="6_b4sdk"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_ballast_1.res" id="7_h4erd"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_steel_rails_1.res" id="8_53uxj"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_ballast_2.res" id="9_gxbaf"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_steel_rails_2.res" id="10_11hl4"]
+[ext_resource type="MultiMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_sleepers_1.res" id="11_0wgwx"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_ballast_3.res" id="12_o5jfs"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_steel_rails_3.res" id="13_xqkn8"]
+[ext_resource type="MultiMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_sleepers_2.res" id="14_67h2t"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_ballast_4.res" id="15_kmucu"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_steel_rails_4.res" id="16_wt4el"]
+[ext_resource type="MultiMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_sleepers_3.res" id="17_5nieo"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_ballast_5.res" id="18_ebfi2"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_steel_rails_5.res" id="19_munrl"]
+[ext_resource type="MultiMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_sleepers_4.res" id="20_vhhup"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_ballast_6.res" id="21_m1iot"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_steel_rails_6.res" id="22_xl0ae"]
+[ext_resource type="MultiMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_sleepers_5.res" id="23_ty3cq"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_ballast_7.res" id="24_brv1l"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_steel_rails_7.res" id="25_cp6ip"]
+[ext_resource type="MultiMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_sleepers_6.res" id="26_6i1la"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_ballast_8.res" id="27_m2x0p"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_steel_rails_8.res" id="28_0m181"]
+[ext_resource type="MultiMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_sleepers_7.res" id="29_ak66j"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_ballast_9.res" id="30_dwre8"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_steel_rails_9.res" id="31_kgx7p"]
+[ext_resource type="MultiMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_sleepers_8.res" id="32_wga5b"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_ballast_10.res" id="33_tpm3p"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_steel_rails_10.res" id="34_l3u5e"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_ballast_11.res" id="35_2thj0"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_steel_rails_11.res" id="36_q0qn4"]
+[ext_resource type="MultiMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_sleepers_9.res" id="37_24g0e"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_ballast_12.res" id="38_ks3tv"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_steel_rails_12.res" id="39_x8jky"]
+[ext_resource type="MultiMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_sleepers_10.res" id="40_eri86"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_ballast_13.res" id="41_ntmkn"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_steel_rails_13.res" id="42_tyqjt"]
+[ext_resource type="MultiMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_sleepers_11.res" id="43_opko5"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_ballast_14.res" id="44_mpuss"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_steel_rails_14.res" id="45_tyd0p"]
+[ext_resource type="MultiMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_sleepers_12.res" id="46_c654k"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_ballast_15.res" id="47_ipato"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_steel_rails_15.res" id="48_tu76y"]
+[ext_resource type="MultiMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_sleepers_13.res" id="49_my4xb"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_ballast_16.res" id="50_us82c"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_steel_rails_16.res" id="51_in2p6"]
+[ext_resource type="MultiMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_sleepers_14.res" id="52_70gnj"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_ballast_17.res" id="53_aojfo"]
+[ext_resource type="MultiMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_sleepers_16.res" id="54_11hl4"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_steel_rails_17.res" id="54_p8iff"]
+[ext_resource type="MultiMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_sleepers_15.res" id="55_up7dg"]
+[ext_resource type="MultiMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_sleepers_17.res" id="57_0wgwx"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_ballast_18.res" id="58_o5jfs"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_steel_rails_18.res" id="59_xqkn8"]
+[ext_resource type="MultiMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_sleepers_18.res" id="60_67h2t"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_ballast_19.res" id="61_0wgwx"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_steel_rails_19.res" id="62_o5jfs"]
+[ext_resource type="MultiMesh" path="res://assets/world/networks/rails/megalopolis_rail_loop/megalopolis_rail_loop_sleepers_19.res" id="63_xqkn8"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/outdoor/rail_grade_crossing.tscn" id="67_o5jfs"]
+
+[node name="MegalopolisRailLoop" type="Node3D" unique_id=1518219403]
+
+[node name="TrackSection_01" type="Node3D" parent="." unique_id=1237612806]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -77.7843, -6.8360634, -418.7915)
+
+[node name="Ballast" type="MeshInstance3D" parent="TrackSection_01" unique_id=1187297551]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19750023, 0)
+material_override = ExtResource("1_sdy3w")
+cast_shadow = 0
+mesh = ExtResource("2_fksky")
+
+[node name="SteelRails" type="MeshInstance3D" parent="TrackSection_01" unique_id=1035383462]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.095581055, 0.8422508, 0.0119018555)
+material_override = ExtResource("3_btpwv")
+cast_shadow = 0
+visibility_range_end = 900.0
+mesh = ExtResource("4_vwn47")
+
+[node name="Sleepers" type="MultiMeshInstance3D" parent="TrackSection_01" unique_id=676792397]
+material_override = ExtResource("5_ctmak")
+cast_shadow = 0
+visibility_range_end = 180.0
+multimesh = ExtResource("6_b4sdk")
+
+[node name="TrackSection_02" type="Node3D" parent="." unique_id=993022160]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.256348, 3.6581612, -405.79047)
+
+[node name="Ballast" type="MeshInstance3D" parent="TrackSection_02" unique_id=550808867]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19749832, 0)
+material_override = ExtResource("1_sdy3w")
+cast_shadow = 0
+mesh = ExtResource("7_h4erd")
+
+[node name="SteelRails" type="MeshInstance3D" parent="TrackSection_02" unique_id=889415324]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.072509766, 1.1464081, 0.013427734)
+material_override = ExtResource("3_btpwv")
+cast_shadow = 0
+visibility_range_end = 900.0
+mesh = ExtResource("8_53uxj")
+
+[node name="Sleepers" type="MultiMeshInstance3D" parent="TrackSection_02" unique_id=677845447]
+material_override = ExtResource("5_ctmak")
+cast_shadow = 0
+visibility_range_end = 180.0
+multimesh = ExtResource("11_0wgwx")
+
+[node name="TrackSection_03" type="Node3D" parent="." unique_id=28128411]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 141.24829, 5.768175, -359.01392)
+
+[node name="Ballast" type="MeshInstance3D" parent="TrackSection_03" unique_id=1926298905]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19750023, 0)
+material_override = ExtResource("1_sdy3w")
+cast_shadow = 0
+mesh = ExtResource("9_gxbaf")
+
+[node name="SteelRails" type="MeshInstance3D" parent="TrackSection_03" unique_id=1937736436]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7314453, 0.74581337, 0.5516968)
+material_override = ExtResource("3_btpwv")
+cast_shadow = 0
+visibility_range_end = 900.0
+mesh = ExtResource("10_11hl4")
+
+[node name="Sleepers" type="MultiMeshInstance3D" parent="TrackSection_03" unique_id=340412519]
+material_override = ExtResource("5_ctmak")
+cast_shadow = 0
+visibility_range_end = 180.0
+multimesh = ExtResource("14_67h2t")
+
+[node name="TrackSection_04" type="Node3D" parent="." unique_id=485839313]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 202.9939, -5.1004057, -264.75427)
+
+[node name="Ballast" type="MeshInstance3D" parent="TrackSection_04" unique_id=1534724017]
+material_override = ExtResource("1_sdy3w")
+cast_shadow = 0
+mesh = ExtResource("12_o5jfs")
+
+[node name="SteelRails" type="MeshInstance3D" parent="TrackSection_04" unique_id=547181494]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.10668945, 1.3905649, 0.28863525)
+material_override = ExtResource("3_btpwv")
+cast_shadow = 0
+visibility_range_end = 900.0
+mesh = ExtResource("13_xqkn8")
+
+[node name="Sleepers" type="MultiMeshInstance3D" parent="TrackSection_04" unique_id=1495546295]
+material_override = ExtResource("5_ctmak")
+cast_shadow = 0
+visibility_range_end = 180.0
+multimesh = ExtResource("17_5nieo")
+
+[node name="TrackSection_05" type="Node3D" parent="." unique_id=587051983]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 237.22534, -8.401814, -151.04742)
+
+[node name="Ballast" type="MeshInstance3D" parent="TrackSection_05" unique_id=1439522547]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19750023, 0)
+material_override = ExtResource("1_sdy3w")
+cast_shadow = 0
+mesh = ExtResource("15_kmucu")
+
+[node name="SteelRails" type="MeshInstance3D" parent="TrackSection_05" unique_id=1416734139]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.028198242, 1.4126005, -0.10498047)
+material_override = ExtResource("3_btpwv")
+cast_shadow = 0
+visibility_range_end = 900.0
+mesh = ExtResource("16_wt4el")
+
+[node name="Sleepers" type="MultiMeshInstance3D" parent="TrackSection_05" unique_id=724828141]
+material_override = ExtResource("5_ctmak")
+cast_shadow = 0
+visibility_range_end = 180.0
+multimesh = ExtResource("20_vhhup")
+
+[node name="TrackSection_06" type="Node3D" parent="." unique_id=199108041]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 267.44238, -8.461939, -37.90094)
+
+[node name="Ballast" type="MeshInstance3D" parent="TrackSection_06" unique_id=2072124183]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.11309147, 0)
+material_override = ExtResource("1_sdy3w")
+cast_shadow = 0
+mesh = ExtResource("18_ebfi2")
+
+[node name="SteelRails" type="MeshInstance3D" parent="TrackSection_06" unique_id=1073333621]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.04248047, 1.6951809, 0.18415833)
+material_override = ExtResource("3_btpwv")
+cast_shadow = 0
+visibility_range_end = 900.0
+mesh = ExtResource("19_munrl")
+
+[node name="Sleepers" type="MultiMeshInstance3D" parent="TrackSection_06" unique_id=2040127652]
+material_override = ExtResource("5_ctmak")
+cast_shadow = 0
+visibility_range_end = 180.0
+multimesh = ExtResource("23_ty3cq")
+
+[node name="TrackSection_07" type="Node3D" parent="." unique_id=102290663]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 287.54297, 1.8748589, 76.95793)
+
+[node name="Ballast" type="MeshInstance3D" parent="TrackSection_07" unique_id=1432744718]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19750023, 0)
+material_override = ExtResource("1_sdy3w")
+cast_shadow = 0
+mesh = ExtResource("21_m1iot")
+
+[node name="SteelRails" type="MeshInstance3D" parent="TrackSection_07" unique_id=1969575441]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.010620117, 0.8666115, 0.13548279)
+material_override = ExtResource("3_btpwv")
+cast_shadow = 0
+visibility_range_end = 900.0
+mesh = ExtResource("22_xl0ae")
+
+[node name="Sleepers" type="MultiMeshInstance3D" parent="TrackSection_07" unique_id=1927878941]
+material_override = ExtResource("5_ctmak")
+cast_shadow = 0
+visibility_range_end = 180.0
+multimesh = ExtResource("26_6i1la")
+
+[node name="TrackSection_08" type="Node3D" parent="." unique_id=213702387]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 292.96753, 5.854954, 194.812)
+
+[node name="Ballast" type="MeshInstance3D" parent="TrackSection_08" unique_id=695119463]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19750023, 0)
+material_override = ExtResource("1_sdy3w")
+cast_shadow = 0
+mesh = ExtResource("24_brv1l")
+
+[node name="SteelRails" type="MeshInstance3D" parent="TrackSection_08" unique_id=314509235]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0009765625, 0.84231186, -0.036355972)
+material_override = ExtResource("3_btpwv")
+cast_shadow = 0
+visibility_range_end = 900.0
+mesh = ExtResource("25_cp6ip")
+
+[node name="Sleepers" type="MultiMeshInstance3D" parent="TrackSection_08" unique_id=1485110022]
+material_override = ExtResource("5_ctmak")
+cast_shadow = 0
+visibility_range_end = 180.0
+multimesh = ExtResource("29_ak66j")
+
+[node name="TrackSection_09" type="Node3D" parent="." unique_id=1646793564]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 275.5232, 1.0792389, 311.0473)
+
+[node name="Ballast" type="MeshInstance3D" parent="TrackSection_09" unique_id=1145599018]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19749832, 0)
+material_override = ExtResource("1_sdy3w")
+cast_shadow = 0
+mesh = ExtResource("27_m2x0p")
+
+[node name="SteelRails" type="MeshInstance3D" parent="TrackSection_09" unique_id=914378966]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2434082, 0.48281097, -0.63668823)
+material_override = ExtResource("3_btpwv")
+cast_shadow = 0
+visibility_range_end = 900.0
+mesh = ExtResource("28_0m181")
+
+[node name="Sleepers" type="MultiMeshInstance3D" parent="TrackSection_09" unique_id=38105397]
+material_override = ExtResource("5_ctmak")
+cast_shadow = 0
+visibility_range_end = 180.0
+multimesh = ExtResource("32_wga5b")
+
+[node name="TrackSection_10" type="Node3D" parent="." unique_id=2134370804]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 208.89392, -1.956501, 394.11765)
+
+[node name="Ballast" type="MeshInstance3D" parent="TrackSection_10" unique_id=1000647827]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.11180878, 0)
+material_override = ExtResource("1_sdy3w")
+cast_shadow = 0
+mesh = ExtResource("30_dwre8")
+
+[node name="SteelRails" type="MeshInstance3D" parent="TrackSection_10" unique_id=119122928]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8216553, 0.77172947, -0.407135)
+material_override = ExtResource("3_btpwv")
+cast_shadow = 0
+visibility_range_end = 900.0
+mesh = ExtResource("31_kgx7p")
+
+[node name="Sleepers" type="MultiMeshInstance3D" parent="TrackSection_10" unique_id=1899329706]
+material_override = ExtResource("5_ctmak")
+cast_shadow = 0
+visibility_range_end = 180.0
+multimesh = ExtResource("37_24g0e")
+
+[node name="TrackSection_11" type="Node3D" parent="." unique_id=745640096]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 98.76416, -7.925209, 413.62567)
+
+[node name="Ballast" type="MeshInstance3D" parent="TrackSection_11" unique_id=419104480]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19750023, 0)
+material_override = ExtResource("1_sdy3w")
+cast_shadow = 0
+mesh = ExtResource("33_tpm3p")
+
+[node name="SteelRails" type="MeshInstance3D" parent="TrackSection_11" unique_id=204908658]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4020996, 0.5092125, -0.08857727)
+material_override = ExtResource("3_btpwv")
+cast_shadow = 0
+visibility_range_end = 900.0
+mesh = ExtResource("34_l3u5e")
+
+[node name="Sleepers" type="MultiMeshInstance3D" parent="TrackSection_11" unique_id=571505783]
+material_override = ExtResource("5_ctmak")
+cast_shadow = 0
+visibility_range_end = 180.0
+multimesh = ExtResource("40_eri86")
+
+[node name="TrackSection_12" type="Node3D" parent="." unique_id=1530640046]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5756836, -8.222855, 363.5063)
+
+[node name="Ballast" type="MeshInstance3D" parent="TrackSection_12" unique_id=1224634720]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19749975, 0)
+material_override = ExtResource("1_sdy3w")
+cast_shadow = 0
+mesh = ExtResource("35_2thj0")
+
+[node name="SteelRails" type="MeshInstance3D" parent="TrackSection_12" unique_id=525102355]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6208496, 0.50855064, -0.7033081)
+material_override = ExtResource("3_btpwv")
+cast_shadow = 0
+visibility_range_end = 900.0
+mesh = ExtResource("36_q0qn4")
+
+[node name="Sleepers" type="MultiMeshInstance3D" parent="TrackSection_12" unique_id=244906239]
+material_override = ExtResource("5_ctmak")
+cast_shadow = 0
+visibility_range_end = 180.0
+multimesh = ExtResource("43_opko5")
+
+[node name="TrackSection_13" type="Node3D" parent="." unique_id=860837167]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54.03882, -6.929619, 264.79944)
+
+[node name="Ballast" type="MeshInstance3D" parent="TrackSection_13" unique_id=1742665151]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.16529465, 0)
+material_override = ExtResource("1_sdy3w")
+cast_shadow = 0
+mesh = ExtResource("38_ks3tv")
+
+[node name="SteelRails" type="MeshInstance3D" parent="TrackSection_13" unique_id=323425168]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.048461914, 0.5180054, 0.13406372)
+material_override = ExtResource("3_btpwv")
+cast_shadow = 0
+visibility_range_end = 900.0
+mesh = ExtResource("39_x8jky")
+
+[node name="Sleepers" type="MultiMeshInstance3D" parent="TrackSection_13" unique_id=186305758]
+material_override = ExtResource("5_ctmak")
+cast_shadow = 0
+visibility_range_end = 180.0
+multimesh = ExtResource("46_c654k")
+
+[node name="TrackSection_14" type="Node3D" parent="." unique_id=342696052]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -101.43762, -6.1330967, 156.81757)
+
+[node name="Ballast" type="MeshInstance3D" parent="TrackSection_14" unique_id=270323737]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19750023, 0)
+material_override = ExtResource("1_sdy3w")
+cast_shadow = 0
+mesh = ExtResource("41_ntmkn")
+
+[node name="SteelRails" type="MeshInstance3D" parent="TrackSection_14" unique_id=1755643517]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.084350586, 0.872077, 0.15673065)
+material_override = ExtResource("3_btpwv")
+cast_shadow = 0
+visibility_range_end = 900.0
+mesh = ExtResource("42_tyqjt")
+
+[node name="Sleepers" type="MultiMeshInstance3D" parent="TrackSection_14" unique_id=1190992381]
+material_override = ExtResource("5_ctmak")
+cast_shadow = 0
+visibility_range_end = 180.0
+multimesh = ExtResource("49_my4xb")
+
+[node name="TrackSection_15" type="Node3D" parent="." unique_id=1352627770]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -161.24341, -7.3209286, 54.655914)
+
+[node name="Ballast" type="MeshInstance3D" parent="TrackSection_15" unique_id=1283217344]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19750023, 0)
+material_override = ExtResource("1_sdy3w")
+cast_shadow = 0
+mesh = ExtResource("44_mpuss")
+
+[node name="SteelRails" type="MeshInstance3D" parent="TrackSection_15" unique_id=339342562]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.032592773, 0.4983015, -0.05378723)
+material_override = ExtResource("3_btpwv")
+cast_shadow = 0
+visibility_range_end = 900.0
+mesh = ExtResource("45_tyd0p")
+
+[node name="Sleepers" type="MultiMeshInstance3D" parent="TrackSection_15" unique_id=211268700]
+material_override = ExtResource("5_ctmak")
+cast_shadow = 0
+visibility_range_end = 180.0
+multimesh = ExtResource("52_70gnj")
+
+[node name="TrackSection_16" type="Node3D" parent="." unique_id=1964075899]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -209.23145, -7.5285263, -50.84903)
+
+[node name="Ballast" type="MeshInstance3D" parent="TrackSection_16" unique_id=747105575]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19750023, 0)
+material_override = ExtResource("1_sdy3w")
+cast_shadow = 0
+mesh = ExtResource("47_ipato")
+
+[node name="SteelRails" type="MeshInstance3D" parent="TrackSection_16" unique_id=576930893]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.11352539, 0.5223341, -0.28823853)
+material_override = ExtResource("3_btpwv")
+cast_shadow = 0
+visibility_range_end = 900.0
+mesh = ExtResource("48_tu76y")
+
+[node name="Sleepers" type="MultiMeshInstance3D" parent="TrackSection_16" unique_id=1688313853]
+material_override = ExtResource("5_ctmak")
+cast_shadow = 0
+visibility_range_end = 180.0
+multimesh = ExtResource("55_up7dg")
+
+[node name="TrackSection_17" type="Node3D" parent="." unique_id=1550948475]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -245.4884, -7.6913805, -163.8526)
+
+[node name="Ballast" type="MeshInstance3D" parent="TrackSection_17" unique_id=965098852]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19750023, 0)
+material_override = ExtResource("1_sdy3w")
+cast_shadow = 0
+mesh = ExtResource("50_us82c")
+
+[node name="SteelRails" type="MeshInstance3D" parent="TrackSection_17" unique_id=1343785566]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.080444336, 0.5103464, 0.2250061)
+material_override = ExtResource("3_btpwv")
+cast_shadow = 0
+visibility_range_end = 900.0
+mesh = ExtResource("51_in2p6")
+
+[node name="Sleepers" type="MultiMeshInstance3D" parent="TrackSection_17" unique_id=248048155]
+material_override = ExtResource("5_ctmak")
+cast_shadow = 0
+visibility_range_end = 180.0
+multimesh = ExtResource("54_11hl4")
+
+[node name="TrackSection_18" type="Node3D" parent="." unique_id=1092658194]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -280.07788, -7.4238873, -274.70972)
+
+[node name="Ballast" type="MeshInstance3D" parent="TrackSection_18" unique_id=367430620]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19750023, 0)
+material_override = ExtResource("1_sdy3w")
+cast_shadow = 0
+mesh = ExtResource("53_aojfo")
+
+[node name="SteelRails" type="MeshInstance3D" parent="TrackSection_18" unique_id=155915730]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.061767578, 0.51033974, 0.22381592)
+material_override = ExtResource("3_btpwv")
+cast_shadow = 0
+visibility_range_end = 900.0
+mesh = ExtResource("54_p8iff")
+
+[node name="Sleepers" type="MultiMeshInstance3D" parent="TrackSection_18" unique_id=872283196]
+material_override = ExtResource("5_ctmak")
+cast_shadow = 0
+visibility_range_end = 180.0
+multimesh = ExtResource("57_0wgwx")
+
+[node name="TrackSection_19" type="Node3D" parent="." unique_id=990968034]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -235.29846, -8.235982, -363.76996)
+
+[node name="Ballast" type="MeshInstance3D" parent="TrackSection_19" unique_id=1679698107]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19750023, 0)
+material_override = ExtResource("1_sdy3w")
+cast_shadow = 0
+mesh = ExtResource("58_o5jfs")
+
+[node name="SteelRails" type="MeshInstance3D" parent="TrackSection_19" unique_id=1384126351]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4658203, 0.98944855, 0.328125)
+material_override = ExtResource("3_btpwv")
+cast_shadow = 0
+visibility_range_end = 900.0
+mesh = ExtResource("59_xqkn8")
+
+[node name="Sleepers" type="MultiMeshInstance3D" parent="TrackSection_19" unique_id=575639584]
+material_override = ExtResource("5_ctmak")
+cast_shadow = 0
+visibility_range_end = 180.0
+multimesh = ExtResource("60_67h2t")
+
+[node name="TrackSection_20" type="Node3D" parent="." unique_id=996477417]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -161.93286, -9.238679, -406.62866)
+
+[node name="Ballast" type="MeshInstance3D" parent="TrackSection_20" unique_id=100163002]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19750023, 0)
+material_override = ExtResource("1_sdy3w")
+cast_shadow = 0
+mesh = ExtResource("61_0wgwx")
+
+[node name="SteelRails" type="MeshInstance3D" parent="TrackSection_20" unique_id=634110435]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.119384766, 0.9828062, 0.036315918)
+material_override = ExtResource("3_btpwv")
+cast_shadow = 0
+visibility_range_end = 900.0
+mesh = ExtResource("62_o5jfs")
+
+[node name="Sleepers" type="MultiMeshInstance3D" parent="TrackSection_20" unique_id=1481358233]
+material_override = ExtResource("5_ctmak")
+cast_shadow = 0
+visibility_range_end = 180.0
+multimesh = ExtResource("63_xqkn8")
+
+[node name="GradeCrossings" type="Node3D" parent="." unique_id=1549900003]
+
+[node name="GradeCrossing_01" type="StaticBody3D" parent="GradeCrossings" unique_id=1994075430 instance=ExtResource("67_o5jfs")]
+transform = Transform3D(0.7335826, 0.102978006, 0.671753, -0.04861518, 0.9938724, -0.09926826, -0.67785925, 0.040164076, 0.7340938, 155.24817, 9.196421, -362.73468)
+metadata/_edit_group_ = true
+metadata/catalog_id = "rail_grade_crossing"
+metadata/catalog_category = "outdoor"
+
+[node name="GradeCrossing_02" type="StaticBody3D" parent="GradeCrossings" unique_id=204410527 instance=ExtResource("67_o5jfs")]
+transform = Transform3D(0.8679505, -0.15177898, 0.47289008, 0.21740241, 0.97219825, -0.08698696, -0.44654012, 0.17830782, 0.8768171, 181.73914, -0.26624298, -323.86737)
+metadata/_edit_group_ = true
+metadata/catalog_id = "rail_grade_crossing"
+metadata/catalog_category = "outdoor"
+
+[node name="GradeCrossing_03" type="StaticBody3D" parent="GradeCrossings" unique_id=1619676659 instance=ExtResource("67_o5jfs")]
+transform = Transform3D(0.92239976, 0.011544444, 0.3860641, 0.038990792, 0.99166375, -0.122811995, -0.38426355, 0.1283347, 0.91426027, 196.36938, -4.8373194, -292.2229)
+metadata/_edit_group_ = true
+metadata/catalog_id = "rail_grade_crossing"
+metadata/catalog_category = "outdoor"
+
+[node name="GradeCrossing_04" type="StaticBody3D" parent="GradeCrossings" unique_id=961308734 instance=ExtResource("67_o5jfs")]
+transform = Transform3D(0.97425723, 0.015292193, 0.22491984, -0.017421212, 0.99982023, 0.007483988, -0.22476496, -0.011209706, 0.9743485, 231.24316, -7.1498775, -167.7432)
+metadata/_edit_group_ = true
+metadata/catalog_id = "rail_grade_crossing"
+metadata/catalog_category = "outdoor"
+
+[node name="GradeCrossing_05" type="StaticBody3D" parent="GradeCrossings" unique_id=303268345 instance=ExtResource("67_o5jfs")]
+transform = Transform3D(0.9870185, 0.07899549, 0.1398355, -0.08575366, 0.99538916, 0.042973362, -0.13579606, -0.05440691, 0.98924184, 280.875, -4.4077587, 8.1935425)
+metadata/_edit_group_ = true
+metadata/catalog_id = "rail_grade_crossing"
+metadata/catalog_category = "outdoor"
+
+[node name="GradeCrossing_06" type="StaticBody3D" parent="GradeCrossings" unique_id=6547572 instance=ExtResource("67_o5jfs")]
+transform = Transform3D(0.9971927, -0.01976273, 0.072222464, 0.018050028, 0.999542, 0.024290545, -0.07266943, -0.022918738, 0.9970927, 290.51282, 3.923935, 91.86317)
+metadata/_edit_group_ = true
+metadata/catalog_id = "rail_grade_crossing"
+metadata/catalog_category = "outdoor"
+
+[node name="GradeCrossing_07" type="StaticBody3D" parent="GradeCrossings" unique_id=472195036 instance=ExtResource("67_o5jfs")]
+transform = Transform3D(0.99568635, 0.058567166, 0.07196146, -0.064849935, 0.99397886, 0.08832041, -0.06635549, -0.09260613, 0.9934893, 292.09998, 6.2555714, 113.77453)
+metadata/_edit_group_ = true
+metadata/catalog_id = "rail_grade_crossing"
+metadata/catalog_category = "outdoor"
+
+[node name="GradeCrossing_08" type="StaticBody3D" parent="GradeCrossings" unique_id=497487380 instance=ExtResource("67_o5jfs")]
+transform = Transform3D(0.9666525, -0.043065984, -0.25244457, 0.04582415, 0.9989367, 0.005053933, 0.2519585, -0.016453454, 0.9675982, 284.10913, -1.4890051, 312.0091)
+metadata/_edit_group_ = true
+metadata/catalog_id = "rail_grade_crossing"
+metadata/catalog_category = "outdoor"
+
+[node name="GradeCrossing_09" type="StaticBody3D" parent="GradeCrossings" unique_id=856889689 instance=ExtResource("67_o5jfs")]
+transform = Transform3D(0.6971233, -0.06758944, -0.7137582, 0.09038329, 0.99588877, -0.0060290196, 0.7112313, -0.060308844, 0.70036626, 254.95459, 3.885767, 369.15582)
+metadata/_edit_group_ = true
+metadata/catalog_id = "rail_grade_crossing"
+metadata/catalog_category = "outdoor"
+
+[node name="GradeCrossing_10" type="StaticBody3D" parent="GradeCrossings" unique_id=744131063 instance=ExtResource("67_o5jfs")]
+transform = Transform3D(0.5221897, -0.04514183, -0.8516338, -0.06495805, 0.9935919, -0.09249631, 0.85035187, 0.10362109, 0.5159111, 227.3158, -0.9381485, 394.865)
+metadata/_edit_group_ = true
+metadata/catalog_id = "rail_grade_crossing"
+metadata/catalog_category = "outdoor"
+
+[node name="GradeCrossing_11" type="StaticBody3D" parent="GradeCrossings" unique_id=676826174 instance=ExtResource("67_o5jfs")]
+transform = Transform3D(0.51019806, -0.108978346, -0.8531247, 0.09263897, 0.99313205, -0.07146162, 0.8550532, -0.04257301, 0.51678973, 200.50696, -5.1705236, 411.10492)
+metadata/_edit_group_ = true
+metadata/catalog_id = "rail_grade_crossing"
+metadata/catalog_category = "outdoor"
+
+[node name="GradeCrossing_12" type="StaticBody3D" parent="GradeCrossings" unique_id=1739728044 instance=ExtResource("67_o5jfs")]
+transform = Transform3D(-0.12084553, 9.0273905e-05, -0.9926713, -0.0008628365, 0.99999964, 0.00019598007, 0.99267095, 0.00088019634, -0.1208454, 106.34766, -8.285314, 420.0263)
+metadata/_edit_group_ = true
+metadata/catalog_id = "rail_grade_crossing"
+metadata/catalog_category = "outdoor"
+
+[node name="GradeCrossing_13" type="StaticBody3D" parent="GradeCrossings" unique_id=951704110 instance=ExtResource("67_o5jfs")]
+transform = Transform3D(-0.12084544, 0.00018797902, -0.9926713, -0.0001835823, 1, 0.0002117157, 0.9926713, 0.00020782177, -0.1208454, 87.2157, -8.300761, 417.69714)
+metadata/_edit_group_ = true
+metadata/catalog_id = "rail_grade_crossing"
+metadata/catalog_category = "outdoor"
+
+[node name="GradeCrossing_14" type="StaticBody3D" parent="GradeCrossings" unique_id=1666093953 instance=ExtResource("67_o5jfs")]
+transform = Transform3D(-0.39557397, 0.0006202211, -0.91843396, 0.0005903242, 0.99999976, 0.00042104718, 0.91843396, -0.00037561852, -0.39557424, 42.162354, -8.26072, 405.47803)
+metadata/_edit_group_ = true
+metadata/catalog_id = "rail_grade_crossing"
+metadata/catalog_category = "outdoor"
+
+[node name="GradeCrossing_15" type="StaticBody3D" parent="GradeCrossings" unique_id=1692518298 instance=ExtResource("67_o5jfs")]
+transform = Transform3D(-0.8693097, 2.3369495e-05, -0.4942677, -0.0001001358, 1, 0.00022339821, 0.49426767, 0.00024369612, -0.8693097, -22.424438, -7.8830423, 351.81876)
+metadata/_edit_group_ = true
+metadata/catalog_id = "rail_grade_crossing"
+metadata/catalog_category = "outdoor"
+
+[node name="GradeCrossing_16" type="StaticBody3D" parent="GradeCrossings" unique_id=1696147218 instance=ExtResource("67_o5jfs")]
+transform = Transform3D(-0.95397395, -0.014292472, -0.29954883, -0.019263856, 0.9997212, 0.013649623, 0.2992702, 0.01879185, -0.95398337, -41.391235, -7.721178, 296.0094)
+metadata/_edit_group_ = true
+metadata/catalog_id = "rail_grade_crossing"
+metadata/catalog_category = "outdoor"
+
+[node name="GradeCrossing_17" type="StaticBody3D" parent="GradeCrossings" unique_id=530505149 instance=ExtResource("67_o5jfs")]
+transform = Transform3D(-0.92413914, -0.012317732, -0.38185742, -0.008452479, 0.9998947, -0.011798037, 0.38196257, -0.0076753865, -0.92414594, -53.69287, -7.5038776, 258.3663)
+metadata/_edit_group_ = true
+metadata/catalog_id = "rail_grade_crossing"
+metadata/catalog_category = "outdoor"
+
+[node name="GradeCrossing_18" type="StaticBody3D" parent="GradeCrossings" unique_id=200801436 instance=ExtResource("67_o5jfs")]
+transform = Transform3D(-0.9159309, -0.028620744, -0.4003141, -0.04312304, 0.9986977, 0.027264232, 0.39901245, 0.042234913, -0.9159723, -69.90918, -5.9865294, 219.20836)
+metadata/_edit_group_ = true
+metadata/catalog_id = "rail_grade_crossing"
+metadata/catalog_category = "outdoor"
+
+[node name="GradeCrossing_19" type="StaticBody3D" parent="GradeCrossings" unique_id=803929096 instance=ExtResource("67_o5jfs")]
+transform = Transform3D(-0.9110172, -0.098667935, -0.4003902, -0.11593219, 0.99307424, 0.019060485, 0.39573655, 0.06378254, -0.91614646, -83.85217, -5.6206846, 187.30403)
+metadata/_edit_group_ = true
+metadata/catalog_id = "rail_grade_crossing"
+metadata/catalog_category = "outdoor"
+
+[node name="GradeCrossing_20" type="StaticBody3D" parent="GradeCrossings" unique_id=1256793346 instance=ExtResource("67_o5jfs")]
+transform = Transform3D(-0.892854, -0.06851417, -0.4451039, -0.049109172, 0.997278, -0.054999188, 0.44766054, -0.027247557, -0.89378834, -98.43225, -5.6036873, 156.81958)
+metadata/_edit_group_ = true
+metadata/catalog_id = "rail_grade_crossing"
+metadata/catalog_category = "outdoor"
+
+[node name="GradeCrossing_21" type="StaticBody3D" parent="GradeCrossings" unique_id=209545028 instance=ExtResource("67_o5jfs")]
+transform = Transform3D(-0.81320596, -0.020479625, -0.5816155, -0.0256816, 0.9996699, 0.00070762617, 0.581409, 0.015512262, -0.81346357, -140.05994, -7.417966, 87.43341)
+metadata/_edit_group_ = true
+metadata/catalog_id = "rail_grade_crossing"
+metadata/catalog_category = "outdoor"
+
+[node name="GradeCrossing_22" type="StaticBody3D" parent="GradeCrossings" unique_id=1451836004 instance=ExtResource("67_o5jfs")]
+transform = Transform3D(-0.8693857, 0.0033697893, -0.4941226, 0.0007898689, 0.999985, 0.005429903, 0.49413344, 0.0043303883, -0.8693753, -175.85352, -7.2657614, 35.635605)
+metadata/_edit_group_ = true
+metadata/catalog_id = "rail_grade_crossing"
+metadata/catalog_category = "outdoor"
+
+[node name="GradeCrossing_23" type="StaticBody3D" parent="GradeCrossings" unique_id=1164526162 instance=ExtResource("67_o5jfs")]
+transform = Transform3D(-0.9524971, 0.001185179, -0.3045453, 0.0020229714, 0.999995, -0.0024354386, 0.3045409, -0.0029358347, -0.9524947, -210.7102, -7.2841253, -43.509964)
+metadata/_edit_group_ = true
+metadata/catalog_id = "rail_grade_crossing"
+metadata/catalog_category = "outdoor"
+
+[node name="GradeCrossing_24" type="StaticBody3D" parent="GradeCrossings" unique_id=1928844575 instance=ExtResource("67_o5jfs")]
+transform = Transform3D(-0.9727447, -0.00073775405, -0.2318774, -0.00086140586, 0.9999995, 0.00043201444, 0.23187698, 0.00061998033, -0.9727449, -225.8623, -7.4770203, -111.56265)
+metadata/_edit_group_ = true
+metadata/catalog_id = "rail_grade_crossing"
+metadata/catalog_category = "outdoor"
+
+[node name="GradeCrossing_25" type="StaticBody3D" parent="GradeCrossings" unique_id=2024329560 instance=ExtResource("67_o5jfs")]
+transform = Transform3D(-0.9727437, -0.0015937112, -0.23187739, -0.0014932136, 0.9999987, -0.00060892093, 0.23187804, -0.00024608147, -0.9727448, -234.81482, -7.523836, -149.12103)
+metadata/_edit_group_ = true
+metadata/catalog_id = "rail_grade_crossing"
+metadata/catalog_category = "outdoor"
+
+[node name="GradeCrossing_26" type="StaticBody3D" parent="GradeCrossings" unique_id=1088261185 instance=ExtResource("67_o5jfs")]
+transform = Transform3D(-0.91071165, 0.0013979803, -0.41304037, 0.0024587982, 0.9999949, -0.0020368057, 0.41303542, -0.0028705257, -0.9107104, -260.93494, -7.530281, -208.44745)
+metadata/_edit_group_ = true
+metadata/catalog_id = "rail_grade_crossing"
+metadata/catalog_category = "outdoor"
+
+[node name="GradeCrossing_27" type="StaticBody3D" parent="GradeCrossings" unique_id=963225962 instance=ExtResource("67_o5jfs")]
+transform = Transform3D(-0.89965075, 0.0042897286, -0.43658924, 0.0030169154, 0.999989, 0.00360868, 0.4365999, 0.001929399, -0.89965373, -282.1604, -7.3217936, -252.23364)
+metadata/_edit_group_ = true
+metadata/catalog_id = "rail_grade_crossing"
+metadata/catalog_category = "outdoor"
+
+[node name="GradeCrossing_28" type="StaticBody3D" parent="GradeCrossings" unique_id=1000251495 instance=ExtResource("67_o5jfs")]
+transform = Transform3D(-0.99538463, -0.00036620116, -0.095964245, -0.00042986858, 0.9999997, 0.0006427763, 0.09596397, 0.0006810617, -0.9953846, -290.56494, -7.159524, -283.39725)
+metadata/_edit_group_ = true
+metadata/catalog_id = "rail_grade_crossing"
+metadata/catalog_category = "outdoor"
+
+[node name="GradeCrossing_29" type="StaticBody3D" parent="GradeCrossings" unique_id=49689560 instance=ExtResource("67_o5jfs")]
+transform = Transform3D(-0.7681108, 0.0071938746, 0.6402766, 0.011613736, 0.99992895, 0.0026976964, -0.6402117, 0.009508133, -0.7681397, -283.6643, -7.1143875, -327.80182)
+metadata/_edit_group_ = true
+metadata/catalog_id = "rail_grade_crossing"
+metadata/catalog_category = "outdoor"

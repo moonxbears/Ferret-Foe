@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/timber_log.res" id="1_fexgg"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fexgg"]
+size = Vector3(0.8, 0.8, 4.4)
+
+[node name="TimberLog" type="StaticBody3D" unique_id=1418743412]
+metadata/_edit_group_ = true
+metadata/catalog_id = "timber_log"
+metadata/catalog_category = "foliage"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1947208347]
+visibility_range_end = 140.0
+mesh = ExtResource("1_fexgg")
+
+[node name="LogCol" type="CollisionShape3D" parent="." unique_id=1448209204]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("BoxShape3D_fexgg")

@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/museum_display_case_marble.res" id="1_as0ly"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_as0ly"]
+size = Vector3(1.12, 0.88, 1.12)
+
+[node name="MuseumDisplayCaseMarble" type="StaticBody3D" unique_id=25025487]
+metadata/_edit_group_ = true
+metadata/catalog_id = "museum_display_case_marble"
+metadata/catalog_category = "furniture"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1710168489]
+visibility_range_end = 95.0
+mesh = ExtResource("1_as0ly")
+
+[node name="PlinthCol" type="CollisionShape3D" parent="." unique_id=35058988]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.44, 0)
+shape = SubResource("BoxShape3D_as0ly")

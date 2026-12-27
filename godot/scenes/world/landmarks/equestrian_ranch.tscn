@@ -1,0 +1,1076 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/world/materials/wood_plank.res" id="1_mdnbm"]
+[ext_resource type="Material" path="res://assets/world/materials/roof_red.res" id="6_elxfl"]
+[ext_resource type="Material" path="res://assets/world/materials/wood_dark.res" id="6_gk50e"]
+[ext_resource type="Material" path="res://assets/world/materials/sidewalk.res" id="6_kn170"]
+[ext_resource type="ArrayMesh" path="res://assets/world/landmarks/equestrian_ranch_arch_mesh.res" id="7_gk50e"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_hay_bale.tscn" id="7_m6jcx"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/furniture/livestock_stall.tscn" id="8_em8ml"]
+[ext_resource type="Material" path="res://assets/world/materials/hay_gold.res" id="8_n3062"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_milk_can.tscn" id="8_xdxxw"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_soccer_ball.tscn" id="9_0pydn"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/decor/hay_manger.tscn" id="9_f3upx"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_pumpkin.tscn" id="10_b21ql"]
+[ext_resource type="Material" path="res://assets/world/materials/vent_metal.res" id="10_dfxkc"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/decor/water_bucket.tscn" id="10_hhiof"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_traffic_cone.tscn" id="11_4gknd"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/furniture/workbench.tscn" id="11_moqnr"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_log_bundle.tscn" id="12_cc5d4"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/decor/bench_vise.tscn" id="12_her2m"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/decor/toolbox_red.tscn" id="13_j1f1n"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/furniture/storage_rack.tscn" id="14_f5keh"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/decor/storage_box_cardboard.tscn" id="15_qtuyg"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/decor/storage_crate_wood.tscn" id="16_xej7k"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/decor/storage_drum_steel.tscn" id="17_d7omu"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/furniture/footlocker.tscn" id="18_ygs2o"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/lighting/ceiling_lantern.tscn" id="19_dlv56"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/outdoor/fence_panel_4m.tscn" id="20_kn170"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/gags/hoard_den.tscn" id="21_dcd3p"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_can_stack.tscn" id="27_kn170"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_cider_barrel.tscn" id="28_dcd3p"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_barrel.tscn" id="29_i0v6q"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_apple_basket.tscn" id="30_jwrcj"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_gk50e"]
+size = Vector3(16, 0.24, 10)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_em8ml"]
+size = Vector3(16, 0.24, 10)
+
+[sub_resource type="BoxMesh" id="BoxMesh_f3upx"]
+size = Vector3(16.6, 0.36, 10.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hhiof"]
+size = Vector3(16.6, 0.36, 10.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_moqnr"]
+size = Vector3(5.8, 5, 0.35)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_her2m"]
+size = Vector3(5.8, 5, 0.35)
+
+[sub_resource type="BoxMesh" id="BoxMesh_j1f1n"]
+size = Vector3(5.8, 5, 0.35)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_f5keh"]
+size = Vector3(5.8, 5, 0.35)
+
+[sub_resource type="BoxMesh" id="BoxMesh_qtuyg"]
+size = Vector3(4.4, 1.4000001, 0.35)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xej7k"]
+size = Vector3(4.4, 1.4000001, 0.35)
+
+[sub_resource type="BoxMesh" id="BoxMesh_d7omu"]
+size = Vector3(16, 5, 0.35)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ygs2o"]
+size = Vector3(16, 5, 0.35)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dlv56"]
+size = Vector3(0.35, 5, 4.45)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kn170"]
+size = Vector3(0.35, 5, 4.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dcd3p"]
+size = Vector3(0.35, 5, 4.45)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_i0v6q"]
+size = Vector3(0.35, 5, 4.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_jwrcj"]
+size = Vector3(0.35, 3.95, 1.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4jdoh"]
+size = Vector3(0.35, 3.95, 1.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3wdqw"]
+size = Vector3(0.35, 5, 10)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0aoh6"]
+size = Vector3(0.35, 5, 10)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dm0gc"]
+size = Vector3(0.6, 0.12, 1.35)
+
+[sub_resource type="BoxMesh" id="BoxMesh_yi83i"]
+size = Vector3(0.6, 1.05, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_k0vyd"]
+size = Vector3(0.6, 1.05, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_nxaus"]
+size = Vector3(0.2, 3.6, 0.51)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4gbog"]
+size = Vector3(0.2, 3.6, 0.51)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hsa8d"]
+size = Vector3(4.94, 0.22, 0.55)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fhac0"]
+size = Vector3(5.1400003, 0.09, 0.65)
+
+[sub_resource type="BoxMesh" id="BoxMesh_uxghg"]
+size = Vector3(5.04, 0.24, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cf0na"]
+size = Vector3(5.4, 0.12, 0.48)
+
+[sub_resource type="BoxMesh" id="BoxMesh_p18f8"]
+size = Vector3(0.28, 5, 0.28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_op577"]
+size = Vector3(0.28, 5, 0.28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_k81sj"]
+size = Vector3(0.28, 5, 0.28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cierv"]
+size = Vector3(0.28, 5, 0.28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ebbeh"]
+size = Vector3(16.76, 0.22, 0.34)
+
+[sub_resource type="BoxMesh" id="BoxMesh_o2644"]
+size = Vector3(16.76, 0.22, 0.34)
+
+[sub_resource type="BoxMesh" id="BoxMesh_v7h20"]
+size = Vector3(0.34, 0.22, 10.76)
+
+[sub_resource type="BoxMesh" id="BoxMesh_p77i8"]
+size = Vector3(0.34, 0.22, 10.76)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ixj8h"]
+size = Vector3(16.56, 0.1, 0.22)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cm6fa"]
+size = Vector3(16.56, 0.1, 0.22)
+
+[sub_resource type="BoxMesh" id="BoxMesh_myywv"]
+size = Vector3(0.22, 0.1, 10.56)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gwolo"]
+size = Vector3(0.22, 0.1, 10.56)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vd40g"]
+size = Vector3(0.16, 4.76, 1.207)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_v0ogx"]
+size = Vector3(0.16, 4.76, 1.2169999)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_18f2i"]
+size = Vector3(0.16, 2.1100001, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_o747d"]
+size = Vector3(1.5895, 4.76, 0.16)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0bhif"]
+size = Vector3(1.6595001, 4.76, 0.16)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_acalh"]
+size = Vector3(2, 2.1100001, 0.16)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_qb3ed"]
+friction = 0.72
+bounce = 0.2
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_nhg7u"]
+friction = 0.5
+bounce = 0.32
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_8hn22"]
+friction = 0.28
+bounce = 0.78
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_1ttbe"]
+friction = 0.44
+bounce = 0.4
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_lxe3r"]
+friction = 0.36
+bounce = 0.48
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_6ljb3"]
+friction = 0.7
+bounce = 0.16
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_pd328"]
+friction = 0.38
+bounce = 0.44
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_bdoj5"]
+friction = 0.56
+bounce = 0.22
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_u31um"]
+friction = 0.54
+bounce = 0.24
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_5gku1"]
+friction = 0.42
+bounce = 0.36
+
+[node name="LM_EquestrianRanch" type="Node3D" unique_id=431768399]
+
+[node name="StableBarn" type="Node3D" parent="." unique_id=1507680845]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -8)
+
+[node name="Floor" type="StaticBody3D" parent="StableBarn" unique_id=323150621]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="StableBarn/Floor" unique_id=431020464]
+material_override = ExtResource("8_n3062")
+visibility_range_end = 130.0
+mesh = SubResource("BoxMesh_gk50e")
+
+[node name="Collision" type="CollisionShape3D" parent="StableBarn/Floor" unique_id=1418270692]
+shape = SubResource("BoxShape3D_em8ml")
+
+[node name="Roof" type="StaticBody3D" parent="StableBarn" unique_id=1222491097]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.18, 0)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="StableBarn/Roof" unique_id=1484666833]
+material_override = ExtResource("6_elxfl")
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_f3upx")
+
+[node name="Collision" type="CollisionShape3D" parent="StableBarn/Roof" unique_id=1729829743]
+shape = SubResource("BoxShape3D_hhiof")
+
+[node name="FrontWallLeft" type="StaticBody3D" parent="StableBarn" unique_id=237228633]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1000004, 2.5, 5)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="StableBarn/FrontWallLeft" unique_id=146184549]
+material_override = ExtResource("1_mdnbm")
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_moqnr")
+
+[node name="Collision" type="CollisionShape3D" parent="StableBarn/FrontWallLeft" unique_id=1886690024]
+shape = SubResource("BoxShape3D_her2m")
+
+[node name="FrontWallRight" type="StaticBody3D" parent="StableBarn" unique_id=1514020945]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.1000004, 2.5, 5)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="StableBarn/FrontWallRight" unique_id=1178602264]
+material_override = ExtResource("1_mdnbm")
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_j1f1n")
+
+[node name="Collision" type="CollisionShape3D" parent="StableBarn/FrontWallRight" unique_id=246561007]
+shape = SubResource("BoxShape3D_f5keh")
+
+[node name="FrontLintel" type="StaticBody3D" parent="StableBarn" unique_id=979985022]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.3, 5)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="StableBarn/FrontLintel" unique_id=506814213]
+material_override = ExtResource("1_mdnbm")
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_qtuyg")
+
+[node name="Collision" type="CollisionShape3D" parent="StableBarn/FrontLintel" unique_id=268768029]
+shape = SubResource("BoxShape3D_xej7k")
+
+[node name="BackWall" type="StaticBody3D" parent="StableBarn" unique_id=1948909657]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -5)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="StableBarn/BackWall" unique_id=1537700290]
+material_override = ExtResource("1_mdnbm")
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_d7omu")
+
+[node name="Collision" type="CollisionShape3D" parent="StableBarn/BackWall" unique_id=1924530182]
+shape = SubResource("BoxShape3D_ygs2o")
+
+[node name="LeftWallFront" type="StaticBody3D" parent="StableBarn" unique_id=1349038426]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 2.5, 2.7749999)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="StableBarn/LeftWallFront" unique_id=559923414]
+material_override = ExtResource("1_mdnbm")
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_dlv56")
+
+[node name="Collision" type="CollisionShape3D" parent="StableBarn/LeftWallFront" unique_id=1117130744]
+shape = SubResource("BoxShape3D_kn170")
+
+[node name="LeftWallBack" type="StaticBody3D" parent="StableBarn" unique_id=1801707579]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 2.5, -2.7749999)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="StableBarn/LeftWallBack" unique_id=202845865]
+material_override = ExtResource("1_mdnbm")
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_dcd3p")
+
+[node name="Collision" type="CollisionShape3D" parent="StableBarn/LeftWallBack" unique_id=602007289]
+shape = SubResource("BoxShape3D_i0v6q")
+
+[node name="LeftVentLintel" type="StaticBody3D" parent="StableBarn" unique_id=1889997823]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 3.025, 0)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="StableBarn/LeftVentLintel" unique_id=1161614303]
+material_override = ExtResource("1_mdnbm")
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_jwrcj")
+
+[node name="Collision" type="CollisionShape3D" parent="StableBarn/LeftVentLintel" unique_id=577850774]
+shape = SubResource("BoxShape3D_4jdoh")
+
+[node name="RightWall" type="StaticBody3D" parent="StableBarn" unique_id=547081095]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2.5, 0)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="StableBarn/RightWall" unique_id=1068541732]
+material_override = ExtResource("1_mdnbm")
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_3wdqw")
+
+[node name="Collision" type="CollisionShape3D" parent="StableBarn/RightWall" unique_id=2027032796]
+shape = SubResource("BoxShape3D_0aoh6")
+
+[node name="VentFrame" type="Node3D" parent="StableBarn" unique_id=754838841]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 0)
+
+[node name="TopTrim" type="MeshInstance3D" parent="StableBarn/VentFrame" unique_id=972064179]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1099999, 0)
+material_override = ExtResource("10_dfxkc")
+cast_shadow = 0
+visibility_range_end = 72.0
+mesh = SubResource("BoxMesh_dm0gc")
+
+[node name="LeftTrim" type="MeshInstance3D" parent="StableBarn/VentFrame" unique_id=665771020]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0.61)
+material_override = ExtResource("10_dfxkc")
+cast_shadow = 0
+visibility_range_end = 72.0
+mesh = SubResource("BoxMesh_yi83i")
+
+[node name="RightTrim" type="MeshInstance3D" parent="StableBarn/VentFrame" unique_id=442491309]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, -0.61)
+material_override = ExtResource("10_dfxkc")
+cast_shadow = 0
+visibility_range_end = 72.0
+mesh = SubResource("BoxMesh_k0vyd")
+
+[node name="ShellTrim" type="Node3D" parent="StableBarn" unique_id=1714486934]
+
+[node name="DoorJambLeft" type="MeshInstance3D" parent="StableBarn/ShellTrim" unique_id=128540465]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 1.8, 5)
+material_override = ExtResource("6_gk50e")
+cast_shadow = 0
+visibility_range_end = 72.0
+mesh = SubResource("BoxMesh_nxaus")
+
+[node name="DoorJambRight" type="MeshInstance3D" parent="StableBarn/ShellTrim" unique_id=1899639812]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 1.8, 5)
+material_override = ExtResource("6_gk50e")
+cast_shadow = 0
+visibility_range_end = 72.0
+mesh = SubResource("BoxMesh_4gbog")
+
+[node name="DoorLintel" type="MeshInstance3D" parent="StableBarn/ShellTrim" unique_id=803959592]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.7099998, 5)
+material_override = ExtResource("6_gk50e")
+cast_shadow = 0
+visibility_range_end = 72.0
+mesh = SubResource("BoxMesh_hsa8d")
+
+[node name="DoorLintelCap" type="MeshInstance3D" parent="StableBarn/ShellTrim" unique_id=1421414208]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.865, 5)
+material_override = ExtResource("6_gk50e")
+cast_shadow = 0
+visibility_range_end = 72.0
+mesh = SubResource("BoxMesh_fhac0")
+
+[node name="ThresholdStepUpper" type="MeshInstance3D" parent="StableBarn/ShellTrim" unique_id=1642611340]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 5.425)
+material_override = ExtResource("6_kn170")
+cast_shadow = 0
+visibility_range_end = 72.0
+mesh = SubResource("BoxMesh_uxghg")
+
+[node name="ThresholdStepLower" type="MeshInstance3D" parent="StableBarn/ShellTrim" unique_id=707873648]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 5.895)
+material_override = ExtResource("6_kn170")
+cast_shadow = 0
+visibility_range_end = 72.0
+mesh = SubResource("BoxMesh_cf0na")
+
+[node name="CornerPilaster_NW" type="MeshInstance3D" parent="StableBarn/ShellTrim" unique_id=1804627338]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.063, 2.5, -5.063)
+material_override = ExtResource("6_gk50e")
+cast_shadow = 0
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_p18f8")
+
+[node name="CornerPilaster_NE" type="MeshInstance3D" parent="StableBarn/ShellTrim" unique_id=158867019]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.063, 2.5, -5.063)
+material_override = ExtResource("6_gk50e")
+cast_shadow = 0
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_op577")
+
+[node name="CornerPilaster_SW" type="MeshInstance3D" parent="StableBarn/ShellTrim" unique_id=227426013]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.063, 2.5, 5.063)
+material_override = ExtResource("6_gk50e")
+cast_shadow = 0
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_k81sj")
+
+[node name="CornerPilaster_SE" type="MeshInstance3D" parent="StableBarn/ShellTrim" unique_id=1815760580]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.063, 2.5, 5.063)
+material_override = ExtResource("6_gk50e")
+cast_shadow = 0
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_cierv")
+
+[node name="CorniceFront" type="MeshInstance3D" parent="StableBarn/ShellTrim" unique_id=1501422094]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.9076, 5.22)
+material_override = ExtResource("6_gk50e")
+cast_shadow = 0
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_ebbeh")
+
+[node name="CorniceBack" type="MeshInstance3D" parent="StableBarn/ShellTrim" unique_id=1155336854]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.9076, -5.22)
+material_override = ExtResource("6_gk50e")
+cast_shadow = 0
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_o2644")
+
+[node name="CorniceLeft" type="MeshInstance3D" parent="StableBarn/ShellTrim" unique_id=2005145955]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.22, 4.9076, 0)
+material_override = ExtResource("6_gk50e")
+cast_shadow = 0
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_v7h20")
+
+[node name="CorniceRight" type="MeshInstance3D" parent="StableBarn/ShellTrim" unique_id=1467137408]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.22, 4.9076, 0)
+material_override = ExtResource("6_gk50e")
+cast_shadow = 0
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_p77i8")
+
+[node name="CorniceLipFront" type="MeshInstance3D" parent="StableBarn/ShellTrim" unique_id=1650436576]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.7476, 5.14)
+material_override = ExtResource("6_gk50e")
+cast_shadow = 0
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_ixj8h")
+
+[node name="CorniceLipBack" type="MeshInstance3D" parent="StableBarn/ShellTrim" unique_id=1420198359]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.7476, -5.14)
+material_override = ExtResource("6_gk50e")
+cast_shadow = 0
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_cm6fa")
+
+[node name="CorniceLipLeft" type="MeshInstance3D" parent="StableBarn/ShellTrim" unique_id=876124213]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.14, 4.7476, 0)
+material_override = ExtResource("6_gk50e")
+cast_shadow = 0
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_myywv")
+
+[node name="CorniceLipRight" type="MeshInstance3D" parent="StableBarn/ShellTrim" unique_id=47016301]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.14, 4.7476, 0)
+material_override = ExtResource("6_gk50e")
+cast_shadow = 0
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_gwolo")
+
+[node name="Interior" type="Node3D" parent="StableBarn" unique_id=727968237]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0)
+
+[node name="ArchMesh" type="MeshInstance3D" parent="StableBarn/Interior" unique_id=1446257909]
+cast_shadow = 0
+visibility_range_end = 150.0
+mesh = ExtResource("7_gk50e")
+
+[node name="InteriorCollision" type="StaticBody3D" parent="StableBarn/Interior" unique_id=1531172753]
+
+[node name="WallCol_01" type="CollisionShape3D" parent="StableBarn/Interior/InteriorCollision" unique_id=1342195674]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.295, 2.38, -4.0365)
+shape = SubResource("BoxShape3D_vd40g")
+
+[node name="WallCol_02" type="CollisionShape3D" parent="StableBarn/Interior/InteriorCollision" unique_id=1920569788]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.295, 2.38, -0.8085)
+shape = SubResource("BoxShape3D_v0ogx")
+
+[node name="WallCol_03" type="CollisionShape3D" parent="StableBarn/Interior/InteriorCollision" unique_id=39334305]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.295, 3.7050002, -2.425)
+shape = SubResource("BoxShape3D_18f2i")
+
+[node name="WallCol_04" type="CollisionShape3D" parent="StableBarn/Interior/InteriorCollision" unique_id=211030184]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.16975, 2.38, -0.2)
+shape = SubResource("BoxShape3D_o747d")
+
+[node name="WallCol_05" type="CollisionShape3D" parent="StableBarn/Interior/InteriorCollision" unique_id=1870444435]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.81025, 2.38, -0.2)
+shape = SubResource("BoxShape3D_0bhif")
+
+[node name="WallCol_06" type="CollisionShape3D" parent="StableBarn/Interior/InteriorCollision" unique_id=309584096]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9725, 3.7050002, -0.2)
+shape = SubResource("BoxShape3D_acalh")
+
+[node name="InteriorProbe" type="ReflectionProbe" parent="StableBarn" unique_id=1847650643]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8580003, 0)
+intensity = 0.86
+size = Vector3(15.900001, 5.5600004, 9.900001)
+box_projection = true
+interior = true
+ambient_mode = 2
+ambient_color = Color(1, 0.76, 0.4, 1)
+ambient_color_energy = 0.44
+
+[node name="InteriorFillLight" type="OmniLight3D" parent="StableBarn" unique_id=1754186534]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.978, 2.9056, 0)
+light_color = Color(1, 0.74, 0.36, 1)
+light_energy = 0.6912
+light_size = 0.35
+light_specular = 0.12
+omni_range = 11.448001
+omni_attenuation = 0.85
+
+[node name="InteriorFillWing_1" type="Node3D" parent="StableBarn" unique_id=1426588761]
+
+[node name="InteriorFillLight" type="OmniLight3D" parent="StableBarn/InteriorFillWing_1" unique_id=1721809228]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.978, 2.9056, 0)
+light_color = Color(1, 0.74, 0.36, 1)
+light_energy = 0.6912
+light_size = 0.35
+light_specular = 0.12
+omni_range = 11.448001
+omni_attenuation = 0.85
+
+[node name="DoorwayGlowLight" type="OmniLight3D" parent="StableBarn" unique_id=643580628]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.832, 4.4300003)
+light_color = Color(1, 0.74, 0.3, 1)
+light_energy = 1.85
+light_specular = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 55.0
+distance_fade_length = 18.0
+omni_range = 9.5
+
+[node name="StableBarnObjects" type="Node3D" parent="." unique_id=480688426]
+
+[node name="LivestockStall_01" type="StaticBody3D" parent="StableBarnObjects" unique_id=652366552 instance=ExtResource("8_em8ml")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -14.2, 0.24, -11.15)
+metadata/_edit_group_ = true
+metadata/catalog_id = "livestock_stall"
+metadata/catalog_category = "furniture"
+
+[node name="HayManger_02" type="Node3D" parent="StableBarnObjects" unique_id=1651512824 instance=ExtResource("9_f3upx")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -15.059999, 0.24, -10.93)
+metadata/_edit_group_ = true
+metadata/catalog_id = "hay_manger"
+metadata/catalog_category = "decor"
+
+[node name="WaterBucket_03" type="Node3D" parent="StableBarnObjects" unique_id=1023552902 instance=ExtResource("10_hhiof")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -15.059999, 0.24, -12.07)
+metadata/_edit_group_ = true
+metadata/catalog_id = "water_bucket"
+metadata/catalog_category = "decor"
+
+[node name="LivestockStall_04" type="StaticBody3D" parent="StableBarnObjects" unique_id=1687656766 instance=ExtResource("8_em8ml")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -14.2, 0.24, -5.15)
+metadata/_edit_group_ = true
+metadata/catalog_id = "livestock_stall"
+metadata/catalog_category = "furniture"
+
+[node name="HayManger_05" type="Node3D" parent="StableBarnObjects" unique_id=412091936 instance=ExtResource("9_f3upx")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -15.059999, 0.24, -4.9300003)
+metadata/_edit_group_ = true
+metadata/catalog_id = "hay_manger"
+metadata/catalog_category = "decor"
+
+[node name="WaterBucket_06" type="Node3D" parent="StableBarnObjects" unique_id=1484337649 instance=ExtResource("10_hhiof")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -15.059999, 0.24, -6.07)
+metadata/_edit_group_ = true
+metadata/catalog_id = "water_bucket"
+metadata/catalog_category = "decor"
+
+[node name="Workbench_07" type="StaticBody3D" parent="StableBarnObjects" unique_id=2108794744 instance=ExtResource("11_moqnr")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.9000001, 0.24, -5.7749996)
+metadata/_edit_group_ = true
+metadata/catalog_id = "workbench"
+metadata/catalog_category = "furniture"
+
+[node name="BenchVise_08" type="Node3D" parent="StableBarnObjects" unique_id=1756334973 instance=ExtResource("12_her2m")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.1599998, 1.13, -6.495)
+metadata/_edit_group_ = true
+metadata/catalog_id = "bench_vise"
+metadata/catalog_category = "decor"
+
+[node name="ToolboxRed_09" type="Node3D" parent="StableBarnObjects" unique_id=1070582892 instance=ExtResource("13_j1f1n")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.7600002, 1.13, -5.255)
+metadata/_edit_group_ = true
+metadata/catalog_id = "toolbox_red"
+metadata/catalog_category = "decor"
+
+[node name="StorageRack_10" type="StaticBody3D" parent="StableBarnObjects" unique_id=276991501 instance=ExtResource("14_f5keh")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.1549997, 0.24, -5.7749996)
+metadata/_edit_group_ = true
+metadata/catalog_id = "storage_rack"
+metadata/catalog_category = "furniture"
+
+[node name="StorageBoxCardboard_11" type="Node3D" parent="StableBarnObjects" unique_id=287569160 instance=ExtResource("15_qtuyg")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.135, 0.47, -5.305)
+metadata/_edit_group_ = true
+metadata/catalog_id = "storage_box_cardboard"
+metadata/catalog_category = "decor"
+
+[node name="StorageCrateWood_12" type="Node3D" parent="StableBarnObjects" unique_id=1373388337 instance=ExtResource("16_xej7k")]
+transform = Transform3D(-0.13954315, 0, 0.990216, 0, 1, 0, -0.990216, 0, -0.13954315, -5.175, 0.47, -5.955)
+metadata/_edit_group_ = true
+metadata/catalog_id = "storage_crate_wood"
+metadata/catalog_category = "decor"
+
+[node name="StorageDrumSteel_13" type="Node3D" parent="StableBarnObjects" unique_id=508578831 instance=ExtResource("17_d7omu")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.1549997, 0.47, -6.4049997)
+metadata/_edit_group_ = true
+metadata/catalog_id = "storage_drum_steel"
+metadata/catalog_category = "decor"
+
+[node name="StorageBoxCardboard_14" type="Node3D" parent="StableBarnObjects" unique_id=663803028 instance=ExtResource("15_qtuyg")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.1549997, 1.11, -5.455)
+metadata/_edit_group_ = true
+metadata/catalog_id = "storage_box_cardboard"
+metadata/catalog_category = "decor"
+
+[node name="StorageBoxCardboard_15" type="Node3D" parent="StableBarnObjects" unique_id=615924494 instance=ExtResource("15_qtuyg")]
+transform = Transform3D(0.0998334, 0, 0.9950042, 0, 1, 0, -0.9950042, 0, 0.0998334, -5.135, 1.11, -6.1749997)
+metadata/_edit_group_ = true
+metadata/catalog_id = "storage_box_cardboard"
+metadata/catalog_category = "decor"
+
+[node name="StorageCrateWood_16" type="Node3D" parent="StableBarnObjects" unique_id=2050249963 instance=ExtResource("16_xej7k")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.1549997, 1.75, -6.1749997)
+metadata/_edit_group_ = true
+metadata/catalog_id = "storage_crate_wood"
+metadata/catalog_category = "decor"
+
+[node name="Footlocker_17" type="StaticBody3D" parent="StableBarnObjects" unique_id=1900406458 instance=ExtResource("18_ygs2o")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -1, 0.24, -4)
+metadata/_edit_group_ = true
+metadata/catalog_id = "footlocker"
+metadata/catalog_category = "furniture"
+
+[node name="StorageRack_18" type="StaticBody3D" parent="StableBarnObjects" unique_id=179979756 instance=ExtResource("14_f5keh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0275002, 0.24, -12.1)
+metadata/_edit_group_ = true
+metadata/catalog_id = "storage_rack"
+metadata/catalog_category = "furniture"
+
+[node name="StorageBoxCardboard_19" type="Node3D" parent="StableBarnObjects" unique_id=1139420186 instance=ExtResource("15_qtuyg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4975, 0.47, -12.08)
+metadata/_edit_group_ = true
+metadata/catalog_id = "storage_box_cardboard"
+metadata/catalog_category = "decor"
+
+[node name="StorageCrateWood_20" type="Node3D" parent="StableBarnObjects" unique_id=1928150895 instance=ExtResource("16_xej7k")]
+transform = Transform3D(0.990216, 0, 0.13954312, 0, 1, 0, -0.13954312, 0, 0.990216, -2.8475003, 0.47, -12.12)
+metadata/_edit_group_ = true
+metadata/catalog_id = "storage_crate_wood"
+metadata/catalog_category = "decor"
+
+[node name="StorageDrumSteel_21" type="Node3D" parent="StableBarnObjects" unique_id=771393566 instance=ExtResource("17_d7omu")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3975, 0.47, -12.1)
+metadata/_edit_group_ = true
+metadata/catalog_id = "storage_drum_steel"
+metadata/catalog_category = "decor"
+
+[node name="StorageBoxCardboard_22" type="Node3D" parent="StableBarnObjects" unique_id=1434070652 instance=ExtResource("15_qtuyg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3475003, 1.11, -12.1)
+metadata/_edit_group_ = true
+metadata/catalog_id = "storage_box_cardboard"
+metadata/catalog_category = "decor"
+
+[node name="StorageBoxCardboard_23" type="Node3D" parent="StableBarnObjects" unique_id=1578471188 instance=ExtResource("15_qtuyg")]
+transform = Transform3D(0.9950042, 0, -0.09983342, 0, 1, 0, 0.09983342, 0, 0.9950042, -2.6275, 1.11, -12.08)
+metadata/_edit_group_ = true
+metadata/catalog_id = "storage_box_cardboard"
+metadata/catalog_category = "decor"
+
+[node name="StorageCrateWood_24" type="Node3D" parent="StableBarnObjects" unique_id=1982310322 instance=ExtResource("16_xej7k")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6275, 1.75, -12.1)
+metadata/_edit_group_ = true
+metadata/catalog_id = "storage_crate_wood"
+metadata/catalog_category = "decor"
+
+[node name="CeilingLantern_25" type="Node3D" parent="StableBarnObjects" unique_id=82101826 instance=ExtResource("19_dlv56")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.16375, 4.97, -10.325)
+metadata/_edit_group_ = true
+metadata/catalog_id = "ceiling_lantern"
+metadata/catalog_category = "lighting"
+
+[node name="CeilingLantern_26" type="Node3D" parent="StableBarnObjects" unique_id=1437824190 instance=ExtResource("19_dlv56")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.19125, 4.97, -10.325)
+metadata/_edit_group_ = true
+metadata/catalog_id = "ceiling_lantern"
+metadata/catalog_category = "lighting"
+
+[node name="CeilingLantern_27" type="Node3D" parent="StableBarnObjects" unique_id=1496606132 instance=ExtResource("19_dlv56")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.16375, 4.97, -5.6749997)
+metadata/_edit_group_ = true
+metadata/catalog_id = "ceiling_lantern"
+metadata/catalog_category = "lighting"
+
+[node name="CeilingLantern_28" type="Node3D" parent="StableBarnObjects" unique_id=481913521 instance=ExtResource("19_dlv56")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.19125, 4.97, -5.6749997)
+metadata/_edit_group_ = true
+metadata/catalog_id = "ceiling_lantern"
+metadata/catalog_category = "lighting"
+
+[node name="CeilingLantern_29" type="Node3D" parent="StableBarnObjects" unique_id=1791882588 instance=ExtResource("19_dlv56")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0275002, 4.97, -5.775)
+metadata/_edit_group_ = true
+metadata/catalog_id = "ceiling_lantern"
+metadata/catalog_category = "lighting"
+
+[node name="CeilingLantern_30" type="Node3D" parent="StableBarnObjects" unique_id=161111188 instance=ExtResource("19_dlv56")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0275002, 4.97, -10.425)
+metadata/_edit_group_ = true
+metadata/catalog_id = "ceiling_lantern"
+metadata/catalog_category = "lighting"
+
+[node name="PaddockFenceNorth" type="Node3D" parent="." unique_id=395436919]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 1, 0, 4)
+
+[node name="FencePanel_01" type="StaticBody3D" parent="PaddockFenceNorth" unique_id=1974404860 instance=ExtResource("20_kn170")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -13)
+metadata/_edit_group_ = true
+metadata/catalog_id = "fence_panel_4m"
+metadata/catalog_category = "outdoor"
+
+[node name="FencePanel_02" type="StaticBody3D" parent="PaddockFenceNorth" unique_id=1741955822 instance=ExtResource("20_kn170")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -9)
+metadata/_edit_group_ = true
+metadata/catalog_id = "fence_panel_4m"
+metadata/catalog_category = "outdoor"
+
+[node name="FencePanel_03" type="StaticBody3D" parent="PaddockFenceNorth" unique_id=1402000090 instance=ExtResource("20_kn170")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -5)
+metadata/_edit_group_ = true
+metadata/catalog_id = "fence_panel_4m"
+metadata/catalog_category = "outdoor"
+
+[node name="FencePanel_04" type="StaticBody3D" parent="PaddockFenceNorth" unique_id=958109598 instance=ExtResource("20_kn170")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
+metadata/_edit_group_ = true
+metadata/catalog_id = "fence_panel_4m"
+metadata/catalog_category = "outdoor"
+
+[node name="FencePanel_05" type="StaticBody3D" parent="PaddockFenceNorth" unique_id=1436825542 instance=ExtResource("20_kn170")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
+metadata/_edit_group_ = true
+metadata/catalog_id = "fence_panel_4m"
+metadata/catalog_category = "outdoor"
+
+[node name="FencePanel_06" type="StaticBody3D" parent="PaddockFenceNorth" unique_id=747470053 instance=ExtResource("20_kn170")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 7)
+metadata/_edit_group_ = true
+metadata/catalog_id = "fence_panel_4m"
+metadata/catalog_category = "outdoor"
+
+[node name="FencePanel_07" type="StaticBody3D" parent="PaddockFenceNorth" unique_id=387064725 instance=ExtResource("20_kn170")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 11)
+metadata/_edit_group_ = true
+metadata/catalog_id = "fence_panel_4m"
+metadata/catalog_category = "outdoor"
+
+[node name="FencePanel_08" type="StaticBody3D" parent="PaddockFenceNorth" unique_id=1909475288 instance=ExtResource("20_kn170")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.5, 0, 0, 14)
+metadata/_edit_group_ = true
+metadata/catalog_id = "fence_panel_4m"
+metadata/catalog_category = "outdoor"
+
+[node name="PaddockFenceSouth" type="Node3D" parent="." unique_id=634799536]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 1, 0, 20)
+
+[node name="FencePanel_01" type="StaticBody3D" parent="PaddockFenceSouth" unique_id=1483648051 instance=ExtResource("20_kn170")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -13)
+metadata/_edit_group_ = true
+metadata/catalog_id = "fence_panel_4m"
+metadata/catalog_category = "outdoor"
+
+[node name="FencePanel_02" type="StaticBody3D" parent="PaddockFenceSouth" unique_id=1352220628 instance=ExtResource("20_kn170")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -9)
+metadata/_edit_group_ = true
+metadata/catalog_id = "fence_panel_4m"
+metadata/catalog_category = "outdoor"
+
+[node name="FencePanel_03" type="StaticBody3D" parent="PaddockFenceSouth" unique_id=1164344317 instance=ExtResource("20_kn170")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -5)
+metadata/_edit_group_ = true
+metadata/catalog_id = "fence_panel_4m"
+metadata/catalog_category = "outdoor"
+
+[node name="FencePanel_04" type="StaticBody3D" parent="PaddockFenceSouth" unique_id=598993375 instance=ExtResource("20_kn170")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
+metadata/_edit_group_ = true
+metadata/catalog_id = "fence_panel_4m"
+metadata/catalog_category = "outdoor"
+
+[node name="FencePanel_05" type="StaticBody3D" parent="PaddockFenceSouth" unique_id=740312706 instance=ExtResource("20_kn170")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
+metadata/_edit_group_ = true
+metadata/catalog_id = "fence_panel_4m"
+metadata/catalog_category = "outdoor"
+
+[node name="FencePanel_06" type="StaticBody3D" parent="PaddockFenceSouth" unique_id=1030636578 instance=ExtResource("20_kn170")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 7)
+metadata/_edit_group_ = true
+metadata/catalog_id = "fence_panel_4m"
+metadata/catalog_category = "outdoor"
+
+[node name="FencePanel_07" type="StaticBody3D" parent="PaddockFenceSouth" unique_id=2107666551 instance=ExtResource("20_kn170")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 11)
+metadata/_edit_group_ = true
+metadata/catalog_id = "fence_panel_4m"
+metadata/catalog_category = "outdoor"
+
+[node name="FencePanel_08" type="StaticBody3D" parent="PaddockFenceSouth" unique_id=1733425091 instance=ExtResource("20_kn170")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.5, 0, 0, 14)
+metadata/_edit_group_ = true
+metadata/catalog_id = "fence_panel_4m"
+metadata/catalog_category = "outdoor"
+
+[node name="PaddockFenceWest" type="Node3D" parent="." unique_id=469956915]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 12)
+
+[node name="FencePanel_01" type="StaticBody3D" parent="PaddockFenceWest" unique_id=55017992 instance=ExtResource("20_kn170")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6)
+metadata/_edit_group_ = true
+metadata/catalog_id = "fence_panel_4m"
+metadata/catalog_category = "outdoor"
+
+[node name="FencePanel_02" type="StaticBody3D" parent="PaddockFenceWest" unique_id=30819670 instance=ExtResource("20_kn170")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
+metadata/_edit_group_ = true
+metadata/catalog_id = "fence_panel_4m"
+metadata/catalog_category = "outdoor"
+
+[node name="FencePanel_03" type="StaticBody3D" parent="PaddockFenceWest" unique_id=1255242717 instance=ExtResource("20_kn170")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2)
+metadata/_edit_group_ = true
+metadata/catalog_id = "fence_panel_4m"
+metadata/catalog_category = "outdoor"
+
+[node name="FencePanel_04" type="StaticBody3D" parent="PaddockFenceWest" unique_id=1669035935 instance=ExtResource("20_kn170")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 6)
+metadata/_edit_group_ = true
+metadata/catalog_id = "fence_panel_4m"
+metadata/catalog_category = "outdoor"
+
+[node name="PaddockFenceEast" type="Node3D" parent="." unique_id=1128878452]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 12)
+
+[node name="FencePanel_01" type="StaticBody3D" parent="PaddockFenceEast" unique_id=455778781 instance=ExtResource("20_kn170")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6)
+metadata/_edit_group_ = true
+metadata/catalog_id = "fence_panel_4m"
+metadata/catalog_category = "outdoor"
+
+[node name="FencePanel_02" type="StaticBody3D" parent="PaddockFenceEast" unique_id=1023881615 instance=ExtResource("20_kn170")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
+metadata/_edit_group_ = true
+metadata/catalog_id = "fence_panel_4m"
+metadata/catalog_category = "outdoor"
+
+[node name="FencePanel_03" type="StaticBody3D" parent="PaddockFenceEast" unique_id=1686884191 instance=ExtResource("20_kn170")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2)
+metadata/_edit_group_ = true
+metadata/catalog_id = "fence_panel_4m"
+metadata/catalog_category = "outdoor"
+
+[node name="FencePanel_04" type="StaticBody3D" parent="PaddockFenceEast" unique_id=31032144 instance=ExtResource("20_kn170")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 6)
+metadata/_edit_group_ = true
+metadata/catalog_id = "fence_panel_4m"
+metadata/catalog_category = "outdoor"
+
+[node name="HoardDen" type="Node3D" parent="." unique_id=801616731 instance=ExtResource("21_dcd3p")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.28, -8.5)
+metadata/_edit_group_ = true
+metadata/catalog_id = "hoard_den"
+metadata/catalog_category = "gags"
+
+[node name="ChaosProps" type="Node3D" parent="." unique_id=331339467]
+
+[node name="HayBale_01" type="RigidBody3D" parent="ChaosProps" unique_id=756836789 instance=ExtResource("7_m6jcx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.9, 12)
+mass = 8.0
+physics_material_override = SubResource("PhysicsMaterial_qb3ed")
+linear_damp = 0.18
+angular_damp = 0.38
+metadata/prop_kind = "hay_bale"
+metadata/_edit_group_ = true
+
+[node name="HayBale_02" type="RigidBody3D" parent="ChaosProps" unique_id=1289824551 instance=ExtResource("7_m6jcx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.9, 12)
+mass = 8.0
+physics_material_override = SubResource("PhysicsMaterial_qb3ed")
+linear_damp = 0.18
+angular_damp = 0.38
+metadata/prop_kind = "hay_bale"
+metadata/_edit_group_ = true
+
+[node name="HayBale_03" type="RigidBody3D" parent="ChaosProps" unique_id=918146589 instance=ExtResource("7_m6jcx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.9, 12)
+mass = 8.0
+physics_material_override = SubResource("PhysicsMaterial_qb3ed")
+linear_damp = 0.18
+angular_damp = 0.38
+metadata/prop_kind = "hay_bale"
+metadata/_edit_group_ = true
+
+[node name="HayBale_04" type="RigidBody3D" parent="ChaosProps" unique_id=407902606 instance=ExtResource("7_m6jcx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2.1, 12)
+mass = 8.0
+physics_material_override = SubResource("PhysicsMaterial_qb3ed")
+linear_damp = 0.18
+angular_damp = 0.38
+metadata/prop_kind = "hay_bale"
+metadata/_edit_group_ = true
+
+[node name="MilkCan_05" type="RigidBody3D" parent="ChaosProps" unique_id=115686658 instance=ExtResource("8_xdxxw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.7, 8)
+mass = 3.0
+physics_material_override = SubResource("PhysicsMaterial_nhg7u")
+linear_damp = 0.12
+angular_damp = 0.24
+metadata/prop_kind = "milk_can"
+metadata/_edit_group_ = true
+
+[node name="MilkCan_06" type="RigidBody3D" parent="ChaosProps" unique_id=1681685587 instance=ExtResource("8_xdxxw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 15)
+mass = 3.0
+physics_material_override = SubResource("PhysicsMaterial_nhg7u")
+linear_damp = 0.12
+angular_damp = 0.24
+metadata/prop_kind = "milk_can"
+metadata/_edit_group_ = true
+
+[node name="SoccerBall_07" type="RigidBody3D" parent="ChaosProps" unique_id=964366895 instance=ExtResource("9_0pydn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.6, 8.5)
+mass = 0.7
+physics_material_override = SubResource("PhysicsMaterial_8hn22")
+gravity_scale = 0.62
+linear_damp = 0.18
+angular_damp = 0.16
+metadata/prop_kind = "soccer_ball"
+metadata/_edit_group_ = true
+metadata/prop_scale = 1.15
+
+[node name="Pumpkin_08" type="RigidBody3D" parent="ChaosProps" unique_id=857994583 instance=ExtResource("10_b21ql")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 0.55, 8)
+mass = 4.5
+physics_material_override = SubResource("PhysicsMaterial_1ttbe")
+linear_damp = 0.12
+angular_damp = 0.2
+metadata/prop_kind = "pumpkin"
+metadata/_edit_group_ = true
+metadata/prop_scale = 1.1
+
+[node name="TrafficCone_09" type="RigidBody3D" parent="ChaosProps" unique_id=307427976 instance=ExtResource("11_4gknd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0.4, 8)
+mass = 1.4
+physics_material_override = SubResource("PhysicsMaterial_lxe3r")
+linear_damp = 0.16
+angular_damp = 0.2
+metadata/prop_kind = "traffic_cone"
+metadata/_edit_group_ = true
+
+[node name="LogBundle_10" type="RigidBody3D" parent="ChaosProps" unique_id=1892836869 instance=ExtResource("12_cc5d4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.6, -1.5)
+mass = 11.0
+physics_material_override = SubResource("PhysicsMaterial_6ljb3")
+linear_damp = 0.14
+angular_damp = 0.36
+metadata/prop_kind = "log_bundle"
+metadata/_edit_group_ = true
+
+[node name="MilkCan_11" type="RigidBody3D" parent="ChaosProps" unique_id=777756439 instance=ExtResource("8_xdxxw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.505, 0.65, -8)
+mass = 3.0
+physics_material_override = SubResource("PhysicsMaterial_nhg7u")
+linear_damp = 0.12
+angular_damp = 0.24
+metadata/prop_kind = "milk_can"
+metadata/_edit_group_ = true
+
+[node name="CanStack_12" type="RigidBody3D" parent="ChaosProps" unique_id=240859520 instance=ExtResource("27_kn170")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.98, 1.46, -5.955)
+mass = 2.2
+physics_material_override = SubResource("PhysicsMaterial_pd328")
+linear_damp = 0.12
+angular_damp = 0.18
+metadata/prop_kind = "can_stack"
+metadata/_edit_group_ = true
+
+[node name="MilkCan_13" type="RigidBody3D" parent="ChaosProps" unique_id=1218657069 instance=ExtResource("8_xdxxw")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.1549997, 2.17, -5.375)
+mass = 3.0
+physics_material_override = SubResource("PhysicsMaterial_nhg7u")
+linear_damp = 0.12
+angular_damp = 0.24
+metadata/prop_kind = "milk_can"
+metadata/_edit_group_ = true
+
+[node name="CiderBarrel_14" type="RigidBody3D" parent="ChaosProps" unique_id=1567208167 instance=ExtResource("28_dcd3p")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0275002, 0.74, -5.1749997)
+mass = 9.0
+physics_material_override = SubResource("PhysicsMaterial_bdoj5")
+linear_damp = 0.12
+angular_damp = 0.28
+metadata/prop_kind = "cider_barrel"
+metadata/_edit_group_ = true
+
+[node name="HayBale_15" type="RigidBody3D" parent="ChaosProps" unique_id=909872522 instance=ExtResource("7_m6jcx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4275002, 2.14, -12.1)
+mass = 8.0
+physics_material_override = SubResource("PhysicsMaterial_qb3ed")
+linear_damp = 0.18
+angular_damp = 0.38
+metadata/prop_kind = "hay_bale"
+metadata/_edit_group_ = true
+
+[node name="HayBale_16" type="RigidBody3D" parent="ChaosProps" unique_id=1355652029 instance=ExtResource("7_m6jcx")]
+transform = Transform3D(0.9553365, 0, 0.29552022, 0, 1, 0, -0.29552022, 0, 0.9553365, -3.6275, 0.62, -10.425)
+mass = 8.0
+physics_material_override = SubResource("PhysicsMaterial_qb3ed")
+linear_damp = 0.18
+angular_damp = 0.38
+metadata/prop_kind = "hay_bale"
+metadata/_edit_group_ = true
+
+[node name="Barrel_17" type="RigidBody3D" parent="ChaosProps" unique_id=818027585 instance=ExtResource("29_i0v6q")]
+transform = Transform3D(0.9950042, 0, 0.09983342, 0, 1, 0, -0.09983342, 0, 0.9950042, -2.3275003, 0.74, -10.025)
+mass = 5.5
+physics_material_override = SubResource("PhysicsMaterial_u31um")
+linear_damp = 0.12
+angular_damp = 0.26
+metadata/prop_kind = "barrel"
+metadata/_edit_group_ = true
+
+[node name="AppleBasket_18" type="RigidBody3D" parent="ChaosProps" unique_id=2090596672 instance=ExtResource("30_jwrcj")]
+transform = Transform3D(0.921061, 0, 0.38941833, 0, 1, 0, -0.38941833, 0, 0.921061, -3.0275002, 0.55, -11.025)
+mass = 4.5
+physics_material_override = SubResource("PhysicsMaterial_5gku1")
+linear_damp = 0.12
+angular_damp = 0.22
+metadata/prop_kind = "apple_basket"
+metadata/_edit_group_ = true

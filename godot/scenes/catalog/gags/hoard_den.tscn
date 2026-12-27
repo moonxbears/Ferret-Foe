@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/hoard_den.res" id="1_3qjkc"]
+
+[node name="HoardDen" type="Node3D" unique_id=801616731]
+metadata/_edit_group_ = true
+metadata/catalog_id = "hoard_den"
+metadata/catalog_category = "gags"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=349370238]
+cast_shadow = 0
+visibility_range_end = 100.0
+mesh = ExtResource("1_3qjkc")

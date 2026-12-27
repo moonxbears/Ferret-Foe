@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/bench_vise.res" id="1_y8iwm"]
+
+[node name="BenchVise" type="Node3D" unique_id=1756334973]
+metadata/_edit_group_ = true
+metadata/catalog_id = "bench_vise"
+metadata/catalog_category = "decor"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=922927480]
+cast_shadow = 0
+visibility_range_end = 55.0
+mesh = ExtResource("1_y8iwm")

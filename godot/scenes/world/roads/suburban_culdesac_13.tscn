@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/world/materials/asphalt.res" id="1_mh08v"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/suburban_culdesac_13/suburban_culdesac_13_seg_01.res" id="2_yahhs"]
+[ext_resource type="Material" path="res://assets/world/materials/sidewalk.res" id="3_cq50q"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/suburban_culdesac_13/suburban_culdesac_13_curb_01.res" id="4_8vmaa"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/suburban_culdesac_13/suburban_culdesac_13_bulb.res" id="5_dn2wl"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/suburban_culdesac_13/suburban_culdesac_13_bulb_curb.res" id="6_4g7s6"]
+
+[node name="SuburbanCulDeSac_13" type="Node3D" unique_id=1412266913]
+
+[node name="Stem" type="Node3D" parent="." unique_id=1838558757]
+
+[node name="Seg_01" type="MeshInstance3D" parent="Stem" unique_id=135414681]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.612122, -1.0988722, -7.2633057)
+material_override = ExtResource("1_mh08v")
+cast_shadow = 0
+mesh = ExtResource("2_yahhs")
+
+[node name="StemCurbs" type="Node3D" parent="." unique_id=478584255]
+
+[node name="Curb_01" type="MeshInstance3D" parent="StemCurbs" unique_id=1820311785]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.958496, -0.99679375, -4.682617)
+material_override = ExtResource("3_cq50q")
+cast_shadow = 0
+visibility_range_end = 750.0
+mesh = ExtResource("4_8vmaa")
+
+[node name="Bulb" type="MeshInstance3D" parent="." unique_id=122821607]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.539307, 2.943859, 8.036011)
+material_override = ExtResource("1_mh08v")
+cast_shadow = 0
+mesh = ExtResource("5_dn2wl")
+
+[node name="BulbCurb" type="MeshInstance3D" parent="." unique_id=1985563835]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.652649, 3.5360374, 8.036011)
+material_override = ExtResource("3_cq50q")
+cast_shadow = 0
+visibility_range_end = 750.0
+mesh = ExtResource("6_4g7s6")

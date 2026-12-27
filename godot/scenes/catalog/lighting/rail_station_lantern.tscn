@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/rail_station_lantern.res" id="1_7nevq"]
+
+[node name="RailStationLantern" type="Node3D" unique_id=2042204640]
+metadata/_edit_group_ = true
+metadata/catalog_id = "rail_station_lantern"
+metadata/catalog_category = "lighting"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1932766277]
+cast_shadow = 0
+visibility_range_end = 120.0
+mesh = ExtResource("1_7nevq")

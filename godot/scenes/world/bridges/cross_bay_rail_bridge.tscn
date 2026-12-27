@@ -1,0 +1,3122 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/world/materials/rail_ballast.res" id="1_77dh3"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/bridges/cross_bay_rail_bridge/cross_bay_rail_bridge_ballast.res" id="2_ufmuf"]
+[ext_resource type="Material" path="res://assets/world/materials/steel.res" id="3_7md2f"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/bridges/cross_bay_rail_bridge/cross_bay_rail_bridge_steel_rails.res" id="4_qsbe3"]
+[ext_resource type="Material" path="res://assets/world/materials/rail_tie.res" id="5_ifl34"]
+[ext_resource type="MultiMesh" path="res://assets/world/networks/bridges/cross_bay_rail_bridge/cross_bay_rail_bridge_sleepers.res" id="6_mbnxl"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/bridges/cross_bay_rail_bridge/cross_bay_rail_bridge_ballast_1.res" id="7_brs5e"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/bridges/cross_bay_rail_bridge/cross_bay_rail_bridge_steel_rails_1.res" id="8_vjt4u"]
+[ext_resource type="MultiMesh" path="res://assets/world/networks/bridges/cross_bay_rail_bridge/cross_bay_rail_bridge_sleepers_1.res" id="9_a14la"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/bridges/cross_bay_rail_bridge/cross_bay_rail_bridge_ballast_2.res" id="10_keei7"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/bridges/cross_bay_rail_bridge/cross_bay_rail_bridge_steel_rails_2.res" id="11_fc4ao"]
+[ext_resource type="MultiMesh" path="res://assets/world/networks/bridges/cross_bay_rail_bridge/cross_bay_rail_bridge_sleepers_2.res" id="12_rem4y"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/bridges/cross_bay_rail_bridge/cross_bay_rail_bridge_ballast_3.res" id="13_govyk"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/bridges/cross_bay_rail_bridge/cross_bay_rail_bridge_steel_rails_3.res" id="14_kl4qv"]
+[ext_resource type="MultiMesh" path="res://assets/world/networks/bridges/cross_bay_rail_bridge/cross_bay_rail_bridge_sleepers_3.res" id="15_70h44"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/bridges/cross_bay_rail_bridge/cross_bay_rail_bridge_ballast_4.res" id="16_v5t2c"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/bridges/cross_bay_rail_bridge/cross_bay_rail_bridge_steel_rails_4.res" id="17_ad15k"]
+[ext_resource type="MultiMesh" path="res://assets/world/networks/bridges/cross_bay_rail_bridge/cross_bay_rail_bridge_sleepers_4.res" id="18_3lw6o"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/bridges/cross_bay_rail_bridge/cross_bay_rail_bridge_ballast_5.res" id="19_lp12i"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/bridges/cross_bay_rail_bridge/cross_bay_rail_bridge_steel_rails_5.res" id="20_dwoym"]
+[ext_resource type="MultiMesh" path="res://assets/world/networks/bridges/cross_bay_rail_bridge/cross_bay_rail_bridge_sleepers_5.res" id="21_pnyi3"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/bridges/cross_bay_rail_bridge/cross_bay_rail_bridge_ballast_6.res" id="22_dn4rj"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/bridges/cross_bay_rail_bridge/cross_bay_rail_bridge_steel_rails_6.res" id="23_tfkje"]
+[ext_resource type="MultiMesh" path="res://assets/world/networks/bridges/cross_bay_rail_bridge/cross_bay_rail_bridge_sleepers_6.res" id="24_hv443"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/outdoor/rail_grade_crossing.tscn" id="28_qsbe3"]
+[ext_resource type="Material" path="res://assets/world/materials/stone.res" id="32_e5u0i"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_o2bfo"]
+size = Vector3(4.6, 3.8101406, 2.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8gs4a"]
+size = Vector3(6.1, 1.4, 3.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_duydr"]
+size = Vector3(5.3, 0.9, 2.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dn4rj"]
+size = Vector3(6, 0.6, 3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tfkje"]
+size = Vector3(4.6, 16.18588, 2.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hv443"]
+size = Vector3(6.1, 3, 3.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_77dh3"]
+size = Vector3(5.3, 0.9, 2.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ufmuf"]
+size = Vector3(6, 0.6, 3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_7md2f"]
+size = Vector3(4.6, 16.25, 2.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_qsbe3"]
+size = Vector3(6.1, 3, 3.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ifl34"]
+size = Vector3(5.3, 0.9, 2.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mbnxl"]
+size = Vector3(6, 0.6, 3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_brs5e"]
+size = Vector3(4.6, 16.25, 2.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vjt4u"]
+size = Vector3(6.1, 3, 3.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_a14la"]
+size = Vector3(5.3, 0.9, 2.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_keei7"]
+size = Vector3(6, 0.6, 3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fc4ao"]
+size = Vector3(4.6, 16.25, 2.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rem4y"]
+size = Vector3(6.1, 3, 3.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_govyk"]
+size = Vector3(5.3, 0.9, 2.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_kl4qv"]
+size = Vector3(6, 0.6, 3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_70h44"]
+size = Vector3(4.6, 16.25, 2.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_v5t2c"]
+size = Vector3(6.1, 3, 3.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ad15k"]
+size = Vector3(5.3, 0.9, 2.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3lw6o"]
+size = Vector3(6, 0.6, 3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lp12i"]
+size = Vector3(4.6, 16.25, 2.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dwoym"]
+size = Vector3(6.1, 3, 3.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pnyi3"]
+size = Vector3(5.3, 0.9, 2.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wyhj7"]
+size = Vector3(6, 0.6, 3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_kc1m0"]
+size = Vector3(4.6, 16.25, 2.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_isvbe"]
+size = Vector3(6.1, 3, 3.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xixdq"]
+size = Vector3(5.3, 0.9, 2.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ae3l8"]
+size = Vector3(6, 0.6, 3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dkvyj"]
+size = Vector3(4.6, 16.25, 2.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_avunp"]
+size = Vector3(6.1, 3, 3.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sltj8"]
+size = Vector3(5.3, 0.9, 2.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_kphwc"]
+size = Vector3(6, 0.6, 3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6yeci"]
+size = Vector3(4.6, 16.25, 2.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_e5u0i"]
+size = Vector3(6.1, 3, 3.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dn4wl"]
+size = Vector3(5.3, 0.9, 2.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_70kqe"]
+size = Vector3(6, 0.6, 3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6y5bn"]
+size = Vector3(4.6, 16.25, 2.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_07pac"]
+size = Vector3(6.1, 3, 3.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wy27b"]
+size = Vector3(5.3, 0.9, 2.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ligxv"]
+size = Vector3(6, 0.6, 3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2sfnx"]
+size = Vector3(4.6, 16.25, 2.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_qjp88"]
+size = Vector3(6.1, 3, 3.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_qgcwb"]
+size = Vector3(5.3, 0.9, 2.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_10b7b"]
+size = Vector3(6, 0.6, 3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tbfnw"]
+size = Vector3(4.6, 16.25, 2.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_uklxj"]
+size = Vector3(6.1, 3, 3.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_idr0a"]
+size = Vector3(5.3, 0.9, 2.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hue2h"]
+size = Vector3(6, 0.6, 3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cyc6r"]
+size = Vector3(4.6, 16.25, 2.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4wrwa"]
+size = Vector3(6.1, 3, 3.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3f31j"]
+size = Vector3(5.3, 0.9, 2.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tf0mn"]
+size = Vector3(6, 0.6, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_it2iq"]
+size = Vector3(5.24, 0.6, 2.998376)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qmap6"]
+size = Vector3(5.24, 0.6, 3.0057766)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mpx5t"]
+size = Vector3(5.24, 0.6, 3.0043395)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dospp"]
+size = Vector3(5.24, 0.6, 3.0338771)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cvfq5"]
+size = Vector3(5.24, 0.6, 3.048086)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1w7ve"]
+size = Vector3(5.24, 0.6, 3.053854)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qfcbi"]
+size = Vector3(5.24, 0.6, 3.0519626)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_77c2h"]
+size = Vector3(5.24, 0.6, 3.0501888)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_l38a4"]
+size = Vector3(5.24, 0.6, 3.047912)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gtmyo"]
+size = Vector3(5.24, 0.6, 3.0147147)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xb8ry"]
+size = Vector3(5.24, 0.6, 3.012391)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vo14y"]
+size = Vector3(5.24, 0.6, 3.0102081)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8mle5"]
+size = Vector3(5.24, 0.6, 3.0066056)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_v0dp7"]
+size = Vector3(5.24, 0.6, 3.005085)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_uifgj"]
+size = Vector3(5.24, 0.6, 3.0037181)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fnbs0"]
+size = Vector3(5.24, 0.6, 3.14634)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_k1eva"]
+size = Vector3(5.24, 0.6, 3.144997)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qdyg5"]
+size = Vector3(5.24, 0.6, 3.1433983)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fpfcd"]
+size = Vector3(5.24, 0.6, 3.1725314)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qnir8"]
+size = Vector3(5.24, 0.6, 3.1708477)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2jl86"]
+size = Vector3(5.24, 0.6, 3.1693294)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7ltkp"]
+size = Vector3(5.24, 0.6, 3.1680162)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ylcwm"]
+size = Vector3(5.24, 0.6, 3.1669269)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_32ijc"]
+size = Vector3(5.24, 0.6, 3.1660752)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_w8h14"]
+size = Vector3(5.24, 0.6, 2.991825)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_om03x"]
+size = Vector3(5.24, 0.6, 2.9911778)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g2a4l"]
+size = Vector3(5.24, 0.6, 2.9907284)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rk8y2"]
+size = Vector3(5.24, 0.6, 2.9904287)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ooj16"]
+size = Vector3(5.24, 0.6, 2.9913151)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0syyl"]
+size = Vector3(5.24, 0.6, 2.991311)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sksnp"]
+size = Vector3(5.24, 0.6, 2.991211)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5u30v"]
+size = Vector3(5.24, 0.6, 2.993851)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_yqx1c"]
+size = Vector3(5.24, 0.6, 3.0804985)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_h3jmj"]
+size = Vector3(5.24, 0.6, 3.0803242)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_u7tuw"]
+size = Vector3(5.24, 0.6, 3.0802152)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sqfjh"]
+size = Vector3(5.24, 0.6, 3.0804665)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_35ts1"]
+size = Vector3(5.24, 0.6, 3.0801096)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5ldvb"]
+size = Vector3(5.24, 0.6, 3.0794845)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_si8eu"]
+size = Vector3(5.24, 0.6, 3.078906)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tkogc"]
+size = Vector3(5.24, 0.6, 3.0785694)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tesvj"]
+size = Vector3(5.24, 0.6, 3.0855415)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gfbap"]
+size = Vector3(5.24, 0.6, 3.28811)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_d1d1w"]
+size = Vector3(5.24, 0.6, 3.2872975)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hh8px"]
+size = Vector3(5.24, 0.6, 3.2861671)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_md47c"]
+size = Vector3(5.24, 0.6, 3.2847264)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mxhlo"]
+size = Vector3(5.24, 0.6, 3.2830439)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_30lty"]
+size = Vector3(5.24, 0.6, 3.2812552)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0earc"]
+size = Vector3(5.24, 0.6, 3.2796123)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_d8tun"]
+size = Vector3(5.24, 0.6, 3.278303)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vhb3q"]
+size = Vector3(5.24, 0.6, 3.2774222)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hbghk"]
+size = Vector3(5.24, 0.6, 2.9894814)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jklnr"]
+size = Vector3(5.24, 0.6, 2.989222)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gdmra"]
+size = Vector3(5.24, 0.6, 2.989054)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4kx24"]
+size = Vector3(5.24, 0.6, 2.9889972)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gij4r"]
+size = Vector3(5.24, 0.6, 2.9890335)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_74pcq"]
+size = Vector3(5.24, 0.6, 2.9889653)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_yefxt"]
+size = Vector3(5.24, 0.6, 2.9889634)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sbooa"]
+size = Vector3(5.24, 0.6, 2.9889662)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bumh5"]
+size = Vector3(5.24, 0.6, 2.9890068)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8aghf"]
+size = Vector3(5.24, 0.6, 2.9889822)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_j2tbm"]
+size = Vector3(5.24, 0.6, 3.1544306)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_71onm"]
+size = Vector3(4.6, 3.8101406, 2.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kq6kd"]
+size = Vector3(6.1, 1.4, 3.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_myy0t"]
+size = Vector3(5.3, 0.9, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nl1bl"]
+size = Vector3(6, 0.6, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_igols"]
+size = Vector3(5.24, 0.6, 3.1544845)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_o2k0a"]
+size = Vector3(5.24, 0.6, 3.1544042)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_yigxt"]
+size = Vector3(5.24, 0.6, 3.1544933)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gvf08"]
+size = Vector3(5.24, 0.6, 3.1544368)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_x8jvw"]
+size = Vector3(5.24, 0.6, 3.1544826)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_udpkg"]
+size = Vector3(5.24, 0.6, 3.1543963)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_45gb5"]
+size = Vector3(5.24, 0.6, 3.1544826)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cmlit"]
+size = Vector3(5.24, 0.6, 3.154483)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vmtcc"]
+size = Vector3(5.24, 0.6, 3.0238934)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mt872"]
+size = Vector3(4.6, 16.18588, 2.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_o67uj"]
+size = Vector3(6.1, 3, 3.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_628qm"]
+size = Vector3(5.3, 0.9, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3ithb"]
+size = Vector3(6, 0.6, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tqnun"]
+size = Vector3(5.24, 0.6, 3.0238295)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_yydyx"]
+size = Vector3(5.24, 0.6, 3.0238392)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xqj55"]
+size = Vector3(5.24, 0.6, 3.02381)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_e3yoc"]
+size = Vector3(5.24, 0.6, 3.0237966)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rug6u"]
+size = Vector3(5.24, 0.6, 3.023746)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2jncb"]
+size = Vector3(5.24, 0.6, 3.023792)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jptar"]
+size = Vector3(5.24, 0.6, 3.023792)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2k6mv"]
+size = Vector3(5.24, 0.6, 3.023792)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_q1vtd"]
+size = Vector3(5.24, 0.6, 3.0237453)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_52bi6"]
+size = Vector3(5.24, 0.6, 3.023792)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_c6kc4"]
+size = Vector3(4.6, 16.25, 2.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_je45n"]
+size = Vector3(6.1, 3, 3.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_paeax"]
+size = Vector3(5.3, 0.9, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jj4to"]
+size = Vector3(6, 0.6, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ltulo"]
+size = Vector3(5.24, 0.6, 3.1853948)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mrhdr"]
+size = Vector3(5.24, 0.6, 3.1853948)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8v4kd"]
+size = Vector3(5.24, 0.6, 3.1854439)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_uxmgb"]
+size = Vector3(5.24, 0.6, 3.1853948)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_utwk3"]
+size = Vector3(5.24, 0.6, 3.1853948)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_238vy"]
+size = Vector3(5.24, 0.6, 3.1853585)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tuc75"]
+size = Vector3(5.24, 0.6, 3.1853948)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_q8tb0"]
+size = Vector3(5.24, 0.6, 3.1853948)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_yjli2"]
+size = Vector3(5.24, 0.6, 3.1854439)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_f8esl"]
+size = Vector3(4.6, 16.25, 2.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5mw6g"]
+size = Vector3(6.1, 3, 3.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4cwe1"]
+size = Vector3(5.3, 0.9, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kyruq"]
+size = Vector3(6, 0.6, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1cbno"]
+size = Vector3(5.24, 0.6, 3.1853948)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ddfmb"]
+size = Vector3(5.24, 0.6, 3.1853948)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_28dgh"]
+size = Vector3(5.24, 0.6, 3.2792456)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_il25y"]
+size = Vector3(5.24, 0.6, 3.2791612)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_c0g5f"]
+size = Vector3(5.24, 0.6, 3.2792456)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nuppk"]
+size = Vector3(5.24, 0.6, 3.2792456)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lnb8c"]
+size = Vector3(5.24, 0.6, 3.2792125)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_osd6t"]
+size = Vector3(5.24, 0.6, 3.2791946)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_t6i3v"]
+size = Vector3(4.6, 16.25, 2.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hb1b7"]
+size = Vector3(6.1, 3, 3.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xqyki"]
+size = Vector3(5.3, 0.9, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_m8225"]
+size = Vector3(6, 0.6, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dve5j"]
+size = Vector3(5.24, 0.6, 3.2792125)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_m2del"]
+size = Vector3(5.24, 0.6, 3.2792456)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rhfnb"]
+size = Vector3(5.24, 0.6, 3.2792456)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jl1us"]
+size = Vector3(5.24, 0.6, 3.2791612)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dqmq3"]
+size = Vector3(5.24, 0.6, 3.2792456)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hlo1f"]
+size = Vector3(5.24, 0.6, 3.0542207)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ee2eq"]
+size = Vector3(5.24, 0.6, 3.0542505)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4u1ak"]
+size = Vector3(5.24, 0.6, 3.0541675)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_owxvk"]
+size = Vector3(5.24, 0.6, 3.0542207)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_n348x"]
+size = Vector3(4.6, 16.25, 2.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_62wc8"]
+size = Vector3(6.1, 3, 3.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tqumb"]
+size = Vector3(5.3, 0.9, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_37gr6"]
+size = Vector3(6, 0.6, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_x1gak"]
+size = Vector3(5.24, 0.6, 3.0542207)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ymjra"]
+size = Vector3(5.24, 0.6, 3.0542207)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_w2mu7"]
+size = Vector3(5.24, 0.6, 3.0542505)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pwshm"]
+size = Vector3(5.24, 0.6, 3.0542207)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jifjx"]
+size = Vector3(5.24, 0.6, 3.0542207)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bbav1"]
+size = Vector3(5.24, 0.6, 3.0541973)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6m6i1"]
+size = Vector3(5.24, 0.6, 3.0542207)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0l0ou"]
+size = Vector3(5.24, 0.6, 3.0542207)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0n0fw"]
+size = Vector3(5.24, 0.6, 3.2699106)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ndnmx"]
+size = Vector3(5.24, 0.6, 3.2698815)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_yq7lm"]
+size = Vector3(4.6, 16.25, 2.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8ygir"]
+size = Vector3(6.1, 3, 3.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qyexg"]
+size = Vector3(5.3, 0.9, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vhfee"]
+size = Vector3(6, 0.6, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0begq"]
+size = Vector3(5.24, 0.6, 3.2699106)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1vdeu"]
+size = Vector3(5.24, 0.6, 3.2699106)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_iq875"]
+size = Vector3(5.24, 0.6, 3.2698815)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3hm2p"]
+size = Vector3(5.24, 0.6, 3.2699106)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lavxt"]
+size = Vector3(5.24, 0.6, 3.2698815)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cy513"]
+size = Vector3(5.24, 0.6, 3.2699106)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_acpbn"]
+size = Vector3(5.24, 0.6, 3.2699106)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kni2g"]
+size = Vector3(5.24, 0.6, 3.2698815)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xdhtk"]
+size = Vector3(4.6, 16.25, 2.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0pabn"]
+size = Vector3(6.1, 3, 3.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_s2rhr"]
+size = Vector3(5.3, 0.9, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_oeidj"]
+size = Vector3(6, 0.6, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_548uv"]
+size = Vector3(5.24, 0.6, 3.2699106)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nn5uu"]
+size = Vector3(5.24, 0.6, 3.1749976)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6uoor"]
+size = Vector3(5.24, 0.6, 3.1749403)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_m2j3g"]
+size = Vector3(5.24, 0.6, 3.1749976)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_spd87"]
+size = Vector3(5.24, 0.6, 3.1749976)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8tgko"]
+size = Vector3(5.24, 0.6, 3.1749403)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_yjwuv"]
+size = Vector3(5.24, 0.6, 3.175019)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_l8nvv"]
+size = Vector3(5.24, 0.6, 3.1749403)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7nyrj"]
+size = Vector3(5.24, 0.6, 3.1749976)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tkjtw"]
+size = Vector3(4.6, 16.25, 2.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dflb2"]
+size = Vector3(6.1, 3, 3.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0oijr"]
+size = Vector3(5.3, 0.9, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dbh7y"]
+size = Vector3(6, 0.6, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8p8br"]
+size = Vector3(5.24, 0.6, 3.1749976)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cpggc"]
+size = Vector3(5.24, 0.6, 3.1749403)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_yf8iq"]
+size = Vector3(5.24, 0.6, 3.1749976)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ddu03"]
+size = Vector3(5.24, 0.6, 3.1527612)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_guwg7"]
+size = Vector3(5.24, 0.6, 3.152777)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nh204"]
+size = Vector3(5.24, 0.6, 3.1527612)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_osxl4"]
+size = Vector3(5.24, 0.6, 3.1527612)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_v0y7o"]
+size = Vector3(5.24, 0.6, 3.152777)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_d53en"]
+size = Vector3(5.24, 0.6, 3.15282)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_eyphv"]
+size = Vector3(4.6, 16.25, 2.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tv33o"]
+size = Vector3(6.1, 3, 3.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3vvlk"]
+size = Vector3(5.3, 0.9, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8wwaw"]
+size = Vector3(6, 0.6, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ib4ck"]
+size = Vector3(5.24, 0.6, 3.152777)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_niykw"]
+size = Vector3(5.24, 0.6, 3.1527612)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_slfko"]
+size = Vector3(5.24, 0.6, 3.1527612)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nqspn"]
+size = Vector3(5.24, 0.6, 3.152777)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8ix81"]
+size = Vector3(5.24, 0.6, 3.1527612)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ng7nx"]
+size = Vector3(5.24, 0.6, 3.2323325)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8bqnl"]
+size = Vector3(5.24, 0.6, 3.2324033)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wqboo"]
+size = Vector3(5.24, 0.6, 3.2323325)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gqxmo"]
+size = Vector3(5.24, 0.6, 3.2323325)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_m5mmq"]
+size = Vector3(4.6, 16.25, 2.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6ioip"]
+size = Vector3(6.1, 3, 3.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hp1jh"]
+size = Vector3(5.3, 0.9, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ie3ub"]
+size = Vector3(6, 0.6, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vomn3"]
+size = Vector3(5.24, 0.6, 3.2323432)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_av68b"]
+size = Vector3(5.24, 0.6, 3.2323925)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_k2qqw"]
+size = Vector3(5.24, 0.6, 3.2323432)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vwrju"]
+size = Vector3(5.24, 0.6, 3.2323325)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qju0d"]
+size = Vector3(5.24, 0.6, 3.2323325)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ag3fu"]
+size = Vector3(5.24, 0.6, 3.2324033)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_56dvj"]
+size = Vector3(5.24, 0.6, 3.2323325)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mkov1"]
+size = Vector3(5.24, 0.6, 3.2679713)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4t3f3"]
+size = Vector3(5.24, 0.6, 3.2679107)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ngc0l"]
+size = Vector3(4.6, 16.25, 2.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3m706"]
+size = Vector3(6.1, 3, 3.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jwbeb"]
+size = Vector3(5.3, 0.9, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_udo02"]
+size = Vector3(6, 0.6, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_uhtst"]
+size = Vector3(5.24, 0.6, 3.2679713)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rmmr8"]
+size = Vector3(5.24, 0.6, 3.2679713)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0tv7v"]
+size = Vector3(5.24, 0.6, 3.2679107)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_du1iv"]
+size = Vector3(5.24, 0.6, 3.2679777)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_f1w0s"]
+size = Vector3(5.24, 0.6, 3.2679107)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_m8quu"]
+size = Vector3(5.24, 0.6, 3.2679713)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_p21un"]
+size = Vector3(5.24, 0.6, 3.2679713)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5tp1g"]
+size = Vector3(5.24, 0.6, 3.2679107)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ep6vw"]
+size = Vector3(5.24, 0.6, 3.2679713)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7qy37"]
+size = Vector3(4.6, 16.25, 2.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_alj2r"]
+size = Vector3(6.1, 3, 3.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_f4taq"]
+size = Vector3(5.3, 0.9, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mf2l0"]
+size = Vector3(6, 0.6, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2xude"]
+size = Vector3(5.24, 0.6, 3.2509022)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_crhtd"]
+size = Vector3(5.24, 0.6, 3.2509022)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_el6xj"]
+size = Vector3(5.24, 0.6, 3.2508438)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_k6f4p"]
+size = Vector3(5.24, 0.6, 3.2509022)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7bqv0"]
+size = Vector3(5.24, 0.6, 3.2509022)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0n8rf"]
+size = Vector3(5.24, 0.6, 3.2509022)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_groki"]
+size = Vector3(5.24, 0.6, 3.2509022)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_h1w2t"]
+size = Vector3(5.24, 0.6, 3.2509022)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mdfby"]
+size = Vector3(4.6, 16.25, 2.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hu8r5"]
+size = Vector3(6.1, 3, 3.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ma1qf"]
+size = Vector3(5.3, 0.9, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_blgx8"]
+size = Vector3(6, 0.6, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_l4l4v"]
+size = Vector3(5.24, 0.6, 3.2508438)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ece7x"]
+size = Vector3(5.24, 0.6, 3.2509103)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_brxtv"]
+size = Vector3(5.24, 0.6, 3.2512186)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pd81x"]
+size = Vector3(5.24, 0.6, 3.1801581)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_o2ldv"]
+size = Vector3(5.24, 0.6, 3.2079284)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_186g2"]
+size = Vector3(5.24, 0.6, 3.432498)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_x7k4w"]
+size = Vector3(5.24, 0.6, 3.4325082)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_u38mt"]
+size = Vector3(5.24, 0.6, 3.8035324)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0ua5o"]
+size = Vector3(5.24, 0.6, 3.2745435)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_p6i2w"]
+size = Vector3(5.24, 0.6, 3.2744856)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kt4dk"]
+size = Vector3(5.24, 0.6, 3.2107084)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ceuvp"]
+size = Vector3(5.24, 0.6, 3.2030668)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_leocw"]
+size = Vector3(5.24, 0.6, 3.2006028)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xb6hy"]
+size = Vector3(5.24, 0.6, 3.1976254)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2srio"]
+size = Vector3(5.24, 0.6, 3.0584526)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1poj7"]
+size = Vector3(5.24, 0.6, 3.057502)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lcbno"]
+size = Vector3(5.24, 0.6, 3.055923)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_v5hi0"]
+size = Vector3(5.24, 0.6, 3.0549974)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4fh0h"]
+size = Vector3(5.24, 0.6, 3.05494)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_o23tp"]
+size = Vector3(5.24, 0.6, 3.0487726)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qauvw"]
+size = Vector3(5.24, 0.6, 3.048648)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_o20aj"]
+size = Vector3(5.24, 0.6, 3.0377586)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g7glf"]
+size = Vector3(5.24, 0.6, 3.0381703)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_i6gew"]
+size = Vector3(5.24, 0.6, 3.0379508)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_d7o6e"]
+size = Vector3(5.24, 0.6, 3.037638)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_20e8l"]
+size = Vector3(5.24, 0.6, 3.1166408)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pd6cs"]
+size = Vector3(5.24, 0.6, 3.1172938)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mn77k"]
+size = Vector3(5.24, 0.6, 3.1185555)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_31ttp"]
+size = Vector3(5.24, 0.6, 3.1199074)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8tn67"]
+size = Vector3(5.24, 0.6, 3.121334)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bwe83"]
+size = Vector3(5.24, 0.6, 3.1222005)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pym82"]
+size = Vector3(5.24, 0.6, 3.122717)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pnr0s"]
+size = Vector3(5.24, 0.6, 3.1217368)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qoc4n"]
+size = Vector3(5.24, 0.6, 3.120717)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qhaah"]
+size = Vector3(5.24, 0.6, 3.085535)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_55tm5"]
+size = Vector3(5.24, 0.6, 3.0848489)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lss28"]
+size = Vector3(5.24, 0.6, 3.0848613)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_k2xna"]
+size = Vector3(5.24, 0.6, 3.0828917)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vqrd8"]
+size = Vector3(5.24, 0.6, 3.0827637)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wo3fk"]
+size = Vector3(5.24, 0.6, 3.0829022)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rnls2"]
+size = Vector3(5.24, 0.6, 3.0829093)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1dov5"]
+size = Vector3(5.24, 0.6, 3.0829017)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7t214"]
+size = Vector3(5.24, 0.6, 3.0828655)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_q8e03"]
+size = Vector3(5.24, 0.6, 3.048224)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_k63ew"]
+size = Vector3(5.24, 0.6, 3.0483232)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fqg5k"]
+size = Vector3(5.24, 0.6, 3.0485742)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_htta2"]
+size = Vector3(5.24, 0.6, 3.048472)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_txr38"]
+size = Vector3(5.24, 0.6, 3.0510635)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1v3th"]
+size = Vector3(5.24, 0.6, 3.0510054)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_t20i8"]
+size = Vector3(5.24, 0.6, 3.0509968)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ie4bj"]
+size = Vector3(5.24, 0.6, 3.0507402)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_appe2"]
+size = Vector3(5.24, 0.6, 3.0505462)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_phc5o"]
+size = Vector3(5.24, 0.6, 3.0005877)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_a1dik"]
+size = Vector3(5.24, 0.6, 3.0002093)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5biqo"]
+size = Vector3(5.24, 0.6, 2.9999957)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xcssr"]
+size = Vector3(5.24, 0.6, 2.9996817)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bs82p"]
+size = Vector3(5.24, 0.6, 2.9992263)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_okjya"]
+size = Vector3(5.24, 0.6, 2.9990802)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xj0ej"]
+size = Vector3(5.24, 0.6, 2.998846)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rqggx"]
+size = Vector3(5.24, 0.6, 2.998599)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_q75g5"]
+size = Vector3(5.24, 0.6, 2.9986143)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jxwwf"]
+size = Vector3(5.24, 0.6, 3.2584336)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bgm3v"]
+size = Vector3(5.24, 0.6, 3.2607841)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_x6jtl"]
+size = Vector3(5.24, 0.6, 3.2611341)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kdot1"]
+size = Vector3(5.24, 0.6, 3.2610002)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bu2e5"]
+size = Vector3(5.24, 0.6, 3.2660866)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_d2va4"]
+size = Vector3(5.24, 0.6, 3.2824655)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_e0wed"]
+size = Vector3(5.24, 0.6, 3.2815645)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tafhs"]
+size = Vector3(5.24, 0.6, 3.2801166)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wca2l"]
+size = Vector3(5.24, 0.6, 3.1782439)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_h13y7"]
+size = Vector3(5.24, 0.6, 3.176036)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6dnsl"]
+size = Vector3(5.24, 0.6, 3.1740758)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2ps5j"]
+size = Vector3(5.24, 0.6, 3.1723495)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_28mqo"]
+size = Vector3(5.24, 0.6, 3.1714895)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wiu00"]
+size = Vector3(5.24, 0.6, 3.171399)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8kqxy"]
+size = Vector3(5.24, 0.6, 3.1838264)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5kspm"]
+size = Vector3(5.24, 0.6, 3.1830409)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qmg0g"]
+size = Vector3(5.24, 0.6, 3.019042)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_k7lv6"]
+size = Vector3(5.24, 0.6, 3.017131)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ujxcp"]
+size = Vector3(5.24, 0.6, 3.014713)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_brrk0"]
+size = Vector3(5.24, 0.6, 3.0124094)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_a8nyt"]
+size = Vector3(5.24, 0.6, 3.0103743)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4s134"]
+size = Vector3(5.24, 0.6, 3.0089781)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_d3cie"]
+size = Vector3(5.24, 0.6, 3.0080442)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qm0w6"]
+size = Vector3(5.24, 0.6, 2.9115896)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6guu4"]
+size = Vector3(5.24, 0.6, 2.911567)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qncfm"]
+size = Vector3(5.24, 0.6, 2.9115717)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_frh4n"]
+size = Vector3(5.24, 0.6, 2.912702)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_icqnq"]
+size = Vector3(5.24, 0.6, 2.9136426)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3rlfp"]
+size = Vector3(5.24, 0.6, 2.9143324)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kysn0"]
+size = Vector3(5.24, 0.6, 2.9139926)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_efo3y"]
+size = Vector3(5.24, 0.6, 3.2727516)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_i2ouh"]
+size = Vector3(5.24, 0.6, 3.2715273)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mxntm"]
+size = Vector3(5.24, 0.6, 3.270234)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vfadt"]
+size = Vector3(5.24, 0.6, 3.268787)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_v5aai"]
+size = Vector3(5.24, 0.6, 3.2674782)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_34p65"]
+size = Vector3(5.24, 0.6, 3.2669463)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_24myn"]
+size = Vector3(5.24, 0.6, 3.2616897)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6whe7"]
+size = Vector3(5.24, 0.6, 3.2589982)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_shgks"]
+size = Vector3(5.24, 0.6, 3.2551284)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ghwn5"]
+size = Vector3(5.24, 0.6, 3.2513273)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qh7qc"]
+size = Vector3(5.24, 0.6, 3.2489688)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8g0qo"]
+size = Vector3(5.24, 0.6, 3.2496026)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6u6ld"]
+size = Vector3(5.24, 0.6, 3.2494826)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8tuvu"]
+size = Vector3(5.24, 0.6, 3.2233589)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_p2jl6"]
+size = Vector3(5.24, 0.6, 3.22335)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xlcui"]
+size = Vector3(5.24, 0.6, 3.221383)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4hl8t"]
+size = Vector3(5.24, 0.6, 3.2212334)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_o2f3v"]
+size = Vector3(5.24, 0.6, 3.2213452)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_b7jlj"]
+size = Vector3(5.24, 0.6, 3.2588415)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_h70kf"]
+size = Vector3(5.24, 0.6, 3.2588584)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_86ajn"]
+size = Vector3(5.24, 0.6, 3.258876)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rtkwm"]
+size = Vector3(5.24, 0.6, 3.259413)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jjtth"]
+size = Vector3(5.24, 0.6, 3.2596521)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fkq3t"]
+size = Vector3(5.24, 0.6, 3.2598858)
+
+[node name="CrossBayRailBridge" type="Node3D" unique_id=1862280681]
+
+[node name="TrackSection_01" type="Node3D" parent="." unique_id=306327535]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -322.88538, 7.980155, 89.00418)
+
+[node name="Ballast" type="MeshInstance3D" parent="TrackSection_01" unique_id=907282608]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19750023, 0)
+material_override = ExtResource("1_77dh3")
+cast_shadow = 0
+mesh = ExtResource("2_ufmuf")
+
+[node name="SteelRails" type="MeshInstance3D" parent="TrackSection_01" unique_id=1033356860]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8331299, 0.95646286, -0.544281)
+material_override = ExtResource("3_7md2f")
+cast_shadow = 0
+visibility_range_end = 1200.0
+mesh = ExtResource("4_qsbe3")
+
+[node name="Sleepers" type="MultiMeshInstance3D" parent="TrackSection_01" unique_id=107400394]
+material_override = ExtResource("5_ifl34")
+cast_shadow = 0
+visibility_range_end = 180.0
+multimesh = ExtResource("6_mbnxl")
+
+[node name="TrackSection_02" type="Node3D" parent="." unique_id=537552642]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -240.33716, 0.8939972, 14.641968)
+
+[node name="Ballast" type="MeshInstance3D" parent="TrackSection_02" unique_id=1456899829]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19750023, 0)
+material_override = ExtResource("1_77dh3")
+cast_shadow = 0
+mesh = ExtResource("7_brs5e")
+
+[node name="SteelRails" type="MeshInstance3D" parent="TrackSection_02" unique_id=2098815338]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.29510498, 1.5434694, 0.32891846)
+material_override = ExtResource("3_7md2f")
+cast_shadow = 0
+visibility_range_end = 1200.0
+mesh = ExtResource("8_vjt4u")
+
+[node name="Sleepers" type="MultiMeshInstance3D" parent="TrackSection_02" unique_id=939170139]
+material_override = ExtResource("5_ifl34")
+cast_shadow = 0
+visibility_range_end = 180.0
+multimesh = ExtResource("9_a14la")
+
+[node name="TrackSection_03" type="Node3D" parent="." unique_id=1119784808]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -149.87695, 1.6588917, -58.944946)
+
+[node name="Ballast" type="MeshInstance3D" parent="TrackSection_03" unique_id=266910399]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19750023, 0)
+material_override = ExtResource("1_77dh3")
+cast_shadow = 0
+mesh = ExtResource("10_keei7")
+
+[node name="SteelRails" type="MeshInstance3D" parent="TrackSection_03" unique_id=1371979390]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2670288, 0.3699999, 0.14526367)
+material_override = ExtResource("3_7md2f")
+cast_shadow = 0
+visibility_range_end = 1200.0
+mesh = ExtResource("11_fc4ao")
+
+[node name="Sleepers" type="MultiMeshInstance3D" parent="TrackSection_03" unique_id=1930230353]
+material_override = ExtResource("5_ifl34")
+cast_shadow = 0
+visibility_range_end = 180.0
+multimesh = ExtResource("12_rem4y")
+
+[node name="TrackSection_04" type="Node3D" parent="." unique_id=1723676754]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.129883, 1.6588917, -102.06201)
+
+[node name="Ballast" type="MeshInstance3D" parent="TrackSection_04" unique_id=1792011487]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19750023, 0)
+material_override = ExtResource("1_77dh3")
+cast_shadow = 0
+mesh = ExtResource("13_govyk")
+
+[node name="SteelRails" type="MeshInstance3D" parent="TrackSection_04" unique_id=608937029]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.27355957, 0.3699999, 0.064453125)
+material_override = ExtResource("3_7md2f")
+cast_shadow = 0
+visibility_range_end = 1200.0
+mesh = ExtResource("14_kl4qv")
+
+[node name="Sleepers" type="MultiMeshInstance3D" parent="TrackSection_04" unique_id=308795340]
+material_override = ExtResource("5_ifl34")
+cast_shadow = 0
+visibility_range_end = 180.0
+multimesh = ExtResource("15_70h44")
+
+[node name="TrackSection_05" type="Node3D" parent="." unique_id=1681412363]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77.27319, 7.155223, -115.58667)
+
+[node name="Ballast" type="MeshInstance3D" parent="TrackSection_05" unique_id=134086861]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19750023, 0)
+material_override = ExtResource("1_77dh3")
+cast_shadow = 0
+mesh = ExtResource("16_v5t2c")
+
+[node name="SteelRails" type="MeshInstance3D" parent="TrackSection_05" unique_id=1629102613]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.019165039, 0.36999893, 0.007751465)
+material_override = ExtResource("3_7md2f")
+cast_shadow = 0
+visibility_range_end = 1200.0
+mesh = ExtResource("17_ad15k")
+
+[node name="Sleepers" type="MultiMeshInstance3D" parent="TrackSection_05" unique_id=134753194]
+material_override = ExtResource("5_ifl34")
+cast_shadow = 0
+visibility_range_end = 180.0
+multimesh = ExtResource("18_3lw6o")
+
+[node name="TrackSection_06" type="Node3D" parent="." unique_id=70277134]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 193.66992, 10.679412, -99.58862)
+
+[node name="Ballast" type="MeshInstance3D" parent="TrackSection_06" unique_id=1448815363]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19749832, 0)
+material_override = ExtResource("1_77dh3")
+cast_shadow = 0
+mesh = ExtResource("19_lp12i")
+
+[node name="SteelRails" type="MeshInstance3D" parent="TrackSection_06" unique_id=915922047]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.115722656, 1.1030693, 0.020385742)
+material_override = ExtResource("3_7md2f")
+cast_shadow = 0
+visibility_range_end = 1200.0
+mesh = ExtResource("20_dwoym")
+
+[node name="Sleepers" type="MultiMeshInstance3D" parent="TrackSection_06" unique_id=1194474002]
+material_override = ExtResource("5_ifl34")
+cast_shadow = 0
+visibility_range_end = 180.0
+multimesh = ExtResource("21_pnyi3")
+
+[node name="TrackSection_07" type="Node3D" parent="." unique_id=1211439782]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 309.9491, 3.359662, -75.56311)
+
+[node name="Ballast" type="MeshInstance3D" parent="TrackSection_07" unique_id=1439775198]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19749928, 0)
+material_override = ExtResource("1_77dh3")
+cast_shadow = 0
+mesh = ExtResource("22_dn4rj")
+
+[node name="SteelRails" type="MeshInstance3D" parent="TrackSection_07" unique_id=1909065965]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08129883, 0.88497734, -0.015625)
+material_override = ExtResource("3_7md2f")
+cast_shadow = 0
+visibility_range_end = 1200.0
+mesh = ExtResource("23_tfkje")
+
+[node name="Sleepers" type="MultiMeshInstance3D" parent="TrackSection_07" unique_id=1210697156]
+material_override = ExtResource("5_ifl34")
+cast_shadow = 0
+visibility_range_end = 180.0
+multimesh = ExtResource("24_hv443")
+
+[node name="GradeCrossings" type="Node3D" parent="." unique_id=1518143317]
+
+[node name="GradeCrossing_01" type="StaticBody3D" parent="GradeCrossings" unique_id=1994075430 instance=ExtResource("28_qsbe3")]
+transform = Transform3D(0.14705263, 0.029756894, 0.988681, 0.0493636, 0.9980811, -0.037381966, -0.98789614, 0.054301966, 0.14530155, 340.10437, -0.78083897, -70.17334)
+metadata/_edit_group_ = true
+metadata/catalog_id = "rail_grade_crossing"
+metadata/catalog_category = "outdoor"
+
+[node name="BayPiers" type="Node3D" parent="." unique_id=596704256]
+
+[node name="RailPier_01" type="Node3D" parent="BayPiers" unique_id=506548060]
+transform = Transform3D(-0.74446505, 0, 0.6676614, 0, 1, 0, -0.6676614, 0, -0.74446505, -252.04773, -2.6687813, 17.296509)
+
+[node name="Shaft" type="MeshInstance3D" parent="BayPiers/RailPier_01" unique_id=353744504]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9050703, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_o2bfo")
+
+[node name="WaterCollar" type="MeshInstance3D" parent="BayPiers/RailPier_01" unique_id=103890574]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6999998, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_8gs4a")
+
+[node name="PlinthCollar" type="MeshInstance3D" parent="BayPiers/RailPier_01" unique_id=1424672512]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4.3823276, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_duydr")
+
+[node name="CapBeam" type="MeshInstance3D" parent="BayPiers/RailPier_01" unique_id=456590816]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6801414, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_dn4rj")
+
+[node name="RailPier_02" type="Node3D" parent="BayPiers" unique_id=992081898]
+transform = Transform3D(-0.6447438, 0, 0.76439875, 0, 1, 0, -0.76439875, 0, -0.6447438, -234.5232, -14.901109, -1.8891602)
+
+[node name="Shaft" type="MeshInstance3D" parent="BayPiers/RailPier_02" unique_id=1889635495]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.09294, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_tfkje")
+
+[node name="WaterCollar" type="MeshInstance3D" parent="BayPiers/RailPier_02" unique_id=58576673]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.9, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_hv443")
+
+[node name="PlinthCollar" type="MeshInstance3D" parent="BayPiers/RailPier_02" unique_id=87843059]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.85, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_77dh3")
+
+[node name="CapBeam" type="MeshInstance3D" parent="BayPiers/RailPier_02" unique_id=1009899688]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.055882, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_ufmuf")
+
+[node name="RailPier_03" type="Node3D" parent="BayPiers" unique_id=667487681]
+transform = Transform3D(-0.6447438, 0, 0.76439875, 0, 1, 0, -0.76439875, 0, -0.6447438, -214.64886, -14.901109, -18.652588)
+
+[node name="Shaft" type="MeshInstance3D" parent="BayPiers/RailPier_03" unique_id=1158054249]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.125, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_7md2f")
+
+[node name="WaterCollar" type="MeshInstance3D" parent="BayPiers/RailPier_03" unique_id=949670151]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.9, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_qsbe3")
+
+[node name="PlinthCollar" type="MeshInstance3D" parent="BayPiers/RailPier_03" unique_id=1954378653]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.85, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_ifl34")
+
+[node name="CapBeam" type="MeshInstance3D" parent="BayPiers/RailPier_03" unique_id=1611957892]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.12, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_mbnxl")
+
+[node name="RailPier_04" type="Node3D" parent="BayPiers" unique_id=1104306275]
+transform = Transform3D(-0.5948181, 0, 0.8038603, 0, 1, 0, -0.8038603, 0, -0.5948181, -193.84613, -14.901109, -34.241333)
+
+[node name="Shaft" type="MeshInstance3D" parent="BayPiers/RailPier_04" unique_id=565155124]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.125, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_brs5e")
+
+[node name="WaterCollar" type="MeshInstance3D" parent="BayPiers/RailPier_04" unique_id=62263354]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.9, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_vjt4u")
+
+[node name="PlinthCollar" type="MeshInstance3D" parent="BayPiers/RailPier_04" unique_id=1788870209]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.85, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_a14la")
+
+[node name="CapBeam" type="MeshInstance3D" parent="BayPiers/RailPier_04" unique_id=989470454]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.12, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_keei7")
+
+[node name="RailPier_05" type="Node3D" parent="BayPiers" unique_id=4673883]
+transform = Transform3D(-0.54439664, 0, 0.8388279, 0, 1, 0, -0.8388279, 0, -0.54439664, -172.3313, -14.901109, -48.820557)
+
+[node name="Shaft" type="MeshInstance3D" parent="BayPiers/RailPier_05" unique_id=299925527]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.125, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_fc4ao")
+
+[node name="WaterCollar" type="MeshInstance3D" parent="BayPiers/RailPier_05" unique_id=1921241197]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.9, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_rem4y")
+
+[node name="PlinthCollar" type="MeshInstance3D" parent="BayPiers/RailPier_05" unique_id=819746789]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.85, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_govyk")
+
+[node name="CapBeam" type="MeshInstance3D" parent="BayPiers/RailPier_05" unique_id=1888568081]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.12, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_kl4qv")
+
+[node name="RailPier_06" type="Node3D" parent="BayPiers" unique_id=1210912133]
+transform = Transform3D(-0.48989245, 0, 0.8717829, 0, 1, 0, -0.8717829, 0, -0.48989245, -150.17303, -14.901109, -62.398132)
+
+[node name="Shaft" type="MeshInstance3D" parent="BayPiers/RailPier_06" unique_id=438741869]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.125, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_70h44")
+
+[node name="WaterCollar" type="MeshInstance3D" parent="BayPiers/RailPier_06" unique_id=1272269640]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.9, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_v5t2c")
+
+[node name="PlinthCollar" type="MeshInstance3D" parent="BayPiers/RailPier_06" unique_id=212767625]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.85, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_ad15k")
+
+[node name="CapBeam" type="MeshInstance3D" parent="BayPiers/RailPier_06" unique_id=951177503]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.12, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_3lw6o")
+
+[node name="RailPier_07" type="Node3D" parent="BayPiers" unique_id=293832726]
+transform = Transform3D(-0.4274262, 0, 0.90405023, 0, 1, 0, -0.90405023, 0, -0.4274262, -127.400696, -14.901109, -74.92999)
+
+[node name="Shaft" type="MeshInstance3D" parent="BayPiers/RailPier_07" unique_id=1854030585]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.125, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_lp12i")
+
+[node name="WaterCollar" type="MeshInstance3D" parent="BayPiers/RailPier_07" unique_id=232974116]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.9, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_dwoym")
+
+[node name="PlinthCollar" type="MeshInstance3D" parent="BayPiers/RailPier_07" unique_id=1593359829]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.85, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_pnyi3")
+
+[node name="CapBeam" type="MeshInstance3D" parent="BayPiers/RailPier_07" unique_id=608396080]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.12, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_wyhj7")
+
+[node name="RailPier_08" type="Node3D" parent="BayPiers" unique_id=515276259]
+transform = Transform3D(-0.4274262, 0, 0.90405023, 0, 1, 0, -0.90405023, 0, -0.4274262, -103.89514, -14.901109, -86.042725)
+
+[node name="Shaft" type="MeshInstance3D" parent="BayPiers/RailPier_08" unique_id=945878425]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.125, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_kc1m0")
+
+[node name="WaterCollar" type="MeshInstance3D" parent="BayPiers/RailPier_08" unique_id=1117408524]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.9, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_isvbe")
+
+[node name="PlinthCollar" type="MeshInstance3D" parent="BayPiers/RailPier_08" unique_id=32336549]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.85, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_xixdq")
+
+[node name="CapBeam" type="MeshInstance3D" parent="BayPiers/RailPier_08" unique_id=1401176112]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.12, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_ae3l8")
+
+[node name="RailPier_09" type="Node3D" parent="BayPiers" unique_id=114135358]
+transform = Transform3D(-0.35183254, 0, 0.93606293, 0, 1, 0, -0.93606293, 0, -0.35183254, -79.67267, -14.901109, -95.46265)
+
+[node name="Shaft" type="MeshInstance3D" parent="BayPiers/RailPier_09" unique_id=687252685]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.125, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_dkvyj")
+
+[node name="WaterCollar" type="MeshInstance3D" parent="BayPiers/RailPier_09" unique_id=938692989]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.9, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_avunp")
+
+[node name="PlinthCollar" type="MeshInstance3D" parent="BayPiers/RailPier_09" unique_id=205350916]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.85, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_sltj8")
+
+[node name="CapBeam" type="MeshInstance3D" parent="BayPiers/RailPier_09" unique_id=905190045]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.12, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_kphwc")
+
+[node name="RailPier_10" type="Node3D" parent="BayPiers" unique_id=1575059045]
+transform = Transform3D(-0.25853923, 0, 0.96600074, 0, 1, 0, -0.96600074, 0, -0.25853923, -54.839478, -14.901109, -103.0661)
+
+[node name="Shaft" type="MeshInstance3D" parent="BayPiers/RailPier_10" unique_id=955698659]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.125, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_6yeci")
+
+[node name="WaterCollar" type="MeshInstance3D" parent="BayPiers/RailPier_10" unique_id=1351705416]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.9, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_e5u0i")
+
+[node name="PlinthCollar" type="MeshInstance3D" parent="BayPiers/RailPier_10" unique_id=1304680163]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.85, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_dn4wl")
+
+[node name="CapBeam" type="MeshInstance3D" parent="BayPiers/RailPier_10" unique_id=1919679426]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.12, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_70kqe")
+
+[node name="RailPier_11" type="Node3D" parent="BayPiers" unique_id=91657044]
+transform = Transform3D(-0.17307878, 0, 0.984908, 0, 1, 0, -0.984908, 0, -0.17307878, -29.51648, -14.901109, -108.85217)
+
+[node name="Shaft" type="MeshInstance3D" parent="BayPiers/RailPier_11" unique_id=1424860393]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.125, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_6y5bn")
+
+[node name="WaterCollar" type="MeshInstance3D" parent="BayPiers/RailPier_11" unique_id=1516225845]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.9, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_07pac")
+
+[node name="PlinthCollar" type="MeshInstance3D" parent="BayPiers/RailPier_11" unique_id=1198754891]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.85, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_wy27b")
+
+[node name="CapBeam" type="MeshInstance3D" parent="BayPiers/RailPier_11" unique_id=1711242424]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.12, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_ligxv")
+
+[node name="RailPier_12" type="Node3D" parent="BayPiers" unique_id=1514713496]
+transform = Transform3D(-0.102913044, 0, 0.99469036, 0, 1, 0, -0.99469036, 0, -0.102913044, -3.8650513, -14.901109, -113.03821)
+
+[node name="Shaft" type="MeshInstance3D" parent="BayPiers/RailPier_12" unique_id=1814205960]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.125, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_2sfnx")
+
+[node name="WaterCollar" type="MeshInstance3D" parent="BayPiers/RailPier_12" unique_id=897293140]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.9, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_qjp88")
+
+[node name="PlinthCollar" type="MeshInstance3D" parent="BayPiers/RailPier_12" unique_id=711504612]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.85, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_qgcwb")
+
+[node name="CapBeam" type="MeshInstance3D" parent="BayPiers/RailPier_12" unique_id=1447788525]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.12, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_10b7b")
+
+[node name="RailPier_13" type="Node3D" parent="BayPiers" unique_id=47335300]
+transform = Transform3D(-0.102910906, 0, 0.9946906, 0, 1, 0, -0.9946906, 0, -0.102910906, 21.996887, -14.901109, -115.71393)
+
+[node name="Shaft" type="MeshInstance3D" parent="BayPiers/RailPier_13" unique_id=1063048152]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.125, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_tbfnw")
+
+[node name="WaterCollar" type="MeshInstance3D" parent="BayPiers/RailPier_13" unique_id=1040286290]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.9, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_uklxj")
+
+[node name="PlinthCollar" type="MeshInstance3D" parent="BayPiers/RailPier_13" unique_id=504440768]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.85, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_idr0a")
+
+[node name="CapBeam" type="MeshInstance3D" parent="BayPiers/RailPier_13" unique_id=1842714659]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.12, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_hue2h")
+
+[node name="RailPier_14" type="Node3D" parent="BayPiers" unique_id=1581684815]
+transform = Transform3D(-0.044519532, 0, 0.99900854, 0, 1, 0, -0.99900854, 0, -0.044519532, 47.960693, -14.901109, -117.01105)
+
+[node name="Shaft" type="MeshInstance3D" parent="BayPiers/RailPier_14" unique_id=1484383170]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.125, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_cyc6r")
+
+[node name="WaterCollar" type="MeshInstance3D" parent="BayPiers/RailPier_14" unique_id=1570331831]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.9, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_4wrwa")
+
+[node name="PlinthCollar" type="MeshInstance3D" parent="BayPiers/RailPier_14" unique_id=859639974]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.85, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_3f31j")
+
+[node name="CapBeam" type="MeshInstance3D" parent="BayPiers/RailPier_14" unique_id=1028803093]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.12, 0)
+material_override = ExtResource("32_e5u0i")
+mesh = SubResource("BoxMesh_tf0mn")
+
+[node name="BridgeCollision" type="StaticBody3D" parent="." unique_id=1082994362]
+
+[node name="Col_01" type="CollisionShape3D" parent="BridgeCollision" unique_id=1548486962]
+transform = Transform3D(0.105256096, 0.09706157, 0.98969704, 0, 0.99522537, -0.09760374, -0.99444515, 0.010273389, 0.10475354, -367.99445, 14.074882, 112.734406)
+shape = SubResource("BoxShape3D_it2iq")
+
+[node name="Col_02" type="CollisionShape3D" parent="BridgeCollision" unique_id=104898590]
+transform = Transform3D(0.10524258, 0.121207505, 0.9870323, 0, 0.9925443, -0.12188438, -0.9944466, 0.012827427, 0.10445792, -365.31134, 13.776908, 113.0184)
+shape = SubResource("BoxShape3D_qmap6")
+
+[node name="Col_03" type="CollisionShape3D" parent="BridgeCollision" unique_id=1892728267]
+transform = Transform3D(0.105256096, 0.11706608, 0.9875306, 0, 0.9930468, -0.11771999, -0.99444515, 0.012390747, 0.10452423, -362.6197, 13.450288, 113.30328)
+shape = SubResource("BoxShape3D_mpx5t")
+
+[node name="Col_04" type="CollisionShape3D" parent="BridgeCollision" unique_id=272857910]
+transform = Transform3D(0.1894868, 0.1102393, 0.9756752, 0, 0.9936774, -0.11227332, -0.9818833, 0.021274313, 0.18828875, -359.92902, 13.13515, 113.70224)
+shape = SubResource("BoxShape3D_dospp")
+
+[node name="Col_05" type="CollisionShape3D" parent="BridgeCollision" unique_id=364889385]
+transform = Transform3D(0.18947615, 0.14800121, 0.97066694, 0, 0.9885747, -0.15073167, -0.9818853, 0.028560055, 0.18731132, -357.25342, 12.773469, 114.21857)
+shape = SubResource("BoxShape3D_cvfq5")
+
+[node name="Col_06" type="CollisionShape3D" parent="BridgeCollision" unique_id=170696780]
+transform = Transform3D(0.1894868, 0.16066973, 0.96864855, 0, 0.98652107, -0.16363424, -0.9818833, 0.031006528, 0.18693273, -354.57037, 12.338519, 114.73636)
+shape = SubResource("BoxShape3D_1w7ve")
+
+[node name="Col_07" type="CollisionShape3D" parent="BridgeCollision" unique_id=1088257302]
+transform = Transform3D(0.1894868, 0.15663308, 0.96930945, 0, 0.9871942, -0.15952311, -0.9818833, 0.030227525, 0.18706027, -351.88226, 11.890271, 115.2551)
+shape = SubResource("BoxShape3D_qfcbi")
+
+[node name="Col_08" type="CollisionShape3D" parent="BridgeCollision" unique_id=1988892647]
+transform = Transform3D(0.1894868, 0.15274261, 0.9699301, 0, 0.9878263, -0.15556087, -0.9818833, 0.02947673, 0.18718004, -349.1942, 11.453517, 115.773865)
+shape = SubResource("BoxShape3D_77c2h")
+
+[node name="Col_09" type="CollisionShape3D" parent="BridgeCollision" unique_id=2095903918]
+transform = Transform3D(0.1894868, 0.14758666, 0.97072804, 0, 0.98863894, -0.15030977, -0.9818833, 0.028481718, 0.18733403, -346.50574, 11.029786, 116.29266)
+shape = SubResource("BoxShape3D_l38a4")
+
+[node name="Col_10" type="CollisionShape3D" parent="BridgeCollision" unique_id=1642714525]
+transform = Transform3D(0.10524495, 0.14523245, 0.983784, 0, 0.98927814, -0.14604352, -0.99444634, 0.015370343, 0.10411653, -343.8164, 10.621879, 116.69824)
+shape = SubResource("BoxShape3D_gtmyo")
+
+[node name="Col_11" type="CollisionShape3D" parent="BridgeCollision" unique_id=373698472]
+transform = Transform3D(0.10525372, 0.13928318, 0.98464304, 0, 0.9901429, -0.14006117, -0.9944454, 0.014741959, 0.10421622, -341.12427, 10.230575, 116.983185)
+shape = SubResource("BoxShape3D_xb8ry")
+
+[node name="Col_12" type="CollisionShape3D" parent="BridgeCollision" unique_id=979516876]
+transform = Transform3D(0.10524495, 0.13377152, 0.9854079, 0, 0.99091107, -0.1345186, -0.99444634, 0.014157402, 0.104288384, -338.43225, 9.855361, 117.2681)
+shape = SubResource("BoxShape3D_vo14y")
+
+[node name="Col_13" type="CollisionShape3D" parent="BridgeCollision" unique_id=1171007869]
+transform = Transform3D(-0.06760305, 0.12940915, 0.98928416, 0, 0.99155253, -0.12970588, -0.9977123, -0.008768513, -0.06703198, -335.737, 9.494708, 117.32593)
+shape = SubResource("BoxShape3D_8mle5")
+
+[node name="Col_14" type="CollisionShape3D" parent="BridgeCollision" unique_id=1763049625]
+transform = Transform3D(-0.067614235, 0.12511116, 0.9898361, 0, 0.9921065, -0.12539813, -0.99771154, -0.008478698, -0.06708052, -333.03833, 9.146853, 117.14307)
+shape = SubResource("BoxShape3D_v0dp7")
+
+[node name="Col_15" type="CollisionShape3D" parent="BridgeCollision" unique_id=1230018639]
+transform = Transform3D(-0.06760305, 0.12112176, 0.99033296, 0, 0.9926037, -0.12139948, -0.9977123, -0.008206975, -0.06710304, -330.33972, 8.810515, 116.960236)
+shape = SubResource("BoxShape3D_uifgj")
+
+[node name="Col_16" type="CollisionShape3D" parent="BridgeCollision" unique_id=1074566552]
+transform = Transform3D(-0.3103721, 0.10590262, 0.9446978, 0, 0.9937752, -0.1114043, -0.95061517, -0.03457679, -0.30844012, -327.63263, 8.485173, 116.43469)
+shape = SubResource("BoxShape3D_fnbs0")
+
+[node name="Col_17" type="CollisionShape3D" parent="BridgeCollision" unique_id=1047490871]
+transform = Transform3D(-0.31035614, 0.10172528, 0.9451619, 0, 0.994258, -0.107009366, -0.95062035, -0.033211015, -0.30857408, -324.92346, 8.172078, 115.55017)
+shape = SubResource("BoxShape3D_k1eva")
+
+[node name="Col_18" type="CollisionShape3D" parent="BridgeCollision" unique_id=508742846]
+transform = Transform3D(-0.3103721, 0.09685445, 0.9456683, 0, 0.9947961, -0.10188607, -0.95061517, -0.031622596, -0.30875698, -322.2141, 7.872754, 114.66565)
+shape = SubResource("BoxShape3D_qdyg5")
+
+[node name="Col_19" type="CollisionShape3D" parent="BridgeCollision" unique_id=1382495699]
+transform = Transform3D(-0.6296417, 0.07381573, 0.77337086, 0, 0.9954758, -0.09501493, -0.7768856, -0.059825365, -0.6267931, -319.7348, 7.589263, 113.32556)
+shape = SubResource("BoxShape3D_fpfcd")
+
+[node name="Col_20" type="CollisionShape3D" parent="BridgeCollision" unique_id=1812414950]
+transform = Transform3D(-0.6296354, 0.068992235, 0.77382123, 0, 0.996049, -0.08880558, -0.77689075, -0.055915136, -0.6271477, -317.4964, 7.323312, 111.51138)
+shape = SubResource("BoxShape3D_qnir8")
+
+[node name="Col_21" type="CollisionShape3D" parent="BridgeCollision" unique_id=364762123]
+transform = Transform3D(-0.6296417, 0.06420622, 0.7742279, 0, 0.996579, -0.082645655, -0.7768856, -0.05203715, -0.6274877, -315.25793, 7.0753956, 109.697205)
+shape = SubResource("BoxShape3D_2jl86")
+
+[node name="Col_22" type="CollisionShape3D" parent="BridgeCollision" unique_id=824862339]
+transform = Transform3D(-0.6296417, 0.05980905, 0.77458, 0, 0.9970322, -0.07698566, -0.7768856, -0.04847338, -0.6277731, -313.01965, 6.844698, 107.88315)
+shape = SubResource("BoxShape3D_7ltkp")
+
+[node name="Col_23" type="CollisionShape3D" parent="BridgeCollision" unique_id=1459232754]
+transform = Transform3D(-0.6296354, 0.05596753, 0.7748722, 0, 0.9974017, -0.07204041, -0.77689075, -0.04535919, -0.6279994, -310.78143, 6.6294317, 106.06918)
+shape = SubResource("BoxShape3D_ylcwm")
+
+[node name="Col_24" type="CollisionShape3D" parent="BridgeCollision" unique_id=2141350554]
+transform = Transform3D(-0.6296417, 0.052629445, 0.7751009, 0, 0.9977027, -0.067744136, -0.7768856, -0.042654533, -0.6281952, -308.54352, 6.427596, 104.25534)
+shape = SubResource("BoxShape3D_32ijc")
+
+[node name="Col_25" type="CollisionShape3D" parent="BridgeCollision" unique_id=1002395451]
+transform = Transform3D(-0.80722725, 0.040143073, 0.5888741, 0, 0.99768454, -0.06801135, -0.5902408, -0.054900616, -0.8053582, -306.62274, 6.237627, 102.26056)
+shape = SubResource("BoxShape3D_w8h14")
+
+[node name="Col_26" type="CollisionShape3D" parent="BridgeCollision" unique_id=2034666980]
+transform = Transform3D(-0.80722725, 0.03802371, 0.58901477, 0, 0.99792284, -0.06442068, -0.5902408, -0.05200213, -0.8055505, -305.0252, 6.05801, 100.07565)
+shape = SubResource("BoxShape3D_om03x")
+
+[node name="Col_27" type="CollisionShape3D" parent="BridgeCollision" unique_id=1655299888]
+transform = Transform3D(-0.8072164, 0.0363537, 0.58913505, 0, 0.99810153, -0.061589755, -0.5902556, -0.04971626, -0.8056839, -303.4278, 5.887151, 97.89102)
+shape = SubResource("BoxShape3D_g2a4l")
+
+[node name="Col_28" type="CollisionShape3D" parent="BridgeCollision" unique_id=1668848838]
+transform = Transform3D(-0.80722725, 0.035412077, 0.58917755, 0, 0.9981986, -0.059995983, -0.5902408, -0.04843039, -0.80577314, -301.8305, 5.7223387, 95.706604)
+shape = SubResource("BoxShape3D_rk8y2")
+
+[node name="Col_29" type="CollisionShape3D" parent="BridgeCollision" unique_id=729324804]
+transform = Transform3D(-0.8072233, 0.038565453, 0.58898497, 0, 0.9978632, -0.06533791, -0.5902462, -0.052742284, -0.8054984, -300.23456, 5.552555, 93.523926)
+shape = SubResource("BoxShape3D_ooj16")
+
+[node name="Col_30" type="CollisionShape3D" parent="BridgeCollision" unique_id=202195625]
+transform = Transform3D(-0.8072164, 0.038350623, 0.5890084, 0, 0.997887, -0.06497291, -0.5902556, -0.052447196, -0.80551076, -298.6375, 5.3758917, 91.339905)
+shape = SubResource("BoxShape3D_0syyl")
+
+[node name="Col_31" type="CollisionShape3D" parent="BridgeCollision" unique_id=1009225365]
+transform = Transform3D(-0.80722725, 0.038135152, 0.58900756, 0, 0.9979106, -0.06460948, -0.5902408, -0.052154537, -0.8055406, -297.04047, 5.200219, 89.15579)
+shape = SubResource("BoxShape3D_sksnp")
+
+[node name="Col_32" type="CollisionShape3D" parent="BridgeCollision" unique_id=222437767]
+transform = Transform3D(-0.80722725, 0.046140835, 0.5884345, 0, 0.99693984, -0.0781729, -0.5902408, -0.063103296, -0.804757, -295.44598, 5.0068502, 86.9751)
+shape = SubResource("BoxShape3D_5u30v")
+
+[node name="Col_33" type="CollisionShape3D" parent="BridgeCollision" unique_id=1096642716]
+transform = Transform3D(-0.85970944, 0.03844005, 0.50933486, 0, 0.9971642, -0.07525705, -0.5107834, -0.064699195, -0.8572715, -293.932, 4.79533, 84.68317)
+shape = SubResource("BoxShape3D_yqx1c")
+
+[node name="Col_34" type="CollisionShape3D" parent="BridgeCollision" unique_id=197915970]
+transform = Transform3D(-0.8597065, 0.03808221, 0.5093667, 0, 0.9972168, -0.074555755, -0.5107883, -0.06409607, -0.8573138, -292.5055, 4.5855455, 82.28223)
+shape = SubResource("BoxShape3D_h3jmj")
+
+[node name="Col_35" type="CollisionShape3D" parent="BridgeCollision" unique_id=1230717444]
+transform = Transform3D(-0.85971904, 0.03782693, 0.50936455, 0, 0.99725384, -0.07405904, -0.5107672, -0.063669965, -0.8573581, -291.0791, 4.377453, 79.88135)
+shape = SubResource("BoxShape3D_u7tuw")
+
+[node name="Col_36" type="CollisionShape3D" parent="BridgeCollision" unique_id=654138180]
+transform = Transform3D(-0.8597065, 0.038426597, 0.5093409, 0, 0.9971662, -0.07522998, -0.5107883, -0.0646757, -0.8572703, -289.6529, 4.1684494, 77.480865)
+shape = SubResource("BoxShape3D_sqfjh")
+
+[node name="Col_37" type="CollisionShape3D" parent="BridgeCollision" unique_id=347882500]
+transform = Transform3D(-0.85970944, 0.03749119, 0.5094056, 0, 0.99730265, -0.073399395, -0.5107834, -0.063102156, -0.8573905, -288.2262, 3.9603062, 75.07959)
+shape = SubResource("BoxShape3D_35ts1")
+
+[node name="Col_38" type="CollisionShape3D" parent="BridgeCollision" unique_id=989359490]
+transform = Transform3D(-0.8597065, 0.035980336, 0.5095195, 0, 0.997516, -0.0704408, -0.5107883, -0.060558416, -0.857571, -286.79938, 3.7588806, 72.67807)
+shape = SubResource("BoxShape3D_5ldvb")
+
+[node name="Col_39" type="CollisionShape3D" parent="BridgeCollision" unique_id=1428549414]
+transform = Transform3D(-0.85971904, 0.034468878, 0.50960284, 0, 0.9977203, -0.06748451, -0.5107672, -0.05801772, -0.8577591, -285.3725, 3.5657778, 70.27655)
+shape = SubResource("BoxShape3D_si8eu")
+
+[node name="Col_40" type="CollisionShape3D" parent="BridgeCollision" unique_id=784302373]
+transform = Transform3D(-0.8597065, 0.033537474, 0.5096861, 0, 0.9978422, -0.065658264, -0.5107883, -0.05644684, -0.85785145, -283.94592, 3.379426, 67.875305)
+shape = SubResource("BoxShape3D_tkogc")
+
+[node name="Col_41" type="CollisionShape3D" parent="BridgeCollision" unique_id=791516857]
+transform = Transform3D(-0.85970944, 0.04908572, 0.5084194, 0, 0.9953718, -0.0960989, -0.5107834, -0.082617134, -0.85573053, -282.52417, 3.1534872, 65.48236)
+shape = SubResource("BoxShape3D_tesvj")
+
+[node name="Col_42" type="CollisionShape3D" parent="BridgeCollision" unique_id=1985184836]
+transform = Transform3D(-0.8633608, 0.04441096, 0.5026289, 0, 0.9961192, -0.08801445, -0.5045871, -0.07598823, -0.86001027, -281.0536, 2.8860798, 62.98648)
+shape = SubResource("BoxShape3D_gfbap")
+
+[node name="Col_43" type="CollisionShape3D" parent="BridgeCollision" unique_id=2006297927]
+transform = Transform3D(-0.8633723, 0.042853132, 0.50274426, 0, 0.9963869, -0.08493046, -0.5045673, -0.07332661, -0.86025286, -279.5412, 2.6259155, 60.39868)
+shape = SubResource("BoxShape3D_d1d1w")
+
+[node name="Col_44" type="CollisionShape3D" parent="BridgeCollision" unique_id=1323726894]
+transform = Transform3D(-0.8633608, 0.04056713, 0.5029537, 0, 0.99676293, -0.08039668, -0.5045871, -0.069411345, -0.8605661, -278.02856, 2.3772535, 57.810486)
+shape = SubResource("BoxShape3D_hh8px")
+
+[node name="Col_45" type="CollisionShape3D" parent="BridgeCollision" unique_id=606982785]
+transform = Transform3D(-0.8633723, 0.0374652, 0.5031744, 0, 0.9972395, -0.074252136, -0.5045673, -0.06410724, -0.860989, -276.51575, 2.1447153, 55.221863)
+shape = SubResource("BoxShape3D_md47c")
+
+[node name="Col_46" type="CollisionShape3D" parent="BridgeCollision" unique_id=570863501]
+transform = Transform3D(-0.8633608, 0.033454865, 0.50347686, 0, 0.99779963, -0.066301465, -0.5045871, -0.057242088, -0.8614611, -275.00256, 1.9334393, 52.632782)
+shape = SubResource("BoxShape3D_mxhlo")
+
+[node name="Col_47" type="CollisionShape3D" parent="BridgeCollision" unique_id=660772782]
+transform = Transform3D(-0.8633723, 0.028595114, 0.5037564, 0, 0.9983928, -0.056672543, -0.5045673, -0.048929505, -0.8619847, -273.4892, 1.7486649, 50.043274)
+shape = SubResource("BoxShape3D_30lty")
+
+[node name="Col_48" type="CollisionShape3D" parent="BridgeCollision" unique_id=521569812]
+transform = Transform3D(-0.8633608, 0.023214089, 0.5040529, 0, 0.9989412, -0.046006106, -0.5045871, -0.03971987, -0.86244667, -271.97565, 1.5944548, 47.45349)
+shape = SubResource("BoxShape3D_0earc")
+
+[node name="Col_49" type="CollisionShape3D" parent="BridgeCollision" unique_id=1181852489]
+transform = Transform3D(-0.8633723, 0.017823203, 0.50425243, 0, 0.99937594, -0.035323735, -0.5045673, -0.030497536, -0.8628335, -270.46216, 1.4723692, 44.86371)
+shape = SubResource("BoxShape3D_d8tun")
+
+[node name="Col_50" type="CollisionShape3D" parent="BridgeCollision" unique_id=498145075]
+transform = Transform3D(-0.8633608, 0.012941923, 0.5044211, 0, 0.99967104, -0.02564854, -0.5045871, -0.022143945, -0.8630768, -268.94873, 1.3808851, 42.27417)
+shape = SubResource("BoxShape3D_vhb3q")
+
+[node name="Col_51" type="CollisionShape3D" parent="BridgeCollision" unique_id=1137109258]
+transform = Transform3D(-0.83059853, 0.0108891055, 0.55676526, 0, 0.9998088, -0.019554066, -0.5568717, -0.016241578, -0.8304397, -267.43787, 1.3159122, 39.85388)
+shape = SubResource("BoxShape3D_hbghk")
+
+[node name="Col_52" type="CollisionShape3D" parent="BridgeCollision" unique_id=394292947]
+transform = Transform3D(-0.83058816, 0.0071750917, 0.5568409, 0, 0.999917, -0.012884283, -0.55688715, -0.010701533, -0.8305192, -265.92816, 1.2719364, 37.602142)
+shape = SubResource("BoxShape3D_jklnr")
+
+[node name="Col_53" type="CollisionShape3D" parent="BridgeCollision" unique_id=611788994]
+transform = Transform3D(-0.83059853, 0.004555699, 0.5568531, 0, 0.99996656, -0.008180877, -0.5568717, -0.0067950245, -0.83057076, -264.41876, 1.2433882, 35.35092)
+shape = SubResource("BoxShape3D_gdmra")
+
+[node name="Col_54" type="CollisionShape3D" parent="BridgeCollision" unique_id=960196172]
+transform = Transform3D(-0.83059853, 0.0027849567, 0.55686474, 0, 0.9999875, -0.005001074, -0.5568717, -0.004153885, -0.83058816, -262.90973, 1.2255259, 33.100067)
+shape = SubResource("BoxShape3D_4kx24")
+
+[node name="Col_55" type="CollisionShape3D" parent="BridgeCollision" unique_id=1662134220]
+transform = Transform3D(-0.8305916, 0.0015751967, 0.5568798, 0, 0.999996, -0.0028286004, -0.556882, -0.0023494118, -0.8305883, -261.40076, 1.2149172, 30.849457)
+shape = SubResource("BoxShape3D_gij4r")
+
+[node name="Col_56" type="CollisionShape3D" parent="BridgeCollision" unique_id=2034954168]
+transform = Transform3D(-0.83059853, 0.00067419256, 0.5568713, 0, 0.9999993, -0.0012106784, -0.5568717, -0.0010055876, -0.83059794, -259.8919, 1.209446, 28.598969)
+shape = SubResource("BoxShape3D_74pcq")
+
+[node name="Col_57" type="CollisionShape3D" parent="BridgeCollision" unique_id=1721355165]
+transform = Transform3D(-0.83059853, -8.998389e-05, 0.5568717, 0, 1, 0.00016158819, -0.5568717, 0.00013421492, -0.83059853, -258.38318, 1.208025, 26.348572)
+shape = SubResource("BoxShape3D_yefxt")
+
+[node name="Col_58" type="CollisionShape3D" parent="BridgeCollision" unique_id=1445847505]
+transform = Transform3D(-0.83059853, -0.00080181647, 0.5568712, 0, 0.999999, 0.0014398585, -0.5568717, 0.0011959444, -0.8305977, -256.8744, 1.2101946, 24.098145)
+shape = SubResource("BoxShape3D_sbooa")
+
+[node name="Col_59" type="CollisionShape3D" parent="BridgeCollision" unique_id=1932415847]
+transform = Transform3D(-0.83058816, -0.0014750473, 0.5568852, 0, 0.9999965, 0.0026487366, -0.55688715, 0.0022000093, -0.83058524, -255.36566, 1.2157326, 21.84784)
+shape = SubResource("BoxShape3D_bumh5")
+
+[node name="Col_60" type="CollisionShape3D" parent="BridgeCollision" unique_id=1305523714]
+transform = Transform3D(-0.83059853, -0.0020819658, 0.55686784, 0, 0.999993, 0.0037386813, -0.5568717, 0.0031053433, -0.83059275, -253.85687, 1.2243853, 19.597473)
+shape = SubResource("BoxShape3D_8aghf")
+
+[node name="Col_61" type="CollisionShape3D" parent="BridgeCollision" unique_id=1709284149]
+transform = Transform3D(-0.74446505, -0.0029193554, 0.66765505, 0, 0.99999046, 0.0043725087, -0.6676614, 0.0032551799, -0.74445796, -252.14282, 1.235734, 17.402466)
+shape = SubResource("BoxShape3D_j2tbm")
+
+[node name="Col_62" type="CollisionShape3D" parent="BridgeCollision" unique_id=1129459173]
+transform = Transform3D(-0.74446505, 0, 0.6676614, 0, 1, 0, -0.6676614, 0, -0.74446505, -252.04773, -0.763711, 17.296509)
+shape = SubResource("BoxShape3D_71onm")
+
+[node name="Col_63" type="CollisionShape3D" parent="BridgeCollision" unique_id=1166617044]
+transform = Transform3D(-0.74446505, 0, 0.6676614, 0, 1, 0, -0.6676614, 0, -0.74446505, -252.04773, -1.9687815, 17.296509)
+shape = SubResource("BoxShape3D_kq6kd")
+
+[node name="Col_64" type="CollisionShape3D" parent="BridgeCollision" unique_id=341380202]
+transform = Transform3D(-0.74446505, 0, 0.6676614, 0, 1, 0, -0.6676614, 0, -0.74446505, -252.04773, -7.051109, 17.296509)
+shape = SubResource("BoxShape3D_myy0t")
+
+[node name="Col_65" type="CollisionShape3D" parent="BridgeCollision" unique_id=1488115608]
+transform = Transform3D(-0.74446505, 0, 0.6676614, 0, 1, 0, -0.6676614, 0, -0.74446505, -252.04773, 1.0113602, 17.296509)
+shape = SubResource("BoxShape3D_nl1bl")
+
+[node name="Col_66" type="CollisionShape3D" parent="BridgeCollision" unique_id=1834716228]
+transform = Transform3D(-0.7444745, -0.00333569, 0.6676426, 0, 0.99998754, 0.0049961586, -0.66765094, 0.0037195126, -0.7444652, -250.22351, 1.2492008, 15.262451)
+shape = SubResource("BoxShape3D_igols")
+
+[node name="Col_67" type="CollisionShape3D" parent="BridgeCollision" unique_id=1620077679]
+transform = Transform3D(-0.7444756, -0.0035973853, 0.66764, 0, 0.99998546, 0.0053881328, -0.6676497, 0.0040113335, -0.74446476, -248.30432, 1.2641258, 13.1223755)
+shape = SubResource("BoxShape3D_o2k0a")
+
+[node name="Col_68" type="CollisionShape3D" parent="BridgeCollision" unique_id=184679196]
+transform = Transform3D(-0.7444745, -0.0037193305, 0.66764057, 0, 0.9999845, 0.005570771, -0.66765094, 0.004147297, -0.7444629, -246.38525, 1.2798758, 10.982422)
+shape = SubResource("BoxShape3D_yigxt")
+
+[node name="Col_69" type="CollisionShape3D" parent="BridgeCollision" unique_id=182839722]
+transform = Transform3D(-0.74446505, -0.0032325718, 0.66765356, 0, 0.99998826, 0.004841633, -0.6676614, 0.0036044267, -0.7444563, -244.46619, 1.2948399, 8.842651)
+shape = SubResource("BoxShape3D_gvf08")
+
+[node name="Col_70" type="CollisionShape3D" parent="BridgeCollision" unique_id=1050617564]
+transform = Transform3D(-0.7444745, -0.0032346847, 0.6676431, 0, 0.99998826, 0.004844874, -0.66765094, 0.0036068852, -0.7444657, -242.54712, 1.3087616, 6.702759)
+shape = SubResource("BoxShape3D_x8jvw")
+
+[node name="Col_71" type="CollisionShape3D" parent="BridgeCollision" unique_id=2083762235]
+transform = Transform3D(-0.7444756, -0.003240535, 0.6676418, 0, 0.9999882, 0.004853646, -0.6676497, 0.003613421, -0.74446684, -240.62799, 1.3227005, 4.562805)
+shape = SubResource("BoxShape3D_udpkg")
+
+[node name="Col_72" type="CollisionShape3D" parent="BridgeCollision" unique_id=581747026]
+transform = Transform3D(-0.7444745, -0.00324576, 0.6676431, 0, 0.9999882, 0.0048614624, -0.66765094, 0.0036192345, -0.7444657, -238.70886, 1.3366642, 2.4228516)
+shape = SubResource("BoxShape3D_45gb5")
+
+[node name="Col_73" type="CollisionShape3D" parent="BridgeCollision" unique_id=2144420553]
+transform = Transform3D(-0.74446505, -0.0049744877, 0.6676429, 0, 0.9999722, 0.007450614, -0.6676614, 0.0055467216, -0.7444444, -236.7893, 1.3543634, 0.28240967)
+shape = SubResource("BoxShape3D_cmlit")
+
+[node name="Col_74" type="CollisionShape3D" parent="BridgeCollision" unique_id=1850569062]
+transform = Transform3D(-0.6447438, -0.0065704407, 0.7643705, 0, 0.99996305, 0.008595567, -0.76439875, 0.005541939, -0.64471996, -234.78052, 1.3768673, -1.6720581)
+shape = SubResource("BoxShape3D_vmtcc")
+
+[node name="Col_75" type="CollisionShape3D" parent="BridgeCollision" unique_id=318249909]
+transform = Transform3D(-0.6447438, 0, 0.76439875, 0, 1, 0, -0.76439875, 0, -0.6447438, -234.5232, -6.8081684, -1.8891602)
+shape = SubResource("BoxShape3D_mt872")
+
+[node name="Col_76" type="CollisionShape3D" parent="BridgeCollision" unique_id=221410413]
+transform = Transform3D(-0.6447438, 0, 0.76439875, 0, 1, 0, -0.76439875, 0, -0.6447438, -234.5232, -9.001108, -1.8891602)
+shape = SubResource("BoxShape3D_o67uj")
+
+[node name="Col_77" type="CollisionShape3D" parent="BridgeCollision" unique_id=1176123621]
+transform = Transform3D(-0.6447438, 0, 0.76439875, 0, 1, 0, -0.76439875, 0, -0.6447438, -234.5232, -7.051109, -1.8891602)
+shape = SubResource("BoxShape3D_628qm")
+
+[node name="Col_78" type="CollisionShape3D" parent="BridgeCollision" unique_id=1950363263]
+transform = Transform3D(-0.6447438, 0, 0.76439875, 0, 1, 0, -0.76439875, 0, -0.6447438, -234.5232, 1.1547728, -1.8891602)
+shape = SubResource("BoxShape3D_3ithb")
+
+[node name="Col_79" type="CollisionShape3D" parent="BridgeCollision" unique_id=1138039265]
+transform = Transform3D(-0.6447547, -0.005983363, 0.7643661, 0, 0.99996936, 0.007827636, -0.7643895, 0.005046905, -0.644735, -232.68341, 1.3993969, -3.440979)
+shape = SubResource("BoxShape3D_tqnun")
+
+[node name="Col_80" type="CollisionShape3D" parent="BridgeCollision" unique_id=428864335]
+transform = Transform3D(-0.6447438, -0.0044807196, 0.76438564, 0, 0.99998283, 0.005861757, -0.76439875, 0.0037793315, -0.6447327, -230.58655, 1.4181747, -5.209656)
+shape = SubResource("BoxShape3D_yydyx")
+
+[node name="Col_81" type="CollisionShape3D" parent="BridgeCollision" unique_id=1763352994]
+transform = Transform3D(-0.6447438, -0.0027609922, 0.7643938, 0, 0.9999935, 0.0036119788, -0.76439875, 0.002328801, -0.6447396, -228.48962, 1.4311676, -6.9782104)
+shape = SubResource("BoxShape3D_xqj55")
+
+[node name="Col_82" type="CollisionShape3D" parent="BridgeCollision" unique_id=1090667122]
+transform = Transform3D(-0.6447438, -0.0013892704, 0.7643975, 0, 0.99999833, 0.0018174682, -0.76439875, 0.0011718014, -0.6447427, -226.39276, 1.4386148, -8.746948)
+shape = SubResource("BoxShape3D_e3yoc")
+
+[node name="Col_83" type="CollisionShape3D" parent="BridgeCollision" unique_id=578928950]
+transform = Transform3D(-0.6447547, -0.00055900624, 0.76438934, 0, 0.99999976, 0.0007313107, -0.7643895, 0.00047151602, -0.6447545, -224.29565, 1.442111, -10.515747)
+shape = SubResource("BoxShape3D_rug6u")
+
+[node name="Col_84" type="CollisionShape3D" parent="BridgeCollision" unique_id=1372180393]
+transform = Transform3D(-0.6447438, -0.0001724303, 0.76439875, 0, 1, 0.00022557637, -0.76439875, 0.00014543897, -0.6447438, -222.19843, 1.4434242, -12.284729)
+shape = SubResource("BoxShape3D_2jncb")
+
+[node name="Col_85" type="CollisionShape3D" parent="BridgeCollision" unique_id=1063565143]
+transform = Transform3D(-0.6447438, -3.82588e-05, 0.76439875, 0, 1, 5.0050843e-05, -0.76439875, 3.226997e-05, -0.6447438, -220.1012, 1.4438019, -14.053711)
+shape = SubResource("BoxShape3D_jptar")
+
+[node name="Col_86" type="CollisionShape3D" parent="BridgeCollision" unique_id=1954763461]
+transform = Transform3D(-0.6447438, -5.3137223e-06, 0.76439875, 0, 1, 6.951506e-06, -0.76439875, 4.4819403e-06, -0.6447438, -218.00378, 1.4438801, -15.822754)
+shape = SubResource("BoxShape3D_2k6mv")
+
+[node name="Col_87" type="CollisionShape3D" parent="BridgeCollision" unique_id=1151445122]
+transform = Transform3D(-0.6447547, -5.313749e-07, 0.7643895, 0, 1, 6.9516244e-07, -0.7643895, 4.4820925e-07, -0.6447547, -215.9065, 1.4438906, -17.591797)
+shape = SubResource("BoxShape3D_q1vtd")
+
+[node name="Col_88" type="CollisionShape3D" parent="BridgeCollision" unique_id=991917003]
+transform = Transform3D(-0.6447438, 0, 0.76439875, 0, 1, 0, -0.76439875, 0, -0.6447438, -213.8092, 1.4438915, -19.36084)
+shape = SubResource("BoxShape3D_52bi6")
+
+[node name="Col_89" type="CollisionShape3D" parent="BridgeCollision" unique_id=1280298171]
+transform = Transform3D(-0.6447438, 0, 0.76439875, 0, 1, 0, -0.76439875, 0, -0.6447438, -214.64886, -6.7761087, -18.652588)
+shape = SubResource("BoxShape3D_c6kc4")
+
+[node name="Col_90" type="CollisionShape3D" parent="BridgeCollision" unique_id=163295995]
+transform = Transform3D(-0.6447438, 0, 0.76439875, 0, 1, 0, -0.76439875, 0, -0.6447438, -214.64886, -9.001108, -18.652588)
+shape = SubResource("BoxShape3D_je45n")
+
+[node name="Col_91" type="CollisionShape3D" parent="BridgeCollision" unique_id=280786918]
+transform = Transform3D(-0.6447438, 0, 0.76439875, 0, 1, 0, -0.76439875, 0, -0.6447438, -214.64886, -7.051109, -18.652588)
+shape = SubResource("BoxShape3D_paeax")
+
+[node name="Col_92" type="CollisionShape3D" parent="BridgeCollision" unique_id=211857937]
+transform = Transform3D(-0.6447438, 0, 0.76439875, 0, 1, 0, -0.76439875, 0, -0.6447438, -214.64886, 1.2188921, -18.652588)
+shape = SubResource("BoxShape3D_jj4to")
+
+[node name="Col_93" type="CollisionShape3D" parent="BridgeCollision" unique_id=173079075]
+transform = Transform3D(-0.59482807, 0, 0.803853, 0, 1, 0, -0.803853, 0, -0.59482807, -211.59277, 1.4438915, -21.109497)
+shape = SubResource("BoxShape3D_ltulo")
+
+[node name="Col_94" type="CollisionShape3D" parent="BridgeCollision" unique_id=549690128]
+transform = Transform3D(-0.59482807, 0, 0.803853, 0, 1, 0, -0.803853, 0, -0.59482807, -209.2572, 1.4438915, -22.837646)
+shape = SubResource("BoxShape3D_mrhdr")
+
+[node name="Col_95" type="CollisionShape3D" parent="BridgeCollision" unique_id=582212210]
+transform = Transform3D(-0.5948181, 0, 0.8038603, 0, 1, 0, -0.8038603, 0, -0.5948181, -206.92169, 1.4438915, -24.565918)
+shape = SubResource("BoxShape3D_8v4kd")
+
+[node name="Col_96" type="CollisionShape3D" parent="BridgeCollision" unique_id=592667318]
+transform = Transform3D(-0.59482807, 0, 0.803853, 0, 1, 0, -0.803853, 0, -0.59482807, -204.58618, 1.4438915, -26.294067)
+shape = SubResource("BoxShape3D_uxmgb")
+
+[node name="Col_97" type="CollisionShape3D" parent="BridgeCollision" unique_id=525700255]
+transform = Transform3D(-0.59482807, 0, 0.803853, 0, 1, 0, -0.803853, 0, -0.59482807, -202.25061, 1.4438915, -28.022339)
+shape = SubResource("BoxShape3D_utwk3")
+
+[node name="Col_98" type="CollisionShape3D" parent="BridgeCollision" unique_id=933835516]
+transform = Transform3D(-0.5948145, 0, 0.80386305, 0, 1, 0, -0.80386305, 0, -0.5948145, -199.91516, 1.4438915, -29.750488)
+shape = SubResource("BoxShape3D_238vy")
+
+[node name="Col_99" type="CollisionShape3D" parent="BridgeCollision" unique_id=1668232435]
+transform = Transform3D(-0.59482807, 0, 0.803853, 0, 1, 0, -0.803853, 0, -0.59482807, -197.57959, 1.4438915, -31.478638)
+shape = SubResource("BoxShape3D_tuc75")
+
+[node name="Col_100" type="CollisionShape3D" parent="BridgeCollision" unique_id=1908198806]
+transform = Transform3D(-0.59482807, 0, 0.803853, 0, 1, 0, -0.803853, 0, -0.59482807, -195.24414, 1.4438915, -33.20691)
+shape = SubResource("BoxShape3D_q8tb0")
+
+[node name="Col_101" type="CollisionShape3D" parent="BridgeCollision" unique_id=1393575407]
+transform = Transform3D(-0.5948181, 0, 0.8038603, 0, 1, 0, -0.8038603, 0, -0.5948181, -192.90857, 1.4438915, -34.93506)
+shape = SubResource("BoxShape3D_yjli2")
+
+[node name="Col_102" type="CollisionShape3D" parent="BridgeCollision" unique_id=743198628]
+transform = Transform3D(-0.5948181, 0, 0.8038603, 0, 1, 0, -0.8038603, 0, -0.5948181, -193.84613, -6.7761087, -34.241333)
+shape = SubResource("BoxShape3D_f8esl")
+
+[node name="Col_103" type="CollisionShape3D" parent="BridgeCollision" unique_id=2063912348]
+transform = Transform3D(-0.5948181, 0, 0.8038603, 0, 1, 0, -0.8038603, 0, -0.5948181, -193.84613, -9.001108, -34.241333)
+shape = SubResource("BoxShape3D_5mw6g")
+
+[node name="Col_104" type="CollisionShape3D" parent="BridgeCollision" unique_id=1506734153]
+transform = Transform3D(-0.5948181, 0, 0.8038603, 0, 1, 0, -0.8038603, 0, -0.5948181, -193.84613, -7.051109, -34.241333)
+shape = SubResource("BoxShape3D_4cwe1")
+
+[node name="Col_105" type="CollisionShape3D" parent="BridgeCollision" unique_id=708826881]
+transform = Transform3D(-0.5948181, 0, 0.8038603, 0, 1, 0, -0.8038603, 0, -0.5948181, -193.84613, 1.2188921, -34.241333)
+shape = SubResource("BoxShape3D_kyruq")
+
+[node name="Col_106" type="CollisionShape3D" parent="BridgeCollision" unique_id=2106364588]
+transform = Transform3D(-0.59482807, 0, 0.803853, 0, 1, 0, -0.803853, 0, -0.59482807, -190.573, 1.4438915, -36.66333)
+shape = SubResource("BoxShape3D_1cbno")
+
+[node name="Col_107" type="CollisionShape3D" parent="BridgeCollision" unique_id=59456981]
+transform = Transform3D(-0.59482807, 0, 0.803853, 0, 1, 0, -0.803853, 0, -0.59482807, -188.23755, 1.4438915, -38.39148)
+shape = SubResource("BoxShape3D_ddfmb")
+
+[node name="Col_108" type="CollisionShape3D" parent="BridgeCollision" unique_id=999838252]
+transform = Transform3D(-0.5443873, 0, 0.838834, 0, 1, 0, -0.838834, 0, -0.5443873, -185.81183, 1.4438915, -40.07202)
+shape = SubResource("BoxShape3D_28dgh")
+
+[node name="Col_109" type="CollisionShape3D" parent="BridgeCollision" unique_id=1846306639]
+transform = Transform3D(-0.54438245, 0, 0.83883715, 0, 1, 0, -0.83883715, 0, -0.54438245, -183.29602, 1.4438915, -41.704712)
+shape = SubResource("BoxShape3D_il25y")
+
+[node name="Col_110" type="CollisionShape3D" parent="BridgeCollision" unique_id=592562900]
+transform = Transform3D(-0.5443873, 0, 0.838834, 0, 1, 0, -0.838834, 0, -0.5443873, -180.78015, 1.4438915, -43.337402)
+shape = SubResource("BoxShape3D_c0g5f")
+
+[node name="Col_111" type="CollisionShape3D" parent="BridgeCollision" unique_id=1676754530]
+transform = Transform3D(-0.5443873, 0, 0.838834, 0, 1, 0, -0.838834, 0, -0.5443873, -178.26428, 1.4438915, -44.970215)
+shape = SubResource("BoxShape3D_nuppk")
+
+[node name="Col_112" type="CollisionShape3D" parent="BridgeCollision" unique_id=858186193]
+transform = Transform3D(-0.5443731, 0, 0.8388432, 0, 1, 0, -0.8388432, 0, -0.5443731, -175.74841, 1.4438915, -46.602905)
+shape = SubResource("BoxShape3D_lnb8c")
+
+[node name="Col_113" type="CollisionShape3D" parent="BridgeCollision" unique_id=1740440702]
+transform = Transform3D(-0.54439664, 0, 0.8388279, 0, 1, 0, -0.8388279, 0, -0.54439664, -173.23254, 1.4438915, -48.235596)
+shape = SubResource("BoxShape3D_osd6t")
+
+[node name="Col_114" type="CollisionShape3D" parent="BridgeCollision" unique_id=624913334]
+transform = Transform3D(-0.54439664, 0, 0.8388279, 0, 1, 0, -0.8388279, 0, -0.54439664, -172.3313, -6.7761087, -48.820557)
+shape = SubResource("BoxShape3D_t6i3v")
+
+[node name="Col_115" type="CollisionShape3D" parent="BridgeCollision" unique_id=895167830]
+transform = Transform3D(-0.54439664, 0, 0.8388279, 0, 1, 0, -0.8388279, 0, -0.54439664, -172.3313, -9.001108, -48.820557)
+shape = SubResource("BoxShape3D_hb1b7")
+
+[node name="Col_116" type="CollisionShape3D" parent="BridgeCollision" unique_id=318674519]
+transform = Transform3D(-0.54439664, 0, 0.8388279, 0, 1, 0, -0.8388279, 0, -0.54439664, -172.3313, -7.051109, -48.820557)
+shape = SubResource("BoxShape3D_xqyki")
+
+[node name="Col_117" type="CollisionShape3D" parent="BridgeCollision" unique_id=854113239]
+transform = Transform3D(-0.54439664, 0, 0.8388279, 0, 1, 0, -0.8388279, 0, -0.54439664, -172.3313, 1.2188921, -48.820557)
+shape = SubResource("BoxShape3D_m8225")
+
+[node name="Col_118" type="CollisionShape3D" parent="BridgeCollision" unique_id=343736049]
+transform = Transform3D(-0.5443731, 0, 0.8388432, 0, 1, 0, -0.8388432, 0, -0.5443731, -170.71674, 1.4438915, -49.868347)
+shape = SubResource("BoxShape3D_dve5j")
+
+[node name="Col_119" type="CollisionShape3D" parent="BridgeCollision" unique_id=1953351112]
+transform = Transform3D(-0.5443873, 0, 0.838834, 0, 1, 0, -0.838834, 0, -0.5443873, -168.20087, 1.4438915, -51.5011)
+shape = SubResource("BoxShape3D_m2del")
+
+[node name="Col_120" type="CollisionShape3D" parent="BridgeCollision" unique_id=1329540847]
+transform = Transform3D(-0.5443873, 0, 0.838834, 0, 1, 0, -0.838834, 0, -0.5443873, -165.685, 1.4438915, -53.13379)
+shape = SubResource("BoxShape3D_rhfnb")
+
+[node name="Col_121" type="CollisionShape3D" parent="BridgeCollision" unique_id=1026677971]
+transform = Transform3D(-0.54438245, 0, 0.83883715, 0, 1, 0, -0.83883715, 0, -0.54438245, -163.16919, 1.4438915, -54.76654)
+shape = SubResource("BoxShape3D_jl1us")
+
+[node name="Col_122" type="CollisionShape3D" parent="BridgeCollision" unique_id=2089180535]
+transform = Transform3D(-0.5443873, 0, 0.838834, 0, 1, 0, -0.838834, 0, -0.5443873, -160.65332, 1.4438915, -56.399292)
+shape = SubResource("BoxShape3D_dqmq3")
+
+[node name="Col_123" type="CollisionShape3D" parent="BridgeCollision" unique_id=662545782]
+transform = Transform3D(-0.48989245, 0, 0.8717829, 0, 1, 0, -0.8717829, 0, -0.48989245, -158.18616, 1.4438915, -57.89514)
+shape = SubResource("BoxShape3D_hlo1f")
+
+[node name="Col_124" type="CollisionShape3D" parent="BridgeCollision" unique_id=1660373911]
+transform = Transform3D(-0.48990908, 0, 0.87177354, 0, 1, 0, -0.87177354, 0, -0.48990908, -155.76758, 1.4438915, -59.254272)
+shape = SubResource("BoxShape3D_ee2eq")
+
+[node name="Col_125" type="CollisionShape3D" parent="BridgeCollision" unique_id=403081026]
+transform = Transform3D(-0.4899018, 0, 0.8717776, 0, 1, 0, -0.8717776, 0, -0.4899018, -153.34912, 1.4438915, -60.613403)
+shape = SubResource("BoxShape3D_4u1ak")
+
+[node name="Col_126" type="CollisionShape3D" parent="BridgeCollision" unique_id=907845262]
+transform = Transform3D(-0.48989245, 0, 0.8717829, 0, 1, 0, -0.8717829, 0, -0.48989245, -150.93066, 1.4438915, -61.972412)
+shape = SubResource("BoxShape3D_owxvk")
+
+[node name="Col_127" type="CollisionShape3D" parent="BridgeCollision" unique_id=1776851388]
+transform = Transform3D(-0.48989245, 0, 0.8717829, 0, 1, 0, -0.8717829, 0, -0.48989245, -150.17303, -6.7761087, -62.398132)
+shape = SubResource("BoxShape3D_n348x")
+
+[node name="Col_128" type="CollisionShape3D" parent="BridgeCollision" unique_id=389883331]
+transform = Transform3D(-0.48989245, 0, 0.8717829, 0, 1, 0, -0.8717829, 0, -0.48989245, -150.17303, -9.001108, -62.398132)
+shape = SubResource("BoxShape3D_62wc8")
+
+[node name="Col_129" type="CollisionShape3D" parent="BridgeCollision" unique_id=976949619]
+transform = Transform3D(-0.48989245, 0, 0.8717829, 0, 1, 0, -0.8717829, 0, -0.48989245, -150.17303, -7.051109, -62.398132)
+shape = SubResource("BoxShape3D_tqumb")
+
+[node name="Col_130" type="CollisionShape3D" parent="BridgeCollision" unique_id=1998465569]
+transform = Transform3D(-0.48989245, 0, 0.8717829, 0, 1, 0, -0.8717829, 0, -0.48989245, -150.17303, 1.2188921, -62.398132)
+shape = SubResource("BoxShape3D_37gr6")
+
+[node name="Col_131" type="CollisionShape3D" parent="BridgeCollision" unique_id=1524162090]
+transform = Transform3D(-0.48989245, 0, 0.8717829, 0, 1, 0, -0.8717829, 0, -0.48989245, -148.51208, 1.4438915, -63.331543)
+shape = SubResource("BoxShape3D_x1gak")
+
+[node name="Col_132" type="CollisionShape3D" parent="BridgeCollision" unique_id=1031385451]
+transform = Transform3D(-0.48989245, 0, 0.8717829, 0, 1, 0, -0.8717829, 0, -0.48989245, -146.09363, 1.4438915, -64.69055)
+shape = SubResource("BoxShape3D_ymjra")
+
+[node name="Col_133" type="CollisionShape3D" parent="BridgeCollision" unique_id=854304102]
+transform = Transform3D(-0.48990908, 0, 0.87177354, 0, 1, 0, -0.87177354, 0, -0.48990908, -143.67505, 1.4438915, -66.04968)
+shape = SubResource("BoxShape3D_w2mu7")
+
+[node name="Col_134" type="CollisionShape3D" parent="BridgeCollision" unique_id=273408178]
+transform = Transform3D(-0.48989245, 0, 0.8717829, 0, 1, 0, -0.8717829, 0, -0.48989245, -141.25659, 1.4438915, -67.40881)
+shape = SubResource("BoxShape3D_pwshm")
+
+[node name="Col_135" type="CollisionShape3D" parent="BridgeCollision" unique_id=1201946552]
+transform = Transform3D(-0.48989245, 0, 0.8717829, 0, 1, 0, -0.8717829, 0, -0.48989245, -138.83801, 1.4438915, -68.76782)
+shape = SubResource("BoxShape3D_jifjx")
+
+[node name="Col_136" type="CollisionShape3D" parent="BridgeCollision" unique_id=1244237044]
+transform = Transform3D(-0.48991865, 0, 0.8717682, 0, 1, 0, -0.8717682, 0, -0.48991865, -136.41956, 1.4438915, -70.12695)
+shape = SubResource("BoxShape3D_bbav1")
+
+[node name="Col_137" type="CollisionShape3D" parent="BridgeCollision" unique_id=646810844]
+transform = Transform3D(-0.48989245, 0, 0.8717829, 0, 1, 0, -0.8717829, 0, -0.48989245, -134.0011, 1.4438915, -71.486084)
+shape = SubResource("BoxShape3D_6m6i1")
+
+[node name="Col_138" type="CollisionShape3D" parent="BridgeCollision" unique_id=1392933225]
+transform = Transform3D(-0.48989245, 0, 0.8717829, 0, 1, 0, -0.8717829, 0, -0.48989245, -131.58252, 1.4438915, -72.84509)
+shape = SubResource("BoxShape3D_0l0ou")
+
+[node name="Col_139" type="CollisionShape3D" parent="BridgeCollision" unique_id=2039229955]
+transform = Transform3D(-0.42740163, 0, 0.90406185, 0, 1, 0, -0.90406185, 0, -0.42740163, -129.02173, 1.4438915, -74.163574)
+shape = SubResource("BoxShape3D_0n0fw")
+
+[node name="Col_140" type="CollisionShape3D" parent="BridgeCollision" unique_id=1201969132]
+transform = Transform3D(-0.4274262, 0, 0.90405023, 0, 1, 0, -0.90405023, 0, -0.4274262, -126.318726, 1.4438915, -75.44153)
+shape = SubResource("BoxShape3D_ndnmx")
+
+[node name="Col_141" type="CollisionShape3D" parent="BridgeCollision" unique_id=1840411125]
+transform = Transform3D(-0.4274262, 0, 0.90405023, 0, 1, 0, -0.90405023, 0, -0.4274262, -127.400696, -6.7761087, -74.92999)
+shape = SubResource("BoxShape3D_yq7lm")
+
+[node name="Col_142" type="CollisionShape3D" parent="BridgeCollision" unique_id=1999104374]
+transform = Transform3D(-0.4274262, 0, 0.90405023, 0, 1, 0, -0.90405023, 0, -0.4274262, -127.400696, -9.001108, -74.92999)
+shape = SubResource("BoxShape3D_8ygir")
+
+[node name="Col_143" type="CollisionShape3D" parent="BridgeCollision" unique_id=72673931]
+transform = Transform3D(-0.4274262, 0, 0.90405023, 0, 1, 0, -0.90405023, 0, -0.4274262, -127.400696, -7.051109, -74.92999)
+shape = SubResource("BoxShape3D_qyexg")
+
+[node name="Col_144" type="CollisionShape3D" parent="BridgeCollision" unique_id=1149124917]
+transform = Transform3D(-0.4274262, 0, 0.90405023, 0, 1, 0, -0.90405023, 0, -0.4274262, -127.400696, 1.2188921, -74.92999)
+shape = SubResource("BoxShape3D_vhfee")
+
+[node name="Col_145" type="CollisionShape3D" parent="BridgeCollision" unique_id=486786940]
+transform = Transform3D(-0.42740163, 0, 0.90406185, 0, 1, 0, -0.90406185, 0, -0.42740163, -123.61572, 1.4438915, -76.71948)
+shape = SubResource("BoxShape3D_0begq")
+
+[node name="Col_146" type="CollisionShape3D" parent="BridgeCollision" unique_id=1504999021]
+transform = Transform3D(-0.42740163, 0, 0.90406185, 0, 1, 0, -0.90406185, 0, -0.42740163, -120.9126, 1.4438915, -77.997314)
+shape = SubResource("BoxShape3D_1vdeu")
+
+[node name="Col_147" type="CollisionShape3D" parent="BridgeCollision" unique_id=1862306194]
+transform = Transform3D(-0.4274262, 0, 0.90405023, 0, 1, 0, -0.90405023, 0, -0.4274262, -118.209595, 1.4438915, -79.27527)
+shape = SubResource("BoxShape3D_iq875")
+
+[node name="Col_148" type="CollisionShape3D" parent="BridgeCollision" unique_id=984819008]
+transform = Transform3D(-0.42740163, 0, 0.90406185, 0, 1, 0, -0.90406185, 0, -0.42740163, -115.50659, 1.4438915, -80.55322)
+shape = SubResource("BoxShape3D_3hm2p")
+
+[node name="Col_149" type="CollisionShape3D" parent="BridgeCollision" unique_id=1014365882]
+transform = Transform3D(-0.4274262, 0, 0.90405023, 0, 1, 0, -0.90405023, 0, -0.4274262, -112.80353, 1.4438915, -81.831116)
+shape = SubResource("BoxShape3D_lavxt")
+
+[node name="Col_150" type="CollisionShape3D" parent="BridgeCollision" unique_id=1875042969]
+transform = Transform3D(-0.42740163, 0, 0.90406185, 0, 1, 0, -0.90406185, 0, -0.42740163, -110.100464, 1.4438915, -83.10901)
+shape = SubResource("BoxShape3D_cy513")
+
+[node name="Col_151" type="CollisionShape3D" parent="BridgeCollision" unique_id=1701094920]
+transform = Transform3D(-0.42740163, 0, 0.90406185, 0, 1, 0, -0.90406185, 0, -0.42740163, -107.39746, 1.4438915, -84.38696)
+shape = SubResource("BoxShape3D_acpbn")
+
+[node name="Col_152" type="CollisionShape3D" parent="BridgeCollision" unique_id=1696771117]
+transform = Transform3D(-0.4274262, 0, 0.90405023, 0, 1, 0, -0.90405023, 0, -0.4274262, -104.6944, 1.4438915, -85.664856)
+shape = SubResource("BoxShape3D_kni2g")
+
+[node name="Col_153" type="CollisionShape3D" parent="BridgeCollision" unique_id=1889018040]
+transform = Transform3D(-0.4274262, 0, 0.90405023, 0, 1, 0, -0.90405023, 0, -0.4274262, -103.89514, -6.7761087, -86.042725)
+shape = SubResource("BoxShape3D_xdhtk")
+
+[node name="Col_154" type="CollisionShape3D" parent="BridgeCollision" unique_id=1732181943]
+transform = Transform3D(-0.4274262, 0, 0.90405023, 0, 1, 0, -0.90405023, 0, -0.4274262, -103.89514, -9.001108, -86.042725)
+shape = SubResource("BoxShape3D_0pabn")
+
+[node name="Col_155" type="CollisionShape3D" parent="BridgeCollision" unique_id=985136863]
+transform = Transform3D(-0.4274262, 0, 0.90405023, 0, 1, 0, -0.90405023, 0, -0.4274262, -103.89514, -7.051109, -86.042725)
+shape = SubResource("BoxShape3D_s2rhr")
+
+[node name="Col_156" type="CollisionShape3D" parent="BridgeCollision" unique_id=1209156356]
+transform = Transform3D(-0.4274262, 0, 0.90405023, 0, 1, 0, -0.90405023, 0, -0.4274262, -103.89514, 1.2188921, -86.042725)
+shape = SubResource("BoxShape3D_oeidj")
+
+[node name="Col_157" type="CollisionShape3D" parent="BridgeCollision" unique_id=1097719662]
+transform = Transform3D(-0.42740163, 0, 0.90406185, 0, 1, 0, -0.90406185, 0, -0.42740163, -101.99133, 1.4438915, -86.94275)
+shape = SubResource("BoxShape3D_548uv")
+
+[node name="Col_158" type="CollisionShape3D" parent="BridgeCollision" unique_id=560249053]
+transform = Transform3D(-0.35183254, 0, 0.93606293, 0, 1, 0, -0.93606293, 0, -0.35183254, -99.28491, 1.4438915, -88.091)
+shape = SubResource("BoxShape3D_nn5uu")
+
+[node name="Col_159" type="CollisionShape3D" parent="BridgeCollision" unique_id=1508943621]
+transform = Transform3D(-0.35183957, 0, 0.9360603, 0, 1, 0, -0.9360603, 0, -0.35183957, -96.57501, 1.4438915, -89.10956)
+shape = SubResource("BoxShape3D_6uoor")
+
+[node name="Col_160" type="CollisionShape3D" parent="BridgeCollision" unique_id=654254227]
+transform = Transform3D(-0.35183254, 0, 0.93606293, 0, 1, 0, -0.93606293, 0, -0.35183254, -93.86511, 1.4438915, -90.12811)
+shape = SubResource("BoxShape3D_m2j3g")
+
+[node name="Col_161" type="CollisionShape3D" parent="BridgeCollision" unique_id=1360811263]
+transform = Transform3D(-0.35183254, 0, 0.93606293, 0, 1, 0, -0.93606293, 0, -0.35183254, -91.15527, 1.4438915, -91.14667)
+shape = SubResource("BoxShape3D_spd87")
+
+[node name="Col_162" type="CollisionShape3D" parent="BridgeCollision" unique_id=1805986830]
+transform = Transform3D(-0.35183957, 0, 0.9360603, 0, 1, 0, -0.9360603, 0, -0.35183957, -88.44537, 1.4438915, -92.16522)
+shape = SubResource("BoxShape3D_8tgko")
+
+[node name="Col_163" type="CollisionShape3D" parent="BridgeCollision" unique_id=293832602]
+transform = Transform3D(-0.35185108, 0, 0.936056, 0, 1, 0, -0.936056, 0, -0.35185108, -85.73547, 1.4438915, -93.18384)
+shape = SubResource("BoxShape3D_yjwuv")
+
+[node name="Col_164" type="CollisionShape3D" parent="BridgeCollision" unique_id=1176896645]
+transform = Transform3D(-0.35183957, 0, 0.9360603, 0, 1, 0, -0.9360603, 0, -0.35183957, -83.025635, 1.4438915, -94.20239)
+shape = SubResource("BoxShape3D_l8nvv")
+
+[node name="Col_165" type="CollisionShape3D" parent="BridgeCollision" unique_id=93243815]
+transform = Transform3D(-0.35183254, 0, 0.93606293, 0, 1, 0, -0.93606293, 0, -0.35183254, -80.315796, 1.4438915, -95.22095)
+shape = SubResource("BoxShape3D_7nyrj")
+
+[node name="Col_166" type="CollisionShape3D" parent="BridgeCollision" unique_id=783006003]
+transform = Transform3D(-0.35183254, 0, 0.93606293, 0, 1, 0, -0.93606293, 0, -0.35183254, -79.67267, -6.7761087, -95.46265)
+shape = SubResource("BoxShape3D_tkjtw")
+
+[node name="Col_167" type="CollisionShape3D" parent="BridgeCollision" unique_id=392102266]
+transform = Transform3D(-0.35183254, 0, 0.93606293, 0, 1, 0, -0.93606293, 0, -0.35183254, -79.67267, -9.001108, -95.46265)
+shape = SubResource("BoxShape3D_dflb2")
+
+[node name="Col_168" type="CollisionShape3D" parent="BridgeCollision" unique_id=1182841414]
+transform = Transform3D(-0.35183254, 0, 0.93606293, 0, 1, 0, -0.93606293, 0, -0.35183254, -79.67267, -7.051109, -95.46265)
+shape = SubResource("BoxShape3D_0oijr")
+
+[node name="Col_169" type="CollisionShape3D" parent="BridgeCollision" unique_id=1053816211]
+transform = Transform3D(-0.35183254, 0, 0.93606293, 0, 1, 0, -0.93606293, 0, -0.35183254, -79.67267, 1.2188921, -95.46265)
+shape = SubResource("BoxShape3D_dbh7y")
+
+[node name="Col_170" type="CollisionShape3D" parent="BridgeCollision" unique_id=992895993]
+transform = Transform3D(-0.35183254, 0, 0.93606293, 0, 1, 0, -0.93606293, 0, -0.35183254, -77.605835, 1.4438915, -96.2395)
+shape = SubResource("BoxShape3D_8p8br")
+
+[node name="Col_171" type="CollisionShape3D" parent="BridgeCollision" unique_id=1638349095]
+transform = Transform3D(-0.35183957, 0, 0.9360603, 0, 1, 0, -0.9360603, 0, -0.35183957, -74.895996, 1.4438915, -97.25806)
+shape = SubResource("BoxShape3D_cpggc")
+
+[node name="Col_172" type="CollisionShape3D" parent="BridgeCollision" unique_id=1071939369]
+transform = Transform3D(-0.35183254, 0, 0.93606293, 0, 1, 0, -0.93606293, 0, -0.35183254, -72.18616, 1.4438915, -98.27661)
+shape = SubResource("BoxShape3D_yf8iq")
+
+[node name="Col_173" type="CollisionShape3D" parent="BridgeCollision" unique_id=572147018]
+transform = Transform3D(-0.2585445, 0, 0.96599936, 0, 1, 0, -0.96599936, 0, -0.2585445, -69.4436, 1.4438915, -99.15723)
+shape = SubResource("BoxShape3D_ddu03")
+
+[node name="Col_174" type="CollisionShape3D" parent="BridgeCollision" unique_id=1994108581]
+transform = Transform3D(-0.25856432, 0, 0.96599406, 0, 1, 0, -0.96599406, 0, -0.25856432, -66.66858, 1.4438915, -99.900024)
+shape = SubResource("BoxShape3D_guwg7")
+
+[node name="Col_175" type="CollisionShape3D" parent="BridgeCollision" unique_id=41315781]
+transform = Transform3D(-0.2585445, 0, 0.96599936, 0, 1, 0, -0.96599936, 0, -0.2585445, -63.893433, 1.4438915, -100.64282)
+shape = SubResource("BoxShape3D_nh204")
+
+[node name="Col_176" type="CollisionShape3D" parent="BridgeCollision" unique_id=258131286]
+transform = Transform3D(-0.2585445, 0, 0.96599936, 0, 1, 0, -0.96599936, 0, -0.2585445, -61.11841, 1.4438915, -101.3855)
+shape = SubResource("BoxShape3D_osxl4")
+
+[node name="Col_177" type="CollisionShape3D" parent="BridgeCollision" unique_id=755510759]
+transform = Transform3D(-0.25856432, 0, 0.96599406, 0, 1, 0, -0.96599406, 0, -0.25856432, -58.34326, 1.4438915, -102.128296)
+shape = SubResource("BoxShape3D_v0y7o")
+
+[node name="Col_178" type="CollisionShape3D" parent="BridgeCollision" unique_id=1564736599]
+transform = Transform3D(-0.25853923, 0, 0.96600074, 0, 1, 0, -0.96600074, 0, -0.25853923, -55.568176, 1.4438915, -102.87109)
+shape = SubResource("BoxShape3D_d53en")
+
+[node name="Col_179" type="CollisionShape3D" parent="BridgeCollision" unique_id=1318079567]
+transform = Transform3D(-0.25853923, 0, 0.96600074, 0, 1, 0, -0.96600074, 0, -0.25853923, -54.839478, -6.7761087, -103.0661)
+shape = SubResource("BoxShape3D_eyphv")
+
+[node name="Col_180" type="CollisionShape3D" parent="BridgeCollision" unique_id=742164431]
+transform = Transform3D(-0.25853923, 0, 0.96600074, 0, 1, 0, -0.96600074, 0, -0.25853923, -54.839478, -9.001108, -103.0661)
+shape = SubResource("BoxShape3D_tv33o")
+
+[node name="Col_181" type="CollisionShape3D" parent="BridgeCollision" unique_id=933891489]
+transform = Transform3D(-0.25853923, 0, 0.96600074, 0, 1, 0, -0.96600074, 0, -0.25853923, -54.839478, -7.051109, -103.0661)
+shape = SubResource("BoxShape3D_3vvlk")
+
+[node name="Col_182" type="CollisionShape3D" parent="BridgeCollision" unique_id=1652843874]
+transform = Transform3D(-0.25853923, 0, 0.96600074, 0, 1, 0, -0.96600074, 0, -0.25853923, -54.839478, 1.2188921, -103.0661)
+shape = SubResource("BoxShape3D_8wwaw")
+
+[node name="Col_183" type="CollisionShape3D" parent="BridgeCollision" unique_id=244280817]
+transform = Transform3D(-0.25856432, 0, 0.96599406, 0, 1, 0, -0.96599406, 0, -0.25856432, -52.79309, 1.4438915, -103.61383)
+shape = SubResource("BoxShape3D_ib4ck")
+
+[node name="Col_184" type="CollisionShape3D" parent="BridgeCollision" unique_id=1233297983]
+transform = Transform3D(-0.2585445, 0, 0.96599936, 0, 1, 0, -0.96599936, 0, -0.2585445, -50.017944, 1.4438915, -104.35657)
+shape = SubResource("BoxShape3D_niykw")
+
+[node name="Col_185" type="CollisionShape3D" parent="BridgeCollision" unique_id=1096186279]
+transform = Transform3D(-0.2585445, 0, 0.96599936, 0, 1, 0, -0.96599936, 0, -0.2585445, -47.24292, 1.4438915, -105.099365)
+shape = SubResource("BoxShape3D_slfko")
+
+[node name="Col_186" type="CollisionShape3D" parent="BridgeCollision" unique_id=474441084]
+transform = Transform3D(-0.25856432, 0, 0.96599406, 0, 1, 0, -0.96599406, 0, -0.25856432, -44.467773, 1.4438915, -105.8421)
+shape = SubResource("BoxShape3D_nqspn")
+
+[node name="Col_187" type="CollisionShape3D" parent="BridgeCollision" unique_id=1458926414]
+transform = Transform3D(-0.2585445, 0, 0.96599936, 0, 1, 0, -0.96599936, 0, -0.2585445, -41.69275, 1.4438915, -106.58484)
+shape = SubResource("BoxShape3D_8ix81")
+
+[node name="Col_188" type="CollisionShape3D" parent="BridgeCollision" unique_id=583048795]
+transform = Transform3D(-0.17307878, 0, 0.984908, 0, 1, 0, -0.984908, 0, -0.17307878, -38.85132, 1.4438915, -107.21173)
+shape = SubResource("BoxShape3D_ng7nx")
+
+[node name="Col_189" type="CollisionShape3D" parent="BridgeCollision" unique_id=1011367586]
+transform = Transform3D(-0.17309533, 0, 0.98490506, 0, 1, 0, -0.98490506, 0, -0.17309533, -35.94348, 1.4438915, -107.72278)
+shape = SubResource("BoxShape3D_8bqnl")
+
+[node name="Col_190" type="CollisionShape3D" parent="BridgeCollision" unique_id=30934504]
+transform = Transform3D(-0.17307878, 0, 0.984908, 0, 1, 0, -0.984908, 0, -0.17307878, -33.035645, 1.4438915, -108.233765)
+shape = SubResource("BoxShape3D_wqboo")
+
+[node name="Col_191" type="CollisionShape3D" parent="BridgeCollision" unique_id=1623104443]
+transform = Transform3D(-0.17307878, 0, 0.984908, 0, 1, 0, -0.984908, 0, -0.17307878, -30.12793, 1.4438915, -108.74475)
+shape = SubResource("BoxShape3D_gqxmo")
+
+[node name="Col_192" type="CollisionShape3D" parent="BridgeCollision" unique_id=23225498]
+transform = Transform3D(-0.17307878, 0, 0.984908, 0, 1, 0, -0.984908, 0, -0.17307878, -29.51648, -6.7761087, -108.85217)
+shape = SubResource("BoxShape3D_m5mmq")
+
+[node name="Col_193" type="CollisionShape3D" parent="BridgeCollision" unique_id=1333049]
+transform = Transform3D(-0.17307878, 0, 0.984908, 0, 1, 0, -0.984908, 0, -0.17307878, -29.51648, -9.001108, -108.85217)
+shape = SubResource("BoxShape3D_6ioip")
+
+[node name="Col_194" type="CollisionShape3D" parent="BridgeCollision" unique_id=1411344549]
+transform = Transform3D(-0.17307878, 0, 0.984908, 0, 1, 0, -0.984908, 0, -0.17307878, -29.51648, -7.051109, -108.85217)
+shape = SubResource("BoxShape3D_hp1jh")
+
+[node name="Col_195" type="CollisionShape3D" parent="BridgeCollision" unique_id=1955088823]
+transform = Transform3D(-0.17307878, 0, 0.984908, 0, 1, 0, -0.984908, 0, -0.17307878, -29.51648, 1.2188921, -108.85217)
+shape = SubResource("BoxShape3D_ie3ub")
+
+[node name="Col_196" type="CollisionShape3D" parent="BridgeCollision" unique_id=400150995]
+transform = Transform3D(-0.17309885, 0, 0.98490447, 0, 1, 0, -0.98490447, 0, -0.17309885, -27.220093, 1.4438915, -109.25574)
+shape = SubResource("BoxShape3D_vomn3")
+
+[node name="Col_197" type="CollisionShape3D" parent="BridgeCollision" unique_id=1630709355]
+transform = Transform3D(-0.17307526, 0, 0.9849086, 0, 1, 0, -0.9849086, 0, -0.17307526, -24.312317, 1.4438915, -109.766785)
+shape = SubResource("BoxShape3D_av68b")
+
+[node name="Col_198" type="CollisionShape3D" parent="BridgeCollision" unique_id=204162499]
+transform = Transform3D(-0.17309885, 0, 0.98490447, 0, 1, 0, -0.98490447, 0, -0.17309885, -21.404541, 1.4438915, -110.27783)
+shape = SubResource("BoxShape3D_k2qqw")
+
+[node name="Col_199" type="CollisionShape3D" parent="BridgeCollision" unique_id=686492014]
+transform = Transform3D(-0.17307878, 0, 0.984908, 0, 1, 0, -0.984908, 0, -0.17307878, -18.496704, 1.4438915, -110.78882)
+shape = SubResource("BoxShape3D_vwrju")
+
+[node name="Col_200" type="CollisionShape3D" parent="BridgeCollision" unique_id=664048292]
+transform = Transform3D(-0.17307878, 0, 0.984908, 0, 1, 0, -0.984908, 0, -0.17307878, -15.588989, 1.4438915, -111.299805)
+shape = SubResource("BoxShape3D_qju0d")
+
+[node name="Col_201" type="CollisionShape3D" parent="BridgeCollision" unique_id=191524803]
+transform = Transform3D(-0.17309533, 0, 0.98490506, 0, 1, 0, -0.98490506, 0, -0.17309533, -12.681152, 1.4438915, -111.81079)
+shape = SubResource("BoxShape3D_ag3fu")
+
+[node name="Col_202" type="CollisionShape3D" parent="BridgeCollision" unique_id=1701810969]
+transform = Transform3D(-0.17307878, 0, 0.984908, 0, 1, 0, -0.984908, 0, -0.17307878, -9.773315, 1.4438915, -112.32184)
+shape = SubResource("BoxShape3D_56dvj")
+
+[node name="Col_203" type="CollisionShape3D" parent="BridgeCollision" unique_id=1581245527]
+transform = Transform3D(-0.102910906, 0, 0.9946906, 0, 1, 0, -0.9946906, 0, -0.102910906, -6.833374, 1.4438915, -112.73108)
+shape = SubResource("BoxShape3D_mkov1")
+
+[node name="Col_204" type="CollisionShape3D" parent="BridgeCollision" unique_id=844264082]
+transform = Transform3D(-0.102913044, 0, 0.99469036, 0, 1, 0, -0.99469036, 0, -0.102913044, -3.8613281, 1.4438915, -113.038574)
+shape = SubResource("BoxShape3D_4t3f3")
+
+[node name="Col_205" type="CollisionShape3D" parent="BridgeCollision" unique_id=1993697001]
+transform = Transform3D(-0.102913044, 0, 0.99469036, 0, 1, 0, -0.99469036, 0, -0.102913044, -3.8650513, -6.7761087, -113.03821)
+shape = SubResource("BoxShape3D_ngc0l")
+
+[node name="Col_206" type="CollisionShape3D" parent="BridgeCollision" unique_id=1408695580]
+transform = Transform3D(-0.102913044, 0, 0.99469036, 0, 1, 0, -0.99469036, 0, -0.102913044, -3.8650513, -9.001108, -113.03821)
+shape = SubResource("BoxShape3D_3m706")
+
+[node name="Col_207" type="CollisionShape3D" parent="BridgeCollision" unique_id=145806182]
+transform = Transform3D(-0.102913044, 0, 0.99469036, 0, 1, 0, -0.99469036, 0, -0.102913044, -3.8650513, -7.051109, -113.03821)
+shape = SubResource("BoxShape3D_jwbeb")
+
+[node name="Col_208" type="CollisionShape3D" parent="BridgeCollision" unique_id=2056228253]
+transform = Transform3D(-0.102913044, 0, 0.99469036, 0, 1, 0, -0.99469036, 0, -0.102913044, -3.8650513, 1.2188921, -113.03821)
+shape = SubResource("BoxShape3D_udo02")
+
+[node name="Col_209" type="CollisionShape3D" parent="BridgeCollision" unique_id=1201702339]
+transform = Transform3D(-0.102910906, 0, 0.9946906, 0, 1, 0, -0.9946906, 0, -0.102910906, -0.8892822, 1.4438915, -113.34607)
+shape = SubResource("BoxShape3D_uhtst")
+
+[node name="Col_210" type="CollisionShape3D" parent="BridgeCollision" unique_id=1017460419]
+transform = Transform3D(-0.102910906, 0, 0.9946906, 0, 1, 0, -0.9946906, 0, -0.102910906, 2.0828857, 1.4438915, -113.653564)
+shape = SubResource("BoxShape3D_rmmr8")
+
+[node name="Col_211" type="CollisionShape3D" parent="BridgeCollision" unique_id=1553886395]
+transform = Transform3D(-0.102913044, 0, 0.99469036, 0, 1, 0, -0.99469036, 0, -0.102913044, 5.0549316, 1.4438915, -113.96106)
+shape = SubResource("BoxShape3D_0tv7v")
+
+[node name="Col_212" type="CollisionShape3D" parent="BridgeCollision" unique_id=265208585]
+transform = Transform3D(-0.10293119, 0, 0.99468845, 0, 1, 0, -0.99468845, 0, -0.10293119, 8.026978, 1.4438915, -114.268555)
+shape = SubResource("BoxShape3D_du1iv")
+
+[node name="Col_213" type="CollisionShape3D" parent="BridgeCollision" unique_id=1012544849]
+transform = Transform3D(-0.102913044, 0, 0.99469036, 0, 1, 0, -0.99469036, 0, -0.102913044, 10.999084, 1.4438915, -114.57611)
+shape = SubResource("BoxShape3D_f1w0s")
+
+[node name="Col_214" type="CollisionShape3D" parent="BridgeCollision" unique_id=248907920]
+transform = Transform3D(-0.102910906, 0, 0.9946906, 0, 1, 0, -0.9946906, 0, -0.102910906, 13.971191, 1.4438915, -114.883606)
+shape = SubResource("BoxShape3D_m8quu")
+
+[node name="Col_215" type="CollisionShape3D" parent="BridgeCollision" unique_id=881138885]
+transform = Transform3D(-0.102910906, 0, 0.9946906, 0, 1, 0, -0.9946906, 0, -0.102910906, 16.943237, 1.4438915, -115.1911)
+shape = SubResource("BoxShape3D_p21un")
+
+[node name="Col_216" type="CollisionShape3D" parent="BridgeCollision" unique_id=60295864]
+transform = Transform3D(-0.102913044, 0, 0.99469036, 0, 1, 0, -0.99469036, 0, -0.102913044, 19.915344, 1.4438915, -115.4986)
+shape = SubResource("BoxShape3D_5tp1g")
+
+[node name="Col_217" type="CollisionShape3D" parent="BridgeCollision" unique_id=1841596764]
+transform = Transform3D(-0.102910906, 0, 0.9946906, 0, 1, 0, -0.9946906, 0, -0.102910906, 22.887451, 1.4438915, -115.80609)
+shape = SubResource("BoxShape3D_ep6vw")
+
+[node name="Col_218" type="CollisionShape3D" parent="BridgeCollision" unique_id=337608838]
+transform = Transform3D(-0.102910906, 0, 0.9946906, 0, 1, 0, -0.9946906, 0, -0.102910906, 21.996887, -6.7761087, -115.71393)
+shape = SubResource("BoxShape3D_7qy37")
+
+[node name="Col_219" type="CollisionShape3D" parent="BridgeCollision" unique_id=532911704]
+transform = Transform3D(-0.102910906, 0, 0.9946906, 0, 1, 0, -0.9946906, 0, -0.102910906, 21.996887, -9.001108, -115.71393)
+shape = SubResource("BoxShape3D_alj2r")
+
+[node name="Col_220" type="CollisionShape3D" parent="BridgeCollision" unique_id=1564332212]
+transform = Transform3D(-0.102910906, 0, 0.9946906, 0, 1, 0, -0.9946906, 0, -0.102910906, 21.996887, -7.051109, -115.71393)
+shape = SubResource("BoxShape3D_f4taq")
+
+[node name="Col_221" type="CollisionShape3D" parent="BridgeCollision" unique_id=1999383704]
+transform = Transform3D(-0.102910906, 0, 0.9946906, 0, 1, 0, -0.9946906, 0, -0.102910906, 21.996887, 1.2188921, -115.71393)
+shape = SubResource("BoxShape3D_mf2l0")
+
+[node name="Col_222" type="CollisionShape3D" parent="BridgeCollision" unique_id=1644899189]
+transform = Transform3D(-0.044519532, 0, 0.99900854, 0, 1, 0, -0.99900854, 0, -0.044519532, 25.857422, 1.4438915, -116.026)
+shape = SubResource("BoxShape3D_2xude")
+
+[node name="Col_223" type="CollisionShape3D" parent="BridgeCollision" unique_id=1698137751]
+transform = Transform3D(-0.044519532, 0, 0.99900854, 0, 1, 0, -0.99900854, 0, -0.044519532, 28.82544, 1.4438915, -116.1582)
+shape = SubResource("BoxShape3D_crhtd")
+
+[node name="Col_224" type="CollisionShape3D" parent="BridgeCollision" unique_id=383485794]
+transform = Transform3D(-0.044540968, 0, 0.9990076, 0, 1, 0, -0.9990076, 0, -0.044540968, 31.793335, 1.4438915, -116.29053)
+shape = SubResource("BoxShape3D_el6xj")
+
+[node name="Col_225" type="CollisionShape3D" parent="BridgeCollision" unique_id=894148041]
+transform = Transform3D(-0.044519532, 0, 0.99900854, 0, 1, 0, -0.99900854, 0, -0.044519532, 34.76123, 1.4438915, -116.42285)
+shape = SubResource("BoxShape3D_k6f4p")
+
+[node name="Col_226" type="CollisionShape3D" parent="BridgeCollision" unique_id=882362308]
+transform = Transform3D(-0.044519532, 0, 0.99900854, 0, 1, 0, -0.99900854, 0, -0.044519532, 37.729248, 1.4438915, -116.55505)
+shape = SubResource("BoxShape3D_7bqv0")
+
+[node name="Col_227" type="CollisionShape3D" parent="BridgeCollision" unique_id=681045740]
+transform = Transform3D(-0.044519532, 0, 0.99900854, 0, 1, 0, -0.99900854, 0, -0.044519532, 40.697144, 1.4438915, -116.68738)
+shape = SubResource("BoxShape3D_0n8rf")
+
+[node name="Col_228" type="CollisionShape3D" parent="BridgeCollision" unique_id=306527393]
+transform = Transform3D(-0.044519532, 0, 0.99900854, 0, 1, 0, -0.99900854, 0, -0.044519532, 43.66516, 1.4438915, -116.81958)
+shape = SubResource("BoxShape3D_groki")
+
+[node name="Col_229" type="CollisionShape3D" parent="BridgeCollision" unique_id=1683233341]
+transform = Transform3D(-0.044519532, 0, 0.99900854, 0, 1, 0, -0.99900854, 0, -0.044519532, 46.633057, 1.4438915, -116.951904)
+shape = SubResource("BoxShape3D_h1w2t")
+
+[node name="Col_230" type="CollisionShape3D" parent="BridgeCollision" unique_id=217559096]
+transform = Transform3D(-0.044519532, 0, 0.99900854, 0, 1, 0, -0.99900854, 0, -0.044519532, 47.960693, -6.7761087, -117.01105)
+shape = SubResource("BoxShape3D_mdfby")
+
+[node name="Col_231" type="CollisionShape3D" parent="BridgeCollision" unique_id=939666539]
+transform = Transform3D(-0.044519532, 0, 0.99900854, 0, 1, 0, -0.99900854, 0, -0.044519532, 47.960693, -9.001108, -117.01105)
+shape = SubResource("BoxShape3D_hu8r5")
+
+[node name="Col_232" type="CollisionShape3D" parent="BridgeCollision" unique_id=345930955]
+transform = Transform3D(-0.044519532, 0, 0.99900854, 0, 1, 0, -0.99900854, 0, -0.044519532, 47.960693, -7.051109, -117.01105)
+shape = SubResource("BoxShape3D_ma1qf")
+
+[node name="Col_233" type="CollisionShape3D" parent="BridgeCollision" unique_id=1475429284]
+transform = Transform3D(-0.044519532, 0, 0.99900854, 0, 1, 0, -0.99900854, 0, -0.044519532, 47.960693, 1.2188921, -117.01105)
+shape = SubResource("BoxShape3D_blgx8")
+
+[node name="Col_234" type="CollisionShape3D" parent="BridgeCollision" unique_id=929513229]
+transform = Transform3D(-0.044540968, -0.00017445683, 0.9990076, 0, 1, 0.00017463013, -0.9990076, 7.778195e-06, -0.044540968, 49.601074, 1.4441509, -117.08417)
+shape = SubResource("BoxShape3D_l4l4v")
+
+[node name="Col_235" type="CollisionShape3D" parent="BridgeCollision" unique_id=779066649]
+transform = Transform3D(-0.044519532, -0.002343572, 0.9990058, 0, 0.99999726, 0.002345898, -0.99900854, 0.00010443828, -0.04451941, 52.569702, 1.447896, -117.21649)
+shape = SubResource("BoxShape3D_ece7x")
+
+[node name="Col_236" type="CollisionShape3D" parent="BridgeCollision" unique_id=722094087]
+transform = Transform3D(-0.044519532, -0.0145778265, 0.9989022, 0, 0.99989355, 0.014592295, -0.99900854, 0.00064964214, -0.044514794, 55.54126, 1.4730911, -117.34894)
+shape = SubResource("BoxShape3D_brxtv")
+
+[node name="Col_237" type="CollisionShape3D" parent="BridgeCollision" unique_id=2088450806]
+transform = Transform3D(0.0050802766, -0.057118937, 0.9983544, 0, 0.9983673, 0.057119675, -0.99998707, -0.00029018376, 0.0050719823, 58.485718, 1.5780544, -117.40741)
+shape = SubResource("BoxShape3D_pd81x")
+
+[node name="Col_238" type="CollisionShape3D" parent="BridgeCollision" unique_id=1562421321]
+transform = Transform3D(0.005059177, -0.14859381, 0.98888534, 0, 0.98889804, 0.14859572, -0.9999872, -0.0007517721, 0.0050030104, 61.40851, 1.8812628, -117.39258)
+shape = SubResource("BoxShape3D_o2ldv")
+
+[node name="Col_239" type="CollisionShape3D" parent="BridgeCollision" unique_id=1567486493]
+transform = Transform3D(0.0050802766, -0.39552358, 0.9184418, 0, 0.91845363, 0.3955287, -0.99998707, -0.0020093953, 0.0046659987, 64.37799, 2.7433853, -117.37756)
+shape = SubResource("BoxShape3D_186g2")
+
+[node name="Col_240" type="CollisionShape3D" parent="BridgeCollision" unique_id=245855277]
+transform = Transform3D(0.0050802766, -0.39553046, 0.9184388, 0, 0.91845065, 0.3955356, -0.99998707, -0.0020094302, 0.0046659834, 67.27338, 3.990303, -117.36279)
+shape = SubResource("BoxShape3D_x7k4w")
+
+[node name="Col_241" type="CollisionShape3D" parent="BridgeCollision" unique_id=1679212001]
+transform = Transform3D(0.0050802766, -0.56985694, 0.82172817, 0, 0.8217388, 0.56986433, -0.99998707, -0.0028950684, 0.0041746604, 70.22107, 5.6467495, -117.3479)
+shape = SubResource("BoxShape3D_u38mt")
+
+[node name="Col_242" type="CollisionShape3D" parent="BridgeCollision" unique_id=2078195620]
+transform = Transform3D(0.005059058, -0.25507706, 0.96690744, 0, 0.96691984, 0.25508034, -0.9999872, -0.0012904662, 0.0048917034, 73.022095, 6.989086, -117.33368)
+shape = SubResource("BoxShape3D_0ua5o")
+
+[node name="Col_243" type="CollisionShape3D" parent="BridgeCollision" unique_id=672134862]
+transform = Transform3D(0.0050802766, -0.25508264, 0.9669059, 0, 0.9669184, 0.25508595, -0.99998707, -0.0012959072, 0.004912213, 75.91748, 7.7529383, -117.31897)
+shape = SubResource("BoxShape3D_p6i2w")
+
+[node name="Col_244" type="CollisionShape3D" parent="BridgeCollision" unique_id=144158290]
+transform = Transform3D(0.0050802766, -0.15470645, 0.9879474, 0, 0.98796016, 0.15470845, -0.99998707, -0.0007859617, 0.005019111, 78.782715, 8.355252, -117.30444)
+shape = SubResource("BoxShape3D_kt4dk")
+
+[node name="Col_245" type="CollisionShape3D" parent="BridgeCollision" unique_id=657002862]
+transform = Transform3D(0.0050802766, -0.13720152, 0.9905301, 0, 0.9905429, 0.13720329, -0.99998707, -0.0006970307, 0.005032232, 81.67285, 8.781709, -117.289734)
+shape = SubResource("BoxShape3D_ceuvp")
+
+[node name="Col_246" type="CollisionShape3D" parent="BridgeCollision" unique_id=1975544835]
+transform = Transform3D(0.005059177, -0.13102768, 0.9913658, 0, 0.9913785, 0.13102937, -0.9999872, -0.0006629008, 0.0050155595, 84.56641, 9.173327, -117.275085)
+shape = SubResource("BoxShape3D_leocw")
+
+[node name="Col_247" type="CollisionShape3D" parent="BridgeCollision" unique_id=1236013723]
+transform = Transform3D(0.0050802766, -0.123130366, 0.9923775, 0, 0.99239033, 0.12313196, -0.99998707, -0.0006255444, 0.0050416174, 87.45941, 9.543992, -117.26044)
+shape = SubResource("BoxShape3D_xb6hy")
+
+[node name="Col_248" type="CollisionShape3D" parent="BridgeCollision" unique_id=868469744]
+transform = Transform3D(0.04838325, -0.122072734, 0.9913411, 0, 0.9925035, 0.12221587, -0.9988288, -0.005913201, 0.048020545, 90.284, 9.893373, -117.18475)
+shape = SubResource("BoxShape3D_2srio")
+
+[node name="Col_249" type="CollisionShape3D" parent="BridgeCollision" unique_id=236653181]
+transform = Transform3D(0.04836015, -0.11911174, 0.99170244, 0, 0.99286413, 0.119251266, -0.99882996, -0.005767009, 0.048015058, 93.03754, 10.22866, -117.05139)
+shape = SubResource("BoxShape3D_1poj7")
+
+[node name="Col_250" type="CollisionShape3D" parent="BridgeCollision" unique_id=1282109484]
+transform = Transform3D(0.04838325, -0.1144981, 0.99224454, 0, 0.99340796, 0.11463235, -0.9988288, -0.005546286, 0.048064306, 95.79059, 10.55321, -116.91809)
+shape = SubResource("BoxShape3D_lcbno")
+
+[node name="Col_251" type="CollisionShape3D" parent="BridgeCollision" unique_id=1822077938]
+transform = Transform3D(0.04836015, -0.11140722, 0.99259746, 0, 0.9937602, 0.111537725, -0.99882996, -0.005393981, 0.048058394, 98.54407, 10.866969, -116.78473)
+shape = SubResource("BoxShape3D_v5hi0")
+
+[node name="Col_252" type="CollisionShape3D" parent="BridgeCollision" unique_id=1024270247]
+transform = Transform3D(0.04838325, -0.11140941, 0.9925961, 0, 0.99375993, 0.11154004, -0.9988288, -0.0053966697, 0.048081335, 101.29852, 11.176486, -116.651306)
+shape = SubResource("BoxShape3D_4fh0h")
+
+[node name="Col_253" type="CollisionShape3D" parent="BridgeCollision" unique_id=621660594]
+transform = Transform3D(0.04836015, -0.089311145, 0.99482906, 0, 0.9959944, 0.08941577, -0.99882996, -0.00432416, 0.04816644, 104.046326, 11.45436, -116.51825)
+shape = SubResource("BoxShape3D_o23tp")
+
+[node name="Col_254" type="CollisionShape3D" parent="BridgeCollision" unique_id=2013460995]
+transform = Transform3D(0.04838325, -0.089045316, 0.9948517, 0, 0.99601823, 0.08914973, -0.9988288, -0.0043133534, 0.0481906, 106.80066, 11.701552, -116.38489)
+shape = SubResource("BoxShape3D_qauvw")
+
+[node name="Col_255" type="CollisionShape3D" parent="BridgeCollision" unique_id=317418400]
+transform = Transform3D(0.04836015, -0.00744014, 0.9988023, 0, 0.9999723, 0.0074488553, -0.99882996, -0.00036022777, 0.04835881, 109.53058, 11.834048, -116.252686)
+shape = SubResource("BoxShape3D_o20aj")
+
+[node name="Col_256" type="CollisionShape3D" parent="BridgeCollision" unique_id=1642767841]
+transform = Transform3D(0.04838325, 0.01987676, 0.99863106, 0, 0.999802, -0.019900067, -0.9988288, 0.0009628299, 0.04837367, 112.276794, 11.816926, -116.11969)
+shape = SubResource("BoxShape3D_g7glf")
+
+[node name="Col_257" type="CollisionShape3D" parent="BridgeCollision" unique_id=1325456767]
+transform = Transform3D(0.04836015, 0.013944628, 0.9987326, 0, 0.99990255, -0.013960962, -0.99882996, 0.0006751542, 0.048355438, 115.03302, 11.7702, -115.986145)
+shape = SubResource("BoxShape3D_i6gew")
+
+[node name="Col_258" type="CollisionShape3D" parent="BridgeCollision" unique_id=1287032097]
+transform = Transform3D(0.04838325, 0.0031571854, 0.9988238, 0, 0.999995, -0.0031608874, -0.9988288, 0.00015293401, 0.04838301, 117.79065, 11.746562, -115.85266)
+shape = SubResource("BoxShape3D_d7o6e")
+
+[node name="Col_259" type="CollisionShape3D" parent="BridgeCollision" unique_id=385325623]
+transform = Transform3D(0.12039243, -0.010288274, 0.9926731, 0, 0.9999463, 0.010363655, -0.9927264, -0.0012477055, 0.12038596, 120.579895, 11.756919, -115.614746)
+shape = SubResource("BoxShape3D_20e8l")
+
+[node name="Col_260" type="CollisionShape3D" parent="BridgeCollision" unique_id=65729324]
+transform = Transform3D(0.120395035, -0.024524532, 0.9924231, 0, 0.9996948, 0.02470423, -0.9927261, -0.0029742664, 0.120358296, 123.39996, 11.806739, -115.272766)
+shape = SubResource("BoxShape3D_pd6cs")
+
+[node name="Col_261" type="CollisionShape3D" parent="BridgeCollision" unique_id=443748471]
+transform = Transform3D(0.12039243, -0.03787944, 0.99200344, 0, 0.99927175, 0.03815698, -0.9927264, -0.0045938115, 0.12030475, 126.21973, 11.896068, -114.930725)
+shape = SubResource("BoxShape3D_mn77k")
+
+[node name="Col_262" type="CollisionShape3D" parent="BridgeCollision" unique_id=203978431]
+transform = Transform3D(0.120395035, -0.049126603, 0.9915098, 0, 0.99877477, 0.049486563, -0.9927261, -0.0059579364, 0.12024752, 129.03906, 12.02064, -114.58893)
+shape = SubResource("BoxShape3D_31ttp")
+
+[node name="Col_263" type="CollisionShape3D" parent="BridgeCollision" unique_id=1444269981]
+transform = Transform3D(0.120368645, -0.05763475, 0.9910548, 0, 0.99831325, 0.058056865, -0.99272925, -0.006988226, 0.120165616, 131.85742, 12.173528, -114.24713)
+shape = SubResource("BoxShape3D_8tn67")
+
+[node name="Col_264" type="CollisionShape3D" parent="BridgeCollision" unique_id=954761076]
+transform = Transform3D(0.120395035, -0.0632384, 0.99070984, 0, 0.997969, 0.06370176, -0.9927261, -0.0076693753, 0.12015051, 134.6748, 12.346637, -113.905396)
+shape = SubResource("BoxShape3D_bwe83")
+
+[node name="Col_265" type="CollisionShape3D" parent="BridgeCollision" unique_id=1682792004]
+transform = Transform3D(0.120395035, -0.065997794, 0.99052984, 0, 0.99778765, 0.066481374, -0.9927261, -0.008004027, 0.12012868, 137.49158, 12.531713, -113.5639)
+shape = SubResource("BoxShape3D_pym82")
+
+[node name="Col_266" type="CollisionShape3D" parent="BridgeCollision" unique_id=1585723405]
+transform = Transform3D(0.12038983, -0.059957184, 0.99091446, 0, 0.9981745, 0.060396466, -0.9927267, -0.0072711203, 0.12017006, 140.30554, 12.7119055, -113.222534)
+shape = SubResource("BoxShape3D_pnr0s")
+
+[node name="Col_267" type="CollisionShape3D" parent="BridgeCollision" unique_id=1923940250]
+transform = Transform3D(0.120395035, -0.054532304, 0.99122715, 0, 0.9984901, 0.054931875, -0.9927261, -0.006613525, 0.12021325, 143.11975, 12.875649, -112.88129)
+shape = SubResource("BoxShape3D_qoc4n")
+
+[node name="Col_268" type="CollisionShape3D" parent="BridgeCollision" unique_id=813771855]
+transform = Transform3D(0.20362727, -0.042705413, 0.9781167, 0, 0.99904823, 0.043619305, -0.9790485, -0.00888208, 0.20343347, 145.89624, 13.014691, -112.42444)
+shape = SubResource("BoxShape3D_qhaah")
+
+[node name="Col_269" type="CollisionShape3D" parent="BridgeCollision" unique_id=596467462]
+transform = Transform3D(0.20360638, -0.03693314, 0.97835594, 0, 0.9992882, 0.037723336, -0.97905284, -0.0076807123, 0.20346145, 148.63867, 13.128713, -111.854126)
+shape = SubResource("BoxShape3D_55tm5")
+
+[node name="Col_270" type="CollisionShape3D" parent="BridgeCollision" unique_id=978747265]
+transform = Transform3D(0.20362727, -0.036932815, 0.9783516, 0, 0.9992882, 0.037723172, -0.9790485, -0.0076814666, 0.20348233, 151.38281, 13.234521, -111.28345)
+shape = SubResource("BoxShape3D_lss28")
+
+[node name="Col_271" type="CollisionShape3D" parent="BridgeCollision" unique_id=635663968]
+transform = Transform3D(0.20362727, -0.0042872275, 0.9790391, 0, 0.9999904, 0.0043789735, -0.9790485, -0.00089167844, 0.20362532, 154.11719, 13.293351, -110.71472)
+shape = SubResource("BoxShape3D_k2xna")
+
+[node name="Col_272" type="CollisionShape3D" parent="BridgeCollision" unique_id=595047946]
+transform = Transform3D(0.20361501, -0.004581259, 0.9790403, 0, 0.99998903, 0.004679285, -0.97905105, -0.0009527727, 0.20361277, 156.86133, 13.306045, -110.14398)
+shape = SubResource("BoxShape3D_vqrd8")
+
+[node name="Col_273" type="CollisionShape3D" parent="BridgeCollision" unique_id=378117926]
+transform = Transform3D(0.20362727, -0.0050527137, 0.9790355, 0, 0.9999867, 0.005160841, -0.9790485, -0.001050888, 0.20362456, 159.60547, 13.319837, -109.5733)
+shape = SubResource("BoxShape3D_wo3fk")
+
+[node name="Col_274" type="CollisionShape3D" parent="BridgeCollision" unique_id=741192582]
+transform = Transform3D(0.20362727, -0.0055217277, 0.97903293, 0, 0.9999841, 0.005639892, -0.9790485, -0.0011484359, 0.20362404, 162.34985, 13.334973, -109.00244)
+shape = SubResource("BoxShape3D_rnls2")
+
+[node name="Col_275" type="CollisionShape3D" parent="BridgeCollision" unique_id=1247928272]
+transform = Transform3D(0.20360638, -0.005810913, 0.97903556, 0, 0.99998236, 0.0059352396, -0.97905284, -0.0012084526, 0.20360279, 165.094, 13.351195, -108.43176)
+shape = SubResource("BoxShape3D_1dov5")
+
+[node name="Col_276" type="CollisionShape3D" parent="BridgeCollision" unique_id=1666963644]
+transform = Transform3D(0.20362727, 0.0006682407, 0.97904825, 0, 0.99999976, -0.000682541, -0.9790485, 0.00013898396, 0.20362723, 167.83618, 13.358554, -107.86151)
+shape = SubResource("BoxShape3D_7t214")
+
+[node name="Col_277" type="CollisionShape3D" parent="BridgeCollision" unique_id=935395839]
+transform = Transform3D(0.25609377, 0.0020001119, 0.96664983, 0, 0.99999785, -0.0020691128, -0.9666519, 0.0005298869, 0.25609323, 170.5459, 13.354732, -107.22174)
+shape = SubResource("BoxShape3D_q8e03")
+
+[node name="Col_278" type="CollisionShape3D" parent="BridgeCollision" unique_id=976283539]
+transform = Transform3D(0.25609377, 0.008421748, 0.9666152, 0, 0.99996203, -0.008712286, -0.9666519, 0.0022311623, 0.25608405, 173.21973, 13.33982, -106.51337)
+shape = SubResource("BoxShape3D_k63ew")
+
+[node name="Col_279" type="CollisionShape3D" parent="BridgeCollision" unique_id=1626702318]
+transform = Transform3D(0.2560622, 0.013093429, 0.9665716, 0, 0.99990827, -0.013545015, -0.9666603, 0.0034683663, 0.25603873, 175.89441, 13.309028, -105.80481)
+shape = SubResource("BoxShape3D_fqg5k")
+
+[node name="Col_280" type="CollisionShape3D" parent="BridgeCollision" unique_id=1842479110]
+transform = Transform3D(0.25609377, 0.013093132, 0.9665632, 0, 0.99990827, -0.013544826, -0.9666519, 0.0034687456, 0.2560703, 178.57043, 13.271527, -105.09589)
+shape = SubResource("BoxShape3D_htta2")
+
+[node name="Col_281" type="CollisionShape3D" parent="BridgeCollision" unique_id=1036350237]
+transform = Transform3D(0.25609377, 0.043795027, 0.9656593, 0, 0.99897313, -0.045305893, -0.9666519, 0.011602557, 0.2558308, 181.23694, 13.190286, -104.389465)
+shape = SubResource("BoxShape3D_txr38")
+
+[node name="Col_282" type="CollisionShape3D" parent="BridgeCollision" unique_id=2013151573]
+transform = Transform3D(0.25609377, 0.043345492, 0.96567965, 0, 0.9989942, -0.04484085, -0.9666519, 0.0114834625, 0.2558362, 183.91309, 13.065379, -103.68042)
+shape = SubResource("BoxShape3D_1v3th")
+
+[node name="Col_283" type="CollisionShape3D" parent="BridgeCollision" unique_id=1258643633]
+transform = Transform3D(0.2560622, 0.04247702, 0.9657266, 0, 0.9990341, -0.043942034, -0.9666603, 0.011251895, 0.25581488, 186.58936, 12.942359, -102.9715)
+shape = SubResource("BoxShape3D_t20i8")
+
+[node name="Col_284" type="CollisionShape3D" parent="BridgeCollision" unique_id=185572624]
+transform = Transform3D(0.25609377, 0.04123622, 0.965772, 0, 0.9990897, -0.04265881, -0.9666519, 0.010924655, 0.25586066, 189.26563, 12.822362, -102.26257)
+shape = SubResource("BoxShape3D_ie4bj")
+
+[node name="Col_285" type="CollisionShape3D" parent="BridgeCollision" unique_id=1421855070]
+transform = Transform3D(0.25609377, 0.039620664, 0.96583956, 0, 0.99915963, -0.040987518, -0.9666519, 0.010496648, 0.25587857, 191.94214, 12.706466, -101.55347)
+shape = SubResource("BoxShape3D_appe2")
+
+[node name="Col_286" type="CollisionShape3D" parent="BridgeCollision" unique_id=1248978435]
+transform = Transform3D(0.27811474, 0.038028058, 0.9597948, 0, 0.999216, -0.039589968, -0.96054786, 0.011010554, 0.2778967, 194.58618, 12.595815, -100.82117)
+shape = SubResource("BoxShape3D_phc5o")
+
+[node name="Col_287" type="CollisionShape3D" parent="BridgeCollision" unique_id=637538930]
+transform = Transform3D(0.2781475, 0.035464216, 0.95988345, 0, 0.9993182, -0.036921185, -0.9605384, 0.010269535, 0.27795786, 197.198, 12.491714, -100.06482)
+shape = SubResource("BoxShape3D_a1dik")
+
+[node name="Col_288" type="CollisionShape3D" parent="BridgeCollision" unique_id=671657156]
+transform = Transform3D(0.27811474, 0.032328524, 0.9600037, 0, 0.99943346, -0.033656336, -0.96054786, 0.009360323, 0.27795717, 199.81006, 12.39569, -99.30847)
+shape = SubResource("BoxShape3D_5biqo")
+
+[node name="Col_289" type="CollisionShape3D" parent="BridgeCollision" unique_id=1560312613]
+transform = Transform3D(0.27813548, 0.028645897, 0.9601146, 0, 0.99955523, -0.029822644, -0.96054184, 0.008294735, 0.27801177, 202.42249, 12.309327, -98.552124)
+shape = SubResource("BoxShape3D_xcssr")
+
+[node name="Col_290" type="CollisionShape3D" parent="BridgeCollision" unique_id=1819444155]
+transform = Transform3D(0.27812678, 0.024553662, 0.96023047, 0, 0.99967325, -0.025562236, -0.96054435, 0.0071095424, 0.2780359, 205.03479, 12.233983, -97.795715)
+shape = SubResource("BoxShape3D_bs82p")
+
+[node name="Col_291" type="CollisionShape3D" parent="BridgeCollision" unique_id=1719025213]
+transform = Transform3D(0.27813548, 0.020313414, 0.960327, 0, 0.99977636, -0.02114787, -0.96054184, 0.0058819726, 0.27807328, 207.6471, 12.170445, -97.039246)
+shape = SubResource("BoxShape3D_okjya")
+
+[node name="Col_292" type="CollisionShape3D" parent="BridgeCollision" unique_id=1371124074]
+transform = Transform3D(0.27811474, 0.016292393, 0.96040964, 0, 0.9998561, -0.016961563, -0.96054786, 0.0047172606, 0.2780747, 210.25964, 12.118611, -96.282776)
+shape = SubResource("BoxShape3D_xj0ej")
+
+[node name="Col_293" type="CollisionShape3D" parent="BridgeCollision" unique_id=1778886938]
+transform = Transform3D(0.2781475, 0.012879027, 0.9604521, 0, 0.9999101, -0.013408134, -0.9605384, 0.0037294386, 0.27812248, 212.8717, 12.0773115, -95.52643)
+shape = SubResource("BoxShape3D_rqggx")
+
+[node name="Col_294" type="CollisionShape3D" parent="BridgeCollision" unique_id=1485773213]
+transform = Transform3D(0.27811474, 0.010407856, 0.9604915, 0, 0.9999413, -0.010835333, -0.96054786, 0.0030134658, 0.2780984, 215.48352, 12.044349, -94.7702)
+shape = SubResource("BoxShape3D_q75g5")
+
+[node name="Col_295" type="CollisionShape3D" parent="BridgeCollision" unique_id=1086154272]
+transform = Transform3D(0.26901338, 0.00834256, 0.9631003, 0, 0.9999625, -0.008661868, -0.96313643, 0.0023301584, 0.2690033, 218.22412, 12.016713, -93.99127)
+shape = SubResource("BoxShape3D_jxwwf")
+
+[node name="Col_296" type="CollisionShape3D" parent="BridgeCollision" unique_id=956118848]
+transform = Transform3D(0.26901338, 0.039139546, 0.96234083, 0, 0.99917394, -0.040637594, -0.96313643, 0.010932056, 0.26879114, 221.08337, 11.943486, -93.19275)
+shape = SubResource("BoxShape3D_bgm3v")
+
+[node name="Col_297" type="CollisionShape3D" parent="BridgeCollision" unique_id=193910637]
+transform = Transform3D(0.26902178, 0.04081837, 0.96226877, 0, 0.9991015, -0.042380776, -0.9631341, 0.011401352, 0.26878008, 223.95154, 11.81977, -92.3916)
+shape = SubResource("BoxShape3D_x6jtl")
+
+[node name="Col_298" type="CollisionShape3D" parent="BridgeCollision" unique_id=344321319]
+transform = Transform3D(0.26901338, 0.040819682, 0.96227103, 0, 0.99910146, -0.042382035, -0.96313643, 0.011401335, 0.26877165, 226.82019, 11.693429, -91.59033)
+shape = SubResource("BoxShape3D_kdot1")
+
+[node name="Col_299" type="CollisionShape3D" parent="BridgeCollision" unique_id=163162943]
+transform = Transform3D(0.26901338, 0.06941226, 0.9606319, 0, 0.9973996, -0.07206898, -0.96313643, 0.01938752, 0.26831385, 229.67993, 11.523168, -90.791565)
+shape = SubResource("BoxShape3D_bu2e5")
+
+[node name="Col_300" type="CollisionShape3D" parent="BridgeCollision" unique_id=1928041972]
+transform = Transform3D(0.26902178, 0.12155879, 0.95543224, 0, 0.9920033, -0.1262117, -0.9631341, 0.033953696, 0.2668705, 232.53296, 11.227708, -89.99469)
+shape = SubResource("BoxShape3D_d2va4")
+
+[node name="Col_301" type="CollisionShape3D" parent="BridgeCollision" unique_id=76193203]
+transform = Transform3D(0.26901338, 0.119627304, 0.95567834, 0, 0.99225646, -0.12420598, -0.96313643, 0.033413067, 0.26693025, 235.40222, 10.851756, -89.19324)
+shape = SubResource("BoxShape3D_e0wed")
+
+[node name="Col_302" type="CollisionShape3D" parent="BridgeCollision" unique_id=1513680994]
+transform = Transform3D(0.26901338, 0.11588314, 0.95613956, 0, 0.9927353, -0.12031851, -0.96313643, 0.03236729, 0.2670591, 238.27173, 10.484719, -88.391785)
+shape = SubResource("BoxShape3D_tafhs")
+
+[node name="Col_303" type="CollisionShape3D" parent="BridgeCollision" unique_id=148551057]
+transform = Transform3D(0.22567113, 0.11578519, 0.9672985, 0, 0.9929121, -0.118851125, -0.9742035, 0.026821267, 0.22407159, 241.10779, 10.131951, -87.664795)
+shape = SubResource("BoxShape3D_wca2l")
+
+[node name="Col_304" type="CollisionShape3D" parent="BridgeCollision" unique_id=1030092261]
+transform = Transform3D(0.22569123, 0.10940672, 0.96803594, 0, 0.99367386, -0.11230429, -0.9741989, 0.025346095, 0.22426347, 243.91321, 9.796876, -87.01495)
+shape = SubResource("BoxShape3D_h13y7")
+
+[node name="Col_305" type="CollisionShape3D" parent="BridgeCollision" unique_id=927040985]
+transform = Transform3D(0.22568193, 0.10306569, 0.9687337, 0, 0.9943879, -0.1057951, -0.974201, 0.023876043, 0.22441539, 246.71875, 9.480952, -86.36493)
+shape = SubResource("BoxShape3D_6dnsl")
+
+[node name="Col_306" type="CollisionShape3D" parent="BridgeCollision" unique_id=1659213459]
+transform = Transform3D(0.22567113, 0.097922474, 0.9692697, 0, 0.9949355, -0.10051542, -0.9742035, 0.022683427, 0.22452822, 249.52368, 9.182336, -85.71515)
+shape = SubResource("BoxShape3D_2ps5j")
+
+[node name="Col_307" type="CollisionShape3D" parent="BridgeCollision" unique_id=1502530993]
+transform = Transform3D(0.22567113, 0.09502508, 0.969558, 0, 0.99523145, -0.0975413, -0.9742035, 0.022012256, 0.22459501, 252.328, 8.895865, -85.06555)
+shape = SubResource("BoxShape3D_28mqo")
+
+[node name="Col_308" type="CollisionShape3D" parent="BridgeCollision" unique_id=1858914759]
+transform = Transform3D(0.22568193, 0.09425599, 0.9696306, 0, 0.9953085, -0.0967521, -0.974201, 0.0218352, 0.22462314, 255.13171, 8.614947, -84.41608)
+shape = SubResource("BoxShape3D_wiu00")
+
+[node name="Col_309" type="CollisionShape3D" parent="BridgeCollision" unique_id=483390139]
+transform = Transform3D(0.22569123, 0.13035059, 0.96543884, 0, 0.991008, -0.13380286, -0.9741989, 0.030198133, 0.22366181, 257.92456, 8.282092, -83.76904)
+shape = SubResource("BoxShape3D_8kqxy")
+
+[node name="Col_310" type="CollisionShape3D" parent="BridgeCollision" unique_id=461528216]
+transform = Transform3D(0.22567113, 0.1284362, 0.9657001, 0, 0.9912714, -0.13183713, -0.9742035, 0.029751834, 0.22370133, 260.72852, 7.8963785, -83.11951)
+shape = SubResource("BoxShape3D_5kspm")
+
+[node name="Col_311" type="CollisionShape3D" parent="BridgeCollision" unique_id=1732523351]
+transform = Transform3D(0.18112351, 0.13345245, 0.9743638, 0, 0.99075043, -0.13569683, -0.98346037, 0.024577886, 0.1794482, 263.46326, 7.519332, -82.54755)
+shape = SubResource("BoxShape3D_qmg0g")
+
+[node name="Col_312" type="CollisionShape3D" parent="BridgeCollision" unique_id=1936388425]
+transform = Transform3D(0.18111554, 0.12805983, 0.9750886, 0, 0.991486, -0.13021334, -0.9834618, 0.023583658, 0.17957352, 266.13367, 7.1550665, -82.055664)
+shape = SubResource("BoxShape3D_k7lv6")
+
+[node name="Col_313" type="CollisionShape3D" parent="BridgeCollision" unique_id=1666938770]
+transform = Transform3D(0.18112351, 0.12166176, 0.9759061, 0, 0.9923187, -0.123707846, -0.98346037, 0.0224064, 0.17973225, 268.80444, 6.807458, -81.56384)
+shape = SubResource("BoxShape3D_ujxcp")
+
+[node name="Col_314" type="CollisionShape3D" parent="BridgeCollision" unique_id=787016762]
+transform = Transform3D(0.18112351, 0.11486912, 0.9767289, 0, 0.99315536, -0.116800964, -0.98346037, 0.0211554, 0.17988378, 271.47546, 6.4784803, -81.0719)
+shape = SubResource("BoxShape3D_brrk0")
+
+[node name="Col_315" type="CollisionShape3D" parent="BridgeCollision" unique_id=913385759]
+transform = Transform3D(0.18112351, 0.108499914, 0.9774569, 0, 0.9938956, -0.11032464, -0.98346037, 0.019982386, 0.18001786, 274.146, 6.16807, -80.58008)
+shape = SubResource("BoxShape3D_a8nyt")
+
+[node name="Col_316" type="CollisionShape3D" parent="BridgeCollision" unique_id=1993809977]
+transform = Transform3D(0.18111554, 0.10348832, 0.97800165, 0, 0.99444807, -0.10522861, -0.9834618, 0.019058537, 0.18011, 276.81653, 5.873708, -80.08826)
+shape = SubResource("BoxShape3D_4s134")
+
+[node name="Col_317" type="CollisionShape3D" parent="BridgeCollision" unique_id=2113743341]
+transform = Transform3D(0.18112351, 0.100695156, 0.97829175, 0, 0.9947445, -0.10238863, -0.98346037, 0.018544987, 0.18017161, 279.48633, 5.590375, -79.59662)
+shape = SubResource("BoxShape3D_d3cie")
+
+[node name="Col_318" type="CollisionShape3D" parent="BridgeCollision" unique_id=1083533621]
+transform = Transform3D(0.16396026, 0.103878506, 0.9809823, 0, 0.99444014, -0.105303586, -0.98646694, 0.017265603, 0.16304867, 282.11047, 5.3122473, -79.135925)
+shape = SubResource("BoxShape3D_qm0w6")
+
+[node name="Col_319" type="CollisionShape3D" parent="BridgeCollision" unique_id=1326864861]
+transform = Transform3D(0.16393757, 0.10383474, 0.9809907, 0, 0.99444485, -0.10525882, -0.9864707, 0.017255876, 0.16302687, 284.69202, 5.0351906, -78.70685)
+shape = SubResource("BoxShape3D_6guu4")
+
+[node name="Col_320" type="CollisionShape3D" parent="BridgeCollision" unique_id=547051061]
+transform = Transform3D(0.16396026, 0.10381558, 0.980989, 0, 0.9944469, -0.10523979, -0.98646694, 0.017255144, 0.16304977, 287.27356, 4.7582197, -78.27783)
+shape = SubResource("BoxShape3D_qncfm")
+
+[node name="Col_321" type="CollisionShape3D" parent="BridgeCollision" unique_id=1248353895]
+transform = Transform3D(0.16395274, 0.10730987, 0.9806141, 0, 0.99406564, -0.10878189, -0.9864682, 0.017835088, 0.16297978, 289.85413, 4.4766655, -77.84894)
+shape = SubResource("BoxShape3D_frh4n")
+
+[node name="Col_322" type="CollisionShape3D" parent="BridgeCollision" unique_id=962022264]
+transform = Transform3D(0.16396026, 0.11086247, 0.9802176, 0, 0.9936649, -0.11238336, -0.98646694, 0.018426405, 0.16292156, 292.4347, 4.185601, -77.420044)
+shape = SubResource("BoxShape3D_icqnq")
+
+[node name="Col_323" type="CollisionShape3D" parent="BridgeCollision" unique_id=2001518029]
+transform = Transform3D(0.16393757, 0.11314157, 0.9799609, 0, 0.99340093, -0.114693284, -0.9864707, 0.018802539, 0.16285573, 295.0155, 3.8866215, -76.99109)
+shape = SubResource("BoxShape3D_3rlfp")
+
+[node name="Col_324" type="CollisionShape3D" parent="BridgeCollision" unique_id=598329639]
+transform = Transform3D(0.16396026, 0.11200781, 0.98008734, 0, 0.9935329, -0.11354441, -0.98646694, 0.018616771, 0.16289991, 297.5974, 3.5859747, -76.56201)
+shape = SubResource("BoxShape3D_kysn0")
+
+[node name="Col_325" type="CollisionShape3D" parent="BridgeCollision" unique_id=740198689]
+transform = Transform3D(0.15174462, 0.09647788, 0.9836999, 0, 0.9952249, -0.09760821, -0.9884197, 0.01481152, 0.15102002, 300.36475, 3.2898712, -76.1203)
+shape = SubResource("BoxShape3D_efo3y")
+
+[node name="Col_326" type="CollisionShape3D" parent="BridgeCollision" unique_id=1233889306]
+transform = Transform3D(0.15175074, 0.09270488, 0.9840617, 0, 0.9955919, -0.09379109, -0.9884188, 0.014232867, 0.1510818, 303.3098, 3.0034132, -75.66821)
+shape = SubResource("BoxShape3D_i2ouh")
+
+[node name="Col_327" type="CollisionShape3D" parent="BridgeCollision" unique_id=1911658167]
+transform = Transform3D(0.15174462, 0.08762372, 0.9845281, 0, 0.9960628, -0.088650316, -0.9884197, 0.013452209, 0.15114717, 306.25537, 2.7304401, -75.21594)
+shape = SubResource("BoxShape3D_mxntm")
+
+[node name="Col_328" type="CollisionShape3D" parent="BridgeCollision" unique_id=1831425713]
+transform = Transform3D(0.15176465, 0.0820545, 0.9850049, 0, 0.99654824, -0.083016105, -0.9884167, 0.012598909, 0.1512408, 309.2008, 2.473693, -74.76373)
+shape = SubResource("BoxShape3D_vfadt")
+
+[node name="Col_329" type="CollisionShape3D" parent="BridgeCollision" unique_id=270241800]
+transform = Transform3D(0.15175074, 0.077248864, 0.98539555, 0, 0.9969413, -0.07815398, -0.9884188, 0.0118599245, 0.15128659, 312.14624, 2.2327747, -74.31152)
+shape = SubResource("BoxShape3D_v5aai")
+
+[node name="Col_330" type="CollisionShape3D" parent="BridgeCollision" unique_id=202450779]
+transform = Transform3D(0.15174462, 0.07445085, 0.9856118, 0, 0.9971592, -0.07532311, -0.9884197, 0.011429877, 0.15131354, 315.09106, 2.0034752, -73.859375)
+shape = SubResource("BoxShape3D_34p65")
+
+[node name="Col_331" type="CollisionShape3D" parent="BridgeCollision" unique_id=678613549]
+transform = Transform3D(0.14540318, 0.16230848, 0.9759682, 0, 0.9864517, -0.16405195, -0.9893725, 0.023853675, 0.14343321, 317.9917, 1.6496181, -73.42328)
+shape = SubResource("BoxShape3D_24myn")
+
+[node name="Col_332" type="CollisionShape3D" parent="BridgeCollision" unique_id=593746150]
+transform = Transform3D(0.1454092, 0.15716366, 0.97680897, 0, 0.9873024, -0.15885201, -0.9893716, 0.023098543, 0.14356285, 320.9032, 1.1681776, -72.99548)
+shape = SubResource("BoxShape3D_6whe7")
+
+[node name="Col_333" type="CollisionShape3D" parent="BridgeCollision" unique_id=1307845274]
+transform = Transform3D(0.14542347, 0.14876913, 0.97812057, 0, 0.9886302, -0.1503676, -0.9893695, 0.02186698, 0.14377004, 323.81555, 0.7074871, -72.56732)
+shape = SubResource("BoxShape3D_shgks")
+
+[node name="Col_334" type="CollisionShape3D" parent="BridgeCollision" unique_id=1499123685]
+transform = Transform3D(0.14540318, 0.14031686, 0.9793718, 0, 0.9898919, -0.1418241, -0.9893725, 0.020621674, 0.14393343, 326.72827, 0.27272415, -72.13922)
+shape = SubResource("BoxShape3D_ghwn5")
+
+[node name="Col_335" type="CollisionShape3D" parent="BridgeCollision" unique_id=789066617]
+transform = Transform3D(0.1454092, 0.1350669, 0.9801087, 0, 0.9906376, -0.13651787, -0.9893716, 0.019850953, 0.14404781, 329.63977, -0.14086151, -71.711426)
+shape = SubResource("BoxShape3D_qh7qc")
+
+[node name="Col_336" type="CollisionShape3D" parent="BridgeCollision" unique_id=2069430612]
+transform = Transform3D(0.14540318, 0.13628754, 0.97994065, 0, 0.99046683, -0.13775149, -0.9893725, 0.020029504, 0.14401703, 332.54932, -0.54800224, -71.28369)
+shape = SubResource("BoxShape3D_8g0qo")
+
+[node name="Col_337" type="CollisionShape3D" parent="BridgeCollision" unique_id=1517787516]
+transform = Transform3D(0.1454092, 0.13629195, 0.9799391, 0, 0.9904662, -0.13775608, -0.9893716, 0.020031001, 0.1440229, 335.45935, -0.95706797, -70.85608)
+shape = SubResource("BoxShape3D_6u6ld")
+
+[node name="Col_338" type="CollisionShape3D" parent="BridgeCollision" unique_id=452493719]
+transform = Transform3D(0.14542347, 0.036985286, 0.988678, 0, 0.999301, -0.03738268, -0.9893695, 0.0054363194, 0.14532182, 338.39917, -1.2192659, -70.42401)
+shape = SubResource("BoxShape3D_8tuvu")
+
+[node name="Col_339" type="CollisionShape3D" parent="BridgeCollision" unique_id=1201854324]
+transform = Transform3D(0.14540318, 0.036984544, 0.988681, 0, 0.9993011, -0.03738182, -0.9893725, 0.0054354356, 0.14530155, 341.30908, -1.3292952, -69.99628)
+shape = SubResource("BoxShape3D_p2jl6")
+
+[node name="Col_340" type="CollisionShape3D" parent="BridgeCollision" unique_id=297068605]
+transform = Transform3D(0.1454092, -0.011848348, 0.98930067, 0, 0.9999283, 0.01197563, -0.9893716, -0.0017413668, 0.14539877, 344.23376, -1.3668842, -69.56647)
+shape = SubResource("BoxShape3D_xlcui")
+
+[node name="Col_341" type="CollisionShape3D" parent="BridgeCollision" unique_id=592133115]
+transform = Transform3D(0.14542948, -0.005902002, 0.989351, 0, 0.9999822, 0.005965423, -0.9893686, -0.00086754834, 0.14542688, 347.14197, -1.3405151, -69.13904)
+shape = SubResource("BoxShape3D_4hl8t")
+
+[node name="Col_342" type="CollisionShape3D" parent="BridgeCollision" unique_id=1627484913]
+transform = Transform3D(0.14540318, -0.005902282, 0.98935485, 0, 0.9999822, 0.005965682, -0.9893725, -0.00086742913, 0.14540058, 350.052, -1.3229685, -68.7113)
+shape = SubResource("BoxShape3D_o2f3v")
+
+[node name="Col_343" type="CollisionShape3D" parent="BridgeCollision" unique_id=1175312708]
+transform = Transform3D(0.15174462, 0.015796626, 0.98829347, 0, 0.99987227, -0.015981698, -0.9884197, 0.0024251367, 0.15172523, 352.9724, -1.3379655, -68.27246)
+shape = SubResource("BoxShape3D_b7jlj")
+
+[node name="Col_344" type="CollisionShape3D" parent="BridgeCollision" unique_id=496538548]
+transform = Transform3D(0.15174462, 0.016147627, 0.9882878, 0, 0.99986655, -0.016336812, -0.9884197, 0.0024790233, 0.15172437, 355.91614, -1.3861003, -67.82056)
+shape = SubResource("BoxShape3D_h70kf")
+
+[node name="Col_345" type="CollisionShape3D" parent="BridgeCollision" unique_id=1185407952]
+transform = Transform3D(0.15174462, 0.016498776, 0.988282, 0, 0.9998607, -0.016692076, -0.9884197, 0.0025329327, 0.15172347, 358.8601, -1.4352927, -67.36853)
+shape = SubResource("BoxShape3D_86ajn")
+
+[node name="Col_346" type="CollisionShape3D" parent="BridgeCollision" unique_id=1257828753]
+transform = Transform3D(0.15177079, 0.026406495, 0.9880629, 0, 0.9996431, -0.02671598, -0.9884157, 0.0040547056, 0.15171662, 361.80103, -1.499888, -66.91705)
+shape = SubResource("BoxShape3D_rtkwm")
+
+[node name="Col_347" type="CollisionShape3D" parent="BridgeCollision" unique_id=284199338]
+transform = Transform3D(0.15174462, 0.027944822, 0.9880246, 0, 0.99960023, -0.028272223, -0.9884197, 0.0042901575, 0.15168396, 364.7444, -1.5817947, -66.46515)
+shape = SubResource("BoxShape3D_jjtth")
+
+[node name="Col_348" type="CollisionShape3D" parent="BridgeCollision" unique_id=1159626321]
+transform = Transform3D(0.15174462, 0.030561537, 0.9879471, 0, 0.99952185, -0.030919595, -0.9884197, 0.004691882, 0.15167207, 367.68774, -1.6699605, -66.013245)
+shape = SubResource("BoxShape3D_fkq3t")

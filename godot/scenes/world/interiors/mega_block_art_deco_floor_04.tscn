@@ -1,0 +1,485 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/interiors/mega_block_art_deco_floor_04_arch.res" id="1_6rqsv"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/furniture/office_desk_wainscot.tscn" id="2_i8s6n"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/furniture/office_chair.tscn" id="3_h41sv"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/electronics/computer_monitor.tscn" id="4_am3jo"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/electronics/keyboard_mouse_set.tscn" id="5_gvenx"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/lighting/desk_lamp.tscn" id="6_hpc7m"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/furniture/filing_cabinet.tscn" id="7_nxxa4"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/appliances/water_cooler.tscn" id="8_twis2"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/furniture/bookshelf_medium.tscn" id="9_d278m"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/foliage/floor_planter_wood.tscn" id="10_tbb5l"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/furniture/conference_table_medium.tscn" id="11_ervev"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/decor/presentation_board.tscn" id="12_xemo5"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/furniture/kitchen_sink_cabinet.tscn" id="13_1u31h"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/furniture/kitchen_base_cabinet.tscn" id="14_l17iq"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/furniture/kitchen_wall_cabinet.tscn" id="15_s64rn"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/appliances/microwave.tscn" id="16_gvooh"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/lighting/ceiling_troffer_steel.tscn" id="17_d3lgq"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_iaus7"]
+size = Vector3(13.559999, 0.35, 2.23)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kxplp"]
+size = Vector3(13.559999, 0.35, 3.8799999)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_a8wcp"]
+size = Vector3(5.2299995, 0.35, 6.05)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rvpn4"]
+size = Vector3(5.2299995, 0.35, 6.05)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7bq2a"]
+size = Vector3(1.45, 0.22, 5.1098557)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_63muh"]
+size = Vector3(1.45, 0.22, 5.1098557)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_eljc5"]
+size = Vector3(3.1000001, 0.24, 1.45)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3dqry"]
+size = Vector3(0.12, 4.39, 4.416)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2a7dt"]
+size = Vector3(3.1200001, 0.1, 0.099999994)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_exphv"]
+size = Vector3(3.1200001, 0.045, 0.044)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tnbag"]
+size = Vector3(3.1200001, 0.045, 0.044)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8iem3"]
+size = Vector3(3.1200001, 0.07, 0.099999994)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_m222g"]
+size = Vector3(0.099999994, 0.1, 1.3600001)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_15ovx"]
+size = Vector3(0.044, 0.045, 1.3600001)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_grx6u"]
+size = Vector3(0.044, 0.045, 1.3600001)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_07c8v"]
+size = Vector3(0.099999994, 0.07, 1.3600001)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_l8d5w"]
+size = Vector3(0.099999994, 0.1, 1.3600001)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cpxgs"]
+size = Vector3(0.044, 0.045, 1.3600001)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2ur7k"]
+size = Vector3(0.044, 0.045, 1.3600001)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_t256h"]
+size = Vector3(0.099999994, 0.07, 1.3600001)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_37gke"]
+size = Vector3(3.2800002, 0.1, 0.099999994)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_npujt"]
+size = Vector3(3.2800002, 0.045, 0.044)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pjk31"]
+size = Vector3(3.2800002, 0.045, 0.044)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_a2uqd"]
+size = Vector3(3.2800002, 0.07, 0.099999994)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6l65x"]
+size = Vector3(0.099999994, 0.1, 6.04)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xdjsw"]
+size = Vector3(0.044, 0.045, 6.04)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g126c"]
+size = Vector3(0.044, 0.045, 6.04)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ws5rg"]
+size = Vector3(0.099999994, 0.07, 6.04)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2c8b4"]
+size = Vector3(0.099999994, 0.1, 6.04)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dpuk4"]
+size = Vector3(0.044, 0.045, 6.04)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hrnbe"]
+size = Vector3(0.044, 0.045, 6.04)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hq0d5"]
+size = Vector3(0.099999994, 0.07, 6.04)
+
+[node name="mega_block_art_deco_floor_04" type="Node3D" unique_id=424477533]
+
+[node name="Architecture" type="Node3D" parent="." unique_id=1604751111]
+
+[node name="ArchMesh" type="MeshInstance3D" parent="Architecture" unique_id=1012724225]
+cast_shadow = 0
+visibility_range_end = 85.0
+mesh = ExtResource("1_6rqsv")
+
+[node name="InteriorCollision" type="StaticBody3D" parent="Architecture" unique_id=1129251803]
+
+[node name="SlabNorth" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=1193571042]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.175, -4.965)
+shape = SubResource("BoxShape3D_iaus7")
+
+[node name="SlabSouth" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=1884156428]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.175, 4.14)
+shape = SubResource("BoxShape3D_kxplp")
+
+[node name="SlabWest" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=2059777951]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.165, -0.175, -0.8249999)
+shape = SubResource("BoxShape3D_a8wcp")
+
+[node name="SlabEast" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=2008930789]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.165, -0.175, -0.8249999)
+shape = SubResource("BoxShape3D_rvpn4")
+
+[node name="StairRamp1" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=1068477559]
+transform = Transform3D(1, 0, 0, 0, 0.9002211, -0.43543303, 0, 0.43543303, 0.9002211, -0.82500005, 1.0134757, -0.14789754)
+shape = SubResource("BoxShape3D_7bq2a")
+
+[node name="StairRamp2" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=1499058615]
+transform = Transform3D(1, 0, 0, 0, 0.9002211, 0.43543303, 0, -0.43543303, 0.9002211, 0.82500005, 3.2384756, -0.05210227)
+shape = SubResource("BoxShape3D_63muh")
+
+[node name="StairMidLanding" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=387451391]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.105, -3.125)
+shape = SubResource("BoxShape3D_eljc5")
+
+[node name="StairDividerWall" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=1101295255]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.195, -0.099999905)
+shape = SubResource("BoxShape3D_3dqry")
+
+[node name="MidLandingRailNorth_Curb" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=1152895517]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2749999, -3.81)
+shape = SubResource("BoxShape3D_2a7dt")
+
+[node name="MidLandingRailNorth_Mid_0" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=1244460431]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.585, -3.81)
+shape = SubResource("BoxShape3D_exphv")
+
+[node name="MidLandingRailNorth_Mid_1" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=460531658]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8649998, -3.81)
+shape = SubResource("BoxShape3D_tnbag")
+
+[node name="MidLandingRailNorth_Top" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=74066583]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1499999, -3.81)
+shape = SubResource("BoxShape3D_8iem3")
+
+[node name="MidLandingRailWest_Curb" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=1318283904]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5100001, 2.2749999, -3.08)
+shape = SubResource("BoxShape3D_m222g")
+
+[node name="MidLandingRailWest_Mid_0" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=650143037]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5100001, 2.585, -3.08)
+shape = SubResource("BoxShape3D_15ovx")
+
+[node name="MidLandingRailWest_Mid_1" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=82853828]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5100001, 2.8649998, -3.08)
+shape = SubResource("BoxShape3D_grx6u")
+
+[node name="MidLandingRailWest_Top" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=83926746]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5100001, 3.1499999, -3.08)
+shape = SubResource("BoxShape3D_07c8v")
+
+[node name="MidLandingRailEast_Curb" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=1761423564]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5100001, 2.2749999, -3.08)
+shape = SubResource("BoxShape3D_l8d5w")
+
+[node name="MidLandingRailEast_Mid_0" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=1579091073]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5100001, 2.585, -3.08)
+shape = SubResource("BoxShape3D_cpxgs")
+
+[node name="MidLandingRailEast_Mid_1" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=1452141104]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5100001, 2.8649998, -3.08)
+shape = SubResource("BoxShape3D_2ur7k")
+
+[node name="MidLandingRailEast_Top" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=669120315]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5100001, 3.1499999, -3.08)
+shape = SubResource("BoxShape3D_t256h")
+
+[node name="ShaftRailNorth_Curb" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=917819489]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -3.8899999)
+shape = SubResource("BoxShape3D_37gke")
+
+[node name="ShaftRailNorth_Mid_0" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=2120901820]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, -3.8899999)
+shape = SubResource("BoxShape3D_npujt")
+
+[node name="ShaftRailNorth_Mid_1" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=1729609925]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.64, -3.8899999)
+shape = SubResource("BoxShape3D_pjk31")
+
+[node name="ShaftRailNorth_Top" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=574799927]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92499995, -3.8899999)
+shape = SubResource("BoxShape3D_a2uqd")
+
+[node name="ShaftRailWest_Curb" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=1193344320]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.59, 0.05, -0.81999993)
+shape = SubResource("BoxShape3D_6l65x")
+
+[node name="ShaftRailWest_Mid_0" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=1148297812]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.59, 0.36, -0.81999993)
+shape = SubResource("BoxShape3D_xdjsw")
+
+[node name="ShaftRailWest_Mid_1" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=203545050]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.59, 0.64, -0.81999993)
+shape = SubResource("BoxShape3D_g126c")
+
+[node name="ShaftRailWest_Top" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=197391645]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.59, 0.92499995, -0.81999993)
+shape = SubResource("BoxShape3D_ws5rg")
+
+[node name="ShaftRailEast_Curb" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=408821588]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.59, 0.05, -0.81999993)
+shape = SubResource("BoxShape3D_2c8b4")
+
+[node name="ShaftRailEast_Mid_0" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=1487081993]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.59, 0.36, -0.81999993)
+shape = SubResource("BoxShape3D_dpuk4")
+
+[node name="ShaftRailEast_Mid_1" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=75689356]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.59, 0.64, -0.81999993)
+shape = SubResource("BoxShape3D_hrnbe")
+
+[node name="ShaftRailEast_Top" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=921741743]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.59, 0.92499995, -0.81999993)
+shape = SubResource("BoxShape3D_hq0d5")
+
+[node name="Objects" type="Node3D" parent="." unique_id=2052638738]
+
+[node name="OfficeDeskWainscot_01" type="StaticBody3D" parent="Objects" unique_id=2049115144 instance=ExtResource("2_i8s6n")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.422, 0, -1.5899999)
+metadata/_edit_group_ = true
+metadata/catalog_id = "office_desk_wainscot"
+metadata/catalog_category = "furniture"
+
+[node name="OfficeChair_02" type="StaticBody3D" parent="Objects" unique_id=1419652961 instance=ExtResource("3_h41sv")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -4.422, 0, -0.9899999)
+metadata/_edit_group_ = true
+metadata/catalog_id = "office_chair"
+metadata/catalog_category = "furniture"
+
+[node name="ComputerMonitor_03" type="Node3D" parent="Objects" unique_id=946764893 instance=ExtResource("4_am3jo")]
+transform = Transform3D(0.9838437, 0, 0.17902958, 0, 1, 0, -0.17902958, 0, 0.9838437, -4.712, 0.76, -1.81)
+metadata/_edit_group_ = true
+metadata/catalog_id = "computer_monitor"
+metadata/catalog_category = "electronics"
+
+[node name="ComputerMonitor_04" type="Node3D" parent="Objects" unique_id=500574939 instance=ExtResource("4_am3jo")]
+transform = Transform3D(0.9838437, 0, -0.17902958, 0, 1, 0, 0.17902958, 0, 0.9838437, -4.132, 0.76, -1.81)
+metadata/_edit_group_ = true
+metadata/catalog_id = "computer_monitor"
+metadata/catalog_category = "electronics"
+
+[node name="KeyboardMouseSet_05" type="Node3D" parent="Objects" unique_id=902512231 instance=ExtResource("5_gvenx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.422, 0.76, -1.4699999)
+metadata/_edit_group_ = true
+metadata/catalog_id = "keyboard_mouse_set"
+metadata/catalog_category = "electronics"
+
+[node name="DeskLamp_06" type="Node3D" parent="Objects" unique_id=1635674268 instance=ExtResource("6_hpc7m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.042, 0.76, -1.4899999)
+metadata/_edit_group_ = true
+metadata/catalog_id = "desk_lamp"
+metadata/catalog_category = "lighting"
+
+[node name="FilingCabinet_07" type="StaticBody3D" parent="Objects" unique_id=236423472 instance=ExtResource("7_nxxa4")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -2.594, 0, -2.09)
+metadata/_edit_group_ = true
+metadata/catalog_id = "filing_cabinet"
+metadata/catalog_category = "furniture"
+
+[node name="WaterCooler_08" type="StaticBody3D" parent="Objects" unique_id=824690135 instance=ExtResource("8_twis2")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -2.594, 0, -1.2899998)
+metadata/_edit_group_ = true
+metadata/catalog_id = "water_cooler"
+metadata/catalog_category = "appliances"
+
+[node name="BookshelfMedium_09" type="StaticBody3D" parent="Objects" unique_id=1615597234 instance=ExtResource("9_d278m")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6.2799997, 0, 1.7300001)
+metadata/_edit_group_ = true
+metadata/catalog_id = "bookshelf_medium"
+metadata/catalog_category = "furniture"
+
+[node name="FloorPlanterWood_10" type="StaticBody3D" parent="Objects" unique_id=185542255 instance=ExtResource("10_tbb5l")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.694, 0, 2.3300002)
+metadata/_edit_group_ = true
+metadata/catalog_id = "floor_planter_wood"
+metadata/catalog_category = "foliage"
+
+[node name="OfficeDeskWainscot_11" type="StaticBody3D" parent="Objects" unique_id=1235757199 instance=ExtResource("2_i8s6n")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.422, 0, -1.5899999)
+metadata/_edit_group_ = true
+metadata/catalog_id = "office_desk_wainscot"
+metadata/catalog_category = "furniture"
+
+[node name="OfficeChair_12" type="StaticBody3D" parent="Objects" unique_id=26279356 instance=ExtResource("3_h41sv")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 4.422, 0, -0.9899999)
+metadata/_edit_group_ = true
+metadata/catalog_id = "office_chair"
+metadata/catalog_category = "furniture"
+
+[node name="ComputerMonitor_13" type="Node3D" parent="Objects" unique_id=1095385775 instance=ExtResource("4_am3jo")]
+transform = Transform3D(0.9838437, 0, 0.17902958, 0, 1, 0, -0.17902958, 0, 0.9838437, 4.132, 0.76, -1.81)
+metadata/_edit_group_ = true
+metadata/catalog_id = "computer_monitor"
+metadata/catalog_category = "electronics"
+
+[node name="ComputerMonitor_14" type="Node3D" parent="Objects" unique_id=1868800661 instance=ExtResource("4_am3jo")]
+transform = Transform3D(0.9838437, 0, -0.17902958, 0, 1, 0, 0.17902958, 0, 0.9838437, 4.712, 0.76, -1.81)
+metadata/_edit_group_ = true
+metadata/catalog_id = "computer_monitor"
+metadata/catalog_category = "electronics"
+
+[node name="KeyboardMouseSet_15" type="Node3D" parent="Objects" unique_id=846963163 instance=ExtResource("5_gvenx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.422, 0.76, -1.4699999)
+metadata/_edit_group_ = true
+metadata/catalog_id = "keyboard_mouse_set"
+metadata/catalog_category = "electronics"
+
+[node name="DeskLamp_16" type="Node3D" parent="Objects" unique_id=699885213 instance=ExtResource("6_hpc7m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.802, 0.76, -1.4899999)
+metadata/_edit_group_ = true
+metadata/catalog_id = "desk_lamp"
+metadata/catalog_category = "lighting"
+
+[node name="FilingCabinet_17" type="StaticBody3D" parent="Objects" unique_id=1250864795 instance=ExtResource("7_nxxa4")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6.25, 0, -2.09)
+metadata/_edit_group_ = true
+metadata/catalog_id = "filing_cabinet"
+metadata/catalog_category = "furniture"
+
+[node name="WaterCooler_18" type="StaticBody3D" parent="Objects" unique_id=1212704185 instance=ExtResource("8_twis2")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6.25, 0, -1.2899998)
+metadata/_edit_group_ = true
+metadata/catalog_id = "water_cooler"
+metadata/catalog_category = "appliances"
+
+[node name="BookshelfMedium_19" type="StaticBody3D" parent="Objects" unique_id=288567425 instance=ExtResource("9_d278m")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 2.5640001, 0, 1.7300001)
+metadata/_edit_group_ = true
+metadata/catalog_id = "bookshelf_medium"
+metadata/catalog_category = "furniture"
+
+[node name="FloorPlanterWood_20" type="StaticBody3D" parent="Objects" unique_id=1498086064 instance=ExtResource("10_tbb5l")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1499996, 0, 2.3300002)
+metadata/_edit_group_ = true
+metadata/catalog_id = "floor_planter_wood"
+metadata/catalog_category = "foliage"
+
+[node name="ConferenceTableMedium_21" type="StaticBody3D" parent="Objects" unique_id=235851630 instance=ExtResource("11_ervev")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.35, 0, -4.9)
+metadata/_edit_group_ = true
+metadata/catalog_id = "conference_table_medium"
+metadata/catalog_category = "furniture"
+
+[node name="OfficeChair_22" type="StaticBody3D" parent="Objects" unique_id=1800531035 instance=ExtResource("3_h41sv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.9, 0, -5.58)
+metadata/_edit_group_ = true
+metadata/catalog_id = "office_chair"
+metadata/catalog_category = "furniture"
+
+[node name="OfficeChair_23" type="StaticBody3D" parent="Objects" unique_id=1526819415 instance=ExtResource("3_h41sv")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -5.9, 0, -4.2200003)
+metadata/_edit_group_ = true
+metadata/catalog_id = "office_chair"
+metadata/catalog_category = "furniture"
+
+[node name="OfficeChair_24" type="StaticBody3D" parent="Objects" unique_id=1478082715 instance=ExtResource("3_h41sv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7999997, 0, -5.58)
+metadata/_edit_group_ = true
+metadata/catalog_id = "office_chair"
+metadata/catalog_category = "furniture"
+
+[node name="OfficeChair_25" type="StaticBody3D" parent="Objects" unique_id=1389483776 instance=ExtResource("3_h41sv")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -4.7999997, 0, -4.2200003)
+metadata/_edit_group_ = true
+metadata/catalog_id = "office_chair"
+metadata/catalog_category = "furniture"
+
+[node name="PresentationBoard_26" type="Node3D" parent="Objects" unique_id=139106997 instance=ExtResource("12_xemo5")]
+transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.63, -5.78)
+metadata/_edit_group_ = true
+metadata/catalog_id = "presentation_board"
+metadata/catalog_category = "decor"
+
+[node name="BookshelfMedium_27" type="StaticBody3D" parent="Objects" unique_id=1313694045 instance=ExtResource("9_d278m")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6.2799997, 0, -4.3199997)
+metadata/_edit_group_ = true
+metadata/catalog_id = "bookshelf_medium"
+metadata/catalog_category = "furniture"
+
+[node name="KitchenSinkCabinet_28" type="StaticBody3D" parent="Objects" unique_id=715876505 instance=ExtResource("13_1u31h")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6.18, 0, 4.07)
+metadata/_edit_group_ = true
+metadata/catalog_id = "kitchen_sink_cabinet"
+metadata/catalog_category = "furniture"
+
+[node name="KitchenBaseCabinet_29" type="StaticBody3D" parent="Objects" unique_id=1942693117 instance=ExtResource("14_l17iq")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6.18, 0, 4.91)
+metadata/_edit_group_ = true
+metadata/catalog_id = "kitchen_base_cabinet"
+metadata/catalog_category = "furniture"
+
+[node name="KitchenWallCabinet_30" type="Node3D" parent="Objects" unique_id=1030019992 instance=ExtResource("15_s64rn")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6.52, 1.54, 4.07)
+metadata/_edit_group_ = true
+metadata/catalog_id = "kitchen_wall_cabinet"
+metadata/catalog_category = "furniture"
+
+[node name="Microwave_31" type="Node3D" parent="Objects" unique_id=1995457607 instance=ExtResource("16_gvooh")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6.24, 0.9, 4.91)
+metadata/_edit_group_ = true
+metadata/catalog_id = "microwave"
+metadata/catalog_category = "appliances"
+
+[node name="CeilingTrofferSteel_32" type="Node3D" parent="Objects" unique_id=1629529743 instance=ExtResource("17_d3lgq")]
+transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 1.2, -3, 4.0699997, -4.3199997)
+metadata/_edit_group_ = true
+metadata/catalog_id = "ceiling_troffer_steel"
+metadata/catalog_category = "lighting"
+
+[node name="CeilingTrofferSteel_33" type="Node3D" parent="Objects" unique_id=274277684 instance=ExtResource("17_d3lgq")]
+transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 1.2, 2.9999995, 4.0699997, -4.3199997)
+metadata/_edit_group_ = true
+metadata/catalog_id = "ceiling_troffer_steel"
+metadata/catalog_category = "lighting"
+
+[node name="CeilingTrofferSteel_34" type="Node3D" parent="Objects" unique_id=879758387 instance=ExtResource("17_d3lgq")]
+transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 1.2, -3, 4.0699997, 4.44)
+metadata/_edit_group_ = true
+metadata/catalog_id = "ceiling_troffer_steel"
+metadata/catalog_category = "lighting"
+
+[node name="CeilingTrofferSteel_35" type="Node3D" parent="Objects" unique_id=1023271618 instance=ExtResource("17_d3lgq")]
+transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 1.2, 2.9999995, 4.0699997, 4.44)
+metadata/_edit_group_ = true
+metadata/catalog_id = "ceiling_troffer_steel"
+metadata/catalog_category = "lighting"
+
+[node name="InteriorProbe" type="ReflectionProbe" parent="." unique_id=786308910]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.255, 0)
+intensity = 0.76
+size = Vector3(14, 4.9, 12.6)
+box_projection = true
+interior = true
+ambient_mode = 2
+ambient_color = Color(0.9, 0.94, 0.99, 1)
+ambient_color_energy = 0.3
+
+[node name="InteriorFillLight" type="OmniLight3D" parent="." unique_id=1445241781]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.296, 0)
+light_color = Color(0.9, 0.95, 1, 1)
+light_energy = 0.6
+light_size = 0.35
+light_specular = 0.12
+omni_range = 13.3
+omni_attenuation = 0.85

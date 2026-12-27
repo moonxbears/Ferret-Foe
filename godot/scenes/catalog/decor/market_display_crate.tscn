@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/market_display_crate.res" id="1_ewdyv"]
+
+[node name="MarketDisplayCrate" type="Node3D" unique_id=1969670322]
+metadata/_edit_group_ = true
+metadata/catalog_id = "market_display_crate"
+metadata/catalog_category = "decor"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1251472898]
+cast_shadow = 0
+visibility_range_end = 76.0
+mesh = ExtResource("1_ewdyv")

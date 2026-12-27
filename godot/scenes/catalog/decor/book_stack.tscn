@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/book_stack.res" id="1_qg1u5"]
+
+[node name="BookStack" type="Node3D" unique_id=341091786]
+metadata/_edit_group_ = true
+metadata/catalog_id = "book_stack"
+metadata/catalog_category = "decor"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1593668016]
+cast_shadow = 0
+visibility_range_end = 55.0
+mesh = ExtResource("1_qg1u5")

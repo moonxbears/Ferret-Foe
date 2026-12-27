@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/prop_model_ship.res" id="1_n7nm4"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_n7nm4"]
+friction = 0.38
+bounce = 0.35
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_i6rh5"]
+size = Vector3(0.48, 0.26, 1.1)
+
+[node name="Prop_ModelShip" type="RigidBody3D" unique_id=610954293]
+mass = 2.8
+physics_material_override = SubResource("PhysicsMaterial_n7nm4")
+linear_damp = 0.16
+angular_damp = 0.22
+metadata/prop_kind = "model_ship"
+metadata/_edit_group_ = true
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1132510600]
+shape = SubResource("BoxShape3D_i6rh5")
+
+[node name="Visuals" type="Node3D" parent="." unique_id=1362040974]
+
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=1648496507]
+visibility_range_end = 85.0
+mesh = ExtResource("1_n7nm4")

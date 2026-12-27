@@ -1,0 +1,82 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/world/materials/gravel_trail.res" id="1_wdqsr"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/frontier_mine_trail/frontier_mine_trail_seg_01.res" id="2_uqfcu"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/frontier_mine_trail/frontier_mine_trail_seg_02.res" id="3_4xiem"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/frontier_mine_trail/frontier_mine_trail_seg_03.res" id="4_pjhve"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/frontier_mine_trail/frontier_mine_trail_seg_04.res" id="5_c1n5a"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/frontier_mine_trail/frontier_mine_trail_seg_05.res" id="6_j5git"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/frontier_mine_trail/frontier_mine_trail_seg_06.res" id="7_8v5v6"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/frontier_mine_trail/frontier_mine_trail_seg_07.res" id="8_eusdb"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/frontier_mine_trail/frontier_mine_trail_seg_08.res" id="9_u7uu5"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/frontier_mine_trail/frontier_mine_trail_seg_09.res" id="10_kgsn1"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/frontier_mine_trail/frontier_mine_trail_seg_10.res" id="11_iga5p"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/frontier_mine_trail/frontier_mine_trail_seg_11.res" id="12_xcgp4"]
+
+[node name="FrontierMineTrail" type="Node3D" unique_id=256429768]
+
+[node name="Seg_01" type="MeshInstance3D" parent="." unique_id=889560315]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.024292, 41.642807, -474.91748)
+material_override = ExtResource("1_wdqsr")
+cast_shadow = 0
+mesh = ExtResource("2_uqfcu")
+
+[node name="Seg_02" type="MeshInstance3D" parent="." unique_id=131992152]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52.321655, 39.700127, -385.9274)
+material_override = ExtResource("1_wdqsr")
+cast_shadow = 0
+mesh = ExtResource("3_4xiem")
+
+[node name="Seg_03" type="MeshInstance3D" parent="." unique_id=1437999309]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -98.020874, 24.421532, -277.195)
+material_override = ExtResource("1_wdqsr")
+cast_shadow = 0
+mesh = ExtResource("4_pjhve")
+
+[node name="Seg_04" type="MeshInstance3D" parent="." unique_id=1944348729]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -133.42859, 14.596779, -164.04903)
+material_override = ExtResource("1_wdqsr")
+cast_shadow = 0
+mesh = ExtResource("5_c1n5a")
+
+[node name="Seg_05" type="MeshInstance3D" parent="." unique_id=350254125]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -159.76794, 9.101883, -50.716415)
+material_override = ExtResource("1_wdqsr")
+cast_shadow = 0
+mesh = ExtResource("6_j5git")
+
+[node name="Seg_06" type="MeshInstance3D" parent="." unique_id=218217389]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -162.38538, -0.35474396, 66.96065)
+material_override = ExtResource("1_wdqsr")
+cast_shadow = 0
+mesh = ExtResource("7_8v5v6")
+
+[node name="Seg_07" type="MeshInstance3D" parent="." unique_id=231354620]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -125.3645, -12.899605, 175.34647)
+material_override = ExtResource("1_wdqsr")
+cast_shadow = 0
+mesh = ExtResource("8_eusdb")
+
+[node name="Seg_08" type="MeshInstance3D" parent="." unique_id=1996651894]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58.67505, -25.564457, 270.3004)
+material_override = ExtResource("1_wdqsr")
+cast_shadow = 0
+mesh = ExtResource("9_u7uu5")
+
+[node name="Seg_09" type="MeshInstance3D" parent="." unique_id=424682592]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9384766, -30.297493, 369.9319)
+material_override = ExtResource("1_wdqsr")
+cast_shadow = 0
+mesh = ExtResource("10_kgsn1")
+
+[node name="Seg_10" type="MeshInstance3D" parent="." unique_id=1724723046]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74.0238, -38.21187, 463.52112)
+material_override = ExtResource("1_wdqsr")
+cast_shadow = 0
+mesh = ExtResource("11_iga5p")
+
+[node name="Seg_11" type="MeshInstance3D" parent="." unique_id=516556357]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 142.96375, -45.898712, 508.36722)
+material_override = ExtResource("1_wdqsr")
+cast_shadow = 0
+mesh = ExtResource("12_xcgp4")

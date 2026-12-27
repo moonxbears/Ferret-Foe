@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/stainless_sink_station.res" id="1_s8f4p"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_s8f4p"]
+size = Vector3(0.9, 0.82, 0.68)
+
+[node name="StainlessSinkStation" type="StaticBody3D" unique_id=2025860683]
+metadata/_edit_group_ = true
+metadata/catalog_id = "stainless_sink_station"
+metadata/catalog_category = "furniture"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1486109313]
+visibility_range_end = 95.0
+mesh = ExtResource("1_s8f4p")
+
+[node name="BaseCol" type="CollisionShape3D" parent="." unique_id=60961830]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.49, 0)
+shape = SubResource("BoxShape3D_s8f4p")

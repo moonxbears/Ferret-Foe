@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/world/materials/water_pool.res" id="1_1lwco"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rivers/frontier_alpine_tarn/frontier_alpine_tarn_water_sheet.res" id="2_dylpn"]
+[ext_resource type="Material" path="res://assets/world/materials/gravel_trail.res" id="3_8u7at"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rivers/frontier_alpine_tarn/frontier_alpine_tarn_bank_rim.res" id="4_4bcqu"]
+
+[node name="FrontierAlpineTarn" type="Node3D" unique_id=265414665]
+
+[node name="WaterSheet" type="MeshInstance3D" parent="." unique_id=1697980254]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.118652344, -3.0435371, -0.12094116)
+material_override = ExtResource("1_1lwco")
+cast_shadow = 0
+visibility_range_end = 800.0
+mesh = ExtResource("2_dylpn")
+
+[node name="BankRim" type="MeshInstance3D" parent="." unique_id=784716084]
+material_override = ExtResource("3_8u7at")
+cast_shadow = 0
+visibility_range_end = 700.0
+mesh = ExtResource("4_4bcqu")

@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/pump_turbine.res" id="1_d16h1"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_d16h1"]
+size = Vector3(1.46, 0.34, 0.96)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_eyyef"]
+height = 1.2
+radius = 0.34
+
+[node name="PumpTurbine" type="StaticBody3D" unique_id=426161474]
+metadata/_edit_group_ = true
+metadata/catalog_id = "pump_turbine"
+metadata/catalog_category = "furniture"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1994884581]
+visibility_range_end = 95.0
+mesh = ExtResource("1_d16h1")
+
+[node name="PlinthCol" type="CollisionShape3D" parent="." unique_id=1442163119]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 0)
+shape = SubResource("BoxShape3D_d16h1")
+
+[node name="DrumCol" type="CollisionShape3D" parent="." unique_id=810789216]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.28, 0.94000006, 0)
+shape = SubResource("CylinderShape3D_eyyef")

@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/fire_hydrant.res" id="1_upv66"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_upv66"]
+height = 0.86
+radius = 0.21
+
+[node name="FireHydrant" type="StaticBody3D" unique_id=1167490231]
+metadata/_edit_group_ = true
+metadata/catalog_id = "fire_hydrant"
+metadata/catalog_category = "outdoor"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=271027381]
+visibility_range_end = 58.0
+mesh = ExtResource("1_upv66")
+
+[node name="HydrantCol" type="CollisionShape3D" parent="." unique_id=1654831354]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.43, 0)
+shape = SubResource("CylinderShape3D_upv66")

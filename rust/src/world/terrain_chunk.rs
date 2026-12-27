@@ -1,41 +1,41 @@
-//! Pure-Rust padded-grid indexed terrain mesh/scatter builder and GDExtension chunk committer.
+//! Pure-Rust static `400 × 400 m` (`6.25 m` spacing) terrain tile builder and Godot `ArrayMesh` uploader.
 //!
-//! `ChunkBuildData` generation runs strictly on `IslandMap` with zero Godot calls so it executes
-//! safely on the background chunk worker thread and tests directly under `cargo test`.
+//! Replaces procedural chunk-LOD streaming with deterministic static terrain tiles whose padded
+//! central-difference normals stay seamless across tile boundaries and whose `2.5 m` downward edge
+//! skirts seal every coast and horizon seam.
 
-use crate::world::island_map::{
-    District, IslandMap, RailTiePlacement, SEA_LEVEL, TERRAIN_CHUNK_SIZE_M, WORLD_D, WORLD_HALF_D,
-    WORLD_HALF_W, WORLD_W,
-};
-use crate::world::materials::MaterialPalette;
-use crate::world::mesh_cache::MeshCache;
+use crate::world::landmarks::LandmarkId;
+use crate::world::map::{IslandMap, WORLD_D, WORLD_HALF_D, WORLD_HALF_W, WORLD_W};
 use godot::builtin::{
-    PackedFloat32Array, PackedInt32Array, PackedVector2Array, PackedVector3Array, Transform3D,
-    VarArray, Vector2, Vector3,
+    PackedInt32Array, PackedVector2Array, PackedVector3Array, VarArray, Vector2, Vector3,
 };
-use godot::classes::geometry_instance_3d::ShadowCastingSetting;
 use godot::classes::mesh::{ArrayType, PrimitiveType};
-use godot::classes::multi_mesh::TransformFormat;
-use godot::classes::{
-    ArrayMesh, CollisionShape3D, HeightMapShape3D, Material, Mesh, MeshInstance3D, MultiMesh,
-    MultiMeshInstance3D, Node3D, StaticBody3D,
-};
+use godot::classes::ArrayMesh;
 use godot::prelude::*;
 
-/// Width/depth of one terrain chunk in meters (re-exported from `island_map` single source).
-pub const CHUNK_SIZE: f32 = TERRAIN_CHUNK_SIZE_M;
-/// Quads per chunk side (`20 x 20` quads => `8 m` spacing, `21 x 21` height samples).
-pub const CHUNK_RES: usize = 20;
+/// Width/depth of one static terrain tile in meters.
+pub const STATIC_TILE_SIZE_M: f32 = 400.0;
+/// Quads per side for each static terrain tile (`64 × 64` quads => `6.25 m` spacing, `65 × 65` samples).
+pub const STATIC_TILE_RES: usize = 64;
+/// Downward skirt depth in meters hiding seams along static tile boundaries and coastlines.
+pub const CHUNK_SKIRT_DEPTH_M: f32 = 2.5;
 
-const SCATTER_STEP_M: f32 = 24.0;
-const SUBURBAN_HOUSE_HEIGHT_M: f32 = 7.6;
-const RAIL_TIE_WIDTH_M: f32 = 4.8;
-const RAIL_TIE_HEIGHT_M: f32 = 0.28;
-const RAIL_TIE_LENGTH_M: f32 = 12.0;
-const TREE_SINK_M: f32 = 0.20;
-const HOUSE_SINK_M: f32 = 0.15;
+const TILE_LAND_MAX_HEIGHT_THRESHOLD_M: f32 = -2.5;
+const TILE_GRID_X_RANGE: std::ops::Range<i32> = -5..5;
+const TILE_GRID_Z_RANGE: std::ops::Range<i32> = -3..3;
+const TILE_GRID_W: usize = 10;
+const TILE_GRID_D: usize = 6;
 
-/// Godot-free indexed terrain mesh and row-major `HeightMapShape3D` height payload.
+const MUSEUM_WEDGE_MIN_FWD_M: f32 = -16.0;
+const MUSEUM_WEDGE_MAX_FWD_M: f32 = 1200.0;
+const MUSEUM_WEDGE_MIN_AZ_DEG: f32 = -28.0;
+const MUSEUM_WEDGE_MAX_AZ_DEG: f32 = 13.5;
+const MUSEUM_WEDGE_FAR_FWD_M: f32 = 700.0;
+const MUSEUM_WEDGE_FAR_MIN_AZ_DEG: f32 = 2.5;
+const MUSEUM_WEDGE_FAR_MAX_AZ_DEG: f32 = 10.5;
+
+/// Godot-free indexed terrain mesh (including optional perimeter skirts) and row-major
+/// `HeightMapShape3D` height payload (strictly top-grid samples, excluding skirt vertices).
 #[derive(Debug, Clone)]
 pub struct TerrainMeshData {
     pub res_x: usize,
@@ -52,49 +52,79 @@ pub struct TerrainMeshData {
     pub heights: Vec<f32>,
 }
 
-/// Godot-free transform + optional shader tint for one `MultiMeshInstance3D` scatter item.
-#[derive(Debug, Clone, Copy)]
-pub struct ScatterInstance {
-    pub pos: [f32; 3],
-    pub scale: [f32; 3],
-    pub yaw_rad: f32,
-    pub custom_rgba: [f32; 4],
-}
-
-/// Complete Godot-free terrain chunk payload produced off-thread and committed on the main thread.
+/// Static `400 × 400 m` baked terrain tile ready to save as mesh + `HeightMapShape3D` resources.
 #[derive(Debug, Clone)]
-pub struct ChunkBuildData {
-    pub cx: i32,
-    pub cz: i32,
-    pub mesh: Option<TerrainMeshData>,
-    pub pines: Vec<ScatterInstance>,
-    pub oaks: Vec<ScatterInstance>,
-    pub sub_houses: Vec<ScatterInstance>,
-    pub urban_blocks: Vec<ScatterInstance>,
-    pub mega_towers: Vec<ScatterInstance>,
-    pub rail_ties: Vec<RailTiePlacement>,
+pub struct StaticTerrainTile {
+    pub tx: i32,
+    pub tz: i32,
+    pub x0: f32,
+    pub z0: f32,
+    pub center_x: f32,
+    pub center_z: f32,
+    pub mesh: TerrainMeshData,
 }
 
+/// Canonical two-stage City Art Museum sightline exclusion corridor: preserves the wide
+/// `-28.0..+13.5 deg` fan across Urban/Fountain Square/Central Suspension Bridge (`fwd <= 700 m`),
+/// then narrows to `+2.5..+10.5 deg` (`700 < fwd < 1200 m`) framing `ObservationDome` (`+6.5 deg`)
+/// so NW Megalopolis city blocks remain buildable.
 #[inline]
-pub fn world_to_chunk(x: f32, z: f32) -> (i32, i32) {
-    let cx = (x / CHUNK_SIZE).floor() as i32;
-    let cz = (z / CHUNK_SIZE).floor() as i32;
-    (cx, cz)
+pub fn in_museum_bay_sightline_wedge(x: f32, z: f32) -> bool {
+    let mu = LandmarkId::CityArtMuseum.spec();
+    let dx = x - mu.x;
+    let dz = z - mu.z;
+    let fx = mu.yaw.sin();
+    let fz = mu.yaw.cos();
+    let rx = -mu.yaw.cos();
+    let rz = mu.yaw.sin();
+    let fwd = dx * fx + dz * fz;
+    if fwd <= MUSEUM_WEDGE_MIN_FWD_M || fwd >= MUSEUM_WEDGE_MAX_FWD_M {
+        return false;
+    }
+    let lat = dx * rx + dz * rz;
+    let az_deg = lat.atan2(fwd.max(0.01)).to_degrees();
+    if fwd <= MUSEUM_WEDGE_FAR_FWD_M {
+        az_deg > MUSEUM_WEDGE_MIN_AZ_DEG && az_deg < MUSEUM_WEDGE_MAX_AZ_DEG
+    } else {
+        az_deg > MUSEUM_WEDGE_FAR_MIN_AZ_DEG && az_deg < MUSEUM_WEDGE_FAR_MAX_AZ_DEG
+    }
 }
 
-#[inline]
-fn hash_f(ix: i32, iz: i32, salt: i32) -> f32 {
-    let mut n = ix
-        .wrapping_mul(374_761_393)
-        .wrapping_add(iz.wrapping_mul(668_265_263))
-        .wrapping_add(salt.wrapping_mul(2_246_822_519_u32 as i32));
-    n = (n ^ (n >> 13)).wrapping_mul(1_274_126_177);
-    n ^= n >> 16;
-    ((n as u32) as f32) / (u32::MAX as f32)
+/// Append a downward skirt strip along one ordered edge of top-grid vertex indices.
+/// When `flip_winding` is false, `(top0, top1, bot1), (top0, bot1, bot0)` emits Godot CW faces;
+/// when true, `(top0, bot1, top1), (top0, bot0, bot1)` flips to face the opposite outward normal.
+fn append_skirt_edge(
+    positions: &mut Vec<[f32; 3]>,
+    normals: &mut Vec<[f32; 3]>,
+    uvs: &mut Vec<[f32; 2]>,
+    indices: &mut Vec<i32>,
+    edge_top_indices: impl IntoIterator<Item = usize>,
+    skirt_depth_m: f32,
+    flip_winding: bool,
+) {
+    let mut prev_pair: Option<(i32, i32)> = None;
+    for top_idx in edge_top_indices {
+        let p = positions[top_idx];
+        let n = normals[top_idx];
+        let uv = uvs[top_idx];
+        let bot_idx = positions.len() as i32;
+        positions.push([p[0], p[1] - skirt_depth_m, p[2]]);
+        normals.push(n);
+        uvs.push(uv);
+        let top_i32 = top_idx as i32;
+        if let Some((pt, pb)) = prev_pair {
+            if flip_winding {
+                indices.extend_from_slice(&[pt, bot_idx, top_i32, pt, pb, bot_idx]);
+            } else {
+                indices.extend_from_slice(&[pt, top_i32, bot_idx, pt, bot_idx, pb]);
+            }
+        }
+        prev_pair = Some((top_i32, bot_idx));
+    }
 }
 
 /// Sample a `(res_x + 3) x (res_z + 3)` padded height grid so central-difference normals stay
-/// seamless across chunk borders with ~76% fewer `IslandMap::height` calls, emitting indexed CW triangles.
+/// seamless across tile borders, emitting indexed CW triangles plus optional downward edge skirts.
 #[allow(clippy::too_many_arguments)]
 pub fn build_terrain_mesh_data(
     map: &IslandMap,
@@ -105,6 +135,7 @@ pub fn build_terrain_mesh_data(
     res_x: usize,
     res_z: usize,
     y_offset: f32,
+    skirt_depth_m: f32,
 ) -> TerrainMeshData {
     let step_x = size_x / res_x as f32;
     let step_z = size_z / res_z as f32;
@@ -124,11 +155,16 @@ pub fn build_terrain_mesh_data(
         }
     }
 
-    let vert_count = gw * gh;
-    let mut positions = Vec::with_capacity(vert_count);
-    let mut normals = Vec::with_capacity(vert_count);
-    let mut uvs = Vec::with_capacity(vert_count);
-    let mut heights = Vec::with_capacity(vert_count);
+    let top_vert_count = gw * gh;
+    let skirt_vert_count = if skirt_depth_m > 0.0 {
+        2 * gw + 2 * gh
+    } else {
+        0
+    };
+    let mut positions = Vec::with_capacity(top_vert_count + skirt_vert_count);
+    let mut normals = Vec::with_capacity(top_vert_count + skirt_vert_count);
+    let mut uvs = Vec::with_capacity(top_vert_count + skirt_vert_count);
+    let mut heights = Vec::with_capacity(top_vert_count);
     let inv_2dx = 1.0 / (2.0 * step_x).max(0.0001);
     let inv_2dz = 1.0 / (2.0 * step_z).max(0.0001);
 
@@ -159,16 +195,63 @@ pub fn build_terrain_mesh_data(
         }
     }
 
-    let mut indices = Vec::with_capacity(res_x * res_z * 6);
+    let skirt_idx_count = if skirt_depth_m > 0.0 {
+        (res_x * 2 + res_z * 2) * 6
+    } else {
+        0
+    };
+    let mut indices = Vec::with_capacity(res_x * res_z * 6 + skirt_idx_count);
     for iz in 0..res_z {
         for ix in 0..res_x {
             let i00 = (iz * gw + ix) as i32;
             let i10 = i00 + 1;
             let i01 = ((iz + 1) * gw + ix) as i32;
             let i11 = i01 + 1;
-            // Godot CW front-face winding viewed from +Y: (p00, p10, p11) and (p00, p11, p01)
+            // Godot CW front-face winding viewed from +Y: (p00, p10, p11) and (p00, p11, p01).
             indices.extend_from_slice(&[i00, i10, i11, i00, i11, i01]);
         }
+    }
+
+    if skirt_depth_m > 0.0 {
+        // North edge (iz = 0, outward -Z), South edge (iz = res_z, outward +Z),
+        // West edge (ix = 0, outward -X), East edge (ix = res_x, outward +X).
+        append_skirt_edge(
+            &mut positions,
+            &mut normals,
+            &mut uvs,
+            &mut indices,
+            0..gw,
+            skirt_depth_m,
+            true,
+        );
+        let south_base = res_z * gw;
+        append_skirt_edge(
+            &mut positions,
+            &mut normals,
+            &mut uvs,
+            &mut indices,
+            south_base..south_base + gw,
+            skirt_depth_m,
+            false,
+        );
+        append_skirt_edge(
+            &mut positions,
+            &mut normals,
+            &mut uvs,
+            &mut indices,
+            (0..gh).map(|iz| iz * gw),
+            skirt_depth_m,
+            false,
+        );
+        append_skirt_edge(
+            &mut positions,
+            &mut normals,
+            &mut uvs,
+            &mut indices,
+            (0..gh).map(|iz| iz * gw + res_x),
+            skirt_depth_m,
+            true,
+        );
     }
 
     TerrainMeshData {
@@ -186,191 +269,99 @@ pub fn build_terrain_mesh_data(
     }
 }
 
-/// Build pure-Rust terrain geometry, heightmap data, scatter lists, and pre-bucketed rail ties.
-pub fn build_terrain_chunk_data(map: &IslandMap, cx: i32, cz: i32) -> ChunkBuildData {
-    let x0 = cx as f32 * CHUNK_SIZE;
-    let z0 = cz as f32 * CHUNK_SIZE;
+/// Build all static `400 × 400 m` (`6.25 m` spacing) terrain tiles covering the island landmass
+/// plus a 1-tile coastal collar around every land tile so shorelines have zero edge holes.
+pub fn build_static_terrain_tiles(map: &IslandMap) -> Vec<StaticTerrainTile> {
+    let mut candidates: Vec<Option<StaticTerrainTile>> =
+        Vec::with_capacity(TILE_GRID_W * TILE_GRID_D);
+    let mut has_land = [false; TILE_GRID_W * TILE_GRID_D];
 
-    // Skip far out-of-bounds ocean chunks cleanly.
-    if x0 > WORLD_HALF_W + CHUNK_SIZE
-        || x0 + CHUNK_SIZE < -WORLD_HALF_W - CHUNK_SIZE
-        || z0 > WORLD_HALF_D + CHUNK_SIZE
-        || z0 + CHUNK_SIZE < -WORLD_HALF_D - CHUNK_SIZE
-    {
-        return ChunkBuildData {
-            cx,
-            cz,
-            mesh: None,
-            pines: Vec::new(),
-            oaks: Vec::new(),
-            sub_houses: Vec::new(),
-            urban_blocks: Vec::new(),
-            mega_towers: Vec::new(),
-            rail_ties: Vec::new(),
-        };
-    }
-
-    let mesh = build_terrain_mesh_data(map, x0, z0, CHUNK_SIZE, CHUNK_SIZE, CHUNK_RES, CHUNK_RES, 0.0);
-
-    let mut pines = Vec::new();
-    let mut oaks = Vec::new();
-    let mut sub_houses = Vec::new();
-    let mut urban_blocks = Vec::new();
-    let mut mega_towers = Vec::new();
-
-    let count = (CHUNK_SIZE / SCATTER_STEP_M) as i32;
-    for lz in 0..count {
-        for lx in 0..count {
-            let gx = cx * 100 + lx;
-            let gz = cz * 100 + lz;
-            let jx = (hash_f(gx, gz, 1) - 0.5) * 16.0;
-            let jz = (hash_f(gx, gz, 2) - 0.5) * 16.0;
-            let px = x0 + (lx as f32 + 0.5) * SCATTER_STEP_M + jx;
-            let pz = z0 + (lz as f32 + 0.5) * SCATTER_STEP_M + jz;
-
-            if !map.is_land(px, pz) {
-                continue;
-            }
-            let h = map.height(px, pz);
-            if h < SEA_LEVEL + 2.4 {
-                continue;
-            }
-            let (rd, rw, _) = map.river_dist(px, pz);
-            if rd < rw + 9.0 {
-                continue;
-            }
-            if map.highway_dist(px, pz) < 16.5
-                || map.secondary_road_dist(px, pz) < 10.5
-                || map.rail_dist(px, pz) < 10.0
-                || map.near_landmark_pad(px, pz, 11.0)
-                || map.near_bridge(px, pz, 18.0)
-                || (px > 810.0 && px < 1260.0 && pz > 60.0 && pz < 290.0)
-            {
-                continue;
-            }
-
-            let roll = hash_f(gx, gz, 3);
-            let scale = 0.8 + hash_f(gx, gz, 4) * 0.65;
-            let dist = map.district_at(px, pz);
-
-            match dist {
-                District::Frontier => {
-                    if roll < 0.62 && h < 118.0 {
-                        let yaw = hash_f(gx, gz, 11) * std::f32::consts::TAU;
-                        let height_var = 0.94 + hash_f(gx, gz, 12) * 0.24;
-                        let tint = 0.90 + hash_f(gx, gz, 13) * 0.18;
-                        pines.push(ScatterInstance {
-                            pos: [px, h - TREE_SINK_M, pz],
-                            scale: [scale, scale * height_var, scale],
-                            yaw_rad: yaw,
-                            custom_rgba: [tint, 0.96 + (tint - 0.99) * 0.5, 0.92, 0.45],
-                        });
-                    }
-                }
-                District::Rural | District::Rurban => {
-                    if roll < 0.24 {
-                        let yaw = hash_f(gx, gz, 11) * std::f32::consts::TAU;
-                        let tint = 0.92 + hash_f(gx, gz, 13) * 0.16;
-                        oaks.push(ScatterInstance {
-                            pos: [px, h - TREE_SINK_M, pz],
-                            scale: [scale, scale, scale],
-                            yaw_rad: yaw,
-                            custom_rgba: [tint, 1.0, 0.90, 0.40],
-                        });
-                    }
-                }
-                District::Suburban => {
-                    if roll < 0.22 {
-                        let w = 8.5 * (0.85 + hash_f(gx, gz, 5) * 0.35);
-                        let d = 7.5 * (0.85 + hash_f(gx, gz, 6) * 0.35);
-                        let yaw = (hash_f(gx, gz, 7) * 4.0).floor() * std::f32::consts::FRAC_PI_2;
-                        sub_houses.push(ScatterInstance {
-                            pos: [px, h - HOUSE_SINK_M, pz],
-                            scale: [w, SUBURBAN_HOUSE_HEIGHT_M, d],
-                            yaw_rad: yaw,
-                            custom_rgba: [1.0; 4],
-                        });
-                    } else if roll > 0.72 {
-                        let yaw = hash_f(gx, gz, 11) * std::f32::consts::TAU;
-                        let s = scale * 0.9;
-                        oaks.push(ScatterInstance {
-                            pos: [px, h - TREE_SINK_M, pz],
-                            scale: [s, s, s],
-                            yaw_rad: yaw,
-                            custom_rgba: [0.98, 1.02, 0.92, 0.35],
-                        });
-                    }
-                }
-                District::PeriUrban => {
-                    if roll < 0.26 {
-                        let bh = 7.5 + hash_f(gx, gz, 8) * 6.5;
-                        urban_blocks.push(ScatterInstance {
-                            pos: [px, h + bh * 0.5, pz],
-                            scale: [13.0, bh, 12.0],
-                            yaw_rad: 0.0,
-                            custom_rgba: [1.0; 4],
-                        });
-                    }
-                }
-                District::Urban => {
-                    let gx_m = px.rem_euclid(82.0);
-                    let gz_m = pz.rem_euclid(82.0);
-                    if gx_m > 21.0 && gx_m < 78.0 && gz_m > 21.0 && gz_m < 78.0 && roll < 0.48 {
-                        let bh = 12.0 + hash_f(gx, gz, 9) * 20.0;
-                        urban_blocks.push(ScatterInstance {
-                            pos: [px, h + bh * 0.5, pz],
-                            scale: [18.0, bh, 17.0],
-                            yaw_rad: 0.0,
-                            custom_rgba: [1.0; 4],
-                        });
-                    }
-                }
-                District::Megalopolis => {
-                    let gx_m = px.rem_euclid(68.0);
-                    let gz_m = pz.rem_euclid(68.0);
-                    if gx_m > 18.0 && gx_m < 64.0 && gz_m > 18.0 && gz_m < 64.0 && roll < 0.58 {
-                        let bh = 32.0 + hash_f(gx, gz, 10) * 68.0;
-                        mega_towers.push(ScatterInstance {
-                            pos: [px, h + bh * 0.5, pz],
-                            scale: [19.0, bh, 19.0],
-                            yaw_rad: 0.0,
-                            custom_rgba: [1.0; 4],
-                        });
-                    }
-                }
-                District::Ocean => {}
-            }
+    for tz in TILE_GRID_Z_RANGE {
+        let iz = (tz - TILE_GRID_Z_RANGE.start) as usize;
+        for tx in TILE_GRID_X_RANGE {
+            let ix = (tx - TILE_GRID_X_RANGE.start) as usize;
+            let x0 = tx as f32 * STATIC_TILE_SIZE_M;
+            let z0 = tz as f32 * STATIC_TILE_SIZE_M;
+            let mesh = build_terrain_mesh_data(
+                map,
+                x0,
+                z0,
+                STATIC_TILE_SIZE_M,
+                STATIC_TILE_SIZE_M,
+                STATIC_TILE_RES,
+                STATIC_TILE_RES,
+                0.0,
+                CHUNK_SKIRT_DEPTH_M,
+            );
+            let max_h = mesh
+                .heights
+                .iter()
+                .copied()
+                .fold(f32::NEG_INFINITY, f32::max);
+            has_land[iz * TILE_GRID_W + ix] = max_h > TILE_LAND_MAX_HEIGHT_THRESHOLD_M;
+            candidates.push(Some(StaticTerrainTile {
+                tx,
+                tz,
+                x0,
+                z0,
+                center_x: x0 + STATIC_TILE_SIZE_M * 0.5,
+                center_z: z0 + STATIC_TILE_SIZE_M * 0.5,
+                mesh,
+            }));
         }
     }
 
-    let rail_ties = map.rail_ties_in_chunk(cx, cz).to_vec();
-
-    ChunkBuildData {
-        cx,
-        cz,
-        mesh: Some(mesh),
-        pines,
-        oaks,
-        sub_houses,
-        urban_blocks,
-        mega_towers,
-        rail_ties,
+    let mut tiles = Vec::with_capacity(candidates.len());
+    for iz in 0..TILE_GRID_D {
+        for ix in 0..TILE_GRID_W {
+            let keep = has_land_in_neighborhood(&has_land, ix, iz);
+            if keep
+                && let Some(tile) = candidates[iz * TILE_GRID_W + ix].take()
+            {
+                tiles.push(tile);
+            }
+        }
     }
+    tiles
 }
 
-/// Upload a pure-Rust indexed `TerrainMeshData` buffer into a Godot `ArrayMesh`.
-pub fn upload_terrain_mesh(data: &TerrainMeshData) -> Gd<ArrayMesh> {
+fn has_land_in_neighborhood(has_land: &[bool; TILE_GRID_W * TILE_GRID_D], ix: usize, iz: usize) -> bool {
+    let z0 = iz.saturating_sub(1);
+    let z1 = (iz + 1).min(TILE_GRID_D - 1);
+    let x0 = ix.saturating_sub(1);
+    let x1 = (ix + 1).min(TILE_GRID_W - 1);
+    for nz in z0..=z1 {
+        for nx in x0..=x1 {
+            if has_land[nz * TILE_GRID_W + nx] {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// Upload a pure-Rust indexed `TerrainMeshData` buffer into a local-centered Godot `ArrayMesh`.
+/// Subtracts `(center_x, 0.0, center_z)` from vertex X/Z so `Tile_{tx}_{tz}` sits at the tile center.
+pub fn upload_terrain_mesh(
+    data: &TerrainMeshData,
+    center_x: f32,
+    center_z: f32,
+) -> Gd<ArrayMesh> {
     let verts: Vec<Vector3> = data
         .positions
         .iter()
-        .map(|p| Vector3::new(p[0], p[1], p[2]))
+        .map(|p| Vector3::new(p[0] - center_x, p[1], p[2] - center_z))
         .collect();
     let norms: Vec<Vector3> = data
         .normals
         .iter()
         .map(|n| Vector3::new(n[0], n[1], n[2]))
         .collect();
-    let uvs: Vec<Vector2> = data.uvs.iter().map(|uv| Vector2::new(uv[0], uv[1])).collect();
+    let uvs: Vec<Vector2> = data
+        .uvs
+        .iter()
+        .map(|uv| Vector2::new(uv[0], uv[1]))
+        .collect();
 
     let mut arrays = VarArray::new();
     arrays.resize(ArrayType::MAX.ord() as usize, &Variant::nil());
@@ -396,227 +387,124 @@ pub fn upload_terrain_mesh(data: &TerrainMeshData) -> Gd<ArrayMesh> {
     mesh
 }
 
-fn spawn_scatter_multimesh(
-    parent: &mut Gd<Node3D>,
-    name: &str,
-    mesh: Gd<Mesh>,
-    mat: Gd<Material>,
-    instances: &[ScatterInstance],
-    cast_shadow: bool,
-    use_custom_data: bool,
-) {
-    if instances.is_empty() {
-        return;
-    }
-    let mut mm = MultiMesh::new_gd();
-    mm.set_transform_format(TransformFormat::TRANSFORM_3D);
-    if use_custom_data {
-        mm.set_use_custom_data(true);
-    }
-    mm.set_mesh(&mesh);
-    mm.set_instance_count(instances.len() as i32);
-    for (i, inst) in instances.iter().enumerate() {
-        let basis = Basis::from_euler(EulerOrder::YXZ, Vector3::new(0.0, inst.yaw_rad, 0.0))
-            * Basis::from_scale(Vector3::new(inst.scale[0], inst.scale[1], inst.scale[2]));
-        let tf = Transform3D::new(basis, Vector3::new(inst.pos[0], inst.pos[1], inst.pos[2]));
-        mm.set_instance_transform(i as i32, tf);
-        if use_custom_data {
-            let c = inst.custom_rgba;
-            mm.set_instance_custom_data(i as i32, Color::from_rgba(c[0], c[1], c[2], c[3]));
-        }
-    }
-    let mut mmi = MultiMeshInstance3D::new_alloc();
-    mmi.set_name(name);
-    mmi.set_multimesh(&mm);
-    mmi.set_material_override(&mat);
-    if !cast_shadow {
-        mmi.set_cast_shadows_setting(ShadowCastingSetting::OFF);
-    }
-    parent.add_child(&mmi);
-}
-
-fn spawn_rail_ties_multimesh(
-    parent: &mut Gd<Node3D>,
-    mesh: Gd<Mesh>,
-    mat: Gd<Material>,
-    ties: &[RailTiePlacement],
-) {
-    if ties.is_empty() {
-        return;
-    }
-    let mut mm = MultiMesh::new_gd();
-    mm.set_transform_format(TransformFormat::TRANSFORM_3D);
-    mm.set_mesh(&mesh);
-    mm.set_instance_count(ties.len() as i32);
-    let tie_scale = Vector3::new(RAIL_TIE_WIDTH_M, RAIL_TIE_HEIGHT_M, RAIL_TIE_LENGTH_M);
-    for (i, tie) in ties.iter().enumerate() {
-        let basis = Basis::from_euler(EulerOrder::YXZ, Vector3::new(0.0, tie.yaw_rad, 0.0))
-            * Basis::from_scale(tie_scale);
-        let tf = Transform3D::new(basis, Vector3::new(tie.x, tie.y, tie.z));
-        mm.set_instance_transform(i as i32, tf);
-    }
-    let mut mmi = MultiMeshInstance3D::new_alloc();
-    mmi.set_name("RailTrackBed");
-    mmi.set_multimesh(&mm);
-    mmi.set_material_override(&mat);
-    mmi.set_cast_shadows_setting(ShadowCastingSetting::OFF);
-    parent.add_child(&mmi);
-}
-
-/// Commit a worker-generated `ChunkBuildData` into Godot nodes on the main thread using cached meshes
-/// and shared canonical shaders/materials (`HeightMapShape3D` centered at chunk midpoint).
-pub fn commit_terrain_chunk(
-    data: &ChunkBuildData,
-    mats: &MaterialPalette,
-    mesh_cache: &MeshCache,
-) -> Gd<Node3D> {
-    let mut root = Node3D::new_alloc();
-    root.set_name(&format!("Chunk_{}_{}", data.cx, data.cz));
-
-    let Some(mesh_data) = data.mesh.as_ref() else {
-        return root;
-    };
-
-    let mesh = upload_terrain_mesh(mesh_data);
-    let mut mi = MeshInstance3D::new_alloc();
-    mi.set_name("TerrainMesh");
-    mi.set_mesh(&mesh);
-    mi.set_material_override(&mats.terrain);
-    root.add_child(&mi);
-
-    let mut body = StaticBody3D::new_alloc();
-    body.set_name("TerrainBody");
-    let mut shape = HeightMapShape3D::new_gd();
-    shape.set_map_width((mesh_data.res_x + 1) as i32);
-    shape.set_map_depth((mesh_data.res_z + 1) as i32);
-    shape.set_map_data(&PackedFloat32Array::from(mesh_data.heights.as_slice()));
-    let mut col = CollisionShape3D::new_alloc();
-    col.set_shape(&shape);
-    col.set_position(Vector3::new(
-        mesh_data.x0 + CHUNK_SIZE * 0.5,
-        0.0,
-        mesh_data.z0 + CHUNK_SIZE * 0.5,
-    ));
-    col.set_scale(Vector3::new(mesh_data.step_x, 1.0, mesh_data.step_z));
-    body.add_child(&col);
-    root.add_child(&body);
-
-    let foliage_mat: Gd<Material> = mats.foliage_shader_mat.clone().upcast();
-    spawn_scatter_multimesh(
-        &mut root,
-        "PineTrees",
-        mesh_cache.tree_pine.clone().upcast(),
-        foliage_mat.clone(),
-        &data.pines,
-        false,
-        true,
-    );
-    spawn_scatter_multimesh(
-        &mut root,
-        "OakTrees",
-        mesh_cache.tree_oak.clone().upcast(),
-        foliage_mat,
-        &data.oaks,
-        false,
-        true,
-    );
-    spawn_scatter_multimesh(
-        &mut root,
-        "SubHouses",
-        mesh_cache.sub_house.clone().upcast(),
-        mats.vertex_color_lit.clone().upcast(),
-        &data.sub_houses,
-        true,
-        false,
-    );
-    spawn_scatter_multimesh(
-        &mut root,
-        "UrbanMidrises",
-        mesh_cache.box_unit.clone().upcast(),
-        mats.brick.clone().upcast(),
-        &data.urban_blocks,
-        true,
-        false,
-    );
-    spawn_scatter_multimesh(
-        &mut root,
-        "MegaTowers",
-        mesh_cache.box_unit.clone().upcast(),
-        mats.skyscraper_glass.clone().upcast(),
-        &data.mega_towers,
-        true,
-        false,
-    );
-    spawn_rail_ties_multimesh(
-        &mut root,
-        mesh_cache.box_unit.clone().upcast(),
-        mats.steel_dark.clone().upcast(),
-        &data.rail_ties,
-    );
-
-    root
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::world::landmarks::LANDMARKS;
+    use std::collections::HashMap;
+
+    fn tri_cross(a: [f32; 3], b: [f32; 3], c: [f32; 3]) -> [f32; 3] {
+        let e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+        let e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+        [
+            e1[1] * e2[2] - e1[2] * e2[1],
+            e1[2] * e2[0] - e1[0] * e2[2],
+            e1[0] * e2[1] - e1[1] * e2[0],
+        ]
+    }
 
     #[test]
-    fn padded_grid_mesh_counts_winding_and_border_parity() {
+    fn static_tiles_cover_all_landmarks_and_have_valid_heights_normals_and_cw_winding() {
         let map = IslandMap::new();
-        let x0 = -3.0 * CHUNK_SIZE;
-        let z0 = -2.0 * CHUNK_SIZE;
-        let a = build_terrain_mesh_data(&map, x0, z0, CHUNK_SIZE, CHUNK_SIZE, CHUNK_RES, CHUNK_RES, 0.0);
-        let b = build_terrain_mesh_data(
-            &map,
-            x0 + CHUNK_SIZE,
-            z0,
-            CHUNK_SIZE,
-            CHUNK_SIZE,
-            CHUNK_RES,
-            CHUNK_RES,
-            0.0,
-        );
+        let tiles = build_static_terrain_tiles(&map);
+        assert!(!tiles.is_empty());
 
-        let gw = CHUNK_RES + 1;
-        assert_eq!(a.positions.len(), gw * gw);
-        assert_eq!(a.normals.len(), gw * gw);
-        assert_eq!(a.uvs.len(), gw * gw);
-        assert_eq!(a.heights.len(), gw * gw);
-        assert_eq!(a.indices.len(), CHUNK_RES * CHUNK_RES * 6);
+        let gw = STATIC_TILE_RES + 1;
+        let expected_heights = gw * gw;
+        let expected_verts = expected_heights + 4 * gw;
+        let expected_indices = (STATIC_TILE_RES * STATIC_TILE_RES + 4 * STATIC_TILE_RES) * 6;
 
-        for (i, pos) in a.positions.iter().enumerate() {
-            assert!((pos[1] - a.heights[i]).abs() < 1e-6);
-            let n = a.normals[i];
-            let len = (n[0] * n[0] + n[1] * n[1] + n[2] * n[2]).sqrt();
-            assert!((len - 1.0).abs() < 1e-4 && n[1] > 0.0);
+        let expected_step = STATIC_TILE_SIZE_M / STATIC_TILE_RES as f32;
+
+        for tile in &tiles {
+            let m = &tile.mesh;
+            assert!((tile.center_x - (tile.x0 + STATIC_TILE_SIZE_M * 0.5)).abs() < 1e-5);
+            assert!((tile.center_z - (tile.z0 + STATIC_TILE_SIZE_M * 0.5)).abs() < 1e-5);
+            assert!((m.step_x - expected_step).abs() < 1e-5 && (m.step_z - expected_step).abs() < 1e-5);
+            assert_eq!(m.heights.len(), expected_heights);
+            assert_eq!(m.positions.len(), expected_verts);
+            assert_eq!(m.indices.len(), expected_indices);
+
+            for (i, &h) in m.heights.iter().enumerate() {
+                assert!(h.is_finite() && (m.positions[i][1] - h).abs() < 1e-6);
+                let n = m.normals[i];
+                assert!(n[0].is_finite() && n[1].is_finite() && n[2].is_finite());
+                let len = (n[0] * n[0] + n[1] * n[1] + n[2] * n[2]).sqrt();
+                assert!((len - 1.0).abs() < 1e-4 && n[1] > 0.0);
+            }
+
+            // Check CW upward winding on top grid and CW outward winding on all 4 skirts.
+            let top_c = tri_cross(
+                m.positions[m.indices[0] as usize],
+                m.positions[m.indices[1] as usize],
+                m.positions[m.indices[2] as usize],
+            );
+            assert!(top_c[1] < 0.0, "Tile ({},{}) top tri not CW upward", tile.tx, tile.tz);
+
+            let top_tris = STATIC_TILE_RES * STATIC_TILE_RES;
+            let skirt_edges: [(usize, [f32; 3]); 4] = [
+                (0, [0.0, 0.0, -1.0]),
+                (STATIC_TILE_RES, [0.0, 0.0, 1.0]),
+                (STATIC_TILE_RES * 2, [-1.0, 0.0, 0.0]),
+                (STATIC_TILE_RES * 3, [1.0, 0.0, 0.0]),
+            ];
+            for (quad_off, outward) in skirt_edges {
+                let base = (top_tris + quad_off) * 6;
+                let c = tri_cross(
+                    m.positions[m.indices[base] as usize],
+                    m.positions[m.indices[base + 1] as usize],
+                    m.positions[m.indices[base + 2] as usize],
+                );
+                let dot = c[0] * outward[0] + c[1] * outward[1] + c[2] * outward[2];
+                assert!(dot < 0.0, "Skirt edge outward {outward:?} has CCW winding (dot={dot})");
+            }
         }
 
-        // Verify shared seam vertices and normals match between adjacent chunks.
-        for iz in 0..gw {
-            let ia = iz * gw + CHUNK_RES;
-            let ib = iz * gw;
-            assert!((a.heights[ia] - b.heights[ib]).abs() < 1e-5);
-            for c in 0..3 {
-                assert!((a.normals[ia][c] - b.normals[ib][c]).abs() < 1e-5);
-            }
+        // Every one of the 27 landmarks must lie inside a baked static tile.
+        for spec in LANDMARKS.iter() {
+            let covered = tiles.iter().any(|t| {
+                spec.x >= t.x0
+                    && spec.x <= t.x0 + STATIC_TILE_SIZE_M
+                    && spec.z >= t.z0
+                    && spec.z <= t.z0 + STATIC_TILE_SIZE_M
+            });
+            assert!(
+                covered,
+                "Landmark {:?} ({}, {}) not covered by any static tile",
+                spec.id, spec.x, spec.z
+            );
         }
     }
 
     #[test]
-    fn chunk_build_data_uses_rail_buckets_and_skips_oob() {
+    fn adjacent_static_tiles_share_exact_border_heights_and_normals() {
         let map = IslandMap::new();
-        let oob = build_terrain_chunk_data(&map, 50, 50);
-        assert!(oob.mesh.is_none());
-        assert!(oob.rail_ties.is_empty());
+        let tiles = build_static_terrain_tiles(&map);
+        let by_coord: HashMap<(i32, i32), &StaticTerrainTile> =
+            tiles.iter().map(|t| ((t.tx, t.tz), t)).collect();
+        let gw = STATIC_TILE_RES + 1;
 
-        let (&(cx, cz), expected_ties) = map
-            .rail_tie_buckets
-            .iter()
-            .next()
-            .expect("Expected at least one rail tie bucket");
-        let chunk = build_terrain_chunk_data(&map, cx, cz);
-        assert!(chunk.mesh.is_some());
-        assert_eq!(chunk.rail_ties.len(), expected_ties.len());
+        for tile in &tiles {
+            if let Some(east) = by_coord.get(&(tile.tx + 1, tile.tz)) {
+                for iz in 0..gw {
+                    let ia = iz * gw + STATIC_TILE_RES;
+                    let ib = iz * gw;
+                    assert!((tile.mesh.heights[ia] - east.mesh.heights[ib]).abs() < 1e-4);
+                    for c in 0..3 {
+                        assert!((tile.mesh.normals[ia][c] - east.mesh.normals[ib][c]).abs() < 1e-4);
+                    }
+                }
+            }
+            if let Some(south) = by_coord.get(&(tile.tx, tile.tz + 1)) {
+                for ix in 0..gw {
+                    let ia = STATIC_TILE_RES * gw + ix;
+                    let ib = ix;
+                    assert!((tile.mesh.heights[ia] - south.mesh.heights[ib]).abs() < 1e-4);
+                    for c in 0..3 {
+                        assert!((tile.mesh.normals[ia][c] - south.mesh.normals[ib][c]).abs() < 1e-4);
+                    }
+                }
+            }
+        }
     }
 }

@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/cattail_reeds.res" id="1_q2dob"]
+
+[node name="CattailReeds" type="Node3D" unique_id=362814945]
+metadata/_edit_group_ = true
+metadata/catalog_id = "cattail_reeds"
+metadata/catalog_category = "foliage"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1701814603]
+cast_shadow = 0
+visibility_range_end = 120.0
+mesh = ExtResource("1_q2dob")

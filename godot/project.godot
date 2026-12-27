@@ -23,15 +23,25 @@ window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[gui]
+
+theme/custom_font="res://assets/fonts/Fredoka-SemiBold.ttf"
+
 [physics]
 
+common/max_physics_steps_per_frame=2
 3d/physics_engine="Jolt Physics"
 3d/default_gravity=20.0
+jolt_physics_3d/limits/max_bodies=20480
 
 [rendering]
 
-lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
-anti_aliasing/quality/msaa_3d=2
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=2
+lights_and_shadows/directional_shadow/16_bits=true
+textures/default_filters/anisotropic_filtering_level=4
+environment/ssil/quality=0
+anti_aliasing/quality/msaa_3d=1
+anti_aliasing/quality/use_debanding=true
 
 [shader_globals]
 
@@ -50,4 +60,24 @@ g_cloud_speed={
 g_wind_dir={
 "type": "vec2",
 "value": Vector2(0.85, 0.52)
+}
+g_ferret_pos={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+g_underwater_factor={
+"type": "float",
+"value": 0.0
+}
+g_biome_madness={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+g_dome_frost={
+"type": "float",
+"value": 0.0
+}
+g_story_celebration={
+"type": "float",
+"value": 0.0
 }

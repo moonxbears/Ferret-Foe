@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/fallen_log.res" id="1_1g18n"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jxh43"]
+size = Vector3(1, 0.9, 4.4)
+
+[node name="FallenLog" type="StaticBody3D" unique_id=85301589]
+metadata/_edit_group_ = true
+metadata/catalog_id = "fallen_log"
+metadata/catalog_category = "foliage"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=821714749]
+visibility_range_end = 220.0
+mesh = ExtResource("1_1g18n")
+
+[node name="LogCol" type="CollisionShape3D" parent="." unique_id=755782243]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("BoxShape3D_jxh43")

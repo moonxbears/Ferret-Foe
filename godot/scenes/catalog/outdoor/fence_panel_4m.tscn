@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/fence_panel_4m.res" id="1_0e7eg"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0e7eg"]
+size = Vector3(0.26, 1.15, 4)
+
+[node name="FencePanel4m" type="StaticBody3D" unique_id=1974404860]
+metadata/_edit_group_ = true
+metadata/catalog_id = "fence_panel_4m"
+metadata/catalog_category = "outdoor"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1123873134]
+visibility_range_end = 85.0
+mesh = ExtResource("1_0e7eg")
+
+[node name="FenceCol" type="CollisionShape3D" parent="." unique_id=939831555]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.575, 0)
+shape = SubResource("BoxShape3D_0e7eg")

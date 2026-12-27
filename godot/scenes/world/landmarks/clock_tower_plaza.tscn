@@ -1,0 +1,1126 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/world/materials/cobble.res" id="1_0ur5n"]
+[ext_resource type="Material" path="res://assets/world/materials/gold.res" id="1_1lrqt"]
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/box_unit.res" id="2_ox6cm"]
+[ext_resource type="Material" path="res://assets/world/materials/sidewalk.res" id="2_pwm7n"]
+[ext_resource type="Material" path="res://assets/world/materials/stone.res" id="3_tf1id"]
+[ext_resource type="Material" path="res://assets/world/materials/brick.res" id="6_e7dfu"]
+[ext_resource type="Material" path="res://assets/world/materials/wood_plank.res" id="8_ce6mh"]
+[ext_resource type="ArrayMesh" path="res://assets/world/landmarks/clock_tower_plaza_arch_mesh.res" id="8_vc8uy"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/furniture/workbench.tscn" id="9_nugwk"]
+[ext_resource type="Material" path="res://assets/world/materials/wood_dark.res" id="10_c6mwl"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/decor/bench_vise.tscn" id="10_r7xd3"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_coffee_cup.tscn" id="11_8wrtk"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/decor/toolbox_red.tscn" id="11_y2gs5"]
+[ext_resource type="Material" path="res://assets/world/materials/roof_slate.res" id="12_73e83"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/furniture/storage_rack.tscn" id="12_fxkri"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_suitcase.tscn" id="12_v53q5"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_trash_can.tscn" id="13_1u5q4"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/decor/storage_box_cardboard.tscn" id="13_5jdmg"]
+[ext_resource type="Material" path="res://assets/world/materials/cream_wall.res" id="14_qjh35"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/decor/storage_crate_wood.tscn" id="14_tmudn"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_traffic_cone.tscn" id="14_wbxaf"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_pizza_box.tscn" id="15_71asr"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/decor/storage_drum_steel.tscn" id="15_p72xt"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_potted_plant.tscn" id="16_0h556"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/furniture/museum_display_case_marble.tscn" id="16_gd4u0"]
+[ext_resource type="Material" path="res://assets/world/materials/vent_metal.res" id="16_xoodq"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/decor/area_rug.tscn" id="17_ye87x"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/furniture/bookshelf_wide.tscn" id="18_poymy"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/furniture/office_desk_dark.tscn" id="19_a6sks"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/furniture/office_chair.tscn" id="20_g105y"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/electronics/computer_monitor.tscn" id="21_4c4dx"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/electronics/keyboard_mouse_set.tscn" id="22_bfny2"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/lighting/desk_lamp.tscn" id="23_peb3e"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/decor/wall_art_landscape_04.tscn" id="24_4x6rp"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/lighting/wall_sconce_brass.tscn" id="25_dpsa6"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/decor/wall_art_landscape_02.tscn" id="26_d40nb"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/decor/wall_art_landscape_03.tscn" id="27_hjb2u"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/lighting/ceiling_lantern.tscn" id="28_x37bj"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/furniture/cafe_bistro_table.tscn" id="30_8pl7g"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/outdoor/cafe_patio_umbrella.tscn" id="31_htjth"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/furniture/cafe_stool.tscn" id="32_aj8xi"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/lighting/street_lamp.tscn" id="33_kgbki"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/foliage/flower_planter.tscn" id="34_eduam"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/gags/hoard_den.tscn" id="38_b5pq3"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_can_stack.tscn" id="49_3ht7b"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_barrel.tscn" id="50_8rdkm"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_glass_case.tscn" id="51_7vuft"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_vc8uy"]
+size = Vector3(28, 0.24, 28)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nugwk"]
+size = Vector3(28, 0.24, 28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_r7xd3"]
+size = Vector3(28.8, 0.26, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_y2gs5"]
+size = Vector3(28.8, 0.26, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fxkri"]
+size = Vector3(0.5, 0.26, 28.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5jdmg"]
+size = Vector3(0.5, 0.26, 28.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tmudn"]
+size = Vector3(10, 0.24, 10)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_p72xt"]
+size = Vector3(10, 0.24, 10)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gd4u0"]
+size = Vector3(10.6, 0.36, 10.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ye87x"]
+size = Vector3(10.6, 0.36, 10.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_poymy"]
+size = Vector3(3.2, 14, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_a6sks"]
+size = Vector3(3.2, 14, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_g105y"]
+size = Vector3(3.2, 14, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4c4dx"]
+size = Vector3(3.2, 14, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bfny2"]
+size = Vector3(3.6, 10.8, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_peb3e"]
+size = Vector3(3.6, 10.8, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4x6rp"]
+size = Vector3(10, 14, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dpsa6"]
+size = Vector3(10, 14, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_d40nb"]
+size = Vector3(0.5, 14, 4.45)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hjb2u"]
+size = Vector3(0.5, 14, 4.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_x37bj"]
+size = Vector3(0.5, 14, 4.45)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8pl7g"]
+size = Vector3(0.5, 14, 4.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_htjth"]
+size = Vector3(0.5, 12.95, 1.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_aj8xi"]
+size = Vector3(0.5, 12.95, 1.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_kgbki"]
+size = Vector3(0.5, 14, 10)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_eduam"]
+size = Vector3(0.5, 14, 10)
+
+[sub_resource type="BoxMesh" id="BoxMesh_b5pq3"]
+size = Vector3(0.75, 0.12, 1.35)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0ur5n"]
+size = Vector3(0.75, 1.05, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pwm7n"]
+size = Vector3(0.75, 1.05, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_yfqgr"]
+size = Vector3(0.2, 3.2, 0.65999997)
+
+[sub_resource type="BoxMesh" id="BoxMesh_yrcq6"]
+size = Vector3(0.2, 3.2, 0.65999997)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2wkir"]
+size = Vector3(4.14, 0.22, 0.7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6v8h3"]
+size = Vector3(4.34, 0.09, 0.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_py0tb"]
+size = Vector3(4.24, 0.24, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_maotl"]
+size = Vector3(4.6, 0.12, 0.48)
+
+[sub_resource type="BoxMesh" id="BoxMesh_af87p"]
+size = Vector3(0.28, 14, 0.28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3ht7b"]
+size = Vector3(0.28, 14, 0.28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8rdkm"]
+size = Vector3(0.28, 14, 0.28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_7vuft"]
+size = Vector3(0.28, 14, 0.28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4a84k"]
+size = Vector3(10.76, 0.22, 0.34)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3eh0n"]
+size = Vector3(10.76, 0.22, 0.34)
+
+[sub_resource type="BoxMesh" id="BoxMesh_up13k"]
+size = Vector3(0.34, 0.22, 10.76)
+
+[sub_resource type="BoxMesh" id="BoxMesh_24ki0"]
+size = Vector3(0.34, 0.22, 10.76)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sm7cd"]
+size = Vector3(10.56, 0.1, 0.22)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mpytj"]
+size = Vector3(10.56, 0.1, 0.22)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3o8nf"]
+size = Vector3(0.22, 0.1, 10.56)
+
+[sub_resource type="BoxMesh" id="BoxMesh_7mnn7"]
+size = Vector3(0.22, 0.1, 10.56)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_chpmo"]
+top_radius = 0.3
+bottom_radius = 6.2
+height = 9.0
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxMesh" id="BoxMesh_t6oss"]
+size = Vector3(4.1, 4.1, 0.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bjqgh"]
+size = Vector3(3.6, 3.6, 0.28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0ibwp"]
+size = Vector3(4.1, 4.1, 0.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bixld"]
+size = Vector3(3.6, 3.6, 0.28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_37bl5"]
+size = Vector3(4.1, 4.1, 0.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_7k25v"]
+size = Vector3(3.6, 3.6, 0.28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8uwj6"]
+size = Vector3(4.1, 4.1, 0.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0g8yy"]
+size = Vector3(3.6, 3.6, 0.28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_i46wf"]
+size = Vector3(2.2, 0.3, 8.414867)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_e3oki"]
+size = Vector3(2.2, 0.3, 8.414867)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6flpj"]
+size = Vector3(3.2, 0.3, 8.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ddtwq"]
+size = Vector3(3.2, 0.3, 8.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ubhdm"]
+size = Vector3(0.18, 0.9, 3.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ptwtp"]
+size = Vector3(2.2, 0.3, 8.345058)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1wn32"]
+size = Vector3(2.2, 0.3, 8.345058)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dfx50"]
+size = Vector3(8.8, 0.3, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1sljt"]
+size = Vector3(8.8, 0.3, 4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lkdar"]
+size = Vector3(6.2, 0.9, 0.18)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_18gqo"]
+friction = 0.35
+bounce = 0.46
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_7mma7"]
+friction = 0.18
+bounce = 0.25
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_5gku1"]
+friction = 0.42
+bounce = 0.36
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_lxe3r"]
+friction = 0.36
+bounce = 0.48
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_uqd6k"]
+friction = 0.22
+bounce = 0.38
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_fxka1"]
+friction = 0.64
+bounce = 0.2
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_pd328"]
+friction = 0.38
+bounce = 0.44
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_u31um"]
+friction = 0.54
+bounce = 0.24
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_px5l2"]
+friction = 0.62
+bounce = 0.18
+
+[node name="LM_ClockTowerPlaza" type="Node3D" unique_id=450405811]
+
+[node name="PlazaFloor" type="StaticBody3D" parent="." unique_id=766631878]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="PlazaFloor" unique_id=1237257474]
+material_override = ExtResource("1_0ur5n")
+cast_shadow = 0
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_vc8uy")
+
+[node name="Collision" type="CollisionShape3D" parent="PlazaFloor" unique_id=1102124124]
+shape = SubResource("BoxShape3D_nugwk")
+
+[node name="PlazaCurbN" type="MeshInstance3D" parent="." unique_id=1397834691]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, -14.2)
+material_override = ExtResource("2_pwm7n")
+cast_shadow = 0
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_r7xd3")
+
+[node name="PlazaCurbS" type="MeshInstance3D" parent="." unique_id=1402309659]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 14.2)
+material_override = ExtResource("2_pwm7n")
+cast_shadow = 0
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_y2gs5")
+
+[node name="PlazaCurbW" type="MeshInstance3D" parent="." unique_id=74506174]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.2, 0.13, 0)
+material_override = ExtResource("2_pwm7n")
+cast_shadow = 0
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_fxkri")
+
+[node name="PlazaCurbE" type="MeshInstance3D" parent="." unique_id=1764205639]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.2, 0.13, 0)
+material_override = ExtResource("2_pwm7n")
+cast_shadow = 0
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_5jdmg")
+
+[node name="TowerShaft" type="Node3D" parent="." unique_id=1926437931]
+
+[node name="Floor" type="StaticBody3D" parent="TowerShaft" unique_id=2133570478]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="TowerShaft/Floor" unique_id=1278822475]
+material_override = ExtResource("3_tf1id")
+visibility_range_end = 130.0
+mesh = SubResource("BoxMesh_tmudn")
+
+[node name="Collision" type="CollisionShape3D" parent="TowerShaft/Floor" unique_id=1069909977]
+shape = SubResource("BoxShape3D_p72xt")
+
+[node name="Roof" type="StaticBody3D" parent="TowerShaft" unique_id=1175314520]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14.18, 0)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="TowerShaft/Roof" unique_id=2141400787]
+material_override = ExtResource("12_73e83")
+mesh = SubResource("BoxMesh_gd4u0")
+
+[node name="Collision" type="CollisionShape3D" parent="TowerShaft/Roof" unique_id=117450567]
+shape = SubResource("BoxShape3D_ye87x")
+
+[node name="FrontWallLeft" type="StaticBody3D" parent="TowerShaft" unique_id=332649039]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 7, 5)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="TowerShaft/FrontWallLeft" unique_id=80225305]
+material_override = ExtResource("6_e7dfu")
+mesh = SubResource("BoxMesh_poymy")
+
+[node name="Collision" type="CollisionShape3D" parent="TowerShaft/FrontWallLeft" unique_id=1464091639]
+shape = SubResource("BoxShape3D_a6sks")
+
+[node name="FrontWallRight" type="StaticBody3D" parent="TowerShaft" unique_id=1619176923]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 7, 5)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="TowerShaft/FrontWallRight" unique_id=644519785]
+material_override = ExtResource("6_e7dfu")
+mesh = SubResource("BoxMesh_g105y")
+
+[node name="Collision" type="CollisionShape3D" parent="TowerShaft/FrontWallRight" unique_id=1713111839]
+shape = SubResource("BoxShape3D_4c4dx")
+
+[node name="FrontLintel" type="StaticBody3D" parent="TowerShaft" unique_id=798976477]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.6, 5)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="TowerShaft/FrontLintel" unique_id=1855353653]
+material_override = ExtResource("6_e7dfu")
+mesh = SubResource("BoxMesh_bfny2")
+
+[node name="Collision" type="CollisionShape3D" parent="TowerShaft/FrontLintel" unique_id=643213939]
+shape = SubResource("BoxShape3D_peb3e")
+
+[node name="BackWall" type="StaticBody3D" parent="TowerShaft" unique_id=1210521186]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -5)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="TowerShaft/BackWall" unique_id=427191367]
+material_override = ExtResource("6_e7dfu")
+mesh = SubResource("BoxMesh_4x6rp")
+
+[node name="Collision" type="CollisionShape3D" parent="TowerShaft/BackWall" unique_id=165768905]
+shape = SubResource("BoxShape3D_dpsa6")
+
+[node name="LeftWallFront" type="StaticBody3D" parent="TowerShaft" unique_id=1293320520]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 7, 2.7749999)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="TowerShaft/LeftWallFront" unique_id=899353501]
+material_override = ExtResource("6_e7dfu")
+mesh = SubResource("BoxMesh_d40nb")
+
+[node name="Collision" type="CollisionShape3D" parent="TowerShaft/LeftWallFront" unique_id=914902946]
+shape = SubResource("BoxShape3D_hjb2u")
+
+[node name="LeftWallBack" type="StaticBody3D" parent="TowerShaft" unique_id=678884334]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 7, -2.7749999)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="TowerShaft/LeftWallBack" unique_id=789222237]
+material_override = ExtResource("6_e7dfu")
+mesh = SubResource("BoxMesh_x37bj")
+
+[node name="Collision" type="CollisionShape3D" parent="TowerShaft/LeftWallBack" unique_id=1874581828]
+shape = SubResource("BoxShape3D_8pl7g")
+
+[node name="LeftVentLintel" type="StaticBody3D" parent="TowerShaft" unique_id=743745821]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 7.5249996, 0)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="TowerShaft/LeftVentLintel" unique_id=224795435]
+material_override = ExtResource("6_e7dfu")
+mesh = SubResource("BoxMesh_htjth")
+
+[node name="Collision" type="CollisionShape3D" parent="TowerShaft/LeftVentLintel" unique_id=779306763]
+shape = SubResource("BoxShape3D_aj8xi")
+
+[node name="RightWall" type="StaticBody3D" parent="TowerShaft" unique_id=1979825800]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 7, 0)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="TowerShaft/RightWall" unique_id=1781651657]
+material_override = ExtResource("6_e7dfu")
+mesh = SubResource("BoxMesh_kgbki")
+
+[node name="Collision" type="CollisionShape3D" parent="TowerShaft/RightWall" unique_id=610053626]
+shape = SubResource("BoxShape3D_eduam")
+
+[node name="VentFrame" type="Node3D" parent="TowerShaft" unique_id=215505668]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 0)
+
+[node name="TopTrim" type="MeshInstance3D" parent="TowerShaft/VentFrame" unique_id=1020889567]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1099999, 0)
+material_override = ExtResource("16_xoodq")
+cast_shadow = 0
+visibility_range_end = 72.0
+mesh = SubResource("BoxMesh_b5pq3")
+
+[node name="LeftTrim" type="MeshInstance3D" parent="TowerShaft/VentFrame" unique_id=117944204]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0.61)
+material_override = ExtResource("16_xoodq")
+cast_shadow = 0
+visibility_range_end = 72.0
+mesh = SubResource("BoxMesh_0ur5n")
+
+[node name="RightTrim" type="MeshInstance3D" parent="TowerShaft/VentFrame" unique_id=1483865044]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, -0.61)
+material_override = ExtResource("16_xoodq")
+cast_shadow = 0
+visibility_range_end = 72.0
+mesh = SubResource("BoxMesh_pwm7n")
+
+[node name="ShellTrim" type="Node3D" parent="TowerShaft" unique_id=1837048327]
+
+[node name="DoorJambLeft" type="MeshInstance3D" parent="TowerShaft/ShellTrim" unique_id=1993703814]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 1.6, 5)
+material_override = ExtResource("10_c6mwl")
+cast_shadow = 0
+visibility_range_end = 72.0
+mesh = SubResource("BoxMesh_yfqgr")
+
+[node name="DoorJambRight" type="MeshInstance3D" parent="TowerShaft/ShellTrim" unique_id=1078579469]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 1.6, 5)
+material_override = ExtResource("10_c6mwl")
+cast_shadow = 0
+visibility_range_end = 72.0
+mesh = SubResource("BoxMesh_yrcq6")
+
+[node name="DoorLintel" type="MeshInstance3D" parent="TowerShaft/ShellTrim" unique_id=1177806269]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.31, 5)
+material_override = ExtResource("10_c6mwl")
+cast_shadow = 0
+visibility_range_end = 72.0
+mesh = SubResource("BoxMesh_2wkir")
+
+[node name="DoorLintelCap" type="MeshInstance3D" parent="TowerShaft/ShellTrim" unique_id=914701293]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4650002, 5)
+material_override = ExtResource("10_c6mwl")
+cast_shadow = 0
+visibility_range_end = 72.0
+mesh = SubResource("BoxMesh_6v8h3")
+
+[node name="ThresholdStepUpper" type="MeshInstance3D" parent="TowerShaft/ShellTrim" unique_id=1722364107]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 5.5)
+material_override = ExtResource("2_pwm7n")
+cast_shadow = 0
+visibility_range_end = 72.0
+mesh = SubResource("BoxMesh_py0tb")
+
+[node name="ThresholdStepLower" type="MeshInstance3D" parent="TowerShaft/ShellTrim" unique_id=1773799338]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 5.97)
+material_override = ExtResource("2_pwm7n")
+cast_shadow = 0
+visibility_range_end = 72.0
+mesh = SubResource("BoxMesh_maotl")
+
+[node name="CornerPilaster_NW" type="MeshInstance3D" parent="TowerShaft/ShellTrim" unique_id=447921703]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.09, 7, -5.09)
+material_override = ExtResource("10_c6mwl")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_af87p")
+
+[node name="CornerPilaster_NE" type="MeshInstance3D" parent="TowerShaft/ShellTrim" unique_id=457346043]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.09, 7, -5.09)
+material_override = ExtResource("10_c6mwl")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_3ht7b")
+
+[node name="CornerPilaster_SW" type="MeshInstance3D" parent="TowerShaft/ShellTrim" unique_id=2120119114]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.09, 7, 5.09)
+material_override = ExtResource("10_c6mwl")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_8rdkm")
+
+[node name="CornerPilaster_SE" type="MeshInstance3D" parent="TowerShaft/ShellTrim" unique_id=1182048031]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.09, 7, 5.09)
+material_override = ExtResource("10_c6mwl")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7vuft")
+
+[node name="CorniceFront" type="MeshInstance3D" parent="TowerShaft/ShellTrim" unique_id=1810064471]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.9076, 5.22)
+material_override = ExtResource("10_c6mwl")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_4a84k")
+
+[node name="CorniceBack" type="MeshInstance3D" parent="TowerShaft/ShellTrim" unique_id=1749562580]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.9076, -5.22)
+material_override = ExtResource("10_c6mwl")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_3eh0n")
+
+[node name="CorniceLeft" type="MeshInstance3D" parent="TowerShaft/ShellTrim" unique_id=355012968]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.22, 13.9076, 0)
+material_override = ExtResource("10_c6mwl")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_up13k")
+
+[node name="CorniceRight" type="MeshInstance3D" parent="TowerShaft/ShellTrim" unique_id=1675242881]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.22, 13.9076, 0)
+material_override = ExtResource("10_c6mwl")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_24ki0")
+
+[node name="CorniceLipFront" type="MeshInstance3D" parent="TowerShaft/ShellTrim" unique_id=211270766]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.747601, 5.14)
+material_override = ExtResource("10_c6mwl")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_sm7cd")
+
+[node name="CorniceLipBack" type="MeshInstance3D" parent="TowerShaft/ShellTrim" unique_id=245276180]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.747601, -5.14)
+material_override = ExtResource("10_c6mwl")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_mpytj")
+
+[node name="CorniceLipLeft" type="MeshInstance3D" parent="TowerShaft/ShellTrim" unique_id=860645955]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.14, 13.747601, 0)
+material_override = ExtResource("10_c6mwl")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_3o8nf")
+
+[node name="CorniceLipRight" type="MeshInstance3D" parent="TowerShaft/ShellTrim" unique_id=2134172746]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.14, 13.747601, 0)
+material_override = ExtResource("10_c6mwl")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7mnn7")
+
+[node name="Interior" type="Node3D" parent="TowerShaft" unique_id=813918866]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0)
+
+[node name="ArchMesh" type="MeshInstance3D" parent="TowerShaft/Interior" unique_id=301119406]
+cast_shadow = 0
+visibility_range_end = 150.0
+mesh = ExtResource("8_vc8uy")
+
+[node name="InteriorCollision" type="StaticBody3D" parent="TowerShaft/Interior" unique_id=2143272261]
+
+[node name="InteriorProbe" type="ReflectionProbe" parent="TowerShaft" unique_id=1690817442]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.22, 0)
+intensity = 0.84
+size = Vector3(9.6, 4.4, 9.6)
+box_projection = true
+interior = true
+ambient_mode = 2
+ambient_color = Color(1, 0.8, 0.44, 1)
+ambient_color_energy = 0.42
+
+[node name="InteriorFillLight" type="OmniLight3D" parent="TowerShaft" unique_id=784731691]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.256, 0)
+light_color = Color(1, 0.78, 0.42, 1)
+light_energy = 0.88
+light_size = 0.35
+light_specular = 0.12
+omni_range = 9.12
+omni_attenuation = 0.85
+
+[node name="DoorwayGlowLight" type="OmniLight3D" parent="TowerShaft" unique_id=769276802]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5440001, 4.28)
+light_color = Color(1, 0.74, 0.3, 1)
+light_energy = 1.85
+light_specular = 0.15
+distance_fade_enabled = true
+distance_fade_begin = 55.0
+distance_fade_length = 18.0
+omni_range = 9.5
+
+[node name="TowerShaftObjects" type="Node3D" parent="." unique_id=670511961]
+
+[node name="Workbench_01" type="StaticBody3D" parent="TowerShaftObjects" unique_id=2108794744 instance=ExtResource("9_nugwk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 0.24, -3.95)
+metadata/_edit_group_ = true
+metadata/catalog_id = "workbench"
+metadata/catalog_category = "furniture"
+
+[node name="BenchVise_02" type="Node3D" parent="TowerShaftObjects" unique_id=1756334973 instance=ExtResource("10_r7xd3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.97, 1.13, -3.69)
+metadata/_edit_group_ = true
+metadata/catalog_id = "bench_vise"
+metadata/catalog_category = "decor"
+
+[node name="ToolboxRed_03" type="Node3D" parent="TowerShaftObjects" unique_id=1070582892 instance=ExtResource("11_y2gs5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.73, 1.13, -4.09)
+metadata/_edit_group_ = true
+metadata/catalog_id = "toolbox_red"
+metadata/catalog_category = "decor"
+
+[node name="StorageRack_04" type="StaticBody3D" parent="TowerShaftObjects" unique_id=276991501 instance=ExtResource("12_fxkri")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.95, 0.24, -3.3)
+metadata/_edit_group_ = true
+metadata/catalog_id = "storage_rack"
+metadata/catalog_category = "furniture"
+
+[node name="StorageBoxCardboard_05" type="Node3D" parent="TowerShaftObjects" unique_id=287569160 instance=ExtResource("13_5jdmg")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.93, 0.47, -2.83)
+metadata/_edit_group_ = true
+metadata/catalog_id = "storage_box_cardboard"
+metadata/catalog_category = "decor"
+
+[node name="StorageCrateWood_06" type="Node3D" parent="TowerShaftObjects" unique_id=1373388337 instance=ExtResource("14_tmudn")]
+transform = Transform3D(-0.13954315, 0, 0.990216, 0, 1, 0, -0.990216, 0, -0.13954315, -3.97, 0.47, -3.48)
+metadata/_edit_group_ = true
+metadata/catalog_id = "storage_crate_wood"
+metadata/catalog_category = "decor"
+
+[node name="StorageDrumSteel_07" type="Node3D" parent="TowerShaftObjects" unique_id=508578831 instance=ExtResource("15_p72xt")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.95, 0.47, -3.9299998)
+metadata/_edit_group_ = true
+metadata/catalog_id = "storage_drum_steel"
+metadata/catalog_category = "decor"
+
+[node name="StorageBoxCardboard_08" type="Node3D" parent="TowerShaftObjects" unique_id=1246807062 instance=ExtResource("13_5jdmg")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.95, 1.11, -2.98)
+metadata/_edit_group_ = true
+metadata/catalog_id = "storage_box_cardboard"
+metadata/catalog_category = "decor"
+
+[node name="StorageBoxCardboard_09" type="Node3D" parent="TowerShaftObjects" unique_id=1955899921 instance=ExtResource("13_5jdmg")]
+transform = Transform3D(0.0998334, 0, 0.9950042, 0, 1, 0, -0.9950042, 0, 0.0998334, -3.93, 1.11, -3.7)
+metadata/_edit_group_ = true
+metadata/catalog_id = "storage_box_cardboard"
+metadata/catalog_category = "decor"
+
+[node name="StorageCrateWood_10" type="Node3D" parent="TowerShaftObjects" unique_id=106625200 instance=ExtResource("14_tmudn")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.95, 1.75, -3.7)
+metadata/_edit_group_ = true
+metadata/catalog_id = "storage_crate_wood"
+metadata/catalog_category = "decor"
+
+[node name="MuseumDisplayCaseMarble_11" type="StaticBody3D" parent="TowerShaftObjects" unique_id=25025487 instance=ExtResource("16_gd4u0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 0.24, 0.39999998)
+metadata/_edit_group_ = true
+metadata/catalog_id = "museum_display_case_marble"
+metadata/catalog_category = "furniture"
+
+[node name="AreaRug_12" type="Node3D" parent="TowerShaftObjects" unique_id=822800504 instance=ExtResource("17_ye87x")]
+transform = Transform3D(3.1, 0, 0, 0, 1, 0, 0, 0, 2.3000002, 2.25, 0.255, -2.3)
+metadata/_edit_group_ = true
+metadata/catalog_id = "area_rug"
+metadata/catalog_category = "decor"
+
+[node name="BookshelfWide_13" type="StaticBody3D" parent="TowerShaftObjects" unique_id=898030265 instance=ExtResource("18_poymy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95000005, 0.24, -4.08)
+metadata/_edit_group_ = true
+metadata/catalog_id = "bookshelf_wide"
+metadata/catalog_category = "furniture"
+
+[node name="BookshelfWide_14" type="StaticBody3D" parent="TowerShaftObjects" unique_id=75981754 instance=ExtResource("18_poymy")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.08, 0.24, -2.55)
+metadata/_edit_group_ = true
+metadata/catalog_id = "bookshelf_wide"
+metadata/catalog_category = "furniture"
+
+[node name="OfficeDeskDark_15" type="StaticBody3D" parent="TowerShaftObjects" unique_id=1159415510 instance=ExtResource("19_a6sks")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 0.24, -2.2)
+metadata/_edit_group_ = true
+metadata/catalog_id = "office_desk_dark"
+metadata/catalog_category = "furniture"
+
+[node name="OfficeChair_16" type="StaticBody3D" parent="TowerShaftObjects" unique_id=1419652961 instance=ExtResource("20_g105y")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 2.25, 0.24, -1.6)
+metadata/_edit_group_ = true
+metadata/catalog_id = "office_chair"
+metadata/catalog_category = "furniture"
+
+[node name="ComputerMonitor_17" type="Node3D" parent="TowerShaftObjects" unique_id=946764893 instance=ExtResource("21_4c4dx")]
+transform = Transform3D(0.9838437, 0, 0.17902958, 0, 1, 0, -0.17902958, 0, 0.9838437, 1.96, 1, -2.42)
+metadata/_edit_group_ = true
+metadata/catalog_id = "computer_monitor"
+metadata/catalog_category = "electronics"
+
+[node name="ComputerMonitor_18" type="Node3D" parent="TowerShaftObjects" unique_id=1466270740 instance=ExtResource("21_4c4dx")]
+transform = Transform3D(0.9838437, 0, -0.17902958, 0, 1, 0, 0.17902958, 0, 0.9838437, 2.54, 1, -2.42)
+metadata/_edit_group_ = true
+metadata/catalog_id = "computer_monitor"
+metadata/catalog_category = "electronics"
+
+[node name="KeyboardMouseSet_19" type="Node3D" parent="TowerShaftObjects" unique_id=902512231 instance=ExtResource("22_bfny2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 1, -2.0800002)
+metadata/_edit_group_ = true
+metadata/catalog_id = "keyboard_mouse_set"
+metadata/catalog_category = "electronics"
+
+[node name="DeskLamp_20" type="Node3D" parent="TowerShaftObjects" unique_id=1635674268 instance=ExtResource("23_peb3e")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.63, 1, -2.1000001)
+metadata/_edit_group_ = true
+metadata/catalog_id = "desk_lamp"
+metadata/catalog_category = "lighting"
+
+[node name="WallArtLandscape04_21" type="Node3D" parent="TowerShaftObjects" unique_id=111543978 instance=ExtResource("24_4x6rp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.02, -4.472)
+metadata/_edit_group_ = true
+metadata/catalog_id = "wall_art_landscape_04"
+metadata/catalog_category = "decor"
+
+[node name="WallSconceBrass_22" type="Node3D" parent="TowerShaftObjects" unique_id=522464405 instance=ExtResource("25_dpsa6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.85, 2.1, -4.472)
+metadata/_edit_group_ = true
+metadata/catalog_id = "wall_sconce_brass"
+metadata/catalog_category = "lighting"
+
+[node name="WallArtLandscape02_23" type="Node3D" parent="TowerShaftObjects" unique_id=1228093083 instance=ExtResource("26_d40nb")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.472, 2.02, -2.394)
+metadata/_edit_group_ = true
+metadata/catalog_id = "wall_art_landscape_02"
+metadata/catalog_category = "decor"
+
+[node name="WallArtLandscape03_24" type="Node3D" parent="TowerShaftObjects" unique_id=422589859 instance=ExtResource("27_hjb2u")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.472, 2.02, -0.18599987)
+metadata/_edit_group_ = true
+metadata/catalog_id = "wall_art_landscape_03"
+metadata/catalog_category = "decor"
+
+[node name="WallSconceBrass_25" type="Node3D" parent="TowerShaftObjects" unique_id=255557726 instance=ExtResource("25_dpsa6")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.472, 2.1, -1.0359999)
+metadata/_edit_group_ = true
+metadata/catalog_id = "wall_sconce_brass"
+metadata/catalog_category = "lighting"
+
+[node name="WallSconceBrass_26" type="Node3D" parent="TowerShaftObjects" unique_id=1708147555 instance=ExtResource("25_dpsa6")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.472, 2.1, 0.66400015)
+metadata/_edit_group_ = true
+metadata/catalog_id = "wall_sconce_brass"
+metadata/catalog_category = "lighting"
+
+[node name="WallArtLandscape03_27" type="Node3D" parent="TowerShaftObjects" unique_id=991767986 instance=ExtResource("27_hjb2u")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.472, 2.02, -2.5100002)
+metadata/_edit_group_ = true
+metadata/catalog_id = "wall_art_landscape_03"
+metadata/catalog_category = "decor"
+
+[node name="CeilingLantern_28" type="Node3D" parent="TowerShaftObjects" unique_id=82101826 instance=ExtResource("28_x37bj")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.25, 3.81, -1.9)
+metadata/_edit_group_ = true
+metadata/catalog_id = "ceiling_lantern"
+metadata/catalog_category = "lighting"
+
+[node name="CeilingLantern_29" type="Node3D" parent="TowerShaftObjects" unique_id=562241127 instance=ExtResource("28_x37bj")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 3.81, -2.55)
+metadata/_edit_group_ = true
+metadata/catalog_id = "ceiling_lantern"
+metadata/catalog_category = "lighting"
+
+[node name="TowerSpire" type="MeshInstance3D" parent="." unique_id=574885439]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 18.8, 0)
+material_override = ExtResource("12_73e83")
+mesh = SubResource("CylinderMesh_chpmo")
+
+[node name="ClockFrameSouth" type="MeshInstance3D" parent="." unique_id=305724483]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.4, 5.3)
+material_override = ExtResource("10_c6mwl")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_t6oss")
+
+[node name="ClockFaceSouth" type="MeshInstance3D" parent="." unique_id=962722279]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.4, 5.3)
+material_override = ExtResource("14_qjh35")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_bjqgh")
+
+[node name="ClockFrameNorth" type="MeshInstance3D" parent="." unique_id=1380473920]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.4, -5.3)
+material_override = ExtResource("10_c6mwl")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_0ibwp")
+
+[node name="ClockFaceNorth" type="MeshInstance3D" parent="." unique_id=679634265]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.4, -5.3)
+material_override = ExtResource("14_qjh35")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_bixld")
+
+[node name="ClockFrameEast" type="MeshInstance3D" parent="." unique_id=217325538]
+transform = Transform3D(0.0007962743, 0, 0.9999997, 0, 1, 0, -0.9999997, 0, 0.0007962743, 5.3, 11.4, 0)
+material_override = ExtResource("10_c6mwl")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_37bl5")
+
+[node name="ClockFaceEast" type="MeshInstance3D" parent="." unique_id=1495278474]
+transform = Transform3D(0.0007962743, 0, 0.9999997, 0, 1, 0, -0.9999997, 0, 0.0007962743, 5.3, 11.4, 0)
+material_override = ExtResource("14_qjh35")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7k25v")
+
+[node name="ClockFrameWest" type="MeshInstance3D" parent="." unique_id=262013623]
+transform = Transform3D(0.0007962743, 0, 0.9999997, 0, 1, 0, -0.9999997, 0, 0.0007962743, -5.3, 11.4, 0)
+material_override = ExtResource("10_c6mwl")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_8uwj6")
+
+[node name="ClockFaceWest" type="MeshInstance3D" parent="." unique_id=1879250042]
+transform = Transform3D(0.0007962743, 0, 0.9999997, 0, 1, 0, -0.9999997, 0, 0.0007962743, -5.3, 11.4, 0)
+material_override = ExtResource("14_qjh35")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_0g8yy")
+
+[node name="ClockCafeTable_01" type="StaticBody3D" parent="." unique_id=858402434 instance=ExtResource("30_8pl7g")]
+transform = Transform3D(0.0007962743, 0, 0.9999997, 0, 1, 0, -0.9999997, 0, 0.0007962743, -11.8, 0.24, -4.5)
+metadata/_edit_group_ = true
+metadata/catalog_id = "cafe_bistro_table"
+metadata/catalog_category = "furniture"
+
+[node name="ClockCafeTable_01_Umbrella" type="StaticBody3D" parent="." unique_id=1380398795 instance=ExtResource("31_htjth")]
+transform = Transform3D(0.0007962743, 0, 0.9999997, 0, 1, 0, -0.9999997, 0, 0.0007962743, -11.8, 0.24, -4.5)
+metadata/_edit_group_ = true
+metadata/catalog_id = "cafe_patio_umbrella"
+metadata/catalog_category = "outdoor"
+
+[node name="ClockCafeTable_01_Stool01" type="StaticBody3D" parent="." unique_id=1094539050 instance=ExtResource("32_aj8xi")]
+transform = Transform3D(0.0007962743, 0, 0.9999997, 0, 1, 0, -0.9999997, 0, 0.0007962743, -11.80078, 0.24, -3.5200002)
+metadata/_edit_group_ = true
+metadata/catalog_id = "cafe_stool"
+metadata/catalog_category = "furniture"
+
+[node name="ClockCafeTable_01_Stool02" type="StaticBody3D" parent="." unique_id=1613156352 instance=ExtResource("32_aj8xi")]
+transform = Transform3D(0.0007962743, 0, 0.9999997, 0, 1, 0, -0.9999997, 0, 0.0007962743, -11.79922, 0.24, -5.4799995)
+metadata/_edit_group_ = true
+metadata/catalog_id = "cafe_stool"
+metadata/catalog_category = "furniture"
+
+[node name="ClockCafeTable_02" type="StaticBody3D" parent="." unique_id=1627652656 instance=ExtResource("30_8pl7g")]
+transform = Transform3D(0.0007962743, 0, -0.9999997, 0, 1, 0, 0.9999997, 0, 0.0007962743, 11.8, 0.24, -4.5)
+metadata/_edit_group_ = true
+metadata/catalog_id = "cafe_bistro_table"
+metadata/catalog_category = "furniture"
+
+[node name="ClockCafeTable_02_Umbrella" type="StaticBody3D" parent="." unique_id=1309021919 instance=ExtResource("31_htjth")]
+transform = Transform3D(0.0007962743, 0, -0.9999997, 0, 1, 0, 0.9999997, 0, 0.0007962743, 11.8, 0.24, -4.5)
+metadata/_edit_group_ = true
+metadata/catalog_id = "cafe_patio_umbrella"
+metadata/catalog_category = "outdoor"
+
+[node name="ClockCafeTable_02_Stool01" type="StaticBody3D" parent="." unique_id=1610441481 instance=ExtResource("32_aj8xi")]
+transform = Transform3D(0.0007962743, 0, -0.9999997, 0, 1, 0, 0.9999997, 0, 0.0007962743, 11.79922, 0.24, -5.4799995)
+metadata/_edit_group_ = true
+metadata/catalog_id = "cafe_stool"
+metadata/catalog_category = "furniture"
+
+[node name="ClockCafeTable_02_Stool02" type="StaticBody3D" parent="." unique_id=753361422 instance=ExtResource("32_aj8xi")]
+transform = Transform3D(0.0007962743, 0, -0.9999997, 0, 1, 0, 0.9999997, 0, 0.0007962743, 11.80078, 0.24, -3.5200002)
+metadata/_edit_group_ = true
+metadata/catalog_id = "cafe_stool"
+metadata/catalog_category = "furniture"
+
+[node name="ClockLamp_01" type="StaticBody3D" parent="." unique_id=1774730281 instance=ExtResource("33_kgbki")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.24, -12.4)
+metadata/_edit_group_ = true
+metadata/catalog_id = "street_lamp"
+metadata/catalog_category = "lighting"
+
+[node name="ClockLamp_02" type="StaticBody3D" parent="." unique_id=1180158614 instance=ExtResource("33_kgbki")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.4, 0.24, -12.4)
+metadata/_edit_group_ = true
+metadata/catalog_id = "street_lamp"
+metadata/catalog_category = "lighting"
+
+[node name="ClockLamp_03" type="StaticBody3D" parent="." unique_id=679452790 instance=ExtResource("33_kgbki")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4, 0.24, 12.4)
+metadata/_edit_group_ = true
+metadata/catalog_id = "street_lamp"
+metadata/catalog_category = "lighting"
+
+[node name="ClockLamp_04" type="StaticBody3D" parent="." unique_id=1912882777 instance=ExtResource("33_kgbki")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.4, 0.24, 12.4)
+metadata/_edit_group_ = true
+metadata/catalog_id = "street_lamp"
+metadata/catalog_category = "lighting"
+
+[node name="ClockPlanter_01" type="StaticBody3D" parent="." unique_id=871481742 instance=ExtResource("34_eduam")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 0.24, 6.2)
+metadata/_edit_group_ = true
+metadata/catalog_id = "flower_planter"
+metadata/catalog_category = "foliage"
+
+[node name="ClockPlanter_02" type="StaticBody3D" parent="." unique_id=949027745 instance=ExtResource("34_eduam")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0.24, 6.2)
+metadata/_edit_group_ = true
+metadata/catalog_id = "flower_planter"
+metadata/catalog_category = "foliage"
+
+[node name="ClockPlanter_03" type="StaticBody3D" parent="." unique_id=1229582482 instance=ExtResource("34_eduam")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 0.24, -6.2)
+metadata/_edit_group_ = true
+metadata/catalog_id = "flower_planter"
+metadata/catalog_category = "foliage"
+
+[node name="ClockPlanter_04" type="StaticBody3D" parent="." unique_id=79727363 instance=ExtResource("34_eduam")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0.24, -6.2)
+metadata/_edit_group_ = true
+metadata/catalog_id = "flower_planter"
+metadata/catalog_category = "foliage"
+
+[node name="StairFlight1" type="StaticBody3D" parent="." unique_id=1382519137]
+transform = Transform3D(-4.371139e-08, -0.7011399, 0.71302366, 0, 0.71302366, 0.7011399, -1, 3.06478e-08, -3.1167254e-08, 0, 3.25, 3)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="StairFlight1" unique_id=1334009208]
+material_override = ExtResource("8_ce6mh")
+visibility_range_end = 130.0
+mesh = SubResource("BoxMesh_i46wf")
+
+[node name="Collision" type="CollisionShape3D" parent="StairFlight1" unique_id=1088429603]
+shape = SubResource("BoxShape3D_e3oki")
+
+[node name="ClockMidLanding" type="StaticBody3D" parent="." unique_id=764502299]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 6.05, 0)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="ClockMidLanding" unique_id=1654062323]
+material_override = ExtResource("10_c6mwl")
+visibility_range_end = 130.0
+mesh = SubResource("BoxMesh_6flpj")
+
+[node name="Collision" type="CollisionShape3D" parent="ClockMidLanding" unique_id=1851484852]
+shape = SubResource("BoxShape3D_ddtwq")
+
+[node name="ClockMidLandingRail" type="MeshInstance3D" parent="." unique_id=241126103]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.55, 6.65, 0)
+material_override = ExtResource("10_c6mwl")
+cast_shadow = 0
+visibility_range_end = 72.0
+mesh = SubResource("BoxMesh_ubhdm")
+
+[node name="StairFlight2" type="StaticBody3D" parent="." unique_id=714915763]
+transform = Transform3D(-4.371139e-08, 0.6950221, -0.71898836, 0, 0.71898836, 0.6950221, 1, 3.038038e-08, -3.142798e-08, 0, 9.1, -3)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="StairFlight2" unique_id=1578197330]
+material_override = ExtResource("8_ce6mh")
+visibility_range_end = 130.0
+mesh = SubResource("BoxMesh_ptwtp")
+
+[node name="Collision" type="CollisionShape3D" parent="StairFlight2" unique_id=1012795363]
+shape = SubResource("BoxShape3D_1wn32")
+
+[node name="BelfryPlatform" type="StaticBody3D" parent="." unique_id=1925002792]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.9, -2.5)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="BelfryPlatform" unique_id=2126877717]
+material_override = ExtResource("10_c6mwl")
+visibility_range_end = 130.0
+mesh = SubResource("BoxMesh_dfx50")
+
+[node name="Collision" type="CollisionShape3D" parent="BelfryPlatform" unique_id=1664567289]
+shape = SubResource("BoxShape3D_1sljt")
+
+[node name="BelfryRail" type="MeshInstance3D" parent="." unique_id=736844308]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.5, -0.65)
+material_override = ExtResource("10_c6mwl")
+cast_shadow = 0
+visibility_range_end = 72.0
+mesh = SubResource("BoxMesh_lkdar")
+
+[node name="ClockGearHub" type="Node3D" parent="." unique_id=1248967116]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.2, 0)
+
+[node name="Gear" type="MeshInstance3D" parent="ClockGearHub" unique_id=1233454956]
+transform = Transform3D(4.8, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0, 0, 0)
+material_override = ExtResource("1_1lrqt")
+cast_shadow = 0
+visibility_range_end = 130.0
+mesh = ExtResource("2_ox6cm")
+
+[node name="HoardDen" type="Node3D" parent="." unique_id=801616731 instance=ExtResource("38_b5pq3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.15, -2.4)
+metadata/_edit_group_ = true
+metadata/catalog_id = "hoard_den"
+metadata/catalog_category = "gags"
+
+[node name="ChaosProps" type="Node3D" parent="." unique_id=612850508]
+
+[node name="CoffeeCup_01" type="RigidBody3D" parent="ChaosProps" unique_id=1308514598 instance=ExtResource("11_8wrtk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.6, 8)
+mass = 0.8
+physics_material_override = SubResource("PhysicsMaterial_18gqo")
+linear_damp = 0.14
+angular_damp = 0.18
+metadata/prop_kind = "coffee_cup"
+metadata/_edit_group_ = true
+
+[node name="Suitcase_02" type="RigidBody3D" parent="ChaosProps" unique_id=694299045 instance=ExtResource("12_v53q5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0.5, 8.5)
+mass = 6.2
+physics_material_override = SubResource("PhysicsMaterial_7mma7")
+linear_damp = 0.14
+angular_damp = 0.28
+metadata/prop_kind = "suitcase"
+metadata/_edit_group_ = true
+
+[node name="TrashCan_03" type="RigidBody3D" parent="ChaosProps" unique_id=1238128961 instance=ExtResource("13_1u5q4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0.6, 4)
+mass = 5.8
+physics_material_override = SubResource("PhysicsMaterial_5gku1")
+linear_damp = 0.12
+angular_damp = 0.22
+metadata/prop_kind = "trash_can"
+metadata/_edit_group_ = true
+
+[node name="TrafficCone_04" type="RigidBody3D" parent="ChaosProps" unique_id=307427976 instance=ExtResource("14_wbxaf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 0.4, 9)
+mass = 1.4
+physics_material_override = SubResource("PhysicsMaterial_lxe3r")
+linear_damp = 0.16
+angular_damp = 0.2
+metadata/prop_kind = "traffic_cone"
+metadata/_edit_group_ = true
+
+[node name="PizzaBox_05" type="RigidBody3D" parent="ChaosProps" unique_id=844016231 instance=ExtResource("15_71asr")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 0.55, 9.5)
+mass = 1.2
+physics_material_override = SubResource("PhysicsMaterial_uqd6k")
+linear_damp = 0.26
+angular_damp = 0.22
+metadata/prop_kind = "pizza_box"
+metadata/_edit_group_ = true
+
+[node name="PottedPlant_06" type="RigidBody3D" parent="ChaosProps" unique_id=306032562 instance=ExtResource("16_0h556")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0.8, 10.5)
+mass = 3.6
+physics_material_override = SubResource("PhysicsMaterial_fxka1")
+linear_damp = 0.14
+angular_damp = 0.32
+metadata/prop_kind = "potted_plant"
+metadata/_edit_group_ = true
+
+[node name="CanStack_07" type="RigidBody3D" parent="ChaosProps" unique_id=240859520 instance=ExtResource("49_3ht7b")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.43, 1.46, -3.8700001)
+mass = 2.2
+physics_material_override = SubResource("PhysicsMaterial_pd328")
+linear_damp = 0.12
+angular_damp = 0.18
+metadata/prop_kind = "can_stack"
+metadata/_edit_group_ = true
+
+[node name="Barrel_08" type="RigidBody3D" parent="ChaosProps" unique_id=818027585 instance=ExtResource("50_8rdkm")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.95, 2.26, -2.8999999)
+mass = 5.5
+physics_material_override = SubResource("PhysicsMaterial_u31um")
+linear_damp = 0.12
+angular_damp = 0.26
+metadata/prop_kind = "barrel"
+metadata/_edit_group_ = true
+
+[node name="Barrel_09" type="RigidBody3D" parent="ChaosProps" unique_id=452194470 instance=ExtResource("50_8rdkm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.75, 0.74, 0.5)
+mass = 5.5
+physics_material_override = SubResource("PhysicsMaterial_u31um")
+linear_damp = 0.12
+angular_damp = 0.26
+metadata/prop_kind = "barrel"
+metadata/_edit_group_ = true
+
+[node name="GlassCase_10" type="RigidBody3D" parent="ChaosProps" unique_id=1489401508 instance=ExtResource("51_7vuft")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 1.51, 0.39999998)
+mass = 10.0
+physics_material_override = SubResource("PhysicsMaterial_px5l2")
+linear_damp = 0.14
+angular_damp = 0.32
+metadata/prop_kind = "glass_case"
+metadata/_edit_group_ = true
+
+[node name="CoffeeCup_11" type="RigidBody3D" parent="ChaosProps" unique_id=1059635778 instance=ExtResource("11_8wrtk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.77, 1.16, -2.1000001)
+mass = 0.8
+physics_material_override = SubResource("PhysicsMaterial_18gqo")
+linear_damp = 0.14
+angular_damp = 0.18
+metadata/prop_kind = "coffee_cup"
+metadata/_edit_group_ = true

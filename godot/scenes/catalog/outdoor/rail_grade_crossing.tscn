@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/rail_grade_crossing.res" id="1_3b2p4"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_3b2p4"]
+height = 3.2
+radius = 0.15
+
+[node name="RailGradeCrossing" type="StaticBody3D" unique_id=1994075430]
+metadata/_edit_group_ = true
+metadata/catalog_id = "rail_grade_crossing"
+metadata/catalog_category = "outdoor"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1946601895]
+visibility_range_end = 180.0
+mesh = ExtResource("1_3b2p4")
+
+[node name="PostCol" type="CollisionShape3D" parent="." unique_id=908821645]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+shape = SubResource("CylinderShape3D_3b2p4")

@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/wildflower_patch.res" id="1_2dehh"]
+
+[node name="WildflowerPatch" type="Node3D" unique_id=1372805943]
+metadata/_edit_group_ = true
+metadata/catalog_id = "wildflower_patch"
+metadata/catalog_category = "foliage"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=447352693]
+cast_shadow = 0
+visibility_range_end = 76.0
+mesh = ExtResource("1_2dehh")

@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/geyser_pad.res" id="1_1ynlu"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_1ynlu"]
+height = 0.35
+radius = 1.8
+
+[node name="GeyserPad" type="StaticBody3D" unique_id=1656888354]
+metadata/_edit_group_ = true
+metadata/catalog_id = "geyser_pad"
+metadata/catalog_category = "gags"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=609513647]
+cast_shadow = 0
+visibility_range_end = 190.0
+mesh = ExtResource("1_1ynlu")
+
+[node name="PadCol" type="CollisionShape3D" parent="." unique_id=1175733627]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.175, 0)
+shape = SubResource("CylinderShape3D_1ynlu")

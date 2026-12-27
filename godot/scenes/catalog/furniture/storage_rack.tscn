@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/storage_rack.res" id="1_cma2h"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cma2h"]
+size = Vector3(1.8, 0.05, 0.68)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pk4t1"]
+size = Vector3(1.8, 0.05, 0.68)
+
+[node name="StorageRack" type="StaticBody3D" unique_id=276991501]
+metadata/_edit_group_ = true
+metadata/catalog_id = "storage_rack"
+metadata/catalog_category = "furniture"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1803286188]
+visibility_range_end = 95.0
+mesh = ExtResource("1_cma2h")
+
+[node name="BottomShelfCol" type="CollisionShape3D" parent="." unique_id=1197623246]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.20500001, 0)
+shape = SubResource("BoxShape3D_cma2h")
+
+[node name="TopShelfCol" type="CollisionShape3D" parent="." unique_id=403748046]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.025, 0)
+shape = SubResource("BoxShape3D_pk4t1")

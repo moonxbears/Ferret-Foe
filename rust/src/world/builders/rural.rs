@@ -1,43 +1,145 @@
-//! Rural (T2) hero landmark builders: Red Barn, Apple Orchard, Ranch, River Kayak, and Covered Bridge.
+//! Rural (T2) hero landmark builders: Red Barn, Apple Orchard, Ranch, River Kayak, Covered Bridge, and Country Fairground.
 
-use crate::world::builders::*;
+use crate::world::builders::{
+    GagKind, GagTrigger, HoardDenInfo, LandmarkGameplaySpawns, NpcActivity, NpcRole, NpcSpawn,
+    PropKind, PropSpawn, SpinnerSpec, VIS_RANGE_BUILDING_M, VIS_RANGE_DETAIL_M,
+    VIS_RANGE_INTERIOR_M, add_box_part, add_cached_mesh, add_cyl_part, add_enterable_room,
+    add_fence_line, add_ramp_part, add_trampoline_pad, add_tree_part,
+    attach_landmark_room_interior, build_hoard_den_node, local_dir_to_world, local_to_world,
+    mat_ref,
+};
+use crate::world::catalog::{CatalogAssetId, CatalogLibrary, CatalogPlacement};
+use crate::world::interiors::builder::collect_interior_prop_spawns;
+use crate::world::interiors::{BuildingArchetype, ExclusionBox, InteriorSpec, generate_interior};
 use crate::world::landmarks::LandmarkId;
 use crate::world::materials::{MaterialKey, MaterialPalette};
-use crate::world::mesh_batch::{DEFAULT_CYL_SEGS, StaticMeshBatcher};
+use crate::world::mesh_batch::DEFAULT_CYL_SEGS;
 use crate::world::mesh_cache::MeshCache;
-use godot::classes::Node3D;
+use godot::classes::{Material, Node3D};
 use godot::prelude::*;
+use std::f32::consts::FRAC_PI_2;
 
-pub fn build_rural_landmark(
+const ROOM_FLOOR_TOP_Y_M: f32 = 0.24;
+const HAYLOFT_FLOOR_TOP_Y_M: f32 = 4.975;
+const HAY_BALE_STANDARD_HEIGHT_M: f32 = 0.94;
+
+fn add_socket_marker(parent: &mut Gd<Node3D>, name: &str, local_pos: Vector3) {
+    let mut marker = Node3D::new_alloc();
+    marker.set_name(name);
+    marker.set_position(local_pos);
+    parent.add_child(&marker);
+}
+
+fn red_barn_interior_spec() -> InteriorSpec {
+    // Cap ground-floor clear height to 4.2 m so all partitions & lights stay beneath HayLoftFloor (y = 4.8).
+    InteriorSpec::new(
+        BuildingArchetype::RedBarn,
+        16.0,
+        4.2,
+        20.0,
+        0.40,
+        5.4,
+        5.0,
+        true,
+        0x4C4D_0005,
+    )
+    .with_exclusions(vec![ExclusionBox::from_center_size(
+        [5.2, 2.2, 2.4],
+        [3.4, 4.5, 7.6],
+    )])
+}
+
+fn orchard_market_interior_spec() -> InteriorSpec {
+    InteriorSpec::new(
+        BuildingArchetype::FarmMarket,
+        12.0,
+        4.2 - ROOM_FLOOR_TOP_Y_M,
+        9.0,
+        0.35,
+        4.6,
+        3.2,
+        true,
+        0x4C4D_0006,
+    )
+    .with_exclusions(vec![
+        ExclusionBox::from_center_size([-5.0, 1.5, -3.0], [3.6, 3.2, 3.6]),
+        ExclusionBox::from_center_size([0.0, 0.9, -0.2], [2.6, 2.2, 2.6]),
+    ])
+}
+
+fn stable_barn_interior_spec() -> InteriorSpec {
+    InteriorSpec::new(
+        BuildingArchetype::StableBarn,
+        16.0,
+        5.0 - ROOM_FLOOR_TOP_Y_M,
+        10.0,
+        0.35,
+        4.4,
+        3.6,
+        true,
+        0x4C4D_0007,
+    )
+    .with_exclusions(vec![ExclusionBox::from_center_size(
+        [0.0, 0.9, -0.5],
+        [2.6, 2.2, 2.6],
+    )])
+}
+
+fn boat_house_interior_spec() -> InteriorSpec {
+    InteriorSpec::new(
+        BuildingArchetype::BoatHouse,
+        10.0,
+        4.2 - ROOM_FLOOR_TOP_Y_M,
+        8.0,
+        0.35,
+        3.2,
+        2.8,
+        true,
+        0x4C4D_0008,
+    )
+    .with_exclusions(vec![ExclusionBox::from_center_size(
+        [0.0, 0.9, -0.2],
+        [2.6, 2.2, 2.6],
+    )])
+}
+
+fn fair_pavilion_interior_spec() -> InteriorSpec {
+    InteriorSpec::new(
+        BuildingArchetype::FairPavilion,
+        14.0,
+        4.8 - ROOM_FLOOR_TOP_Y_M,
+        11.0,
+        0.35,
+        4.8,
+        3.4,
+        true,
+        0x4C4D_001C,
+    )
+    .with_exclusions(vec![ExclusionBox::from_center_size(
+        [0.0, 0.9, 0.0],
+        [2.6, 2.2, 2.6],
+    )])
+}
+
+pub fn build_rural_static(
     id: LandmarkId,
-    origin: Vector3,
-    yaw: f32,
     mats: &MaterialPalette,
     mesh_cache: &MeshCache,
-) -> LandmarkBuildOutput {
+    catalog: &CatalogLibrary,
+) -> Result<Gd<Node3D>, String> {
     let mut root = Node3D::new_alloc();
     root.set_name(&format!("LM_{id:?}"));
-    root.set_position(origin);
-    root.set_rotation(Vector3::new(0.0, yaw, 0.0));
-
-    let mut batch = StaticMeshBatcher::new();
-    let mut apple_transforms = Vec::new();
-    let mut props = Vec::new();
-    let mut npcs = Vec::new();
-    let mut gags = Vec::new();
-    let mut spinners = Vec::new();
 
     let spec = id.spec();
     let hoard_local = Vector3::new(spec.hoard_offset[0], spec.hoard_offset[1], spec.hoard_offset[2]);
-    let wpos = |l: Vector3| local_to_world(origin, yaw, l);
-    let wdir = |l: Vector3| local_dir_to_world(yaw, l);
-    let id_xf = RoomTransform::IDENTITY;
 
     match id {
         LandmarkId::RedBarnWindmill => {
-            batch_enterable_room(
-                &mut batch,
-                id_xf,
+            let mut barn = add_enterable_room(
+                &mut root,
+                "BarnHall",
+                Vector3::ZERO,
+                0.0,
                 16.0,
                 9.2,
                 20.0,
@@ -48,43 +150,700 @@ pub fn build_rural_landmark(
                 MaterialKey::WoodPlank,
                 MaterialKey::RoofSlate,
                 MaterialKey::VentMetal,
+                mats,
             );
-            id_xf.add_box(&mut batch, [0.0, 10.6, 0.0], [11.0, 2.6, 21.0], [0.0; 3], MaterialKey::RoofSlate, true, true);
-            // Thin white doorway trim (shadow OFF)
-            id_xf.add_box(&mut batch, [-2.8, 2.5, 10.2], [0.32, 5.2, 0.2], [0.0; 3], MaterialKey::CreamWall, false, false);
-            id_xf.add_box(&mut batch, [2.8, 2.5, 10.2], [0.32, 5.2, 0.2], [0.0; 3], MaterialKey::CreamWall, false, false);
-            id_xf.add_box(&mut batch, [0.0, 5.1, 10.2], [5.9, 0.32, 0.2], [0.0; 3], MaterialKey::CreamWall, false, false);
-            id_xf.add_box(&mut batch, [0.0, 4.8, -5.0], [15.2, 0.35, 8.8], [0.0; 3], MaterialKey::WoodPlank, true, true);
-            batch_ramp(&mut batch, [5.2, 0.2, 5.5], [5.2, 4.8, -1.0], 2.6, MaterialKey::WoodPlank);
+            let barn_spec = red_barn_interior_spec();
+            attach_landmark_room_interior(
+                &mut root,
+                &mut barn,
+                Vector3::ZERO,
+                0.0,
+                "Interior",
+                "BarnHallObjects",
+                &barn_spec,
+                ROOM_FLOOR_TOP_Y_M,
+                true,
+                mats,
+                catalog,
+            )?;
+            let roof_slate = mat_ref(mats, MaterialKey::RoofSlate);
+            let cream_wall = mat_ref(mats, MaterialKey::CreamWall);
+            let wood_plank = mat_ref(mats, MaterialKey::WoodPlank);
+            let steel_dark = mat_ref(mats, MaterialKey::SteelDark);
+            add_box_part(
+                &mut root,
+                "BarnGambrelRoof",
+                Vector3::new(0.0, 10.6, 0.0),
+                Vector3::new(11.0, 2.6, 21.0),
+                Vector3::ZERO,
+                &roof_slate,
+                true,
+                true,
+                0.0,
+            );
+            add_box_part(
+                &mut root,
+                "DoorTrimLeft",
+                Vector3::new(-3.06, 2.66, 10.22),
+                Vector3::new(0.28, 5.32, 0.18),
+                Vector3::ZERO,
+                &cream_wall,
+                false,
+                false,
+                VIS_RANGE_DETAIL_M,
+            );
+            add_box_part(
+                &mut root,
+                "DoorTrimRight",
+                Vector3::new(3.06, 2.66, 10.22),
+                Vector3::new(0.28, 5.32, 0.18),
+                Vector3::ZERO,
+                &cream_wall,
+                false,
+                false,
+                VIS_RANGE_DETAIL_M,
+            );
+            add_box_part(
+                &mut root,
+                "DoorTrimTop",
+                Vector3::new(0.0, 5.42, 10.22),
+                Vector3::new(6.40, 0.28, 0.18),
+                Vector3::ZERO,
+                &cream_wall,
+                false,
+                false,
+                VIS_RANGE_DETAIL_M,
+            );
+            for (i, (px, pz)) in [(-4.2_f32, 10.9_f32), (4.2, 10.9)].into_iter().enumerate() {
+                let planter = catalog.instantiate_at(
+                    CatalogAssetId::FlowerPlanter,
+                    &format!("BarnPlanter_{:02}", i + 1),
+                    Vector3::new(px, 0.0, pz),
+                    Vector3::ZERO,
+                    Vector3::ONE,
+                )?;
+                root.add_child(&planter);
+            }
+            for (i, lx) in [-6.2_f32, 6.2_f32].into_iter().enumerate() {
+                let lamp = catalog.instantiate_at(
+                    CatalogAssetId::StreetLamp,
+                    &format!("BarnLamp_{:02}", i + 1),
+                    Vector3::new(lx, 0.0, 12.8),
+                    Vector3::ZERO,
+                    Vector3::ONE,
+                )?;
+                root.add_child(&lamp);
+            }
+            add_box_part(
+                &mut root,
+                "HayLoftFloor",
+                Vector3::new(0.0, 4.8, -5.0),
+                Vector3::new(15.2, 0.35, 8.8),
+                Vector3::ZERO,
+                &wood_plank,
+                true,
+                true,
+                VIS_RANGE_INTERIOR_M,
+            );
+            add_box_part(
+                &mut root,
+                "HayLoftRail",
+                Vector3::new(-1.95, 5.45, -0.75),
+                Vector3::new(10.8, 0.9, 0.22),
+                Vector3::ZERO,
+                &wood_plank,
+                false,
+                false,
+                VIS_RANGE_DETAIL_M,
+            );
+            for (i, (asset, pos, yaw_rad)) in [
+                (
+                    CatalogAssetId::HayBaleBlock,
+                    [-5.6_f32, HAYLOFT_FLOOR_TOP_Y_M, -8.1_f32],
+                    0.0_f32,
+                ),
+                (
+                    CatalogAssetId::HayBaleBlock,
+                    [-5.6, HAYLOFT_FLOOR_TOP_Y_M, -6.0],
+                    0.0,
+                ),
+                (
+                    CatalogAssetId::HayBaleBlockSmall,
+                    [-5.6, HAYLOFT_FLOOR_TOP_Y_M + HAY_BALE_STANDARD_HEIGHT_M, -7.05],
+                    FRAC_PI_2,
+                ),
+                (
+                    CatalogAssetId::HayBaleBlockLarge,
+                    [1.4, HAYLOFT_FLOOR_TOP_Y_M, -8.0],
+                    0.0,
+                ),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                let bale = catalog.instantiate(
+                    &CatalogPlacement::new(asset, pos, yaw_rad),
+                    &format!("HayLoftBale_{:02}", i + 1),
+                )?;
+                root.add_child(&bale);
+            }
+            add_ramp_part(
+                &mut root,
+                "HayLoftRamp",
+                Vector3::new(5.2, 0.2, 5.5),
+                Vector3::new(5.2, 4.8, -1.0),
+                2.6,
+                &wood_plank,
+                VIS_RANGE_INTERIOR_M,
+            );
 
-            id_xf.add_cyl(&mut batch, [13.0, 7.5, -5.0], 1.0, 2.2, 15.0, DEFAULT_CYL_SEGS, [0.0; 3], MaterialKey::SteelDark, true, true);
+            add_cyl_part(
+                &mut root,
+                "WindmillTower",
+                Vector3::new(13.0, 7.5, -5.0),
+                1.0,
+                2.2,
+                15.0,
+                DEFAULT_CYL_SEGS as i32,
+                Vector3::ZERO,
+                &steel_dark,
+                true,
+                true,
+                0.0,
+            );
             let mut hub = Node3D::new_alloc();
             hub.set_name("WindmillBlades");
             hub.set_position(Vector3::new(13.0, 14.5, -3.4));
-            let steel_mat: Gd<godot::classes::Material> = mats.steel.clone().upcast();
+            let steel_mat: Gd<Material> = mats.steel.clone().upcast();
             for i in 0..8 {
                 let ang = (i as f32 / 8.0) * std::f32::consts::TAU;
                 add_cached_mesh(
                     &mut hub,
-                    "Blade",
+                    &format!("Blade_{:02}", i + 1),
                     &mesh_cache.box_unit,
                     Vector3::new(-ang.sin() * 2.5, ang.cos() * 2.5, 0.0),
                     Vector3::new(0.75, 4.8, 0.12),
                     Vector3::new(0.0, 0.0, ang),
                     &steel_mat,
                     false,
+                    0.0,
                 );
             }
             root.add_child(&hub);
-            spinners.push(SpinTarget {
-                node: hub,
+
+            add_fence_line(
+                &mut root,
+                "WestFence",
+                Vector3::new(-18.0, 0.0, 14.0),
+                Vector3::new(-5.0, 0.0, 14.0),
+                catalog,
+            )?;
+            add_fence_line(
+                &mut root,
+                "EastFence",
+                Vector3::new(5.0, 0.0, 14.0),
+                Vector3::new(18.0, 0.0, 14.0),
+                catalog,
+            )?;
+            add_socket_marker(&mut root, "TieInSocket_BarnWindmill", Vector3::new(13.0, 1.2, -3.4));
+            add_socket_marker(&mut root, "TieInSocket_BarnYard", Vector3::new(0.0, 0.0, 14.0));
+        }
+        LandmarkId::AppleOrchardMarket => {
+            let mut stand = add_enterable_room(
+                &mut root,
+                "MarketStand",
+                Vector3::new(-9.0, 0.0, -7.0),
+                0.0,
+                12.0,
+                4.2,
+                9.0,
+                0.35,
+                4.6,
+                3.2,
+                MaterialKey::WoodPlank,
+                MaterialKey::WoodDark,
+                MaterialKey::RoofRed,
+                MaterialKey::VentMetal,
+                mats,
+            );
+            let market_spec = orchard_market_interior_spec();
+            attach_landmark_room_interior(
+                &mut root,
+                &mut stand,
+                Vector3::new(-9.0, 0.0, -7.0),
+                0.0,
+                "Interior",
+                "MarketStandObjects",
+                &market_spec,
+                ROOM_FLOOR_TOP_Y_M,
+                true,
+                mats,
+                catalog,
+            )?;
+            let carnival_stripe = mat_ref(mats, MaterialKey::CarnivalStripe);
+            let cobble = mat_ref(mats, MaterialKey::Cobble);
+            let walnut = mat_ref(mats, MaterialKey::WoodDark);
+            add_box_part(
+                &mut root,
+                "MarketForecourt",
+                Vector3::new(-9.0, 0.05, 1.5),
+                Vector3::new(14.0, 0.10, 9.0),
+                Vector3::ZERO,
+                &cobble,
+                false,
+                false,
+                VIS_RANGE_BUILDING_M,
+            );
+            add_box_part(
+                &mut root,
+                "MarketAwning",
+                Vector3::new(-9.0, 3.6, -1.5),
+                Vector3::new(12.4, 0.3, 3.2),
+                Vector3::new(0.26, 0.0, 0.0),
+                &carnival_stripe,
+                true,
+                false,
+                VIS_RANGE_BUILDING_M,
+            );
+            add_box_part(
+                &mut root,
+                "MarketAwningFascia",
+                Vector3::new(-9.0, 3.20, 0.02),
+                Vector3::new(12.5, 0.22, 0.18),
+                Vector3::ZERO,
+                &walnut,
+                false,
+                false,
+                VIS_RANGE_DETAIL_M,
+            );
+            for (pname, px) in [("AwningPostLeft", -14.7_f32), ("AwningPostRight", -3.3_f32)] {
+                add_box_part(
+                    &mut root,
+                    pname,
+                    Vector3::new(px, 1.62, -0.08),
+                    Vector3::new(0.24, 3.24, 0.24),
+                    Vector3::ZERO,
+                    &walnut,
+                    false,
+                    false,
+                    VIS_RANGE_DETAIL_M,
+                );
+            }
+            for (i, px) in [-13.2_f32, -4.8_f32].into_iter().enumerate() {
+                let planter = catalog.instantiate_at(
+                    CatalogAssetId::FlowerPlanter,
+                    &format!("OrchardPlanter_{:02}", i + 1),
+                    Vector3::new(px, 0.10, -1.7),
+                    Vector3::ZERO,
+                    Vector3::ONE,
+                )?;
+                root.add_child(&planter);
+            }
+            let lamp = catalog.instantiate_at(
+                CatalogAssetId::StreetLamp,
+                "MarketLamp_01",
+                Vector3::new(-2.2, 0.0, 2.2),
+                Vector3::ZERO,
+                Vector3::ONE,
+            )?;
+            root.add_child(&lamp);
+
+            for (i, (tx, tz)) in [
+                (8.0, -10.0),
+                (15.0, -10.0),
+                (22.0, -10.0),
+                (8.0, -2.0),
+                (15.0, -2.0),
+                (22.0, -2.0),
+                (10.0, 7.0),
+                (18.0, 7.0),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                add_tree_part(
+                    &mut root,
+                    &format!("AppleTree_{:02}", i + 1),
+                    Vector3::new(tx, 0.0, tz),
+                    1.15,
+                    false,
+                    true,
+                    catalog,
+                )?;
+            }
+
+            add_fence_line(
+                &mut root,
+                "FenceNorthWest",
+                Vector3::new(-22.0, 0.0, 11.0),
+                Vector3::new(2.0, 0.0, 11.0),
+                catalog,
+            )?;
+            add_fence_line(
+                &mut root,
+                "FenceNorthEast",
+                Vector3::new(6.0, 0.0, 11.0),
+                Vector3::new(26.0, 0.0, 11.0),
+                catalog,
+            )?;
+            add_fence_line(
+                &mut root,
+                "FenceSouth",
+                Vector3::new(-22.0, 0.0, 21.0),
+                Vector3::new(26.0, 0.0, 21.0),
+                catalog,
+            )?;
+            let cider_vat = catalog.instantiate(
+                &CatalogPlacement::new(CatalogAssetId::WoodenCiderVat, [-14.0, 0.0, -10.0], 0.0),
+                "CiderVat",
+            )?;
+            root.add_child(&cider_vat);
+            add_socket_marker(&mut root, "TieInSocket_OrchardCider", Vector3::new(-14.0, 0.0, -7.8));
+            add_socket_marker(&mut root, "TieInSocket_OrchardGate", Vector3::new(4.0, 0.0, 11.0));
+        }
+        LandmarkId::EquestrianRanch => {
+            let mut stable = add_enterable_room(
+                &mut root,
+                "StableBarn",
+                Vector3::new(-8.0, 0.0, -8.0),
+                0.0,
+                16.0,
+                5.0,
+                10.0,
+                0.35,
+                4.4,
+                3.6,
+                MaterialKey::WoodPlank,
+                MaterialKey::HayGold,
+                MaterialKey::RoofRed,
+                MaterialKey::VentMetal,
+                mats,
+            );
+            let stable_spec = stable_barn_interior_spec();
+            attach_landmark_room_interior(
+                &mut root,
+                &mut stable,
+                Vector3::new(-8.0, 0.0, -8.0),
+                0.0,
+                "Interior",
+                "StableBarnObjects",
+                &stable_spec,
+                ROOM_FLOOR_TOP_Y_M,
+                true,
+                mats,
+                catalog,
+            )?;
+            add_fence_line(
+                &mut root,
+                "PaddockFenceNorth",
+                Vector3::new(-14.0, 0.0, 4.0),
+                Vector3::new(16.0, 0.0, 4.0),
+                catalog,
+            )?;
+            add_fence_line(
+                &mut root,
+                "PaddockFenceSouth",
+                Vector3::new(-14.0, 0.0, 20.0),
+                Vector3::new(16.0, 0.0, 20.0),
+                catalog,
+            )?;
+            add_fence_line(
+                &mut root,
+                "PaddockFenceWest",
+                Vector3::new(-14.0, 0.0, 4.0),
+                Vector3::new(-14.0, 0.0, 20.0),
+                catalog,
+            )?;
+            add_fence_line(
+                &mut root,
+                "PaddockFenceEast",
+                Vector3::new(16.0, 0.0, 4.0),
+                Vector3::new(16.0, 0.0, 20.0),
+                catalog,
+            )?;
+        }
+        LandmarkId::RiverKayakPicnic => {
+            let mut boat_house = add_enterable_room(
+                &mut root,
+                "BoatHouse",
+                Vector3::new(-10.0, 0.0, -5.0),
+                0.0,
+                10.0,
+                4.2,
+                8.0,
+                0.35,
+                3.2,
+                2.8,
+                MaterialKey::PastelBlue,
+                MaterialKey::WoodPlank,
+                MaterialKey::RoofSlate,
+                MaterialKey::VentMetal,
+                mats,
+            );
+            let boat_spec = boat_house_interior_spec();
+            attach_landmark_room_interior(
+                &mut root,
+                &mut boat_house,
+                Vector3::new(-10.0, 0.0, -5.0),
+                0.0,
+                "Interior",
+                "BoatHouseObjects",
+                &boat_spec,
+                ROOM_FLOOR_TOP_Y_M,
+                true,
+                mats,
+                catalog,
+            )?;
+            let wood_dark = mat_ref(mats, MaterialKey::WoodDark);
+            add_box_part(
+                &mut root,
+                "LaunchDock",
+                Vector3::new(4.0, 0.4, 2.0),
+                Vector3::new(16.0, 0.6, 5.5),
+                Vector3::ZERO,
+                &wood_dark,
+                true,
+                true,
+                VIS_RANGE_BUILDING_M,
+            );
+            add_trampoline_pad(
+                &mut root,
+                "DockSpringboard",
+                Vector3::new(10.0, 0.7, 2.0),
+                1.8,
+                catalog,
+            )?;
+            for (name, tx) in [("PicnicTable_01", -6.0_f32), ("PicnicTable_02", 0.0_f32)] {
+                let table = catalog.instantiate_at(
+                    CatalogAssetId::PicnicTable,
+                    name,
+                    Vector3::new(tx, 0.0, 8.0),
+                    Vector3::ZERO,
+                    Vector3::ONE,
+                )?;
+                root.add_child(&table);
+            }
+        }
+        LandmarkId::CoveredBridge => {
+            let wood_plank = mat_ref(mats, MaterialKey::WoodPlank);
+            let wood_dark = mat_ref(mats, MaterialKey::WoodDark);
+            add_box_part(
+                &mut root,
+                "BridgeDeck",
+                Vector3::new(0.0, 1.8, 0.0),
+                Vector3::new(10.5, 0.7, 36.0),
+                Vector3::ZERO,
+                &wood_plank,
+                true,
+                true,
+                VIS_RANGE_BUILDING_M,
+            );
+            add_ramp_part(
+                &mut root,
+                "NorthApproachRamp",
+                Vector3::new(0.0, 0.0, -28.0),
+                Vector3::new(0.0, 1.8, -18.0),
+                10.5,
+                &wood_plank,
+                VIS_RANGE_BUILDING_M,
+            );
+            add_ramp_part(
+                &mut root,
+                "SouthApproachRamp",
+                Vector3::new(0.0, 0.0, 28.0),
+                Vector3::new(0.0, 1.8, 18.0),
+                10.5,
+                &wood_plank,
+                VIS_RANGE_BUILDING_M,
+            );
+            for (side_name, post_prefix, side) in [
+                ("WestParapet", "WestPost", -4.9_f32),
+                ("EastParapet", "EastPost", 4.9_f32),
+            ] {
+                add_box_part(
+                    &mut root,
+                    side_name,
+                    Vector3::new(side, 3.2, 0.0),
+                    Vector3::new(0.45, 2.2, 35.0),
+                    Vector3::ZERO,
+                    &wood_dark,
+                    true,
+                    true,
+                    VIS_RANGE_BUILDING_M,
+                );
+                for (i, z) in [-14.0_f32, -7.0, 0.0, 7.0, 14.0].into_iter().enumerate() {
+                    add_box_part(
+                        &mut root,
+                        &format!("{post_prefix}_{:02}", i + 1),
+                        Vector3::new(side, 5.2, z),
+                        Vector3::new(0.5, 6.2, 0.5),
+                        Vector3::ZERO,
+                        &wood_dark,
+                        true,
+                        true,
+                        VIS_RANGE_BUILDING_M,
+                    );
+                }
+            }
+            add_box_part(
+                &mut root,
+                "RoofSlopeWest",
+                Vector3::new(-3.2, 8.8, 0.0),
+                Vector3::new(7.4, 0.45, 38.0),
+                Vector3::new(0.0, 0.0, 0.46),
+                &wood_dark,
+                true,
+                true,
+                VIS_RANGE_BUILDING_M,
+            );
+            add_box_part(
+                &mut root,
+                "RoofSlopeEast",
+                Vector3::new(3.2, 8.8, 0.0),
+                Vector3::new(7.4, 0.45, 38.0),
+                Vector3::new(0.0, 0.0, -0.46),
+                &wood_dark,
+                true,
+                true,
+                VIS_RANGE_BUILDING_M,
+            );
+            add_box_part(
+                &mut root,
+                "LoftCatwalk",
+                Vector3::new(0.0, 6.0, 0.0),
+                Vector3::new(9.0, 0.3, 4.8),
+                Vector3::ZERO,
+                &wood_plank,
+                true,
+                true,
+                VIS_RANGE_BUILDING_M,
+            );
+            add_ramp_part(
+                &mut root,
+                "LoftRamp",
+                Vector3::new(-3.8, 2.1, -10.0),
+                Vector3::new(-3.8, 6.0, -1.5),
+                1.6,
+                &wood_plank,
+                VIS_RANGE_BUILDING_M,
+            );
+        }
+        LandmarkId::CountryFairground => {
+            let mut pavilion = add_enterable_room(
+                &mut root,
+                "FairPavilion",
+                Vector3::new(-10.0, 0.0, -8.5),
+                0.0,
+                14.0,
+                4.8,
+                11.0,
+                0.35,
+                4.8,
+                3.4,
+                MaterialKey::CarnivalStripe,
+                MaterialKey::WoodPlank,
+                MaterialKey::RoofRed,
+                MaterialKey::VentMetal,
+                mats,
+            );
+            let fair_spec = fair_pavilion_interior_spec();
+            attach_landmark_room_interior(
+                &mut root,
+                &mut pavilion,
+                Vector3::new(-10.0, 0.0, -8.5),
+                0.0,
+                "Interior",
+                "FairPavilionObjects",
+                &fair_spec,
+                ROOM_FLOOR_TOP_Y_M,
+                true,
+                mats,
+                catalog,
+            )?;
+            let wood_dark = mat_ref(mats, MaterialKey::WoodDark);
+            add_box_part(
+                &mut root,
+                "FairStage",
+                Vector3::new(8.0, 0.55, -8.0),
+                Vector3::new(13.0, 1.1, 8.5),
+                Vector3::ZERO,
+                &wood_dark,
+                true,
+                true,
+                VIS_RANGE_BUILDING_M,
+            );
+            let high_striker = catalog.instantiate(
+                &CatalogPlacement::new(CatalogAssetId::HighStrikerGame, [11.5, 0.0, 5.0], 0.0),
+                "HighStrikerGame",
+            )?;
+            root.add_child(&high_striker);
+            add_trampoline_pad(
+                &mut root,
+                "HayBouncer",
+                Vector3::new(-2.0, 0.12, 8.5),
+                2.7,
+                catalog,
+            )?;
+            for (name, tx, tz) in [
+                ("PicnicTable_01", -12.0_f32, 6.5_f32),
+                ("PicnicTable_02", -12.0_f32, 13.0_f32),
+            ] {
+                let table = catalog.instantiate_at(
+                    CatalogAssetId::PicnicTable,
+                    name,
+                    Vector3::new(tx, 0.0, tz),
+                    Vector3::ZERO,
+                    Vector3::ONE,
+                )?;
+                root.add_child(&table);
+            }
+            add_fence_line(
+                &mut root,
+                "FairFenceWest",
+                Vector3::new(-20.0, 0.0, 18.0),
+                Vector3::new(-4.0, 0.0, 18.0),
+                catalog,
+            )?;
+            add_fence_line(
+                &mut root,
+                "FairFenceEast",
+                Vector3::new(4.0, 0.0, 18.0),
+                Vector3::new(20.0, 0.0, 18.0),
+                catalog,
+            )?;
+            add_socket_marker(&mut root, "TieInSocket_HighStrikerBell", Vector3::new(11.5, 1.4, 5.0));
+            add_socket_marker(&mut root, "TieInSocket_HayBouncer", Vector3::new(-2.0, 0.12, 8.5));
+            add_socket_marker(&mut root, "TieInSocket_FairStage", Vector3::new(8.0, 1.1, -8.0));
+        }
+        _ => {}
+    }
+
+    build_hoard_den_node(&mut root, hoard_local, catalog)?;
+    Ok(root)
+}
+
+pub fn collect_rural_spawns(
+    id: LandmarkId,
+    origin: Vector3,
+    yaw: f32,
+) -> LandmarkGameplaySpawns {
+    let mut props = Vec::new();
+    let mut npcs = Vec::new();
+    let mut gags = Vec::new();
+    let mut spinners = Vec::new();
+
+    let spec = id.spec();
+    let hoard_local = Vector3::new(spec.hoard_offset[0], spec.hoard_offset[1], spec.hoard_offset[2]);
+    let wpos = |l: Vector3| local_to_world(origin, yaw, l);
+    let wdir = |l: Vector3| local_dir_to_world(yaw, l);
+
+    match id {
+        LandmarkId::RedBarnWindmill => {
+            spinners.push(SpinnerSpec {
+                node_name: "WindmillBlades",
                 axis: Vector3::BACK,
                 speed: 0.9,
             });
-
-            batch_fence_line(&mut batch, Vector3::new(-18.0, 0.0, 14.0), Vector3::new(-5.0, 0.0, 14.0));
-            batch_fence_line(&mut batch, Vector3::new(5.0, 0.0, 14.0), Vector3::new(18.0, 0.0, 14.0));
-
             for (hx, hy, hz) in [
                 (-4.0, 0.9, -2.0),
                 (-4.0, 2.1, -2.0),
@@ -97,55 +856,28 @@ pub fn build_rural_landmark(
             for (mx, mz) in [(-1.5, 13.0), (1.5, 13.0), (-3.0, 6.0)] {
                 props.push(PropSpawn { kind: PropKind::MilkCan, pos: wpos(Vector3::new(mx, 0.7, mz)), yaw, scale: 1.0, landmark: id });
             }
-            npcs.push(NpcSpawn { role: NpcRole::Farmer, pos: wpos(Vector3::new(4.0, 0.2, 16.0)), yaw, landmark: id });
+            for (px, pz) in [(-7.5, 12.5), (7.5, 11.0)] {
+                props.push(PropSpawn { kind: PropKind::Pumpkin, pos: wpos(Vector3::new(px, 0.55, pz)), yaw, scale: 1.15, landmark: id });
+            }
+            props.push(PropSpawn { kind: PropKind::LogBundle, pos: wpos(Vector3::new(10.0, 0.6, 5.0)), yaw, scale: 1.0, landmark: id });
+            props.push(PropSpawn { kind: PropKind::TrashCan, pos: wpos(Vector3::new(-9.0, 0.6, 8.0)), yaw, scale: 1.0, landmark: id });
+            props.extend(collect_interior_prop_spawns(
+                &generate_interior(&red_barn_interior_spec()),
+                id,
+                origin,
+                yaw,
+                Vector3::ZERO,
+                ROOM_FLOOR_TOP_Y_M,
+                0.0,
+            ));
+            npcs.push(NpcSpawn::with_activity(NpcRole::Farmer, NpcActivity::BuildingRoam, wpos(Vector3::new(0.0, 0.24, 6.2)), yaw, id));
+            npcs.push(NpcSpawn::with_activity(NpcRole::Farmer, NpcActivity::BuildingRoam, wpos(Vector3::new(0.0, 4.98, -6.5)), yaw + 0.5, id));
+            npcs.push(NpcSpawn::with_activity(NpcRole::Tourist, NpcActivity::BuildingRoam, wpos(Vector3::new(-4.5, 0.08, 17.0)), yaw - 0.4, id));
             for (cx, cz) in [(-3.5, 16.0), (-1.5, 18.0), (2.0, 17.5), (6.0, 13.0)] {
-                npcs.push(NpcSpawn { role: NpcRole::Chicken, pos: wpos(Vector3::new(cx, 0.2, cz)), yaw, landmark: id });
+                npcs.push(NpcSpawn::new(NpcRole::Chicken, wpos(Vector3::new(cx, 0.2, cz)), yaw, id));
             }
         }
         LandmarkId::AppleOrchardMarket => {
-            batch_enterable_room(
-                &mut batch,
-                RoomTransform::new([-9.0, 0.0, -7.0], 0.0),
-                12.0,
-                4.2,
-                9.0,
-                0.35,
-                4.6,
-                3.2,
-                MaterialKey::WoodPlank,
-                MaterialKey::WoodDark,
-                MaterialKey::RoofRed,
-                MaterialKey::VentMetal,
-            );
-            id_xf.add_box(&mut batch, [-9.0, 3.6, -1.5], [12.4, 0.3, 3.2], [0.26, 0.0, 0.0], MaterialKey::CarnivalStripe, true, false);
-
-            for (tx, tz) in [
-                (8.0, -10.0),
-                (15.0, -10.0),
-                (22.0, -10.0),
-                (8.0, -2.0),
-                (15.0, -2.0),
-                (22.0, -2.0),
-                (10.0, 7.0),
-                (18.0, 7.0),
-            ] {
-                spawn_batched_tree(
-                    &mut root,
-                    &mut batch,
-                    Vector3::new(tx, 0.0, tz),
-                    1.15,
-                    false,
-                    Some(&mut apple_transforms),
-                    mats,
-                    mesh_cache,
-                );
-            }
-
-            batch_fence_line(&mut batch, Vector3::new(-22.0, 0.0, 11.0), Vector3::new(2.0, 0.0, 11.0));
-            batch_fence_line(&mut batch, Vector3::new(6.0, 0.0, 11.0), Vector3::new(26.0, 0.0, 11.0));
-            batch_fence_line(&mut batch, Vector3::new(-22.0, 0.0, 21.0), Vector3::new(26.0, 0.0, 21.0));
-            id_xf.add_cyl(&mut batch, [-14.0, 1.5, -10.0], 1.6, 1.4, 3.0, DEFAULT_CYL_SEGS, [0.0; 3], MaterialKey::WoodDark, true, true);
-
             for (bx, bz) in [(-4.0, 13.0), (1.0, 13.0), (7.5, 13.0), (13.0, 13.5), (-6.0, -3.5)] {
                 props.push(PropSpawn { kind: PropKind::AppleBasket, pos: wpos(Vector3::new(bx, 0.65, bz)), yaw, scale: 1.0, landmark: id });
             }
@@ -157,58 +889,54 @@ pub fn build_rural_landmark(
             for (cx, cz) in [(-2.0, -5.0), (2.0, -5.0)] {
                 props.push(PropSpawn { kind: PropKind::CiderBarrel, pos: wpos(Vector3::new(cx, 0.85, cz)), yaw, scale: 1.0, landmark: id });
             }
-            npcs.push(NpcSpawn { role: NpcRole::Farmer, pos: wpos(Vector3::new(-3.2, 0.2, 16.5)), yaw: yaw + 0.4, landmark: id });
-            npcs.push(NpcSpawn { role: NpcRole::Farmer, pos: wpos(Vector3::new(9.5, 0.2, 16.2)), yaw: yaw - 0.5, landmark: id });
+            props.push(PropSpawn { kind: PropKind::Pumpkin, pos: wpos(Vector3::new(-12.5, 0.55, -2.5)), yaw, scale: 1.1, landmark: id });
+            props.push(PropSpawn { kind: PropKind::PieTray, pos: wpos(Vector3::new(-7.5, 0.6, -2.2)), yaw, scale: 1.0, landmark: id });
+            props.push(PropSpawn { kind: PropKind::PicnicBasket, pos: wpos(Vector3::new(-11.0, 0.5, 6.2)), yaw, scale: 1.0, landmark: id });
+            props.extend(collect_interior_prop_spawns(
+                &generate_interior(&orchard_market_interior_spec()),
+                id,
+                origin,
+                yaw,
+                Vector3::new(-9.0, 0.0, -7.0),
+                ROOM_FLOOR_TOP_Y_M,
+                0.0,
+            ));
+            npcs.push(NpcSpawn::with_activity(NpcRole::Shopper, NpcActivity::BuildingRoam, wpos(Vector3::new(-9.0, 0.24, -6.8)), yaw + 0.2, id));
+            npcs.push(NpcSpawn::with_activity(NpcRole::Tourist, NpcActivity::BuildingRoam, wpos(Vector3::new(-9.0, 0.24, -4.2)), yaw - 0.3, id));
+            npcs.push(NpcSpawn::with_activity(NpcRole::Farmer, NpcActivity::BuildingRoam, wpos(Vector3::new(-4.2, 0.12, 1.4)), yaw + 0.4, id));
+            npcs.push(NpcSpawn::with_activity(NpcRole::Patron, NpcActivity::BuildingRoam, wpos(Vector3::new(11.5, 0.08, 2.5)), yaw - 0.5, id));
+            npcs.push(NpcSpawn::with_activity(NpcRole::Farmer, NpcActivity::BuildingRoam, wpos(Vector3::new(4.0, 0.08, 15.5)), yaw - 0.2, id));
+            npcs.push(NpcSpawn::with_activity(NpcRole::Chef, NpcActivity::Hangout, wpos(Vector3::new(-12.5, 0.24, -9.0)), yaw + 0.2, id));
             for (cx, cz) in [(-1.5, 18.2), (6.8, 17.8), (11.5, 15.0), (15.0, 18.5)] {
-                npcs.push(NpcSpawn { role: NpcRole::Chicken, pos: wpos(Vector3::new(cx, 0.2, cz)), yaw, landmark: id });
+                npcs.push(NpcSpawn::new(NpcRole::Chicken, wpos(Vector3::new(cx, 0.2, cz)), yaw, id));
             }
         }
         LandmarkId::EquestrianRanch => {
-            batch_enterable_room(
-                &mut batch,
-                RoomTransform::new([-8.0, 0.0, -8.0], 0.0),
-                16.0,
-                5.0,
-                10.0,
-                0.35,
-                4.4,
-                3.6,
-                MaterialKey::WoodPlank,
-                MaterialKey::HayGold,
-                MaterialKey::RoofRed,
-                MaterialKey::VentMetal,
-            );
-            batch_fence_line(&mut batch, Vector3::new(-14.0, 0.0, 4.0), Vector3::new(16.0, 0.0, 4.0));
-            batch_fence_line(&mut batch, Vector3::new(-14.0, 0.0, 20.0), Vector3::new(16.0, 0.0, 20.0));
-            batch_fence_line(&mut batch, Vector3::new(-14.0, 0.0, 4.0), Vector3::new(-14.0, 0.0, 20.0));
-            batch_fence_line(&mut batch, Vector3::new(16.0, 0.0, 4.0), Vector3::new(16.0, 0.0, 20.0));
-
             for (hx, hy, hz) in [(-2.0, 0.9, 12.0), (4.0, 0.9, 12.0), (10.0, 0.9, 12.0), (4.0, 2.1, 12.0)] {
                 props.push(PropSpawn { kind: PropKind::HayBale, pos: wpos(Vector3::new(hx, hy, hz)), yaw, scale: 1.0, landmark: id });
             }
             for (mx, mz) in [(-6.0, 8.0), (0.0, 15.0)] {
                 props.push(PropSpawn { kind: PropKind::MilkCan, pos: wpos(Vector3::new(mx, 0.7, mz)), yaw, scale: 1.0, landmark: id });
             }
-            npcs.push(NpcSpawn { role: NpcRole::Farmer, pos: wpos(Vector3::new(1.0, 0.2, 8.0)), yaw, landmark: id });
-            npcs.push(NpcSpawn { role: NpcRole::Chicken, pos: wpos(Vector3::new(8.0, 0.2, 16.0)), yaw, landmark: id });
+            props.push(PropSpawn { kind: PropKind::SoccerBall, pos: wpos(Vector3::new(6.0, 0.6, 8.5)), yaw, scale: 1.15, landmark: id });
+            props.push(PropSpawn { kind: PropKind::Pumpkin, pos: wpos(Vector3::new(-10.5, 0.55, 8.0)), yaw, scale: 1.1, landmark: id });
+            props.push(PropSpawn { kind: PropKind::TrafficCone, pos: wpos(Vector3::new(12.5, 0.4, 8.0)), yaw, scale: 1.0, landmark: id });
+            props.push(PropSpawn { kind: PropKind::LogBundle, pos: wpos(Vector3::new(-12.0, 0.6, -1.5)), yaw, scale: 1.0, landmark: id });
+            props.extend(collect_interior_prop_spawns(
+                &generate_interior(&stable_barn_interior_spec()),
+                id,
+                origin,
+                yaw,
+                Vector3::new(-8.0, 0.0, -8.0),
+                ROOM_FLOOR_TOP_Y_M,
+                0.0,
+            ));
+            npcs.push(NpcSpawn::with_activity(NpcRole::Farmer, NpcActivity::BuildingRoam, wpos(Vector3::new(-8.0, 0.24, -7.2)), yaw, id));
+            npcs.push(NpcSpawn::with_activity(NpcRole::Hiker, NpcActivity::BuildingRoam, wpos(Vector3::new(2.0, 0.08, 0.8)), yaw + 0.5, id));
+            npcs.push(NpcSpawn::with_activity(NpcRole::Tourist, NpcActivity::BuildingRoam, wpos(Vector3::new(18.5, 0.08, 4.0)), yaw - 0.6, id));
+            npcs.push(NpcSpawn::new(NpcRole::Chicken, wpos(Vector3::new(8.0, 0.2, 16.0)), yaw, id));
         }
         LandmarkId::RiverKayakPicnic => {
-            batch_enterable_room(
-                &mut batch,
-                RoomTransform::new([-10.0, 0.0, -5.0], 0.0),
-                10.0,
-                4.2,
-                8.0,
-                0.35,
-                3.2,
-                2.8,
-                MaterialKey::PastelBlue,
-                MaterialKey::WoodPlank,
-                MaterialKey::RoofSlate,
-                MaterialKey::VentMetal,
-            );
-            id_xf.add_box(&mut batch, [4.0, 0.4, 2.0], [16.0, 0.6, 5.5], [0.0; 3], MaterialKey::WoodDark, true, true);
-            batch_trampoline_pad(&mut batch, [10.0, 0.7, 2.0], 1.8);
             gags.push(GagTrigger {
                 kind: GagKind::Trampoline,
                 pos: wpos(Vector3::new(10.0, 1.0, 2.0)),
@@ -218,45 +946,92 @@ pub fn build_rural_landmark(
                 label: "DOCK SPRINGBOARD!",
                 landmark: id,
             });
-            for tx in [-6.0_f32, 0.0_f32] {
-                id_xf.add_box(&mut batch, [tx, 0.9, 8.0], [2.8, 0.2, 1.6], [0.0; 3], MaterialKey::WoodPlank, true, true);
-            }
             props.push(PropSpawn { kind: PropKind::CoffeeCup, pos: wpos(Vector3::new(-6.0, 1.3, 8.0)), yaw, scale: 1.0, landmark: id });
             props.push(PropSpawn { kind: PropKind::Barrel, pos: wpos(Vector3::new(-2.0, 0.8, 1.5)), yaw, scale: 1.0, landmark: id });
-            props.push(PropSpawn { kind: PropKind::BeachBall, pos: wpos(Vector3::new(2.0, 1.1, 8.5)), yaw, scale: 1.0, landmark: id });
-            npcs.push(NpcSpawn { role: NpcRole::Tourist, pos: wpos(Vector3::new(-3.0, 0.2, 11.0)), yaw, landmark: id });
-            npcs.push(NpcSpawn { role: NpcRole::Tourist, pos: wpos(Vector3::new(3.0, 0.2, 9.0)), yaw, landmark: id });
+            props.push(PropSpawn { kind: PropKind::BeachBall, pos: wpos(Vector3::new(2.0, 1.1, 8.5)), yaw, scale: 1.25, landmark: id });
+            props.push(PropSpawn { kind: PropKind::PicnicBasket, pos: wpos(Vector3::new(0.0, 1.1, 8.0)), yaw, scale: 1.0, landmark: id });
+            props.push(PropSpawn { kind: PropKind::TrashCan, pos: wpos(Vector3::new(-10.2, 0.6, 8.0)), yaw, scale: 1.0, landmark: id });
+            props.push(PropSpawn { kind: PropKind::SoccerBall, pos: wpos(Vector3::new(4.5, 0.6, 10.5)), yaw, scale: 1.1, landmark: id });
+            props.push(PropSpawn { kind: PropKind::PizzaBox, pos: wpos(Vector3::new(-5.2, 1.3, 8.4)), yaw: yaw + 0.3, scale: 1.0, landmark: id });
+            props.extend(collect_interior_prop_spawns(
+                &generate_interior(&boat_house_interior_spec()),
+                id,
+                origin,
+                yaw,
+                Vector3::new(-10.0, 0.0, -5.0),
+                ROOM_FLOOR_TOP_Y_M,
+                0.0,
+            ));
+            npcs.push(NpcSpawn::with_activity(NpcRole::Tourist, NpcActivity::BuildingRoam, wpos(Vector3::new(-10.0, 0.24, -3.5)), yaw, id));
+            npcs.push(NpcSpawn::with_activity(NpcRole::Tourist, NpcActivity::BuildingRoam, wpos(Vector3::new(-2.5, 0.08, 11.5)), yaw, id));
+            npcs.push(NpcSpawn::with_activity(NpcRole::Fisherman, NpcActivity::BuildingRoam, wpos(Vector3::new(6.2, 0.70, 2.0)), yaw + 1.4, id));
+            npcs.push(NpcSpawn::new(NpcRole::Hiker, wpos(Vector3::new(-8.5, 0.2, 12.0)), yaw - 0.5, id));
         }
         LandmarkId::CoveredBridge => {
-            id_xf.add_box(&mut batch, [0.0, 1.8, 0.0], [10.5, 0.7, 36.0], [0.0; 3], MaterialKey::WoodPlank, true, true);
-            batch_ramp(&mut batch, [0.0, 0.0, -28.0], [0.0, 1.8, -18.0], 10.5, MaterialKey::WoodPlank);
-            batch_ramp(&mut batch, [0.0, 0.0, 28.0], [0.0, 1.8, 18.0], 10.5, MaterialKey::WoodPlank);
-            for side in [-4.9_f32, 4.9_f32] {
-                id_xf.add_box(&mut batch, [side, 3.2, 0.0], [0.45, 2.2, 35.0], [0.0; 3], MaterialKey::WoodDark, true, true);
-                for z in [-14.0_f32, -7.0, 0.0, 7.0, 14.0] {
-                    id_xf.add_box(&mut batch, [side, 5.2, z], [0.5, 6.2, 0.5], [0.0; 3], MaterialKey::WoodDark, true, true);
-                }
-            }
-            id_xf.add_box(&mut batch, [-3.2, 8.8, 0.0], [7.4, 0.45, 38.0], [0.0, 0.0, 0.46], MaterialKey::WoodDark, true, true);
-            id_xf.add_box(&mut batch, [3.2, 8.8, 0.0], [7.4, 0.45, 38.0], [0.0, 0.0, -0.46], MaterialKey::WoodDark, true, true);
-            id_xf.add_box(&mut batch, [0.0, 6.0, 0.0], [9.0, 0.3, 4.8], [0.0; 3], MaterialKey::WoodPlank, true, true);
-            batch_ramp(&mut batch, [-3.8, 2.1, -10.0], [-3.8, 6.0, -1.5], 1.6, MaterialKey::WoodPlank);
-
             for (bx, bz) in [(-3.0, -12.0), (3.0, 12.0)] {
                 props.push(PropSpawn { kind: PropKind::AppleBasket, pos: wpos(Vector3::new(bx, 2.6, bz)), yaw, scale: 1.0, landmark: id });
             }
-            npcs.push(NpcSpawn { role: NpcRole::Farmer, pos: wpos(Vector3::new(2.5, 2.2, 0.0)), yaw, landmark: id });
-            npcs.push(NpcSpawn { role: NpcRole::Chicken, pos: wpos(Vector3::new(-1.5, 2.2, 6.0)), yaw, landmark: id });
+            props.push(PropSpawn { kind: PropKind::Pumpkin, pos: wpos(Vector3::new(-3.0, 2.4, 10.0)), yaw, scale: 1.0, landmark: id });
+            props.push(PropSpawn { kind: PropKind::TrafficCone, pos: wpos(Vector3::new(3.2, 2.3, -15.5)), yaw, scale: 1.0, landmark: id });
+            props.push(PropSpawn { kind: PropKind::LogBundle, pos: wpos(Vector3::new(-3.2, 2.4, -2.5)), yaw, scale: 0.9, landmark: id });
+            npcs.push(NpcSpawn::with_activity(NpcRole::Farmer, NpcActivity::BuildingRoam, wpos(Vector3::new(3.2, 2.15, 0.0)), yaw, id));
+            npcs.push(NpcSpawn::new(NpcRole::Fisherman, wpos(Vector3::new(-2.8, 2.2, 4.0)), yaw - 1.5, id));
+            npcs.push(NpcSpawn::with_activity(NpcRole::Hiker, NpcActivity::BuildingRoam, wpos(Vector3::new(0.0, 6.15, 0.0)), yaw, id));
+            npcs.push(NpcSpawn::new(NpcRole::Chicken, wpos(Vector3::new(-1.5, 2.2, 6.0)), yaw, id));
+        }
+        LandmarkId::CountryFairground => {
+            gags.push(GagTrigger {
+                kind: GagKind::Trampoline,
+                pos: wpos(Vector3::new(-2.0, 0.7, 8.5)),
+                dir: Vector3::UP,
+                radius: 3.1,
+                power: 29.0,
+                label: "HAY BALE BOUNCER!",
+                landmark: id,
+            });
+            gags.push(GagTrigger {
+                kind: GagKind::BellShockwave,
+                pos: wpos(Vector3::new(11.5, 1.4, 5.0)),
+                dir: Vector3::UP,
+                radius: 13.0,
+                power: 30.0,
+                label: "HIGH-STRIKER BELL!",
+                landmark: id,
+            });
+            for (px, pz) in [(-6.0, 3.0), (2.5, 3.5), (8.0, -4.5)] {
+                props.push(PropSpawn { kind: PropKind::Pumpkin, pos: wpos(Vector3::new(px, 0.55, pz)), yaw, scale: 1.2, landmark: id });
+            }
+            for (tx, tz) in [(-12.0, 6.5), (-12.0, 13.0)] {
+                props.push(PropSpawn { kind: PropKind::PieTray, pos: wpos(Vector3::new(tx, 1.2, tz)), yaw, scale: 1.0, landmark: id });
+            }
+            props.push(PropSpawn { kind: PropKind::PicnicBasket, pos: wpos(Vector3::new(-10.8, 1.2, 6.8)), yaw, scale: 1.0, landmark: id });
+            props.push(PropSpawn { kind: PropKind::HayBale, pos: wpos(Vector3::new(4.5, 0.9, 10.5)), yaw, scale: 1.0, landmark: id });
+            props.push(PropSpawn { kind: PropKind::Balloon, pos: wpos(Vector3::new(7.5, 1.6, 8.5)), yaw, scale: 1.2, landmark: id });
+            props.push(PropSpawn { kind: PropKind::Balloon, pos: wpos(Vector3::new(-8.5, 1.6, 2.5)), yaw, scale: 1.2, landmark: id });
+            props.push(PropSpawn { kind: PropKind::PizzaBox, pos: wpos(Vector3::new(-11.4, 1.2, 13.2)), yaw: yaw + 0.5, scale: 1.0, landmark: id });
+            props.push(PropSpawn { kind: PropKind::TrashCan, pos: wpos(Vector3::new(1.5, 0.6, 15.0)), yaw, scale: 1.0, landmark: id });
+            props.push(PropSpawn { kind: PropKind::TrafficCone, pos: wpos(Vector3::new(10.0, 0.4, 15.0)), yaw, scale: 1.0, landmark: id });
+            props.push(PropSpawn { kind: PropKind::Instrument, pos: wpos(Vector3::new(6.0, 1.5, -7.2)), yaw, scale: 1.0, landmark: id });
+            props.extend(collect_interior_prop_spawns(
+                &generate_interior(&fair_pavilion_interior_spec()),
+                id,
+                origin,
+                yaw,
+                Vector3::new(-10.0, 0.0, -8.5),
+                ROOM_FLOOR_TOP_Y_M,
+                0.0,
+            ));
+            npcs.push(NpcSpawn::with_activity(NpcRole::Farmer, NpcActivity::BuildingRoam, wpos(Vector3::new(-10.0, 0.24, -6.2)), yaw, id));
+            npcs.push(NpcSpawn::with_activity(NpcRole::Chef, NpcActivity::Hangout, wpos(Vector3::new(-9.5, 0.2, 6.0)), yaw + 0.5, id));
+            npcs.push(NpcSpawn::new(NpcRole::Musician, wpos(Vector3::new(8.0, 1.2, -6.5)), yaw, id));
+            npcs.push(NpcSpawn::with_activity(NpcRole::Tourist, NpcActivity::BuildingRoam, wpos(Vector3::new(6.5, 0.08, 2.0)), yaw - 0.8, id));
+            npcs.push(NpcSpawn::with_activity(NpcRole::Patron, NpcActivity::BuildingRoam, wpos(Vector3::new(0.0, 0.08, 14.0)), yaw + 0.3, id));
+            npcs.push(NpcSpawn::new(NpcRole::Chicken, wpos(Vector3::new(-5.5, 0.2, 16.0)), yaw, id));
         }
         _ => {}
     }
 
-    flush_landmark_batch(&batch, &mut root, &format!("{id:?}"), mats);
-    spawn_apple_multimesh(&mut root, &apple_transforms, mats, mesh_cache);
-    build_hoard_den_node(&mut root, hoard_local, mats, mesh_cache);
-
-    LandmarkBuildOutput {
-        root,
+    LandmarkGameplaySpawns {
         props,
         npcs,
         gags,
@@ -265,5 +1040,27 @@ pub fn build_rural_landmark(
             pos: wpos(hoard_local),
         },
         spinners,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rural_interior_specs_populate_rooms_furniture_and_props() {
+        let cases = [
+            ("RedBarnWindmill", red_barn_interior_spec()),
+            ("AppleOrchardMarket", orchard_market_interior_spec()),
+            ("EquestrianRanch", stable_barn_interior_spec()),
+            ("RiverKayakPicnic", boat_house_interior_spec()),
+            ("CountryFairground", fair_pavilion_interior_spec()),
+        ];
+        for (label, spec) in cases {
+            let plan = generate_interior(&spec);
+            assert!(!plan.rooms.is_empty(), "{label}: empty rooms");
+            assert!(!plan.placements.is_empty(), "{label}: empty placements");
+            assert!(!plan.prop_slots.is_empty(), "{label}: empty prop slots");
+        }
     }
 }

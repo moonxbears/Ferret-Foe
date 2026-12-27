@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/camp_tent_yellow.res" id="1_ndku3"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ndku3"]
+size = Vector3(2.8, 1.85, 3.2)
+
+[node name="CampTentYellow" type="StaticBody3D" unique_id=1499794292]
+metadata/_edit_group_ = true
+metadata/catalog_id = "camp_tent_yellow"
+metadata/catalog_category = "outdoor"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1702439320]
+visibility_range_end = 320.0
+mesh = ExtResource("1_ndku3")
+
+[node name="TentCol" type="CollisionShape3D" parent="." unique_id=1051665623]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.925, 0)
+shape = SubResource("BoxShape3D_ndku3")

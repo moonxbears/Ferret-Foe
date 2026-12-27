@@ -1,846 +1,856 @@
-//! Sunlit atmosphere, ocean clipmap, batched bay bridges, distant silhouettes,
-//! and asynchronous off-thread terrain/landmark streaming (GDExtension bridge).
+//! Lean static scene controller managing landmark activation/deactivation and live scene poses.
+//!
+//! Attaches directly to the baked `IslandWorld` tree (`IslandTerrain/Tile_*` and
+//! `Landmarks/LM_<Id>`) with zero runtime procedural worldgen or background chunk threads.
 
-use crate::world::builders::LandmarkBuildOutput;
-use crate::world::island_map::{
-    BridgeSpec, IslandMap, SEA_LEVEL, WORLD_D, WORLD_HALF_D, WORLD_HALF_W, WORLD_W,
-};
+use crate::game::activities::{GOLDEN_TROPHY_COUNT, STUNT_RING_COUNT};
+use crate::physics::props::{ScenePropHandle, prop_collider_offset_y, prop_kind_from_slug};
+use crate::world::builders::{self, HoardDenInfo, LandmarkGameplaySpawns, PropKind, SpinTarget};
+use crate::world::buildings::streaming_policy::BuildingStreamStats;
+use crate::world::caves::registry::SecretSiteId;
+use crate::world::caves::streamer::{CaveStreamEvent, CaveStreamStats, CaveStreamer};
+use crate::world::interiors::streamer::BuildingInteriorStreamer;
 use crate::world::landmarks::{LANDMARKS, LandmarkId};
-use crate::world::materials::{MaterialKey, MaterialPalette};
-use crate::world::mesh_batch::StaticMeshBatcher;
-use crate::world::mesh_cache::MeshCache;
-use crate::world::terrain_chunk::{
-    ChunkBuildData, build_terrain_chunk_data, build_terrain_mesh_data, commit_terrain_chunk,
-    upload_terrain_mesh, world_to_chunk,
-};
-use godot::classes::directional_light_3d::ShadowMode;
-use godot::classes::environment::{AmbientSource, BgMode, ToneMapper};
+use crate::world::map::IslandMap;
+use crate::world::terrain_chunk::STATIC_TILE_SIZE_M;
 use godot::classes::geometry_instance_3d::ShadowCastingSetting;
-use godot::classes::light_3d::Param as LightParam;
 use godot::classes::{
-    DirectionalLight3D, Environment, Material, MeshInstance3D, Node3D, PlaneMesh, Sky,
-    WorldEnvironment,
+    MeshInstance3D, MultiMeshInstance3D, Node, Node3D, OmniLight3D, ReflectionProbe, RigidBody3D,
 };
-use godot::global::godot_error;
 use godot::prelude::*;
-use std::collections::{HashMap, HashSet, VecDeque};
+use std::collections::HashMap;
 use std::sync::Arc;
-use std::sync::mpsc::{self, Receiver, Sender, TryRecvError};
-use std::thread::{self, JoinHandle};
 
-const CHUNK_LOAD_RADIUS: i32 = 2; // 5x5 chunks = 800m x 800m high-res area
-const CHUNK_DROP_RADIUS: i32 = 3;
-const MAX_CHUNK_COMMITS_PER_FRAME: usize = 1;
-const LANDMARK_ACTIVE_RADIUS_SYNC_M: f32 = 540.0;
-const LANDMARK_ACTIVE_RADIUS_PLAY_M: f32 = 480.0;
-const LANDMARK_DROP_RADIUS_M: f32 = 640.0;
-const OCEAN_INNER_SIZE_M: f32 = 1200.0;
-const OCEAN_INNER_SUBDIV: i32 = 47; // 48 quads => exact 25.0 m spacing
-const OCEAN_INNER_SNAP_M: f32 = OCEAN_INNER_SIZE_M / (OCEAN_INNER_SUBDIV + 1) as f32;
-const OCEAN_OUTER_HALF_W_M: f32 = 5000.0;
-const OCEAN_OUTER_HALF_D_M: f32 = 4000.0;
-const OCEAN_SKIRT_SUBDIV_LONG: i32 = 11;
-const OCEAN_SKIRT_SUBDIV_SHORT: i32 = 5;
-const SHADOW_MAX_DISTANCE_M: f32 = 150.0;
-const FOG_DENSITY: f32 = 0.00012;
+const LANDMARK_ACTIVE_RADIUS_SYNC_M: f32 = 340.0;
+const LANDMARK_ACTIVE_RADIUS_PLAY_M: f32 = 300.0;
+const LANDMARK_DROP_RADIUS_M: f32 = 380.0;
+const TROPHY_SPIN_SPEED_RAD_PS: f32 = 1.6;
+const PROP_COLLISION_LAYER: u32 = 1;
+const PROP_COLLISION_MASK: u32 = 1;
+const PROP_SCALE_EPSILON: f32 = 0.001;
 
-/// Delta of streamed hero landmarks activated or deactivated during `WorldStreamer::update`.
+/// Half-extent in X and Z of every baked `400 × 400 m` terrain and dressing tile.
+const TILE_HALF_EXTENT_M: f32 = STATIC_TILE_SIZE_M * 0.5;
+/// Edge-to-player horizontal radius within which terrain tiles and shadow-casting dressing tiles
+/// cast directional shadows (covers `directional_shadow_max_distance <= 210 m` with margin).
+const TILE_SHADOW_CULL_DIST_M: f32 = 230.0;
+/// Edge-to-player horizontal radius beyond which `DressingTile_*` visual `MultiMeshInstance3D`s
+/// are hidden (leaving `SolidFillerBody` colliders intact for physics/tests).
+const DRESSING_VISUAL_CULL_DIST_M: f32 = 950.0;
+/// Tightened visibility range cap (meters) for tiny outdoor district clutter meshes.
+const TINY_CLUTTER_MAX_VIS_RANGE_M: f32 = 105.0;
+/// Coarse horizontal movement threshold (meters) before re-evaluating cached tile cull states.
+const CULL_UPDATE_MOVE_THRESHOLD_M: f32 = 20.0;
+
+/// Gameplay spawn payload, resolved spinner nodes, live hoard den, and active scene-owned props
+/// emitted when a static landmark activates.
+pub struct LandmarkActivation {
+    pub id: LandmarkId,
+    pub spawns: LandmarkGameplaySpawns,
+    pub resolved_spinners: Vec<SpinTarget>,
+    pub scene_props: Vec<ScenePropHandle>,
+    pub hoard_den: HoardDenInfo,
+}
+
+/// Delta of hero landmarks and streamed cave interiors activated or deactivated during `WorldStreamer::update`.
 pub struct StreamEvent {
-    pub activated: Vec<LandmarkBuildOutput>,
+    pub activated: Vec<LandmarkActivation>,
     pub deactivated: Vec<LandmarkId>,
+    pub caves: CaveStreamEvent,
 }
 
-struct ChunkWorker {
-    req_tx: Option<Sender<(i32, i32)>>,
-    res_rx: Receiver<ChunkBuildData>,
-    handle: Option<JoinHandle<()>>,
+struct MountedSceneProp {
+    body: Gd<RigidBody3D>,
+    kind: PropKind,
+    initial_transform: Transform3D,
 }
 
-/// Manages atmosphere, ocean clipmap, permanent bridges, distant silhouettes, and async chunk streaming.
+struct MountedLandmark {
+    node: Gd<Node3D>,
+    origin: Vector3,
+    yaw: f32,
+    interior_probes: Vec<Gd<ReflectionProbe>>,
+    interior_lights: Vec<Gd<OmniLight3D>>,
+    chaos_props_root: Option<Gd<Node3D>>,
+    scene_props: Vec<MountedSceneProp>,
+    hoard_den_node: Option<Gd<Node3D>>,
+    active: bool,
+}
+
+struct TerrainTileCull {
+    center_xz: [f32; 2],
+    mesh: Gd<MeshInstance3D>,
+    casts_shadow: bool,
+}
+
+struct DressingTileCull {
+    center_xz: [f32; 2],
+    /// Dressing `MultiMeshInstance3D`s whose shadows are permanently OFF (grass, bushes, groves).
+    visual_only_mmis: Vec<Gd<MultiMeshInstance3D>>,
+    /// Dressing `MultiMeshInstance3D`s whose shadows toggle ON within `TILE_SHADOW_CULL_DIST_M`.
+    shadow_mmis: Vec<Gd<MultiMeshInstance3D>>,
+    visible: bool,
+    casts_shadow: bool,
+}
+
+#[inline]
+fn tile_edge_dist_sq_m(focus_x: f32, focus_z: f32, tile_cx: f32, tile_cz: f32) -> f32 {
+    let dx = ((focus_x - tile_cx).abs() - TILE_HALF_EXTENT_M).max(0.0);
+    let dz = ((focus_z - tile_cz).abs() - TILE_HALF_EXTENT_M).max(0.0);
+    dx * dx + dz * dz
+}
+
+#[inline]
+fn is_always_no_shadow_dressing(node_name: &str) -> bool {
+    matches!(
+        node_name,
+        "GrassTufts" | "Bushes" | "Wildflowers" | "CattailReeds" | "PineGroves" | "OakGroves"
+    )
+}
+
+#[inline]
+fn is_tiny_district_clutter(catalog_id: &str) -> bool {
+    matches!(
+        catalog_id,
+        "window_flower_box"
+            | "potted_shrub"
+            | "potted_mini_tree"
+            | "cafe_stool"
+            | "cafe_bistro_table"
+            | "market_display_jar_coral"
+            | "market_display_jar_gold"
+            | "market_display_crate"
+            | "wall_sconce_globe"
+            | "flower_planter"
+            | "mailbox_post"
+            | "fire_hydrant"
+            | "trail_signpost"
+            | "hanging_apple"
+            | "campfire_stone_ring"
+            | "campfire_embers"
+            | "timber_chock"
+            | "shop_menu_plaque"
+            | "shop_nameplate_sign"
+            | "rooftop_antenna"
+            | "rooftop_antenna_short"
+            | "rooftop_hvac_unit_small"
+    )
+}
+
+fn disable_clutter_shadows_and_tighten_vis(node: &Gd<Node>) {
+    if let Ok(mut mi) = node.clone().try_cast::<MeshInstance3D>() {
+        mi.set_cast_shadows_setting(ShadowCastingSetting::OFF);
+        let cur_vis = mi.get_visibility_range_end();
+        if cur_vis <= 0.0 || cur_vis > TINY_CLUTTER_MAX_VIS_RANGE_M {
+            mi.set_visibility_range_end(TINY_CLUTTER_MAX_VIS_RANGE_M);
+        }
+    }
+    let count = node.get_child_count();
+    for i in 0..count {
+        if let Some(child) = node.get_child(i) {
+            disable_clutter_shadows_and_tighten_vis(&child);
+        }
+    }
+}
+
+fn optimize_district_clutter_once(island_world: &Gd<Node>) {
+    let Some(districts_root) = island_world.get_node_or_null("Districts") else {
+        return;
+    };
+    let d_count = districts_root.get_child_count();
+    for di in 0..d_count {
+        let Some(district) = districts_root.get_child(di) else {
+            continue;
+        };
+        let item_count = district.get_child_count();
+        for ii in 0..item_count {
+            let Some(item) = district.get_child(ii) else {
+                continue;
+            };
+            if !item.has_meta("catalog_id") {
+                continue;
+            }
+            let Ok(slug) = item.get_meta("catalog_id").try_to::<GString>() else {
+                continue;
+            };
+            if is_tiny_district_clutter(&slug.to_string()) {
+                disable_clutter_shadows_and_tighten_vis(&item);
+            }
+        }
+    }
+}
+
+fn collect_dressing_tiles(island_world: &Gd<Node>) -> Vec<DressingTileCull> {
+    let Some(dressing_root) = island_world.get_node_or_null("WorldDressing") else {
+        return Vec::new();
+    };
+    let count = dressing_root.get_child_count();
+    let mut tiles = Vec::with_capacity(count.max(0) as usize);
+    for i in 0..count {
+        let Some(child) = dressing_root.get_child(i) else {
+            continue;
+        };
+        if !child.get_name().to_string().starts_with("DressingTile_") {
+            continue;
+        }
+        let Ok(tile_n3d) = child.try_cast::<Node3D>() else {
+            continue;
+        };
+        let pos = if tile_n3d.is_inside_tree() {
+            tile_n3d.get_global_position()
+        } else {
+            tile_n3d.get_position()
+        };
+        let mut visual_only_mmis = Vec::new();
+        let mut shadow_mmis = Vec::new();
+        let sub_count = tile_n3d.get_child_count();
+        for si in 0..sub_count {
+            let Some(sub) = tile_n3d.get_child(si) else {
+                continue;
+            };
+            let sname = sub.get_name().to_string();
+            let Ok(mut mmi) = sub.try_cast::<MultiMeshInstance3D>() else {
+                // Intentionally skip `SolidFillerBody` and non-visual nodes so colliders stay live.
+                continue;
+            };
+            if is_always_no_shadow_dressing(&sname) {
+                mmi.set_cast_shadows_setting(ShadowCastingSetting::OFF);
+                visual_only_mmis.push(mmi);
+            } else {
+                shadow_mmis.push(mmi);
+            }
+        }
+        if !visual_only_mmis.is_empty() || !shadow_mmis.is_empty() {
+            tiles.push(DressingTileCull {
+                center_xz: [pos.x, pos.z],
+                visual_only_mmis,
+                shadow_mmis,
+                visible: true,
+                casts_shadow: true,
+            });
+        }
+    }
+    tiles
+}
+
+fn collect_interior_lighting(
+    node: &Gd<Node>,
+    probes: &mut Vec<Gd<ReflectionProbe>>,
+    lights: &mut Vec<Gd<OmniLight3D>>,
+) {
+    let name = node.get_name().to_string();
+    if name == "InteriorProbe" {
+        if let Ok(p) = node.clone().try_cast::<ReflectionProbe>() {
+            probes.push(p);
+        }
+    } else if name == "InteriorFillLight" {
+        if let Ok(l) = node.clone().try_cast::<OmniLight3D>() {
+            lights.push(l);
+        }
+    }
+    let count = node.get_child_count();
+    for i in 0..count {
+        if let Some(child) = node.get_child(i) {
+            collect_interior_lighting(&child, probes, lights);
+        }
+    }
+}
+
+fn find_named_node3d(node: &Gd<Node>, target_name: &str) -> Option<Gd<Node3D>> {
+    if node.get_name() == target_name {
+        if let Ok(n3d) = node.clone().try_cast::<Node3D>() {
+            return Some(n3d);
+        }
+    }
+    let count = node.get_child_count();
+    for i in 0..count {
+        if let Some(child) = node.get_child(i) {
+            if let Some(found) = find_named_node3d(&child, target_name) {
+                return Some(found);
+            }
+        }
+    }
+    None
+}
+
+fn set_interior_lighting_enabled(lm: &mut MountedLandmark, enabled: bool) {
+    for probe in &mut lm.interior_probes {
+        if probe.is_instance_valid() {
+            probe.set_visible(enabled);
+        }
+    }
+    for light in &mut lm.interior_lights {
+        if light.is_instance_valid() {
+            light.set_visible(enabled);
+        }
+    }
+}
+
+fn set_scene_prop_inactive(body: &mut Gd<RigidBody3D>) {
+    if !body.is_instance_valid() {
+        return;
+    }
+    body.set_visible(false);
+    body.set_freeze_enabled(true);
+    body.set_collision_layer(0);
+    body.set_collision_mask(0);
+    body.set_linear_velocity(Vector3::ZERO);
+    body.set_angular_velocity(Vector3::ZERO);
+}
+
+fn apply_prop_scale(body: &mut Gd<RigidBody3D>, kind: PropKind, scale: f32) {
+    if (scale - 1.0).abs() <= PROP_SCALE_EPSILON {
+        return;
+    }
+    if let Some(mut visuals) = body
+        .get_node_or_null("Visuals")
+        .and_then(|n| n.try_cast::<Node3D>().ok())
+    {
+        visuals.set_scale(Vector3::splat(scale));
+    }
+    if let Some(mut cs) = body
+        .get_node_or_null("Collision")
+        .and_then(|n| n.try_cast::<Node3D>().ok())
+    {
+        cs.set_position(Vector3::new(0.0, prop_collider_offset_y(kind) * scale, 0.0));
+        cs.set_scale(Vector3::splat(scale));
+    }
+}
+
+/// Collect baked `ChaosProps` children for one landmark.
+/// `StoryState` and `StoryWorldOverlay` nodes are always excluded (they live as `IslandWorld`
+/// siblings and are owned exclusively by the story subsystem).
+fn collect_scene_props(lm_name: &str, lm_node: &Gd<Node3D>) -> (Option<Gd<Node3D>>, Vec<MountedSceneProp>) {
+    let Some(mut chaos_root) = lm_node
+        .get_node_or_null("ChaosProps")
+        .and_then(|n| n.try_cast::<Node3D>().ok())
+    else {
+        return (None, Vec::new());
+    };
+
+    let count = chaos_root.get_child_count();
+    let mut props = Vec::with_capacity(count as usize);
+    for i in 0..count {
+        let Some(child) = chaos_root.get_child(i) else {
+            continue;
+        };
+        let child_name = child.get_name().to_string();
+        if matches!(child_name.as_str(), "StoryState" | "StoryWorldOverlay") {
+            continue;
+        }
+        let Ok(mut body) = child.try_cast::<RigidBody3D>() else {
+            continue;
+        };
+        if !body.has_meta("prop_kind") {
+            godot_error!("Landmark {lm_name}: ChaosProps child '{child_name}' missing metadata/prop_kind");
+            continue;
+        }
+        let slug = match body.get_meta("prop_kind").try_to::<GString>() {
+            Ok(s) => s.to_string(),
+            Err(err) => {
+                godot_error!("Landmark {lm_name}: ChaosProps child '{child_name}' invalid prop_kind meta: {err}");
+                continue;
+            }
+        };
+        let Some(kind) = prop_kind_from_slug(&slug) else {
+            godot_error!("Landmark {lm_name}: ChaosProps child '{child_name}' unknown prop_kind '{slug}'");
+            continue;
+        };
+        if body.has_meta("prop_scale") {
+            match body.get_meta("prop_scale").try_to::<f32>() {
+                Ok(scale) => apply_prop_scale(&mut body, kind, scale),
+                Err(err) => {
+                    godot_error!("Landmark {lm_name}: ChaosProps child '{child_name}' invalid prop_scale meta: {err}");
+                }
+            }
+        }
+        let initial_transform = body.get_transform();
+        set_scene_prop_inactive(&mut body);
+        props.push(MountedSceneProp {
+            body,
+            kind,
+            initial_transform,
+        });
+    }
+    chaos_root.set_visible(false);
+    (Some(chaos_root), props)
+}
+
+/// Tracks baked static terrain tiles, activity visuals, runtime shadow/visibility culling, and
+/// toggles gameplay/interior lighting for all 33 landmarks.
 pub struct WorldStreamer {
-    pub terrain_root: Gd<Node3D>,
-    pub landmark_root: Gd<Node3D>,
-    pub silhouette_root: Gd<Node3D>,
     map: Arc<IslandMap>,
-    ocean_root: Gd<Node3D>,
-    loaded_chunks: HashMap<(i32, i32), Gd<Node3D>>,
-    in_flight_chunks: HashSet<(i32, i32)>,
-    pending_commits: VecDeque<ChunkBuildData>,
-    pending_commit_keys: HashSet<(i32, i32)>,
-    loaded_landmarks: HashMap<LandmarkId, Gd<Node3D>>,
-    silhouettes: HashMap<LandmarkId, Gd<Node3D>>,
-    worker: Option<ChunkWorker>,
-    drop_keys_scratch: Vec<(i32, i32)>,
-    request_keys_scratch: Vec<(i32, i32)>,
-    last_ocean_snap: Option<(i32, i32)>,
-    pub last_center_chunk: Option<(i32, i32)>,
+    terrain_tile_count: usize,
+    terrain_tiles: Vec<TerrainTileCull>,
+    dressing_tiles: Vec<DressingTileCull>,
+    last_cull_focus_xz: [f32; 2],
+    landmarks: HashMap<LandmarkId, MountedLandmark>,
+    active_count: usize,
+    trophy_nodes: Vec<Option<Gd<Node3D>>>,
+    ring_nodes: Vec<Option<Gd<Node3D>>>,
+    building_streamer: BuildingInteriorStreamer,
+    cave_streamer: CaveStreamer,
 }
 
 impl WorldStreamer {
-    /// Construct world environment, ocean clipmap, distant base, batched bridges, silhouettes,
-    /// and spawn the background terrain chunk worker thread.
-    pub fn new(
-        parent: &mut Gd<Node3D>,
-        map: Arc<IslandMap>,
-        mats: &MaterialPalette,
-        mesh_cache: &MeshCache,
-    ) -> Self {
-        Self::build_atmosphere(parent, mats);
-        let ocean_root = Self::build_global_ocean(parent, mats);
-        Self::build_distant_terrain_base(parent, &map, mats);
-        Self::build_permanent_bridges(parent, &map, mats);
+    /// Attach to the baked `IslandWorld` hierarchy mounted under `root`.
+    pub fn attach(root: &Gd<Node3D>, map: Arc<IslandMap>) -> Result<Self, String> {
+        let island_world = root
+            .get_node_or_null("IslandWorld")
+            .ok_or_else(|| "Missing baked node 'IslandWorld' under FrizzyFoeGame".to_string())?;
+        let terrain_node = island_world
+            .get_node_or_null("IslandTerrain")
+            .ok_or_else(|| "Missing baked node 'IslandWorld/IslandTerrain'".to_string())?;
+        let landmarks_root = island_world
+            .get_node_or_null("Landmarks")
+            .ok_or_else(|| "Missing baked node 'IslandWorld/Landmarks'".to_string())?;
 
-        let mut silhouette_root = Node3D::new_alloc();
-        silhouette_root.set_name("DistantSilhouettes");
-        let silhouettes = Self::build_distant_silhouettes(&mut silhouette_root, &map, mats, mesh_cache);
-        parent.add_child(&silhouette_root);
-
-        let mut terrain_root = Node3D::new_alloc();
-        terrain_root.set_name("TerrainChunks");
-        parent.add_child(&terrain_root);
-
-        let mut landmark_root = Node3D::new_alloc();
-        landmark_root.set_name("ActiveLandmarks");
-        parent.add_child(&landmark_root);
-
-        let worker = Self::spawn_chunk_worker(Arc::clone(&map));
-
-        Self {
-            terrain_root,
-            landmark_root,
-            silhouette_root,
-            map,
-            ocean_root,
-            loaded_chunks: HashMap::new(),
-            in_flight_chunks: HashSet::new(),
-            pending_commits: VecDeque::new(),
-            pending_commit_keys: HashSet::new(),
-            loaded_landmarks: HashMap::new(),
-            silhouettes,
-            worker,
-            drop_keys_scratch: Vec::with_capacity(32),
-            request_keys_scratch: Vec::with_capacity(32),
-            last_ocean_snap: None,
-            last_center_chunk: None,
-        }
-    }
-
-    fn spawn_chunk_worker(map: Arc<IslandMap>) -> Option<ChunkWorker> {
-        let (req_tx, req_rx) = mpsc::channel::<(i32, i32)>();
-        let (res_tx, res_rx) = mpsc::channel::<ChunkBuildData>();
-        let spawned = thread::Builder::new()
-            .name("chunk-worker".to_string())
-            .spawn(move || {
-                while let Ok((cx, cz)) = req_rx.recv() {
-                    let data = build_terrain_chunk_data(&map, cx, cz);
-                    if res_tx.send(data).is_err() {
-                        break;
+        let mut terrain_tile_count = 0usize;
+        let mut terrain_tiles = Vec::new();
+        for i in 0..terrain_node.get_child_count() {
+            if let Some(child) = terrain_node.get_child(i) {
+                if child.get_name().to_string().starts_with("Tile_") {
+                    terrain_tile_count += 1;
+                    if let Ok(tile_n3d) = child.try_cast::<Node3D>() {
+                        if let Some(mesh) = tile_n3d
+                            .get_node_or_null("TerrainMesh")
+                            .and_then(|n| n.try_cast::<MeshInstance3D>().ok())
+                        {
+                            let pos = if tile_n3d.is_inside_tree() {
+                                tile_n3d.get_global_position()
+                            } else {
+                                tile_n3d.get_position()
+                            };
+                            let casts_shadow =
+                                mesh.get_cast_shadows_setting() != ShadowCastingSetting::OFF;
+                            terrain_tiles.push(TerrainTileCull {
+                                center_xz: [pos.x, pos.z],
+                                mesh,
+                                casts_shadow,
+                            });
+                        }
                     }
                 }
-            });
-        match spawned {
-            Ok(handle) => Some(ChunkWorker {
-                req_tx: Some(req_tx),
-                res_rx,
-                handle: Some(handle),
-            }),
-            Err(err) => {
-                godot_error!("Failed to spawn chunk-worker thread: {err}; falling back to sync builds");
-                None
             }
         }
-    }
-
-    fn build_atmosphere(parent: &mut Gd<Node3D>, mats: &MaterialPalette) {
-        let mut sky = Sky::new_gd();
-        sky.set_material(&mats.sky_shader_mat);
-
-        let mut env = Environment::new_gd();
-        env.set_background(BgMode::SKY);
-        env.set_sky(&sky);
-        env.set_tonemapper(ToneMapper::AGX);
-        env.set_ambient_source(AmbientSource::SKY);
-        env.set_ambient_light_color(Color::from_rgb(0.95, 0.88, 0.74));
-        env.set_ambient_light_energy(0.28);
-        env.set_ambient_light_sky_contribution(0.35);
-        env.set_ssao_enabled(true);
-        env.set_ssao_radius(1.2);
-        env.set_ssao_intensity(1.4);
-        env.set_glow_enabled(true);
-        env.set_glow_intensity(0.35);
-        env.set_glow_bloom(0.08);
-        env.set_glow_hdr_bleed_threshold(1.15);
-        env.set_fog_enabled(true);
-        env.set_fog_light_color(Color::from_rgb(0.86, 0.90, 0.94));
-        env.set_fog_density(FOG_DENSITY);
-        env.set_fog_sky_affect(0.08);
-
-        let mut we = WorldEnvironment::new_alloc();
-        we.set_name("WorldEnvironment");
-        we.set_environment(&env);
-        parent.add_child(&we);
-
-        let mut sun = DirectionalLight3D::new_alloc();
-        sun.set_name("SunLight");
-        sun.set_rotation(Vector3::new(-0.54, 0.68, 0.0));
-        sun.set_color(Color::from_rgb(1.0, 0.93, 0.80));
-        sun.set_param(LightParam::ENERGY, 1.32);
-        sun.set_shadow(true);
-        sun.set_param(LightParam::SHADOW_MAX_DISTANCE, SHADOW_MAX_DISTANCE_M);
-        sun.set_shadow_mode(ShadowMode::PARALLEL_2_SPLITS);
-        parent.add_child(&sun);
-    }
-
-    fn build_ocean_strip(
-        parent: &mut Gd<Node3D>,
-        name: &str,
-        size: Vector2,
-        subdiv_w: i32,
-        subdiv_d: i32,
-        pos: Vector3,
-        mats: &MaterialPalette,
-    ) {
-        let mut mi = MeshInstance3D::new_alloc();
-        mi.set_name(name);
-        let mut plane = PlaneMesh::new_gd();
-        plane.set_size(size);
-        plane.set_subdivide_width(subdiv_w);
-        plane.set_subdivide_depth(subdiv_d);
-        mi.set_mesh(&plane);
-        mi.set_material_override(&mats.water_ocean);
-        mi.set_cast_shadows_setting(ShadowCastingSetting::OFF);
-        mi.set_position(pos);
-        parent.add_child(&mi);
-    }
-
-    /// Build a zero-overlap ocean clipmap: dense 1,200x1,200 m inner grid framed by 4 outer skirts.
-    fn build_global_ocean(parent: &mut Gd<Node3D>, mats: &MaterialPalette) -> Gd<Node3D> {
-        let mut ocean_root = Node3D::new_alloc();
-        ocean_root.set_name("GlobalOcean");
-
-        let inner_half = OCEAN_INNER_SIZE_M * 0.5;
-        let ns_depth = OCEAN_OUTER_HALF_D_M - inner_half;
-        let ew_width = OCEAN_OUTER_HALF_W_M - inner_half;
-        let full_width = OCEAN_OUTER_HALF_W_M * 2.0;
-
-        Self::build_ocean_strip(
-            &mut ocean_root,
-            "GlobalOceanInner",
-            Vector2::new(OCEAN_INNER_SIZE_M, OCEAN_INNER_SIZE_M),
-            OCEAN_INNER_SUBDIV,
-            OCEAN_INNER_SUBDIV,
-            Vector3::ZERO,
-            mats,
-        );
-        Self::build_ocean_strip(
-            &mut ocean_root,
-            "GlobalOceanNorth",
-            Vector2::new(full_width, ns_depth),
-            OCEAN_SKIRT_SUBDIV_LONG,
-            OCEAN_SKIRT_SUBDIV_SHORT,
-            Vector3::new(0.0, 0.0, -(inner_half + ns_depth * 0.5)),
-            mats,
-        );
-        Self::build_ocean_strip(
-            &mut ocean_root,
-            "GlobalOceanSouth",
-            Vector2::new(full_width, ns_depth),
-            OCEAN_SKIRT_SUBDIV_LONG,
-            OCEAN_SKIRT_SUBDIV_SHORT,
-            Vector3::new(0.0, 0.0, inner_half + ns_depth * 0.5),
-            mats,
-        );
-        Self::build_ocean_strip(
-            &mut ocean_root,
-            "GlobalOceanWest",
-            Vector2::new(ew_width, OCEAN_INNER_SIZE_M),
-            OCEAN_SKIRT_SUBDIV_SHORT,
-            OCEAN_SKIRT_SUBDIV_SHORT,
-            Vector3::new(-(inner_half + ew_width * 0.5), 0.0, 0.0),
-            mats,
-        );
-        Self::build_ocean_strip(
-            &mut ocean_root,
-            "GlobalOceanEast",
-            Vector2::new(ew_width, OCEAN_INNER_SIZE_M),
-            OCEAN_SKIRT_SUBDIV_SHORT,
-            OCEAN_SKIRT_SUBDIV_SHORT,
-            Vector3::new(inner_half + ew_width * 0.5, 0.0, 0.0),
-            mats,
-        );
-
-        parent.add_child(&ocean_root);
-        ocean_root
-    }
-
-    fn build_distant_terrain_base(
-        parent: &mut Gd<Node3D>,
-        map: &IslandMap,
-        mats: &MaterialPalette,
-    ) {
-        let mesh_data = build_terrain_mesh_data(
-            map,
-            -WORLD_HALF_W,
-            -WORLD_HALF_D,
-            WORLD_W,
-            WORLD_D,
-            100,
-            56,
-            -0.45, // Slightly recessed below high-res chunks to avoid z-fighting
-        );
-        let mesh = upload_terrain_mesh(&mesh_data);
-        let mut base = MeshInstance3D::new_alloc();
-        base.set_name("DistantIslandBase");
-        base.set_mesh(&mesh);
-        base.set_material_override(&mats.terrain);
-        base.set_cast_shadows_setting(ShadowCastingSetting::OFF);
-        parent.add_child(&base);
-    }
-
-    fn build_permanent_bridges(
-        parent: &mut Gd<Node3D>,
-        map: &IslandMap,
-        mats: &MaterialPalette,
-    ) {
-        let mut root = Node3D::new_alloc();
-        root.set_name("BayBridges");
-
-        for b in &map.bridges {
-            Self::build_single_bridge(&mut root, map, b, mats);
+        if terrain_tile_count == 0 {
+            return Err("Baked 'IslandWorld/IslandTerrain' contains zero Tile_* nodes".to_string());
         }
 
-        parent.add_child(&root);
-    }
+        // One-time attach pass: disable shadows on grass/bushes/groves & tiny district clutter,
+        // tighten tiny clutter visibility ranges, and cache dressing visual handles (zero runtime traversal).
+        let dressing_tiles = collect_dressing_tiles(&island_world);
+        optimize_district_clutter_once(&island_world);
 
-    fn build_single_bridge(
-        parent: &mut Gd<Node3D>,
-        map: &IslandMap,
-        spec: &BridgeSpec,
-        mats: &MaterialPalette,
-    ) {
-        let mut b_node = Node3D::new_alloc();
-        b_node.set_name(spec.name);
-        let mut batcher = StaticMeshBatcher::new();
-
-        let segs = 12usize;
-        let sx = spec.start[0];
-        let sz = spec.start[1];
-        let ex = spec.end[0];
-        let ez = spec.end[1];
-        let start_ground = map.height(sx, sz).max(2.0);
-        let end_ground = map.height(ex, ez).max(2.0);
-        let asphalt_slot = MaterialKey::Asphalt as usize;
-        let stone_dark_slot = MaterialKey::StoneDark as usize;
-        let bridge_red_slot = MaterialKey::BridgeRed as usize;
-        let steel_slot = MaterialKey::Steel as usize;
-        let rail_slot = if spec.has_suspension_towers {
-            bridge_red_slot
-        } else {
-            MaterialKey::Stone as usize
-        };
-
-        for i in 0..segs {
-            let t0 = i as f32 / segs as f32;
-            let t1 = (i + 1) as f32 / segs as f32;
-            let tm = (t0 + t1) * 0.5;
-            let x0 = sx + (ex - sx) * t0;
-            let z0 = sz + (ez - sz) * t0;
-            let x1 = sx + (ex - sx) * t1;
-            let z1 = sz + (ez - sz) * t1;
-
-            let y0 = IslandMap::bridge_deck_y(spec, t0);
-            let y1 = IslandMap::bridge_deck_y(spec, t1);
-            let ym = (y0 + y1) * 0.5;
-            let len = ((x1 - x0).powi(2) + (z1 - z0).powi(2)).sqrt() + 0.6;
-            let yaw = (x1 - x0).atan2(z1 - z0);
-            let pitch = -((y1 - y0).atan2(len.max(0.1)));
-            let w = spec.half_width * 2.0;
-
-            batcher.add_box(
-                [(x0 + x1) * 0.5, ym, (z0 + z1) * 0.5],
-                [w, 0.9, len],
-                [pitch, yaw, 0.0],
-                asphalt_slot,
-                true,
-                true,
+        let mut landmarks = HashMap::with_capacity(LandmarkId::COUNT);
+        for spec in LANDMARKS.iter() {
+            let node_name = format!("LM_{:?}", spec.id);
+            let Some(raw_node) = landmarks_root.get_node_or_null(node_name.as_str()) else {
+                godot_warn!(
+                    "WorldStreamer: skipping unbaked landmark node 'IslandWorld/Landmarks/{node_name}'"
+                );
+                continue;
+            };
+            let node = raw_node
+                .try_cast::<Node3D>()
+                .map_err(|_| format!("Node '{node_name}' is not a Node3D"))?;
+            let origin = if node.is_inside_tree() {
+                node.get_global_position()
+            } else {
+                node.get_position()
+            };
+            let yaw = node.get_rotation().y;
+            let mut interior_probes = Vec::new();
+            let mut interior_lights = Vec::new();
+            collect_interior_lighting(
+                &node.clone().upcast::<Node>(),
+                &mut interior_probes,
+                &mut interior_lights,
             );
-            // Thin side railings: keep collision, disable shadow casting
-            let rx = (yaw + std::f32::consts::FRAC_PI_2).sin() * (spec.half_width - 0.35);
-            let rz = (yaw + std::f32::consts::FRAC_PI_2).cos() * (spec.half_width - 0.35);
-            for side in [-1.0_f32, 1.0_f32] {
-                batcher.add_box(
-                    [
-                        (x0 + x1) * 0.5 + rx * side,
-                        ym + 1.1,
-                        (z0 + z1) * 0.5 + rz * side,
-                    ],
-                    [0.55, 1.4, len],
-                    [pitch, yaw, 0.0],
-                    rail_slot,
-                    false,
-                    true,
-                );
-            }
-            if i == 3 || i == 6 || i == 9 {
-                let px = sx + (ex - sx) * tm;
-                let pz = sz + (ez - sz) * tm;
-                let pier_h = ym + 8.0;
-                batcher.add_box(
-                    [px, ym - pier_h * 0.5, pz],
-                    [w * 0.85, pier_h, 4.2],
-                    [0.0, yaw, 0.0],
-                    stone_dark_slot,
-                    true,
-                    true,
-                );
-            }
+            let (chaos_props_root, scene_props) = collect_scene_props(&node_name, &node);
+            let hoard_den_node = node
+                .get_node_or_null("HoardDen")
+                .and_then(|n| n.try_cast::<Node3D>().ok());
+            let mut mounted = MountedLandmark {
+                node,
+                origin,
+                yaw,
+                interior_probes,
+                interior_lights,
+                chaos_props_root,
+                scene_props,
+                hoard_den_node,
+                active: false,
+            };
+            set_interior_lighting_enabled(&mut mounted, false);
+            landmarks.insert(spec.id, mounted);
+        }
+        if landmarks.is_empty() {
+            return Err("Baked 'IslandWorld/Landmarks' contains zero mounted LM_* nodes".to_string());
         }
 
-        // Approach ramps tying both ends cleanly down to shore terrain.
-        let dir_x = ex - sx;
-        let dir_z = ez - sz;
-        let len_full = (dir_x * dir_x + dir_z * dir_z).sqrt().max(1.0);
-        let ux = dir_x / len_full;
-        let uz = dir_z / len_full;
-        let ramp_len = 36.0;
-        batcher.add_ramp(
-            [sx - ux * ramp_len, start_ground - 0.1, sz - uz * ramp_len],
-            [sx, spec.deck_height, sz],
-            spec.half_width * 2.0,
-            0.9,
-            asphalt_slot,
-            true,
-        );
-        batcher.add_ramp(
-            [ex + ux * ramp_len, end_ground - 0.1, ez + uz * ramp_len],
-            [ex, spec.deck_height, ez],
-            spec.half_width * 2.0,
-            0.9,
-            asphalt_slot,
-            true,
-        );
-
-        if spec.has_suspension_towers {
-            let yaw = dir_x.atan2(dir_z);
-            let rx = (yaw + std::f32::consts::FRAC_PI_2).sin();
-            let rz = (yaw + std::f32::consts::FRAC_PI_2).cos();
-            let tower_h = 68.0;
-            for t in [0.28_f32, 0.72_f32] {
-                let tx = sx + dir_x * t;
-                let tz = sz + dir_z * t;
-                let deck_y = IslandMap::bridge_deck_y(spec, t);
-                for side in [-1.0_f32, 1.0_f32] {
-                    batcher.add_box(
-                        [
-                            tx + rx * side * spec.half_width,
-                            deck_y + tower_h * 0.5 - 10.0,
-                            tz + rz * side * spec.half_width,
-                        ],
-                        [3.6, tower_h + 20.0, 4.2],
-                        [0.0, yaw, 0.0],
-                        bridge_red_slot,
-                        true,
-                        true,
-                    );
-                }
-                for by in [22.0_f32, 42.0_f32, 56.0_f32] {
-                    batcher.add_box(
-                        [tx, deck_y + by, tz],
-                        [spec.half_width * 2.1, 3.0, 2.8],
-                        [0.0, yaw, 0.0],
-                        bridge_red_slot,
-                        false,
-                        false,
-                    );
-                }
+        let mut trophy_nodes = Vec::with_capacity(GOLDEN_TROPHY_COUNT);
+        let mut ring_nodes = Vec::with_capacity(STUNT_RING_COUNT);
+        if let Some(activities_root) = island_world.get_node_or_null("Activities") {
+            for id in 0..GOLDEN_TROPHY_COUNT {
+                let path = format!("Trophies/Trophy_{:02}", id + 1);
+                let node = activities_root
+                    .get_node_or_null(path.as_str())
+                    .and_then(|n| n.try_cast::<Node3D>().ok());
+                trophy_nodes.push(node);
             }
-            let cable_segs = 18usize;
-            for side in [-1.0_f32, 1.0_f32] {
-                for i in 0..cable_segs {
-                    let s0 = i as f32 / cable_segs as f32;
-                    let s1 = (i + 1) as f32 / cable_segs as f32;
-                    let cy = |s: f32| {
-                        let d_from_t1 = ((s - 0.28) / 0.28).abs();
-                        let d_from_t2 = ((s - 0.72) / 0.28).abs();
-                        let base = IslandMap::bridge_deck_y(spec, s);
-                        if s < 0.28 {
-                            base + 54.0 * (1.0 - d_from_t1).powf(1.4) + 3.0
-                        } else if s > 0.72 {
-                            base + 54.0 * (1.0 - d_from_t2).powf(1.4) + 3.0
-                        } else {
-                            let u = (s - 0.5) / 0.22;
-                            base + 14.0 + u * u * 42.0
-                        }
-                    };
-                    let p0 = Vector3::new(
-                        sx + dir_x * s0 + rx * side * spec.half_width,
-                        cy(s0),
-                        sz + dir_z * s0 + rz * side * spec.half_width,
-                    );
-                    let p1 = Vector3::new(
-                        sx + dir_x * s1 + rx * side * spec.half_width,
-                        cy(s1),
-                        sz + dir_z * s1 + rz * side * spec.half_width,
-                    );
-                    let mid = (p0 + p1) * 0.5;
-                    let diff = p1 - p0;
-                    let clen = diff.length();
-                    let cpitch = -(diff.y.atan2((diff.x * diff.x + diff.z * diff.z).sqrt().max(0.01)));
-                    batcher.add_box(
-                        [mid.x, mid.y, mid.z],
-                        [0.85, 0.85, clen + 0.3],
-                        [cpitch, yaw, 0.0],
-                        steel_slot,
-                        false,
-                        false,
-                    );
-                }
+            for id in 0..STUNT_RING_COUNT {
+                let path = format!("StuntRings/StuntRing_{:02}", id + 1);
+                let node = activities_root
+                    .get_node_or_null(path.as_str())
+                    .and_then(|n| n.try_cast::<Node3D>().ok());
+                ring_nodes.push(node);
             }
-        }
-
-        batcher.flush_to_godot(&mut b_node, "Bridge", |slot| {
-            mats.material_by_slot(slot)
-                .map(|m| m.clone().upcast::<Material>())
-        });
-        parent.add_child(&b_node);
-    }
-
-    fn build_distant_silhouettes(
-        root: &mut Gd<Node3D>,
-        map: &IslandMap,
-        mats: &MaterialPalette,
-        mesh_cache: &MeshCache,
-    ) -> HashMap<LandmarkId, Gd<Node3D>> {
-        let mut out = HashMap::new();
-
-        // Always-visible Megalopolis skyline backdrop cluster (zero shadow casting)
-        let skyline_pts: &[(f32, f32, f32, f32)] = &[
-            (1520.0, -320.0, 28.0, 128.0),
-            (1590.0, -240.0, 32.0, 156.0),
-            (1640.0, -380.0, 26.0, 118.0),
-            (1500.0, -140.0, 30.0, 142.0),
-            (1600.0, -40.0, 24.0, 168.0),
-            (1660.0, 90.0, 28.0, 122.0),
-            (1540.0, 160.0, 26.0, 108.0),
-            (1690.0, -190.0, 24.0, 134.0),
-            (1570.0, -460.0, 24.0, 96.0),
-        ];
-        for (i, &(x, z, w, h)) in skyline_pts.iter().enumerate() {
-            let gy = map.height(x, z).max(4.0);
-            let mut tower = MeshInstance3D::new_alloc();
-            tower.set_name(&format!("SkylineSpire{i}"));
-            tower.set_mesh(&mesh_cache.box_unit);
-            tower.set_scale(Vector3::new(w, h, w));
-            tower.set_material_override(&mats.skyscraper_glass);
-            tower.set_cast_shadows_setting(ShadowCastingSetting::OFF);
-            tower.set_position(Vector3::new(x, gy + h * 0.5, z));
-            root.add_child(&tower);
-        }
-
-        // Key distant landmark silhouettes (hidden once full interior chunk streams in; shadow-free)
-        for &id in &[
-            LandmarkId::ObservationDome,
-            LandmarkId::CoastalLighthouse,
-            LandmarkId::WaterTower,
-            LandmarkId::FireLookout,
-            LandmarkId::RedBarnWindmill,
-            LandmarkId::ClockTowerPlaza,
-            LandmarkId::CarnivalPier,
-        ] {
-            let spec = id.spec();
-            let gy = map.height(spec.x, spec.z);
-            let mut n = Node3D::new_alloc();
-            n.set_position(Vector3::new(spec.x, gy, spec.z));
-            let mut m = MeshInstance3D::new_alloc();
-            m.set_cast_shadows_setting(ShadowCastingSetting::OFF);
-            match id {
-                LandmarkId::ObservationDome => {
-                    m.set_mesh(&mesh_cache.sphere_16x8);
-                    m.set_scale(Vector3::new(56.0, 52.0, 56.0));
-                    m.set_material_override(&mats.glass_dome);
-                    m.set_position(Vector3::new(0.0, 18.0, 0.0));
-                }
-                LandmarkId::CoastalLighthouse => {
-                    m.set_mesh(&mesh_cache.cyl_12);
-                    m.set_scale(Vector3::new(8.6, 32.0, 8.6));
-                    m.set_material_override(&mats.lighthouse_stripe);
-                    m.set_position(Vector3::new(0.0, 16.0, 0.0));
-                }
-                LandmarkId::WaterTower => {
-                    m.set_mesh(&mesh_cache.cyl_12);
-                    m.set_scale(Vector3::new(11.0, 9.0, 11.0));
-                    m.set_material_override(&mats.steel);
-                    m.set_position(Vector3::new(0.0, 22.0, 0.0));
-                }
-                LandmarkId::FireLookout => {
-                    m.set_mesh(&mesh_cache.box_unit);
-                    m.set_scale(Vector3::new(7.0, 26.0, 7.0));
-                    m.set_material_override(&mats.wood_dark);
-                    m.set_position(Vector3::new(0.0, 14.0, 0.0));
-                }
-                LandmarkId::RedBarnWindmill => {
-                    m.set_mesh(&mesh_cache.box_unit);
-                    m.set_scale(Vector3::new(16.0, 14.0, 22.0));
-                    m.set_material_override(&mats.red_barn);
-                    m.set_position(Vector3::new(0.0, 7.0, 0.0));
-                }
-                LandmarkId::ClockTowerPlaza => {
-                    m.set_mesh(&mesh_cache.box_unit);
-                    m.set_scale(Vector3::new(9.0, 36.0, 9.0));
-                    m.set_material_override(&mats.brick);
-                    m.set_position(Vector3::new(0.0, 18.0, 0.0));
-                }
-                LandmarkId::CarnivalPier => {
-                    m.set_mesh(&mesh_cache.torus_12x6);
-                    m.set_scale(Vector3::splat(30.4));
-                    m.set_material_override(&mats.gold);
-                    m.set_rotation(Vector3::new(std::f32::consts::FRAC_PI_2, 0.0, 0.0));
-                    m.set_position(Vector3::new(0.0, 19.0, 0.0));
-                }
-                _ => continue,
-            }
-            n.add_child(&m);
-            root.add_child(&n);
-            out.insert(id, n);
-        }
-
-        out
-    }
-
-    /// Stream terrain chunks asynchronously and Hero Chaos Zones around `focus_pos`.
-    /// When `sync_all = true` (boot/teleport), only the immediate `1x1` landing chunk builds
-    /// synchronously; the surrounding `5x5` ring is queued on the background worker thread.
-    pub fn update<F>(
-        &mut self,
-        mats: &MaterialPalette,
-        mesh_cache: &MeshCache,
-        focus_pos: Vector3,
-        sync_all: bool,
-        mut build_landmark: F,
-    ) -> StreamEvent
-    where
-        F: FnMut(LandmarkId, Vector3) -> LandmarkBuildOutput,
-    {
-        self.update_ocean_clipmap(focus_pos);
-        let center_c = world_to_chunk(focus_pos.x, focus_pos.z);
-
-        // Drop distant terrain chunks using reused scratch Vec
-        self.drop_keys_scratch.clear();
-        for &key in self.loaded_chunks.keys() {
-            if (key.0 - center_c.0).abs() > CHUNK_DROP_RADIUS
-                || (key.1 - center_c.1).abs() > CHUNK_DROP_RADIUS
-            {
-                self.drop_keys_scratch.push(key);
-            }
-        }
-        for key in self.drop_keys_scratch.drain(..) {
-            if let Some(mut node) = self.loaded_chunks.remove(&key) {
-                node.queue_free();
-            }
-        }
-
-        // Drain newly completed worker chunks into our local commit queue (dropping stale results)
-        self.drain_worker_results(center_c);
-
-        // On boot/teleport, build only the immediate 1x1 landing chunk synchronously
-        if sync_all && !self.loaded_chunks.contains_key(&center_c) {
-            let data = build_terrain_chunk_data(&self.map, center_c.0, center_c.1);
-            let node = commit_terrain_chunk(&data, mats, mesh_cache);
-            self.terrain_root.add_child(&node);
-            self.loaded_chunks.insert(center_c, node);
-            self.pending_commit_keys.remove(&center_c);
         } else {
-            self.commit_pending_chunks(center_c, mats, mesh_cache);
+            godot_warn!("WorldStreamer: skipping unbaked 'IslandWorld/Activities' node");
+            trophy_nodes.resize(GOLDEN_TROPHY_COUNT, None);
+            ring_nodes.resize(STUNT_RING_COUNT, None);
         }
 
-        // Queue missing 5x5 chunks sorted nearest-first onto the background worker
-        self.queue_missing_chunks(center_c, mats, mesh_cache);
-        self.last_center_chunk = Some(center_c);
+        let building_streamer = BuildingInteriorStreamer::attach(&island_world);
+        let cave_streamer = CaveStreamer::attach(&island_world);
 
-        // Stream all 27 Hero Chaos Zones using dist_sq culling
-        let mut activated = Vec::new();
-        let mut deactivated = Vec::new();
+        Ok(Self {
+            map,
+            terrain_tile_count,
+            terrain_tiles,
+            dressing_tiles,
+            last_cull_focus_xz: [f32::NAN, f32::NAN],
+            landmarks,
+            active_count: 0,
+            trophy_nodes,
+            ring_nodes,
+            building_streamer,
+            cave_streamer,
+        })
+    }
+
+    /// Pure distance check against live mounted landmark poses. Activates gameplay spawns,
+    /// scene-owned chaos props, and interior lighting inside the active radius and disables them
+    /// outside the drop radius. Also updates cached terrain/dressing shadow & visibility culling
+    /// on coarse movement thresholds.
+    pub fn update(&mut self, focus_pos: Vector3, sync_all: bool) -> StreamEvent {
+        if !focus_pos.is_finite() {
+            return StreamEvent {
+                activated: Vec::new(),
+                deactivated: Vec::new(),
+                caves: CaveStreamEvent::default(),
+            };
+        }
+        self.update_tile_culling(focus_pos, sync_all);
+
         let active_r = if sync_all {
             LANDMARK_ACTIVE_RADIUS_SYNC_M
         } else {
             LANDMARK_ACTIVE_RADIUS_PLAY_M
         };
         let active_r_sq = active_r * active_r;
-        let drop_lm_r_sq = LANDMARK_DROP_RADIUS_M * LANDMARK_DROP_RADIUS_M;
+        let drop_r_sq = LANDMARK_DROP_RADIUS_M * LANDMARK_DROP_RADIUS_M;
 
-        for spec in LANDMARKS.iter() {
-            let dx = focus_pos.x - spec.x;
-            let dz = focus_pos.z - spec.z;
+        let mut activated = Vec::new();
+        let mut deactivated = Vec::new();
+
+        for &id in &LandmarkId::ALL {
+            let Some(mounted) = self.landmarks.get_mut(&id) else {
+                continue;
+            };
+            let dx = focus_pos.x - mounted.origin.x;
+            let dz = focus_pos.z - mounted.origin.z;
             let dist_sq = dx * dx + dz * dz;
-            if dist_sq <= active_r_sq && !self.loaded_landmarks.contains_key(&spec.id) {
-                let origin = Vector3::new(spec.x, self.map.height(spec.x, spec.z), spec.z);
-                let out = build_landmark(spec.id, origin);
-                self.landmark_root.add_child(&out.root);
-                self.loaded_landmarks.insert(spec.id, out.root.clone());
-                if let Some(sil) = self.silhouettes.get_mut(&spec.id) {
-                    sil.set_visible(false);
+
+            if !mounted.active && dist_sq <= active_r_sq {
+                mounted.active = true;
+                self.active_count += 1;
+                set_interior_lighting_enabled(mounted, true);
+
+                let spawns = builders::collect_landmark_spawns(id, mounted.origin, mounted.yaw);
+                let mounted_node = mounted.node.clone().upcast::<Node>();
+                let mut resolved_spinners = Vec::with_capacity(spawns.spinners.len());
+                for sp in &spawns.spinners {
+                    if let Some(target) = find_named_node3d(&mounted_node, sp.node_name) {
+                        resolved_spinners.push(SpinTarget {
+                            node: target,
+                            axis: sp.axis,
+                            speed: sp.speed,
+                        });
+                    } else {
+                        godot_error!(
+                            "Landmark {:?} missing spinner hub '{}'",
+                            id,
+                            sp.node_name
+                        );
+                    }
                 }
-                activated.push(out);
-            } else if dist_sq > drop_lm_r_sq && self.loaded_landmarks.contains_key(&spec.id) {
-                if let Some(mut node) = self.loaded_landmarks.remove(&spec.id) {
-                    node.queue_free();
+
+                if let Some(cp) = &mut mounted.chaos_props_root {
+                    if cp.is_instance_valid() {
+                        cp.set_visible(true);
+                    }
                 }
-                if let Some(sil) = self.silhouettes.get_mut(&spec.id) {
-                    sil.set_visible(true);
+                let mut scene_props = Vec::with_capacity(mounted.scene_props.len());
+                for sp in &mut mounted.scene_props {
+                    if !sp.body.is_instance_valid() || sp.body.has_meta("hoarded") {
+                        continue;
+                    }
+                    sp.body.set_transform(sp.initial_transform);
+                    sp.body.set_linear_velocity(Vector3::ZERO);
+                    sp.body.set_angular_velocity(Vector3::ZERO);
+                    sp.body.set_collision_layer(PROP_COLLISION_LAYER);
+                    sp.body.set_collision_mask(PROP_COLLISION_MASK);
+                    sp.body.set_freeze_enabled(false);
+                    sp.body.set_sleeping(true);
+                    sp.body.set_visible(true);
+                    scene_props.push(ScenePropHandle {
+                        body: sp.body.clone(),
+                        kind: sp.kind,
+                        landmark: id,
+                    });
                 }
-                deactivated.push(spec.id);
+
+                let hoard_pos = match &mounted.hoard_den_node {
+                    Some(den_node)
+                        if den_node.is_instance_valid() && den_node.is_inside_tree() =>
+                    {
+                        den_node.get_global_position()
+                    }
+                    _ => {
+                        godot_error!(
+                            "Landmark {:?} missing mounted HoardDen node; using descriptor pos",
+                            id
+                        );
+                        spawns.hoard_den.pos
+                    }
+                };
+                let hoard_den = HoardDenInfo {
+                    landmark: id,
+                    pos: hoard_pos,
+                };
+
+                activated.push(LandmarkActivation {
+                    id,
+                    spawns,
+                    resolved_spinners,
+                    scene_props,
+                    hoard_den,
+                });
+            } else if mounted.active && dist_sq > drop_r_sq {
+                mounted.active = false;
+                self.active_count = self.active_count.saturating_sub(1);
+                set_interior_lighting_enabled(mounted, false);
+                for sp in &mut mounted.scene_props {
+                    set_scene_prop_inactive(&mut sp.body);
+                }
+                if let Some(cp) = &mut mounted.chaos_props_root {
+                    if cp.is_instance_valid() {
+                        cp.set_visible(false);
+                    }
+                }
+                deactivated.push(id);
             }
         }
+
+        self.building_streamer.update(focus_pos, sync_all);
+        let caves = self.cave_streamer.update(focus_pos, sync_all);
 
         StreamEvent {
             activated,
             deactivated,
+            caves,
         }
     }
 
-    fn update_ocean_clipmap(&mut self, focus_pos: Vector3) {
-        let sx = (focus_pos.x / OCEAN_INNER_SNAP_M).round() as i32;
-        let sz = (focus_pos.z / OCEAN_INNER_SNAP_M).round() as i32;
-        if self.last_ocean_snap == Some((sx, sz)) {
-            return;
+    /// Return the live world `(origin, yaw)` of a mounted static landmark node, or the terrain
+    /// fallback pose for an unbaked expansion landmark already warned during [`Self::attach`].
+    pub fn landmark_world_pose(&self, id: LandmarkId) -> (Vector3, f32) {
+        if let Some(mounted) = self.landmarks.get(&id) {
+            return (mounted.origin, mounted.yaw);
         }
-        self.last_ocean_snap = Some((sx, sz));
-        self.ocean_root.set_position(Vector3::new(
-            sx as f32 * OCEAN_INNER_SNAP_M,
-            SEA_LEVEL,
-            sz as f32 * OCEAN_INNER_SNAP_M,
-        ));
+        let spec = id.spec();
+        let y_m = self.map.height(spec.x, spec.z);
+        (Vector3::new(spec.x, y_m, spec.z), spec.yaw)
     }
 
-    fn drain_worker_results(&mut self, center_c: (i32, i32)) {
-        let Some(worker) = self.worker.as_ref() else {
-            return;
-        };
-        loop {
-            match worker.res_rx.try_recv() {
-                Ok(data) => {
-                    let key = (data.cx, data.cz);
-                    self.in_flight_chunks.remove(&key);
-                    let in_range = (key.0 - center_c.0).abs() <= CHUNK_DROP_RADIUS
-                        && (key.1 - center_c.1).abs() <= CHUNK_DROP_RADIUS;
-                    if in_range
-                        && !self.loaded_chunks.contains_key(&key)
-                        && self.pending_commit_keys.insert(key)
-                    {
-                        self.pending_commits.push_back(data);
-                    }
-                }
-                Err(TryRecvError::Empty) => break,
-                Err(TryRecvError::Disconnected) => {
-                    godot_error!("chunk-worker disconnected unexpectedly");
-                    self.worker = None;
-                    break;
-                }
-            }
-        }
-    }
-
-    fn commit_pending_chunks(
-        &mut self,
-        center_c: (i32, i32),
-        mats: &MaterialPalette,
-        mesh_cache: &MeshCache,
-    ) {
-        let mut committed = 0usize;
-        while committed < MAX_CHUNK_COMMITS_PER_FRAME {
-            let Some(data) = self.pending_commits.pop_front() else {
-                break;
-            };
-            let key = (data.cx, data.cz);
-            self.pending_commit_keys.remove(&key);
-            let in_range = (key.0 - center_c.0).abs() <= CHUNK_DROP_RADIUS
-                && (key.1 - center_c.1).abs() <= CHUNK_DROP_RADIUS;
-            if !in_range || self.loaded_chunks.contains_key(&key) {
-                continue;
-            }
-            let node = commit_terrain_chunk(&data, mats, mesh_cache);
-            self.terrain_root.add_child(&node);
-            self.loaded_chunks.insert(key, node);
-            committed += 1;
-        }
-    }
-
-    fn queue_missing_chunks(
-        &mut self,
-        center_c: (i32, i32),
-        mats: &MaterialPalette,
-        mesh_cache: &MeshCache,
-    ) {
-        self.request_keys_scratch.clear();
-        for dz in -CHUNK_LOAD_RADIUS..=CHUNK_LOAD_RADIUS {
-            for dx in -CHUNK_LOAD_RADIUS..=CHUNK_LOAD_RADIUS {
-                let key = (center_c.0 + dx, center_c.1 + dz);
-                if self.loaded_chunks.contains_key(&key)
-                    || self.in_flight_chunks.contains(&key)
-                    || self.pending_commit_keys.contains(&key)
-                {
-                    continue;
-                }
-                self.request_keys_scratch.push(key);
-            }
-        }
-        self.request_keys_scratch.sort_by_key(|&(cx, cz)| {
-            let dx = cx - center_c.0;
-            let dz = cz - center_c.1;
-            dx * dx + dz * dz
-        });
-
-        if let Some(worker) = self.worker.as_mut() {
-            if let Some(tx) = worker.req_tx.as_ref() {
-                let mut disconnected = false;
-                for &key in &self.request_keys_scratch {
-                    if tx.send(key).is_ok() {
-                        self.in_flight_chunks.insert(key);
-                    } else {
-                        disconnected = true;
-                        break;
-                    }
-                }
-                if disconnected {
-                    godot_error!("chunk-worker channel closed while queueing chunks");
-                    self.worker = None;
-                }
-            }
-        } else if let Some(&key) = self.request_keys_scratch.first() {
-            // Fallback only if OS thread creation failed at startup.
-            let data = build_terrain_chunk_data(&self.map, key.0, key.1);
-            let node = commit_terrain_chunk(&data, mats, mesh_cache);
-            self.terrain_root.add_child(&node);
-            self.loaded_chunks.insert(key, node);
-        }
-    }
-
-    /// Gracefully stop and join the background chunk worker thread before scene teardown.
-    pub fn shutdown(&mut self) {
-        if let Some(mut worker) = self.worker.take() {
-            drop(worker.req_tx.take());
-            if let Some(handle) = worker.handle.take() {
-                if handle.join().is_err() {
-                    godot_error!("chunk-worker thread panicked during shutdown");
-                }
-            }
-        }
-        self.in_flight_chunks.clear();
-        self.pending_commits.clear();
-        self.pending_commit_keys.clear();
-    }
-
+    /// Count of mounted static `Tile_*` terrain nodes under `IslandWorld/IslandTerrain`.
     pub fn loaded_chunk_count(&self) -> usize {
-        self.loaded_chunks.len()
+        self.terrain_tile_count
     }
 
+    /// Count of currently active landmarks with active scene props/NPCs/interior lighting.
     pub fn loaded_landmark_count(&self) -> usize {
-        self.loaded_landmarks.len()
+        self.active_count
+    }
+
+    /// Live telemetry snapshot for the multi-floor building interior streamer.
+    pub fn building_stream_stats(&self) -> BuildingStreamStats {
+        self.building_streamer.stats()
+    }
+
+    /// Live telemetry snapshot for the cave/secret area interior streamer.
+    pub fn cave_stream_stats(&self) -> CaveStreamStats {
+        self.cave_streamer.stats()
+    }
+
+    /// Hide a collected secret relic visual cleanly and remember collected state across reloads.
+    pub fn hide_secret_relic(&mut self, id: SecretSiteId) {
+        self.cave_streamer.hide_relic(id);
+    }
+
+    /// Gently rotate and bob all visible uncollected secret relic nodes (zero heap allocations).
+    pub fn spin_visible_relics(&mut self, dt: f32) {
+        self.cave_streamer.spin_visible_relics(dt);
+    }
+
+    /// Hide a collected Golden Ferret Trophy visual cleanly by 0-based `id`.
+    pub fn hide_trophy(&mut self, id: usize) {
+        if let Some(Some(node)) = self.trophy_nodes.get_mut(id) {
+            if node.is_instance_valid() {
+                node.set_visible(false);
+            }
+        }
+    }
+
+    /// Hide a cleared Stunt Ring visual cleanly by 0-based `id`.
+    pub fn mark_ring_cleared(&mut self, id: usize) {
+        if let Some(Some(node)) = self.ring_nodes.get_mut(id) {
+            if node.is_instance_valid() {
+                node.set_visible(false);
+            }
+        }
+    }
+
+    /// Gently rotate all visible uncollected trophy nodes around `+Y` (zero heap allocations).
+    pub fn spin_visible_trophies(&mut self, dt: f32) {
+        let step = dt * TROPHY_SPIN_SPEED_RAD_PS;
+        for slot in &mut self.trophy_nodes {
+            let Some(node) = slot.as_mut() else {
+                continue;
+            };
+            if node.is_instance_valid() && node.is_visible() {
+                node.rotate_y(step);
+            }
+        }
+    }
+
+    /// Unmounts all streamed building interior floors and cave interiors, releasing cached scenes.
+    pub fn shutdown(&mut self) {
+        self.cave_streamer.shutdown();
+        self.building_streamer.shutdown();
+    }
+
+    /// Updates cached terrain shadow casting and dressing visual/shadow culling when the player
+    /// crosses a coarse `CULL_UPDATE_MOVE_THRESHOLD_M` step (zero tree traversals, zero allocs).
+    fn update_tile_culling(&mut self, focus_pos: Vector3, force: bool) {
+        let fx = focus_pos.x;
+        let fz = focus_pos.z;
+        let moved_sq = if self.last_cull_focus_xz[0].is_finite() {
+            let dx = fx - self.last_cull_focus_xz[0];
+            let dz = fz - self.last_cull_focus_xz[1];
+            dx * dx + dz * dz
+        } else {
+            f32::INFINITY
+        };
+        if !force && moved_sq < CULL_UPDATE_MOVE_THRESHOLD_M * CULL_UPDATE_MOVE_THRESHOLD_M {
+            return;
+        }
+        self.last_cull_focus_xz = [fx, fz];
+
+        let shadow_r_sq = TILE_SHADOW_CULL_DIST_M * TILE_SHADOW_CULL_DIST_M;
+        for tile in &mut self.terrain_tiles {
+            let want_shadow =
+                tile_edge_dist_sq_m(fx, fz, tile.center_xz[0], tile.center_xz[1]) <= shadow_r_sq;
+            if tile.casts_shadow != want_shadow {
+                tile.casts_shadow = want_shadow;
+                if tile.mesh.is_instance_valid() {
+                    tile.mesh.set_cast_shadows_setting(if want_shadow {
+                        ShadowCastingSetting::ON
+                    } else {
+                        ShadowCastingSetting::OFF
+                    });
+                }
+            }
+        }
+
+        let vis_r_sq = DRESSING_VISUAL_CULL_DIST_M * DRESSING_VISUAL_CULL_DIST_M;
+        for tile in &mut self.dressing_tiles {
+            let edge_d_sq = tile_edge_dist_sq_m(fx, fz, tile.center_xz[0], tile.center_xz[1]);
+            let want_visible = edge_d_sq <= vis_r_sq;
+            let want_shadow = want_visible && edge_d_sq <= shadow_r_sq;
+
+            if tile.visible != want_visible {
+                tile.visible = want_visible;
+                for mmi in &mut tile.visual_only_mmis {
+                    if mmi.is_instance_valid() {
+                        mmi.set_visible(want_visible);
+                    }
+                }
+                for mmi in &mut tile.shadow_mmis {
+                    if mmi.is_instance_valid() {
+                        mmi.set_visible(want_visible);
+                    }
+                }
+            }
+            if tile.casts_shadow != want_shadow {
+                tile.casts_shadow = want_shadow;
+                let setting = if want_shadow {
+                    ShadowCastingSetting::ON
+                } else {
+                    ShadowCastingSetting::OFF
+                };
+                for mmi in &mut tile.shadow_mmis {
+                    if mmi.is_instance_valid() {
+                        mmi.set_cast_shadows_setting(setting);
+                    }
+                }
+            }
+        }
     }
 }
 
-impl Drop for WorldStreamer {
-    fn drop(&mut self) {
-        self.shutdown();
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tile_edge_distance_measures_nearest_point_on_400m_tile() {
+        // Inside tile centered at (200, 200), covering [0..400] x [0..400].
+        assert_eq!(tile_edge_dist_sq_m(200.0, 200.0, 200.0, 200.0), 0.0);
+        assert_eq!(tile_edge_dist_sq_m(399.0, 1.0, 200.0, 200.0), 0.0);
+
+        // 50 m outside east edge (x = 450, z = 200).
+        let d_east = tile_edge_dist_sq_m(450.0, 200.0, 200.0, 200.0).sqrt();
+        assert!((d_east - 50.0).abs() < 1e-4);
+
+        // 30 m east and 40 m south of SE corner (x = 430, z = 440) => 50 m diagonal.
+        let d_corner = tile_edge_dist_sq_m(430.0, 440.0, 200.0, 200.0).sqrt();
+        assert!((d_corner - 50.0).abs() < 1e-4);
+    }
+
+    #[test]
+    fn runtime_cull_classifiers_preserve_buildings_and_hero_trees() {
+        assert!(is_tiny_district_clutter("window_flower_box"));
+        assert!(is_tiny_district_clutter("potted_shrub"));
+        assert!(is_tiny_district_clutter("potted_mini_tree"));
+        assert!(is_tiny_district_clutter("cafe_stool"));
+        assert!(is_tiny_district_clutter("cafe_bistro_table"));
+        assert!(is_tiny_district_clutter("market_display_crate"));
+
+        assert!(!is_tiny_district_clutter("urban_midrise_brick"));
+        assert!(!is_tiny_district_clutter("mega_block_art_deco"));
+        assert!(!is_tiny_district_clutter("neighborhood_house_cream"));
+        assert!(!is_tiny_district_clutter("tree_oak"));
+        assert!(!is_tiny_district_clutter("tree_pine"));
+
+        assert!(is_always_no_shadow_dressing("GrassTufts"));
+        assert!(is_always_no_shadow_dressing("Bushes"));
+        assert!(is_always_no_shadow_dressing("PineGroves"));
+        assert!(is_always_no_shadow_dressing("OakGroves"));
+        assert!(!is_always_no_shadow_dressing("Pines"));
+        assert!(!is_always_no_shadow_dressing("Oaks"));
+        assert!(!is_always_no_shadow_dressing("SolidFillerBody"));
     }
 }

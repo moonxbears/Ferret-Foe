@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/log_cabin.res" id="1_f7r0q"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_f7r0q"]
+size = Vector3(7.4, 0.24, 6.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3brsr"]
+size = Vector3(8, 0.36, 7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dfsx2"]
+size = Vector3(2.6, 3.4, 0.35)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g7lj7"]
+size = Vector3(2.6, 3.4, 0.35)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2x6rq"]
+size = Vector3(7.4, 3.4, 0.35)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_akoak"]
+size = Vector3(0.35, 3.4, 2.65)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_p2yg3"]
+size = Vector3(0.35, 3.4, 2.65)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5vhul"]
+size = Vector3(0.35, 2.3500001, 1.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_46wra"]
+size = Vector3(0.35, 3.4, 6.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_l8sso"]
+size = Vector3(2.2, 1, 0.35)
+
+[node name="LogCabin" type="Node3D" unique_id=384628280]
+metadata/_edit_group_ = true
+metadata/catalog_id = "log_cabin"
+metadata/catalog_category = "buildings"
+metadata/building_slug = "log_cabin"
+metadata/floor_count = 1
+metadata/base_floor_y_m = 0.24
+metadata/floor_heights_m = PackedFloat32Array(0.24)
+metadata/floor_scene_paths = PackedStringArray("res://scenes/world/interiors/log_cabin_floor_00.tscn")
+metadata/footprint_radius_m = 4.89183
+metadata/allow_interior_lights = true
+
+[node name="ShellMesh" type="MeshInstance3D" parent="." unique_id=856757982]
+visibility_range_end = 285.0
+mesh = ExtResource("1_f7r0q")
+
+[node name="ShellCollision" type="StaticBody3D" parent="." unique_id=1844574522]
+
+[node name="Floor" type="CollisionShape3D" parent="ShellCollision" unique_id=716255036]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+shape = SubResource("BoxShape3D_f7r0q")
+
+[node name="Roof" type="CollisionShape3D" parent="ShellCollision" unique_id=1786664078]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5800002, 0)
+shape = SubResource("BoxShape3D_3brsr")
+
+[node name="FrontWallLeft" type="CollisionShape3D" parent="ShellCollision" unique_id=415071453]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 1.7, 3.2)
+shape = SubResource("BoxShape3D_dfsx2")
+
+[node name="FrontWallRight" type="CollisionShape3D" parent="ShellCollision" unique_id=962972910]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 1.7, 3.2)
+shape = SubResource("BoxShape3D_g7lj7")
+
+[node name="BackWall" type="CollisionShape3D" parent="ShellCollision" unique_id=1112093411]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, -3.2)
+shape = SubResource("BoxShape3D_2x6rq")
+
+[node name="LeftWallFront" type="CollisionShape3D" parent="ShellCollision" unique_id=661018359]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.7, 1.7, 1.875)
+shape = SubResource("BoxShape3D_akoak")
+
+[node name="LeftWallBack" type="CollisionShape3D" parent="ShellCollision" unique_id=186124255]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.7, 1.7, -1.875)
+shape = SubResource("BoxShape3D_p2yg3")
+
+[node name="LeftVentLintel" type="CollisionShape3D" parent="ShellCollision" unique_id=2106148585]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.7, 2.225, 0)
+shape = SubResource("BoxShape3D_5vhul")
+
+[node name="RightWall" type="CollisionShape3D" parent="ShellCollision" unique_id=1945616021]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7, 1.7, 0)
+shape = SubResource("BoxShape3D_46wra")
+
+[node name="FrontLintel" type="CollisionShape3D" parent="ShellCollision" unique_id=572689153]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, 3.2)
+shape = SubResource("BoxShape3D_l8sso")
+
+[node name="InteriorMount" type="Node3D" parent="." unique_id=1780315268]

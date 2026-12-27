@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/desk_lamp.res" id="1_415iv"]
+
+[node name="DeskLamp" type="Node3D" unique_id=1635674268]
+metadata/_edit_group_ = true
+metadata/catalog_id = "desk_lamp"
+metadata/catalog_category = "lighting"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1584484665]
+cast_shadow = 0
+visibility_range_end = 55.0
+mesh = ExtResource("1_415iv")

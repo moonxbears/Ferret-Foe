@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/museum_display_case_dark.res" id="1_wrv84"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wrv84"]
+size = Vector3(1.12, 0.88, 1.12)
+
+[node name="MuseumDisplayCaseDark" type="StaticBody3D" unique_id=335543755]
+metadata/_edit_group_ = true
+metadata/catalog_id = "museum_display_case_dark"
+metadata/catalog_category = "furniture"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1801515881]
+visibility_range_end = 95.0
+mesh = ExtResource("1_wrv84")
+
+[node name="PlinthCol" type="CollisionShape3D" parent="." unique_id=1512003808]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.44, 0)
+shape = SubResource("BoxShape3D_wrv84")

@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/high_striker_game.res" id="1_6fo2j"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6fo2j"]
+size = Vector3(1.4, 5.2, 1.4)
+
+[node name="HighStrikerGame" type="StaticBody3D" unique_id=466943821]
+metadata/_edit_group_ = true
+metadata/catalog_id = "high_striker_game"
+metadata/catalog_category = "gags"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=886737267]
+visibility_range_end = 220.0
+mesh = ExtResource("1_6fo2j")
+
+[node name="TowerCol" type="CollisionShape3D" parent="." unique_id=1218348839]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)
+shape = SubResource("BoxShape3D_6fo2j")

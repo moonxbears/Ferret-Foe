@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/world/materials/drywall_white.res" id="1_2lh6j"]
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/box_unit.res" id="2_c04lh"]
+[ext_resource type="Material" path="res://assets/world/materials/velvet_red.res" id="3_tku3m"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_2lh6j"]
+friction = 0.56
+bounce = 0.2
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_c04lh"]
+size = Vector3(0.64, 0.64, 0.64)
+
+[node name="Prop_BlankWhiteCube" type="RigidBody3D" unique_id=317468184]
+mass = 4.8
+physics_material_override = SubResource("PhysicsMaterial_2lh6j")
+linear_damp = 0.14
+angular_damp = 0.3
+metadata/prop_kind = "blank_white_cube"
+metadata/_edit_group_ = true
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=974450050]
+shape = SubResource("BoxShape3D_c04lh")
+
+[node name="Visuals" type="Node3D" parent="." unique_id=2130646113]
+
+[node name="Cube" type="MeshInstance3D" parent="Visuals" unique_id=1602283035]
+transform = Transform3D(0.64, 0, 0, 0, 0.64, 0, 0, 0, 0.64, 0, 0, 0)
+material_override = ExtResource("1_2lh6j")
+visibility_range_end = 85.0
+mesh = ExtResource("2_c04lh")
+
+[node name="CornerRibbon" type="MeshInstance3D" parent="Visuals" unique_id=1967504000]
+transform = Transform3D(0.06, 0, 0, 0, 0.06, 0, 0, 0, 0.06, 0.32, 0.32, 0.32)
+material_override = ExtResource("3_tku3m")
+cast_shadow = 0
+visibility_range_end = 85.0
+mesh = ExtResource("2_c04lh")

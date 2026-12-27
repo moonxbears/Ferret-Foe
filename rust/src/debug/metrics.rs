@@ -66,7 +66,7 @@ const BYTES_PER_KIB: u64 = 1024;
 const PROC_STATUS_BUF_BYTES: usize = 4096;
 
 /// CSV header row matching [`write_frame_csv_row`] column order exactly.
-pub const FRAME_CSV_HEADER: &str = "frame_index,time_secs,phase,fps,frame_ms,godot_process_ms,godot_physics_ms,stream_ms,ferret_ms,props_ms,npcs_ms,vehicles_ms,camera_ms,hud_ms,total_physics_ms,process_ms,gpu_available,gpu_ms,render_cpu_ms,render_setup_cpu_ms,draw_calls_total,draw_calls_visible,draw_calls_shadow,primitives_total,primitives_visible,primitives_shadow,objects_in_frame,vram_bytes,texture_mem_bytes,buffer_mem_bytes,static_mem_bytes,static_mem_max_bytes,process_rss_bytes,object_count,resource_count,node_count,orphan_node_count,pipeline_canvas,pipeline_mesh,pipeline_surface,pipeline_draw,pipeline_specialization,pipeline_compile_delta,physics_active_objects,physics_collision_pairs,physics_island_count,audio_latency_ms,chunks,landmarks,props,npcs,ragdolls,particles,bottleneck";
+pub const FRAME_CSV_HEADER: &str = "frame_index,time_secs,phase,fps,frame_ms,godot_process_ms,godot_physics_ms,stream_ms,ferret_ms,props_ms,npcs_ms,vehicles_ms,camera_ms,hud_ms,total_physics_ms,process_ms,gpu_available,gpu_ms,render_cpu_ms,render_setup_cpu_ms,draw_calls_total,draw_calls_visible,draw_calls_shadow,primitives_total,primitives_visible,primitives_shadow,objects_in_frame,vram_bytes,texture_mem_bytes,buffer_mem_bytes,static_mem_bytes,static_mem_max_bytes,process_rss_bytes,object_count,resource_count,node_count,orphan_node_count,pipeline_canvas,pipeline_mesh,pipeline_surface,pipeline_draw,pipeline_specialization,pipeline_compile_delta,physics_active_objects,physics_collision_pairs,physics_island_count,audio_latency_ms,chunks,landmarks,props,npcs,ragdolls,particles,registered_buildings,loaded_buildings,loaded_floors,cached_floor_scenes,total_realized_floors,active_interior_lights,bottleneck";
 
 /// Per-subsystem CPU timings measured on the Rust side in milliseconds (`ms`).
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -104,6 +104,12 @@ pub struct WorldCounts {
     pub npcs: u32,
     pub ragdolls: u32,
     pub particles: u32,
+    pub registered_buildings: u32,
+    pub loaded_buildings: u32,
+    pub loaded_floors: u32,
+    pub cached_floor_scenes: u32,
+    pub total_realized_floors: u32,
+    pub active_interior_lights: u32,
 }
 
 /// Cumulative Godot shader pipeline compilation counters.
@@ -772,7 +778,7 @@ pub fn write_frame_csv_row(
     push_fmt(
         out,
         format_args!(
-            ",{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{:.3},{},{},{},{},{},{},{}",
+            ",{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{:.3},{},{},{},{},{},{},{},{},{},{},{},{},{}",
             sample.draw_calls_total,
             sample.draw_calls_visible,
             sample.draw_calls_shadow,
@@ -806,6 +812,12 @@ pub fn write_frame_csv_row(
             sample.world.npcs,
             sample.world.ragdolls,
             sample.world.particles,
+            sample.world.registered_buildings,
+            sample.world.loaded_buildings,
+            sample.world.loaded_floors,
+            sample.world.cached_floor_scenes,
+            sample.world.total_realized_floors,
+            sample.world.active_interior_lights,
             bottleneck.label(),
         ),
     );
@@ -898,7 +910,7 @@ pub fn format_frame_summary_json(
     push_fmt(
         &mut out,
         format_args!(
-            ",\"draw_calls_total\":{},\"draw_calls_visible\":{},\"draw_calls_shadow\":{},\"primitives_total\":{},\"vram_mib\":{:.2},\"static_mem_mib\":{:.2},\"process_rss_mib\":{:.2},\"orphan_node_count\":{},\"pipeline_compile_delta\":{},\"physics_active_objects\":{},\"physics_collision_pairs\":{},\"physics_island_count\":{},\"world\":{{\"chunks\":{},\"landmarks\":{},\"props\":{},\"npcs\":{},\"ragdolls\":{},\"particles\":{}}},\"budgets\":{{\"frame_budget_ms\":{:.3},\"physics_warn_ms\":{:.3},\"physics_crit_ms\":{:.3},\"gpu_budget_ms\":{:.3},\"stream_spike_warn_ms\":{:.3},\"draw_call_budget\":{},\"max_orphan_nodes\":{}}},\"bottleneck\":{{\"kind\":",
+            ",\"draw_calls_total\":{},\"draw_calls_visible\":{},\"draw_calls_shadow\":{},\"primitives_total\":{},\"vram_mib\":{:.2},\"static_mem_mib\":{:.2},\"process_rss_mib\":{:.2},\"orphan_node_count\":{},\"pipeline_compile_delta\":{},\"physics_active_objects\":{},\"physics_collision_pairs\":{},\"physics_island_count\":{},\"world\":{{\"chunks\":{},\"landmarks\":{},\"props\":{},\"npcs\":{},\"ragdolls\":{},\"particles\":{},\"registered_buildings\":{},\"loaded_buildings\":{},\"loaded_floors\":{},\"cached_floor_scenes\":{},\"total_realized_floors\":{},\"active_interior_lights\":{}}},\"budgets\":{{\"frame_budget_ms\":{:.3},\"physics_warn_ms\":{:.3},\"physics_crit_ms\":{:.3},\"gpu_budget_ms\":{:.3},\"stream_spike_warn_ms\":{:.3},\"draw_call_budget\":{},\"max_orphan_nodes\":{}}},\"bottleneck\":{{\"kind\":",
             sample.draw_calls_total,
             sample.draw_calls_visible,
             sample.draw_calls_shadow,
@@ -917,6 +929,12 @@ pub fn format_frame_summary_json(
             sample.world.npcs,
             sample.world.ragdolls,
             sample.world.particles,
+            sample.world.registered_buildings,
+            sample.world.loaded_buildings,
+            sample.world.loaded_floors,
+            sample.world.cached_floor_scenes,
+            sample.world.total_realized_floors,
+            sample.world.active_interior_lights,
             budgets.frame_budget_ms,
             budgets.physics_warn_ms,
             budgets.physics_crit_ms,
@@ -1197,6 +1215,12 @@ mod tests {
                 npcs: 18,
                 ragdolls: 2,
                 particles: 40,
+                registered_buildings: 60,
+                loaded_buildings: 4,
+                loaded_floors: 12,
+                cached_floor_scenes: 8,
+                total_realized_floors: 210,
+                active_interior_lights: 5,
             },
             ..FrameSample::default()
         };
@@ -1223,6 +1247,8 @@ mod tests {
         assert!(json.contains("\"gpu_ms\":null"));
         assert!(json.contains("\"kind\":\"Balanced\""));
         assert!(json.contains("\"chunks\":25"));
+        assert!(json.contains("\"registered_buildings\":60"));
+        assert!(json.contains("\"active_interior_lights\":5"));
 
         let mut stats_json = String::new();
         write_metric_stats_json(&mut stats_json, &MetricStats::EMPTY);

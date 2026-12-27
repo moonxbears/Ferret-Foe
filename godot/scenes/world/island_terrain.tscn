@@ -1,0 +1,890 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/world/materials/terrain.res" id="1_r415c"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_-5_-3_mesh.res" id="2_f2iy8"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_-5_-3_hm.res" id="3_xx8vo"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_-4_-3_mesh.res" id="4_44ci0"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_-4_-3_hm.res" id="5_owg8o"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_-3_-3_mesh.res" id="6_jicjm"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_-3_-3_hm.res" id="7_f6g5w"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_-2_-3_mesh.res" id="8_lkn0p"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_-2_-3_hm.res" id="9_y04a0"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_-1_-3_mesh.res" id="10_3lyg0"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_-1_-3_hm.res" id="11_6vf5n"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_0_-3_mesh.res" id="12_pwmwt"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_0_-3_hm.res" id="13_8p40k"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_1_-3_mesh.res" id="14_qccdr"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_1_-3_hm.res" id="15_vydni"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_2_-3_mesh.res" id="16_50osf"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_2_-3_hm.res" id="17_w4x26"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_3_-3_mesh.res" id="18_qvac6"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_3_-3_hm.res" id="19_q1ru3"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_4_-3_mesh.res" id="20_43lpw"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_4_-3_hm.res" id="21_2bq7l"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_-5_-2_mesh.res" id="22_ofmuw"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_-5_-2_hm.res" id="23_62sfd"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_-4_-2_mesh.res" id="24_7cxk3"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_-4_-2_hm.res" id="25_ncuvt"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_-3_-2_mesh.res" id="26_75j7n"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_-3_-2_hm.res" id="27_patsp"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_-2_-2_mesh.res" id="28_uqt4y"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_-2_-2_hm.res" id="29_fvspq"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_-1_-2_mesh.res" id="30_daw0x"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_-1_-2_hm.res" id="31_jyh4e"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_0_-2_mesh.res" id="32_naxcx"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_0_-2_hm.res" id="33_2q4hu"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_1_-2_mesh.res" id="34_yxw0g"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_1_-2_hm.res" id="35_anaqq"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_2_-2_mesh.res" id="36_3uv2o"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_2_-2_hm.res" id="37_visd3"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_3_-2_mesh.res" id="38_t5ok0"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_3_-2_hm.res" id="39_4x75e"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_4_-2_mesh.res" id="40_xugi3"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_4_-2_hm.res" id="41_feq3j"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_-5_-1_mesh.res" id="42_xlerg"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_-5_-1_hm.res" id="43_bxfrb"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_-4_-1_mesh.res" id="44_im4ce"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_-4_-1_hm.res" id="45_cqhv6"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_-3_-1_mesh.res" id="46_aflhh"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_-3_-1_hm.res" id="47_l1qcb"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_-2_-1_mesh.res" id="48_5e2k1"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_-2_-1_hm.res" id="49_jrav8"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_-1_-1_mesh.res" id="50_inqkl"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_-1_-1_hm.res" id="51_e0y7i"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_0_-1_mesh.res" id="52_42v4v"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_0_-1_hm.res" id="53_hrux7"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_1_-1_mesh.res" id="54_ag0js"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_1_-1_hm.res" id="55_ejs8y"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_2_-1_mesh.res" id="56_h8krs"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_2_-1_hm.res" id="57_asah7"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_3_-1_mesh.res" id="58_7oh4g"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_3_-1_hm.res" id="59_qws3l"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_4_-1_mesh.res" id="60_j0rbr"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_4_-1_hm.res" id="61_ptag3"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_-5_0_mesh.res" id="62_uufdb"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_-5_0_hm.res" id="63_oh14o"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_-4_0_mesh.res" id="64_a8ha4"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_-4_0_hm.res" id="65_rffmy"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_-3_0_mesh.res" id="66_tt8sp"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_-3_0_hm.res" id="67_4m6eo"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_-2_0_mesh.res" id="68_pjcrv"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_-2_0_hm.res" id="69_d6rcu"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_-1_0_mesh.res" id="70_gk7tw"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_-1_0_hm.res" id="71_bnnq0"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_0_0_mesh.res" id="72_li3mk"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_0_0_hm.res" id="73_jnb1x"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_1_0_mesh.res" id="74_ma6um"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_1_0_hm.res" id="75_tslyv"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_2_0_mesh.res" id="76_dtvpp"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_2_0_hm.res" id="77_y6cif"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_3_0_mesh.res" id="78_lphpy"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_3_0_hm.res" id="79_00pav"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_4_0_mesh.res" id="80_6ljgq"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_4_0_hm.res" id="81_cnbmu"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_-5_1_mesh.res" id="82_qxca4"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_-5_1_hm.res" id="83_0okxe"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_-4_1_mesh.res" id="84_6w608"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_-4_1_hm.res" id="85_a24h4"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_-3_1_mesh.res" id="86_ys084"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_-3_1_hm.res" id="87_35j3q"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_-2_1_mesh.res" id="88_feph0"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_-2_1_hm.res" id="89_bfiv5"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_-1_1_mesh.res" id="90_ludlm"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_-1_1_hm.res" id="91_qfs3x"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_0_1_mesh.res" id="92_p0pr0"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_0_1_hm.res" id="93_uq7lf"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_1_1_mesh.res" id="94_0v5tl"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_1_1_hm.res" id="95_oa0ey"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_2_1_mesh.res" id="96_d4k8y"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_2_1_hm.res" id="97_7xk40"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_3_1_mesh.res" id="98_k6wgy"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_3_1_hm.res" id="99_1vqjt"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_4_1_mesh.res" id="100_ks5ue"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_4_1_hm.res" id="101_uwubl"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_-5_2_mesh.res" id="102_33ls7"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_-5_2_hm.res" id="103_2ywgf"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_-4_2_mesh.res" id="104_avxfk"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_-4_2_hm.res" id="105_t73hq"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_-3_2_mesh.res" id="106_bqe8l"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_-3_2_hm.res" id="107_wl8ru"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_-2_2_mesh.res" id="108_unbgk"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_-2_2_hm.res" id="109_vhc7n"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_-1_2_mesh.res" id="110_o52gk"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_-1_2_hm.res" id="111_cb5jn"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_0_2_mesh.res" id="112_wgx0k"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_0_2_hm.res" id="113_xrmbx"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_1_2_mesh.res" id="114_j3ulp"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_1_2_hm.res" id="115_28yq3"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_2_2_mesh.res" id="116_6o5mm"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_2_2_hm.res" id="117_k3uyb"]
+[ext_resource type="ArrayMesh" path="res://assets/world/terrain/tile_3_2_mesh.res" id="118_n7a3t"]
+[ext_resource type="Shape3D" path="res://assets/world/terrain/tile_3_2_hm.res" id="119_shbrj"]
+
+[node name="IslandTerrain" type="Node3D" unique_id=1492030331]
+
+[node name="Tile_-5_-3" type="Node3D" parent="." unique_id=2097283861]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1800, 0, -1000)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_-5_-3" unique_id=1953284571]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("2_f2iy8")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_-5_-3" unique_id=430922800]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_-5_-3/TerrainBody" unique_id=80333471]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("3_xx8vo")
+
+[node name="Tile_-4_-3" type="Node3D" parent="." unique_id=290700840]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1400, 0, -1000)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_-4_-3" unique_id=775767852]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("4_44ci0")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_-4_-3" unique_id=1932064460]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_-4_-3/TerrainBody" unique_id=375266215]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("5_owg8o")
+
+[node name="Tile_-3_-3" type="Node3D" parent="." unique_id=2009581913]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1000, 0, -1000)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_-3_-3" unique_id=652733130]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("6_jicjm")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_-3_-3" unique_id=2114864930]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_-3_-3/TerrainBody" unique_id=1799626102]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("7_f6g5w")
+
+[node name="Tile_-2_-3" type="Node3D" parent="." unique_id=1826487104]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -600, 0, -1000)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_-2_-3" unique_id=910682269]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("8_lkn0p")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_-2_-3" unique_id=70047073]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_-2_-3/TerrainBody" unique_id=1965696200]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("9_y04a0")
+
+[node name="Tile_-1_-3" type="Node3D" parent="." unique_id=284562314]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -200, 0, -1000)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_-1_-3" unique_id=528284488]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("10_3lyg0")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_-1_-3" unique_id=1784502779]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_-1_-3/TerrainBody" unique_id=1754274861]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("11_6vf5n")
+
+[node name="Tile_0_-3" type="Node3D" parent="." unique_id=1973340818]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, 0, -1000)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_0_-3" unique_id=1972101432]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("12_pwmwt")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_0_-3" unique_id=1032975483]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_0_-3/TerrainBody" unique_id=97057679]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("13_8p40k")
+
+[node name="Tile_1_-3" type="Node3D" parent="." unique_id=594900281]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 600, 0, -1000)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_1_-3" unique_id=2138372127]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("14_qccdr")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_1_-3" unique_id=1663243810]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_1_-3/TerrainBody" unique_id=1320548477]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("15_vydni")
+
+[node name="Tile_2_-3" type="Node3D" parent="." unique_id=1295044545]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1000, 0, -1000)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_2_-3" unique_id=1102053663]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("16_50osf")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_2_-3" unique_id=776117433]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_2_-3/TerrainBody" unique_id=1458199169]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("17_w4x26")
+
+[node name="Tile_3_-3" type="Node3D" parent="." unique_id=290248593]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1400, 0, -1000)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_3_-3" unique_id=2015376801]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("18_qvac6")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_3_-3" unique_id=638809698]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_3_-3/TerrainBody" unique_id=1392632294]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("19_q1ru3")
+
+[node name="Tile_4_-3" type="Node3D" parent="." unique_id=1370555664]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1800, 0, -1000)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_4_-3" unique_id=1708618814]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("20_43lpw")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_4_-3" unique_id=1860824708]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_4_-3/TerrainBody" unique_id=1736658799]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("21_2bq7l")
+
+[node name="Tile_-5_-2" type="Node3D" parent="." unique_id=100972748]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1800, 0, -600)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_-5_-2" unique_id=533238848]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("22_ofmuw")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_-5_-2" unique_id=2030586887]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_-5_-2/TerrainBody" unique_id=2094388180]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("23_62sfd")
+
+[node name="Tile_-4_-2" type="Node3D" parent="." unique_id=173475712]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1400, 0, -600)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_-4_-2" unique_id=928538608]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("24_7cxk3")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_-4_-2" unique_id=2010427232]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_-4_-2/TerrainBody" unique_id=488382637]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("25_ncuvt")
+
+[node name="Tile_-3_-2" type="Node3D" parent="." unique_id=2135800602]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1000, 0, -600)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_-3_-2" unique_id=949862841]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("26_75j7n")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_-3_-2" unique_id=50696212]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_-3_-2/TerrainBody" unique_id=1587671018]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("27_patsp")
+
+[node name="Tile_-2_-2" type="Node3D" parent="." unique_id=1638180214]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -600, 0, -600)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_-2_-2" unique_id=2046365354]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("28_uqt4y")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_-2_-2" unique_id=831479701]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_-2_-2/TerrainBody" unique_id=91566836]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("29_fvspq")
+
+[node name="Tile_-1_-2" type="Node3D" parent="." unique_id=20575734]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -200, 0, -600)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_-1_-2" unique_id=41692651]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("30_daw0x")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_-1_-2" unique_id=1340885131]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_-1_-2/TerrainBody" unique_id=2118609800]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("31_jyh4e")
+
+[node name="Tile_0_-2" type="Node3D" parent="." unique_id=1530835216]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, 0, -600)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_0_-2" unique_id=1085212794]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("32_naxcx")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_0_-2" unique_id=957847420]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_0_-2/TerrainBody" unique_id=1115135681]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("33_2q4hu")
+
+[node name="Tile_1_-2" type="Node3D" parent="." unique_id=2039468363]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 600, 0, -600)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_1_-2" unique_id=1113536406]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("34_yxw0g")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_1_-2" unique_id=873658268]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_1_-2/TerrainBody" unique_id=459523950]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("35_anaqq")
+
+[node name="Tile_2_-2" type="Node3D" parent="." unique_id=1402698753]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1000, 0, -600)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_2_-2" unique_id=1891348638]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("36_3uv2o")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_2_-2" unique_id=129355612]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_2_-2/TerrainBody" unique_id=1463058125]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("37_visd3")
+
+[node name="Tile_3_-2" type="Node3D" parent="." unique_id=1342238305]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1400, 0, -600)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_3_-2" unique_id=295148831]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("38_t5ok0")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_3_-2" unique_id=1709992811]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_3_-2/TerrainBody" unique_id=1783576734]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("39_4x75e")
+
+[node name="Tile_4_-2" type="Node3D" parent="." unique_id=1658633590]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1800, 0, -600)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_4_-2" unique_id=1004781435]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("40_xugi3")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_4_-2" unique_id=1772173572]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_4_-2/TerrainBody" unique_id=244230715]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("41_feq3j")
+
+[node name="Tile_-5_-1" type="Node3D" parent="." unique_id=740653005]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1800, 0, -200)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_-5_-1" unique_id=1306077896]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("42_xlerg")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_-5_-1" unique_id=1133254221]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_-5_-1/TerrainBody" unique_id=2030092462]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("43_bxfrb")
+
+[node name="Tile_-4_-1" type="Node3D" parent="." unique_id=1295061900]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1400, 0, -200)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_-4_-1" unique_id=1300842472]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("44_im4ce")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_-4_-1" unique_id=631337782]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_-4_-1/TerrainBody" unique_id=732239701]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("45_cqhv6")
+
+[node name="Tile_-3_-1" type="Node3D" parent="." unique_id=1426795433]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1000, 0, -200)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_-3_-1" unique_id=13226148]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("46_aflhh")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_-3_-1" unique_id=1179978148]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_-3_-1/TerrainBody" unique_id=1477181810]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("47_l1qcb")
+
+[node name="Tile_-2_-1" type="Node3D" parent="." unique_id=687659353]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -600, 0, -200)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_-2_-1" unique_id=1090036937]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("48_5e2k1")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_-2_-1" unique_id=2127046351]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_-2_-1/TerrainBody" unique_id=1768388993]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("49_jrav8")
+
+[node name="Tile_-1_-1" type="Node3D" parent="." unique_id=1610571244]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -200, 0, -200)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_-1_-1" unique_id=1630728250]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("50_inqkl")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_-1_-1" unique_id=774085407]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_-1_-1/TerrainBody" unique_id=853536820]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("51_e0y7i")
+
+[node name="Tile_0_-1" type="Node3D" parent="." unique_id=1183913277]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, 0, -200)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_0_-1" unique_id=809111794]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("52_42v4v")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_0_-1" unique_id=293481960]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_0_-1/TerrainBody" unique_id=317846391]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("53_hrux7")
+
+[node name="Tile_1_-1" type="Node3D" parent="." unique_id=754808016]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 600, 0, -200)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_1_-1" unique_id=649702365]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("54_ag0js")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_1_-1" unique_id=24911562]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_1_-1/TerrainBody" unique_id=126633236]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("55_ejs8y")
+
+[node name="Tile_2_-1" type="Node3D" parent="." unique_id=1451387330]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1000, 0, -200)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_2_-1" unique_id=683034859]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("56_h8krs")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_2_-1" unique_id=1360494696]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_2_-1/TerrainBody" unique_id=1541171056]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("57_asah7")
+
+[node name="Tile_3_-1" type="Node3D" parent="." unique_id=1052063247]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1400, 0, -200)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_3_-1" unique_id=1922459116]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("58_7oh4g")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_3_-1" unique_id=962991415]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_3_-1/TerrainBody" unique_id=725456011]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("59_qws3l")
+
+[node name="Tile_4_-1" type="Node3D" parent="." unique_id=1958366042]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1800, 0, -200)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_4_-1" unique_id=580808513]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("60_j0rbr")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_4_-1" unique_id=1420174224]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_4_-1/TerrainBody" unique_id=1040738382]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("61_ptag3")
+
+[node name="Tile_-5_0" type="Node3D" parent="." unique_id=392273258]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1800, 0, 200)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_-5_0" unique_id=4325742]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("62_uufdb")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_-5_0" unique_id=347122674]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_-5_0/TerrainBody" unique_id=609267532]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("63_oh14o")
+
+[node name="Tile_-4_0" type="Node3D" parent="." unique_id=675650700]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1400, 0, 200)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_-4_0" unique_id=1515003660]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("64_a8ha4")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_-4_0" unique_id=687241675]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_-4_0/TerrainBody" unique_id=983883286]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("65_rffmy")
+
+[node name="Tile_-3_0" type="Node3D" parent="." unique_id=398050533]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1000, 0, 200)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_-3_0" unique_id=749894898]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("66_tt8sp")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_-3_0" unique_id=1455679890]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_-3_0/TerrainBody" unique_id=660485963]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("67_4m6eo")
+
+[node name="Tile_-2_0" type="Node3D" parent="." unique_id=1047652102]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -600, 0, 200)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_-2_0" unique_id=95962359]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("68_pjcrv")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_-2_0" unique_id=883517027]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_-2_0/TerrainBody" unique_id=1521727363]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("69_d6rcu")
+
+[node name="Tile_-1_0" type="Node3D" parent="." unique_id=1149451537]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -200, 0, 200)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_-1_0" unique_id=1382619795]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("70_gk7tw")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_-1_0" unique_id=2016570238]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_-1_0/TerrainBody" unique_id=1623703837]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("71_bnnq0")
+
+[node name="Tile_0_0" type="Node3D" parent="." unique_id=1356494790]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, 0, 200)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_0_0" unique_id=1359666564]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("72_li3mk")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_0_0" unique_id=421438198]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_0_0/TerrainBody" unique_id=174723131]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("73_jnb1x")
+
+[node name="Tile_1_0" type="Node3D" parent="." unique_id=403509948]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 600, 0, 200)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_1_0" unique_id=1826013256]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("74_ma6um")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_1_0" unique_id=504461259]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_1_0/TerrainBody" unique_id=1625531189]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("75_tslyv")
+
+[node name="Tile_2_0" type="Node3D" parent="." unique_id=666839921]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1000, 0, 200)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_2_0" unique_id=142513658]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("76_dtvpp")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_2_0" unique_id=149003491]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_2_0/TerrainBody" unique_id=2090958275]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("77_y6cif")
+
+[node name="Tile_3_0" type="Node3D" parent="." unique_id=1629951246]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1400, 0, 200)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_3_0" unique_id=1851132279]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("78_lphpy")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_3_0" unique_id=1300288016]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_3_0/TerrainBody" unique_id=1301319655]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("79_00pav")
+
+[node name="Tile_4_0" type="Node3D" parent="." unique_id=1273018296]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1800, 0, 200)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_4_0" unique_id=1872706143]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("80_6ljgq")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_4_0" unique_id=602992393]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_4_0/TerrainBody" unique_id=1510562109]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("81_cnbmu")
+
+[node name="Tile_-5_1" type="Node3D" parent="." unique_id=1868436549]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1800, 0, 600)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_-5_1" unique_id=1636502692]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("82_qxca4")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_-5_1" unique_id=949674556]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_-5_1/TerrainBody" unique_id=1818972650]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("83_0okxe")
+
+[node name="Tile_-4_1" type="Node3D" parent="." unique_id=1701189232]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1400, 0, 600)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_-4_1" unique_id=204494078]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("84_6w608")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_-4_1" unique_id=1921862055]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_-4_1/TerrainBody" unique_id=1466271104]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("85_a24h4")
+
+[node name="Tile_-3_1" type="Node3D" parent="." unique_id=2043474803]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1000, 0, 600)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_-3_1" unique_id=2078894814]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("86_ys084")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_-3_1" unique_id=254045165]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_-3_1/TerrainBody" unique_id=1234279959]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("87_35j3q")
+
+[node name="Tile_-2_1" type="Node3D" parent="." unique_id=369653037]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -600, 0, 600)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_-2_1" unique_id=1493471620]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("88_feph0")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_-2_1" unique_id=160772100]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_-2_1/TerrainBody" unique_id=2082319270]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("89_bfiv5")
+
+[node name="Tile_-1_1" type="Node3D" parent="." unique_id=2034914826]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -200, 0, 600)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_-1_1" unique_id=1094740133]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("90_ludlm")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_-1_1" unique_id=1841707589]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_-1_1/TerrainBody" unique_id=778786892]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("91_qfs3x")
+
+[node name="Tile_0_1" type="Node3D" parent="." unique_id=711823542]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, 0, 600)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_0_1" unique_id=1311115868]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("92_p0pr0")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_0_1" unique_id=2014747264]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_0_1/TerrainBody" unique_id=1681942463]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("93_uq7lf")
+
+[node name="Tile_1_1" type="Node3D" parent="." unique_id=1656758228]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 600, 0, 600)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_1_1" unique_id=889509301]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("94_0v5tl")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_1_1" unique_id=29462186]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_1_1/TerrainBody" unique_id=1066605659]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("95_oa0ey")
+
+[node name="Tile_2_1" type="Node3D" parent="." unique_id=1917579871]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1000, 0, 600)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_2_1" unique_id=1513983923]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("96_d4k8y")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_2_1" unique_id=843323575]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_2_1/TerrainBody" unique_id=1612180859]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("97_7xk40")
+
+[node name="Tile_3_1" type="Node3D" parent="." unique_id=1647517605]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1400, 0, 600)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_3_1" unique_id=1203272104]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("98_k6wgy")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_3_1" unique_id=1572493209]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_3_1/TerrainBody" unique_id=1569633233]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("99_1vqjt")
+
+[node name="Tile_4_1" type="Node3D" parent="." unique_id=1199055971]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1800, 0, 600)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_4_1" unique_id=442020958]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("100_ks5ue")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_4_1" unique_id=73731519]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_4_1/TerrainBody" unique_id=105410814]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("101_uwubl")
+
+[node name="Tile_-5_2" type="Node3D" parent="." unique_id=1302488299]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1800, 0, 1000)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_-5_2" unique_id=576785642]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("102_33ls7")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_-5_2" unique_id=831150194]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_-5_2/TerrainBody" unique_id=650507603]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("103_2ywgf")
+
+[node name="Tile_-4_2" type="Node3D" parent="." unique_id=816944172]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1400, 0, 1000)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_-4_2" unique_id=1059281266]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("104_avxfk")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_-4_2" unique_id=1293782880]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_-4_2/TerrainBody" unique_id=1853478848]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("105_t73hq")
+
+[node name="Tile_-3_2" type="Node3D" parent="." unique_id=1965704634]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1000, 0, 1000)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_-3_2" unique_id=1317063217]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("106_bqe8l")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_-3_2" unique_id=1101676892]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_-3_2/TerrainBody" unique_id=209955374]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("107_wl8ru")
+
+[node name="Tile_-2_2" type="Node3D" parent="." unique_id=223195606]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -600, 0, 1000)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_-2_2" unique_id=742485692]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("108_unbgk")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_-2_2" unique_id=105777318]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_-2_2/TerrainBody" unique_id=969082168]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("109_vhc7n")
+
+[node name="Tile_-1_2" type="Node3D" parent="." unique_id=554834606]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -200, 0, 1000)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_-1_2" unique_id=1252398125]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("110_o52gk")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_-1_2" unique_id=1374104412]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_-1_2/TerrainBody" unique_id=864499001]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("111_cb5jn")
+
+[node name="Tile_0_2" type="Node3D" parent="." unique_id=282993605]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, 0, 1000)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_0_2" unique_id=1184907484]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("112_wgx0k")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_0_2" unique_id=738423803]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_0_2/TerrainBody" unique_id=2101565192]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("113_xrmbx")
+
+[node name="Tile_1_2" type="Node3D" parent="." unique_id=537773052]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 600, 0, 1000)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_1_2" unique_id=1037486467]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("114_j3ulp")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_1_2" unique_id=1903806447]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_1_2/TerrainBody" unique_id=1484529124]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("115_28yq3")
+
+[node name="Tile_2_2" type="Node3D" parent="." unique_id=1086910978]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1000, 0, 1000)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_2_2" unique_id=1879581329]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("116_6o5mm")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_2_2" unique_id=428314265]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_2_2/TerrainBody" unique_id=2044025927]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("117_k3uyb")
+
+[node name="Tile_3_2" type="Node3D" parent="." unique_id=1763015319]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1400, 0, 1000)
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="Tile_3_2" unique_id=1169844617]
+material_override = ExtResource("1_r415c")
+mesh = ExtResource("118_n7a3t")
+
+[node name="TerrainBody" type="StaticBody3D" parent="Tile_3_2" unique_id=281570836]
+
+[node name="TerrainShape" type="CollisionShape3D" parent="Tile_3_2/TerrainBody" unique_id=1379255907]
+transform = Transform3D(6.25, 0, 0, 0, 1, 0, 0, 0, 6.25, 0, 0, 0)
+shape = ExtResource("119_shbrj")

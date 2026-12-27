@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/campfire_stone_ring.res" id="1_qvccw"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_qvccw"]
+height = 0.45
+radius = 0.85
+
+[node name="CampfireStoneRing" type="StaticBody3D" unique_id=2019606899]
+metadata/_edit_group_ = true
+metadata/catalog_id = "campfire_stone_ring"
+metadata/catalog_category = "outdoor"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=124483002]
+visibility_range_end = 140.0
+mesh = ExtResource("1_qvccw")
+
+[node name="RingCol" type="CollisionShape3D" parent="." unique_id=1205938790]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
+shape = SubResource("CylinderShape3D_qvccw")

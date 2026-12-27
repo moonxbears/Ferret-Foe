@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/campfire_embers.res" id="1_m1r05"]
+
+[node name="CampfireEmbers" type="Node3D" unique_id=1403804761]
+metadata/_edit_group_ = true
+metadata/catalog_id = "campfire_embers"
+metadata/catalog_category = "outdoor"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1548746332]
+cast_shadow = 0
+visibility_range_end = 140.0
+mesh = ExtResource("1_m1r05")

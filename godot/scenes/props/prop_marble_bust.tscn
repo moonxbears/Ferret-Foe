@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/prop_marble_bust.res" id="1_wkyw2"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_wkyw2"]
+friction = 0.68
+bounce = 0.18
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_b4elq"]
+size = Vector3(0.62, 1.02, 0.52)
+
+[node name="Prop_MarbleBust" type="RigidBody3D" unique_id=393108228]
+mass = 14.0
+physics_material_override = SubResource("PhysicsMaterial_wkyw2")
+linear_damp = 0.14
+angular_damp = 0.34
+metadata/prop_kind = "marble_bust"
+metadata/_edit_group_ = true
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=204083798]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+shape = SubResource("BoxShape3D_b4elq")
+
+[node name="Visuals" type="Node3D" parent="." unique_id=346300752]
+
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=1822355895]
+visibility_range_end = 85.0
+mesh = ExtResource("1_wkyw2")

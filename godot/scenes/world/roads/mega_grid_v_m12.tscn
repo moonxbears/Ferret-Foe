@@ -1,0 +1,377 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/world/materials/asphalt.res" id="1_xa6v3"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_seg_01.res" id="2_te6rt"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_seg_02.res" id="3_stsql"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_seg_03.res" id="4_g2y5l"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_seg_04.res" id="5_1xalm"]
+[ext_resource type="Material" path="res://assets/world/materials/sidewalk.res" id="5_xd48h"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_curb_01.res" id="6_5tbk2"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_seg_05.res" id="6_qvgx7"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_curb_02.res" id="7_hl5dg"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_seg_06.res" id="7_otde8"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_seg_07.res" id="8_6wlcv"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_curb_03.res" id="8_vjq1j"]
+[ext_resource type="Material" path="res://assets/world/materials/brick.res" id="9_r5an6"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_sidewalk_01.res" id="10_vvvre"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_sidewalk_02.res" id="11_bk35h"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_sidewalk_03.res" id="12_dx4j3"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_curb_04.res" id="13_3dhnm"]
+[ext_resource type="Material" path="res://assets/world/materials/road_stripe_yellow.res" id="13_r025s"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_curb_05.res" id="14_3c0n3"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_stripe_01.res" id="14_fkg45"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_curb_06.res" id="15_bnm5j"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_stripe_02.res" id="15_lj8mc"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_stripe_03.res" id="16_1xalm"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_curb_07.res" id="16_wa6kw"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_curb_08.res" id="17_g181m"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_curb_09.res" id="18_dikuy"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_curb_10.res" id="19_57yna"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_curb_11.res" id="20_14im2"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_curb_12.res" id="21_5fs8b"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_sidewalk_04.res" id="21_6th0x"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_curb_13.res" id="22_lfer8"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_sidewalk_05.res" id="22_pk1kn"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_curb_14.res" id="23_hptcb"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_sidewalk_06.res" id="23_ttslk"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_sidewalk_07.res" id="24_3gmrh"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_curb_15.res" id="24_22xpe"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_curb_16.res" id="25_q8pnf"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_stripe_04.res" id="29_lrnf4"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_stripe_05.res" id="30_3qbv4"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_stripe_06.res" id="31_t3jto"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_stripe_07.res" id="32_qvgx7"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_sidewalk_08.res" id="34_we8d0"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_sidewalk_09.res" id="35_l0k58"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_sidewalk_10.res" id="36_fylv2"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_sidewalk_11.res" id="37_fj671"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_sidewalk_12.res" id="38_gpts1"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_sidewalk_13.res" id="39_jjysv"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_sidewalk_14.res" id="40_ct17m"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_sidewalk_15.res" id="41_5xvjw"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_v_m12/mega_grid_v_m12_sidewalk_16.res" id="42_m4hml"]
+
+[node name="MegaGridVM12" type="Node3D" unique_id=1668670633]
+
+[node name="Asphalt" type="Node3D" parent="." unique_id=969842714]
+
+[node name="Seg_01" type="MeshInstance3D" parent="Asphalt" unique_id=213857822]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -235.02332, -7.7280235, -141.2162)
+material_override = ExtResource("1_xa6v3")
+cast_shadow = 0
+mesh = ExtResource("2_te6rt")
+
+[node name="Seg_02" type="MeshInstance3D" parent="Asphalt" unique_id=499707293]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -150.48254, -4.33613, -90.419014)
+material_override = ExtResource("1_xa6v3")
+cast_shadow = 0
+mesh = ExtResource("3_stsql")
+
+[node name="Seg_03" type="MeshInstance3D" parent="Asphalt" unique_id=1581476632]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -65.94177, 2.8390293, -39.62182)
+material_override = ExtResource("1_xa6v3")
+cast_shadow = 0
+mesh = ExtResource("4_g2y5l")
+
+[node name="Seg_04" type="MeshInstance3D" parent="Asphalt" unique_id=1272437559]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.598877, 5.1017666, 11.175379)
+material_override = ExtResource("1_xa6v3")
+cast_shadow = 0
+mesh = ExtResource("5_1xalm")
+
+[node name="Seg_05" type="MeshInstance3D" parent="Asphalt" unique_id=378206891]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 103.13965, -1.5430832, 61.97259)
+material_override = ExtResource("1_xa6v3")
+cast_shadow = 0
+mesh = ExtResource("6_qvgx7")
+
+[node name="Seg_06" type="MeshInstance3D" parent="Asphalt" unique_id=35271678]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 187.68042, -4.656291, 112.76979)
+material_override = ExtResource("1_xa6v3")
+cast_shadow = 0
+mesh = ExtResource("7_otde8")
+
+[node name="Seg_07" type="MeshInstance3D" parent="Asphalt" unique_id=1186694848]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 253.6222, -1.9226179, 152.39159)
+material_override = ExtResource("1_xa6v3")
+cast_shadow = 0
+mesh = ExtResource("8_6wlcv")
+
+[node name="Curbs" type="Node3D" parent="." unique_id=1601065819]
+
+[node name="Curb_01" type="MeshInstance3D" parent="Curbs" unique_id=614731930]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -228.50171, -7.561884, -141.14198)
+material_override = ExtResource("5_xd48h")
+cast_shadow = 0
+visibility_range_end = 750.0
+mesh = ExtResource("6_5tbk2")
+
+[node name="Curb_02" type="MeshInstance3D" parent="Curbs" unique_id=238008814]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -174.74255, -7.207738, -110.22826)
+material_override = ExtResource("5_xd48h")
+cast_shadow = 0
+visibility_range_end = 750.0
+mesh = ExtResource("7_hl5dg")
+
+[node name="Curb_03" type="MeshInstance3D" parent="Curbs" unique_id=1069088777]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -155.07202, -4.346426, -89.332184)
+material_override = ExtResource("5_xd48h")
+cast_shadow = 0
+visibility_range_end = 750.0
+mesh = ExtResource("8_vjq1j")
+
+[node name="Curb_04" type="MeshInstance3D" parent="Curbs" unique_id=982305085]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64.975586, 3.1263294, -42.885674)
+material_override = ExtResource("5_xd48h")
+cast_shadow = 0
+visibility_range_end = 750.0
+mesh = ExtResource("13_3dhnm")
+
+[node name="Curb_05" type="MeshInstance3D" parent="Curbs" unique_id=713460395]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.216553, 7.442747, -11.971954)
+material_override = ExtResource("5_xd48h")
+cast_shadow = 0
+visibility_range_end = 750.0
+mesh = ExtResource("14_3c0n3")
+
+[node name="Curb_06" type="MeshInstance3D" parent="Curbs" unique_id=90678258]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.695679, 6.1149883, -5.2248516)
+material_override = ExtResource("5_xd48h")
+cast_shadow = 0
+visibility_range_end = 750.0
+mesh = ExtResource("15_bnm5j")
+
+[node name="Curb_07" type="MeshInstance3D" parent="Curbs" unique_id=298331659]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.821777, 5.180094, 21.699348)
+material_override = ExtResource("5_xd48h")
+cast_shadow = 0
+visibility_range_end = 750.0
+mesh = ExtResource("16_wa6kw")
+
+[node name="Curb_08" type="MeshInstance3D" parent="Curbs" unique_id=1614833721]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.651978, 3.4135418, 27.430492)
+material_override = ExtResource("5_xd48h")
+cast_shadow = 0
+visibility_range_end = 750.0
+mesh = ExtResource("17_g181m")
+
+[node name="Curb_09" type="MeshInstance3D" parent="Curbs" unique_id=1400976711]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 99.41101, -1.1863394, 54.499832)
+material_override = ExtResource("5_xd48h")
+cast_shadow = 0
+visibility_range_end = 750.0
+mesh = ExtResource("18_dikuy")
+
+[node name="Curb_10" type="MeshInstance3D" parent="Curbs" unique_id=1681376501]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100.24121, -1.3684816, 60.230972)
+material_override = ExtResource("5_xd48h")
+cast_shadow = 0
+visibility_range_end = 750.0
+mesh = ExtResource("19_57yna")
+
+[node name="Curb_11" type="MeshInstance3D" parent="Curbs" unique_id=379531802]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 153.75854, -6.377186, 87.15517)
+material_override = ExtResource("5_xd48h")
+cast_shadow = 0
+visibility_range_end = 750.0
+mesh = ExtResource("20_14im2")
+
+[node name="Curb_12" type="MeshInstance3D" parent="Curbs" unique_id=63331356]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 154.58875, -5.2048283, 92.88631)
+material_override = ExtResource("5_xd48h")
+cast_shadow = 0
+visibility_range_end = 750.0
+mesh = ExtResource("21_5fs8b")
+
+[node name="Curb_13" type="MeshInstance3D" parent="Curbs" unique_id=546684380]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 207.86475, -3.6870842, 119.665375)
+material_override = ExtResource("5_xd48h")
+cast_shadow = 0
+visibility_range_end = 750.0
+mesh = ExtResource("22_lfer8")
+
+[node name="Curb_14" type="MeshInstance3D" parent="Curbs" unique_id=178359011]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 210.86865, -4.3493385, 127.644424)
+material_override = ExtResource("5_xd48h")
+cast_shadow = 0
+visibility_range_end = 750.0
+mesh = ExtResource("23_hptcb")
+
+[node name="Curb_15" type="MeshInstance3D" parent="Curbs" unique_id=2133554143]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 264.6277, -1.5126896, 153.77206)
+material_override = ExtResource("5_xd48h")
+cast_shadow = 0
+visibility_range_end = 750.0
+mesh = ExtResource("24_22xpe")
+
+[node name="Curb_16" type="MeshInstance3D" parent="Curbs" unique_id=438057603]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 258.55847, -1.2501259, 160.59007)
+material_override = ExtResource("5_xd48h")
+cast_shadow = 0
+visibility_range_end = 750.0
+mesh = ExtResource("25_q8pnf")
+
+[node name="BrickSidewalks" type="Node3D" parent="." unique_id=1598641153]
+
+[node name="Sidewalk_01" type="MeshInstance3D" parent="BrickSidewalks" unique_id=901937257]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -228.50171, -7.272421, -141.1934)
+material_override = ExtResource("9_r5an6")
+cast_shadow = 0
+visibility_range_end = 750.0
+mesh = ExtResource("10_vvvre")
+
+[node name="Sidewalk_02" type="MeshInstance3D" parent="BrickSidewalks" unique_id=367862960]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -174.71167, -6.934717, -110.27968)
+material_override = ExtResource("9_r5an6")
+cast_shadow = 0
+visibility_range_end = 750.0
+mesh = ExtResource("11_bk35h")
+
+[node name="Sidewalk_03" type="MeshInstance3D" parent="BrickSidewalks" unique_id=472645595]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -155.0719, -4.072525, -89.28075)
+material_override = ExtResource("9_r5an6")
+cast_shadow = 0
+visibility_range_end = 750.0
+mesh = ExtResource("12_dx4j3")
+
+[node name="Sidewalk_04" type="MeshInstance3D" parent="BrickSidewalks" unique_id=2088642297]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64.975586, 3.3950996, -42.937103)
+material_override = ExtResource("9_r5an6")
+cast_shadow = 0
+visibility_range_end = 750.0
+mesh = ExtResource("21_6th0x")
+
+[node name="Sidewalk_05" type="MeshInstance3D" parent="BrickSidewalks" unique_id=1948160783]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.185791, 7.640747, -12.023384)
+material_override = ExtResource("9_r5an6")
+cast_shadow = 0
+visibility_range_end = 750.0
+mesh = ExtResource("22_pk1kn")
+
+[node name="Sidewalk_06" type="MeshInstance3D" parent="BrickSidewalks" unique_id=1695572060]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.695679, 6.4133987, -5.2248535)
+material_override = ExtResource("9_r5an6")
+cast_shadow = 0
+visibility_range_end = 750.0
+mesh = ExtResource("23_ttslk")
+
+[node name="Sidewalk_07" type="MeshInstance3D" parent="BrickSidewalks" unique_id=8123453]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.85266, 5.41539, 21.647919)
+material_override = ExtResource("9_r5an6")
+cast_shadow = 0
+visibility_range_end = 750.0
+mesh = ExtResource("24_3gmrh")
+
+[node name="Sidewalk_08" type="MeshInstance3D" parent="BrickSidewalks" unique_id=686924510]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.651978, 3.6930408, 27.430494)
+material_override = ExtResource("9_r5an6")
+cast_shadow = 0
+visibility_range_end = 750.0
+mesh = ExtResource("34_we8d0")
+
+[node name="Sidewalk_09" type="MeshInstance3D" parent="BrickSidewalks" unique_id=534810708]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 99.441895, -0.8928442, 54.4484)
+material_override = ExtResource("9_r5an6")
+cast_shadow = 0
+visibility_range_end = 750.0
+mesh = ExtResource("35_l0k58")
+
+[node name="Sidewalk_10" type="MeshInstance3D" parent="BrickSidewalks" unique_id=868508755]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100.24109, -1.1153336, 60.230972)
+material_override = ExtResource("9_r5an6")
+cast_shadow = 0
+visibility_range_end = 750.0
+mesh = ExtResource("36_fylv2")
+
+[node name="Sidewalk_11" type="MeshInstance3D" parent="BrickSidewalks" unique_id=73805417]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 153.78955, -6.1707726, 87.10374)
+material_override = ExtResource("9_r5an6")
+cast_shadow = 0
+visibility_range_end = 750.0
+mesh = ExtResource("37_fj671")
+
+[node name="Sidewalk_12" type="MeshInstance3D" parent="BrickSidewalks" unique_id=300778985]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 154.58875, -4.910493, 92.88631)
+material_override = ExtResource("9_r5an6")
+cast_shadow = 0
+visibility_range_end = 750.0
+mesh = ExtResource("38_gpts1")
+
+[node name="Sidewalk_13" type="MeshInstance3D" parent="BrickSidewalks" unique_id=1923765914]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 207.89551, -3.4413853, 119.613945)
+material_override = ExtResource("9_r5an6")
+cast_shadow = 0
+visibility_range_end = 750.0
+mesh = ExtResource("39_jjysv")
+
+[node name="Sidewalk_14" type="MeshInstance3D" parent="BrickSidewalks" unique_id=1589217143]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 210.86865, -4.053171, 127.695854)
+material_override = ExtResource("9_r5an6")
+cast_shadow = 0
+visibility_range_end = 750.0
+mesh = ExtResource("40_ct17m")
+
+[node name="Sidewalk_15" type="MeshInstance3D" parent="BrickSidewalks" unique_id=1981296991]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 264.65857, -1.2403297, 153.72063)
+material_override = ExtResource("9_r5an6")
+cast_shadow = 0
+visibility_range_end = 750.0
+mesh = ExtResource("41_5xvjw")
+
+[node name="Sidewalk_16" type="MeshInstance3D" parent="BrickSidewalks" unique_id=85236221]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 258.5276, -0.9756031, 160.6415)
+material_override = ExtResource("9_r5an6")
+cast_shadow = 0
+visibility_range_end = 750.0
+mesh = ExtResource("42_m4hml")
+
+[node name="CenterStripes" type="Node3D" parent="." unique_id=1763061759]
+
+[node name="Stripe_01" type="MeshInstance3D" parent="CenterStripes" unique_id=2057397391]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -226.56934, -7.3284044, -136.1365)
+material_override = ExtResource("13_r025s")
+cast_shadow = 0
+visibility_range_end = 450.0
+mesh = ExtResource("14_fkg45")
+
+[node name="Stripe_02" type="MeshInstance3D" parent="CenterStripes" unique_id=273366101]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -142.02856, -3.3699894, -85.3393)
+material_override = ExtResource("13_r025s")
+cast_shadow = 0
+visibility_range_end = 450.0
+mesh = ExtResource("15_lj8mc")
+
+[node name="Stripe_03" type="MeshInstance3D" parent="CenterStripes" unique_id=443854543]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -57.487793, 4.0337563, -34.542095)
+material_override = ExtResource("13_r025s")
+cast_shadow = 0
+visibility_range_end = 450.0
+mesh = ExtResource("16_1xalm")
+
+[node name="Stripe_04" type="MeshInstance3D" parent="CenterStripes" unique_id=1381543965]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.43457, 4.8116016, 18.286997)
+material_override = ExtResource("13_r025s")
+cast_shadow = 0
+visibility_range_end = 450.0
+mesh = ExtResource("29_lrnf4")
+
+[node name="Stripe_05" type="MeshInstance3D" parent="CenterStripes" unique_id=631987712]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 114.97534, -2.3586378, 69.08419)
+material_override = ExtResource("13_r025s")
+cast_shadow = 0
+visibility_range_end = 450.0
+mesh = ExtResource("30_3qbv4")
+
+[node name="Stripe_06" type="MeshInstance3D" parent="CenterStripes" unique_id=300668495]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 204.58862, -4.231745, 122.92923)
+material_override = ExtResource("13_r025s")
+cast_shadow = 0
+visibility_range_end = 450.0
+mesh = ExtResource("31_t3jto")
+
+[node name="Stripe_07" type="MeshInstance3D" parent="CenterStripes" unique_id=597032900]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 260.38538, -1.3028145, 156.4554)
+material_override = ExtResource("13_r025s")
+cast_shadow = 0
+visibility_range_end = 450.0
+mesh = ExtResource("32_qvgx7")

@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/world/materials/water_ocean.res" id="1_ioky5"]
+[ext_resource type="Material" path="res://assets/world/materials/gravel_trail.res" id="2_yikuu"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ioky5"]
+size = Vector2(4800, 3000)
+subdivide_width = 119
+subdivide_depth = 74
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_yikuu"]
+size = Vector2(12000, 4500)
+subdivide_width = 15
+subdivide_depth = 5
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_cska6"]
+size = Vector2(12000, 4500)
+subdivide_width = 15
+subdivide_depth = 5
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_84jqj"]
+size = Vector2(3600, 3000)
+subdivide_width = 5
+subdivide_depth = 5
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_myuv0"]
+size = Vector2(3600, 3000)
+subdivide_width = 5
+subdivide_depth = 5
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_53ouf"]
+size = Vector2(6000, 4000)
+subdivide_width = 1
+subdivide_depth = 1
+
+[node name="Ocean" type="Node3D" unique_id=2050809734]
+
+[node name="OceanInner" type="MeshInstance3D" parent="." unique_id=640680271]
+material_override = ExtResource("1_ioky5")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_ioky5")
+
+[node name="OceanNorth" type="MeshInstance3D" parent="." unique_id=869879578]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3750)
+material_override = ExtResource("1_ioky5")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_yikuu")
+
+[node name="OceanSouth" type="MeshInstance3D" parent="." unique_id=1914535707]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3750)
+material_override = ExtResource("1_ioky5")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_cska6")
+
+[node name="OceanWest" type="MeshInstance3D" parent="." unique_id=1156688817]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4200, 0, 0)
+material_override = ExtResource("1_ioky5")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_84jqj")
+
+[node name="OceanEast" type="MeshInstance3D" parent="." unique_id=204924374]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4200, 0, 0)
+material_override = ExtResource("1_ioky5")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_myuv0")
+
+[node name="SeabedPlane" type="MeshInstance3D" parent="." unique_id=1182875751]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -14.5, 0)
+material_override = ExtResource("2_yikuu")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_53ouf")

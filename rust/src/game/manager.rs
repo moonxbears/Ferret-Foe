@@ -150,13 +150,31 @@ impl ChaosManager {
                 format!("STASHED IN {} DEN!", spec.short_name.to_uppercase())
             },
             subtitle: format!(
-                "{item_label} safely tucked away ({}/27 dens filled)",
-                self.dens_filled_count()
+                "{item_label} safely tucked away ({}/{} dens filled)",
+                self.dens_filled_count(),
+                LandmarkId::COUNT,
             ),
             timer: 3.8,
             is_celebration: true,
         });
         first_in_den
+    }
+
+    /// Awards chaos points, pushes a stunt entry, and displays a celebratory milestone toast.
+    pub fn award_activity_milestone(
+        &mut self,
+        title: String,
+        subtitle: String,
+        stunt_label: &str,
+        bonus_points: u32,
+    ) {
+        self.award_stunt(stunt_label, bonus_points, None);
+        self.toast = Some(ToastMessage {
+            title,
+            subtitle,
+            timer: 4.2,
+            is_celebration: true,
+        });
     }
 
     pub fn advance_quest(&mut self, id: LandmarkId, amount: u32) {
@@ -215,5 +233,18 @@ mod tests {
         mgr.bank_combo();
         assert_eq!(mgr.combo_points, 0);
         assert!(mgr.total_score > 1600);
+
+        let before = mgr.total_score;
+        mgr.award_activity_milestone(
+            "GOLDEN TROPHY!".to_owned(),
+            "Found Lookout Ridge Crest".to_owned(),
+            "TROPHY: Lookout Ridge Crest",
+            400,
+        );
+        assert_eq!(mgr.total_score, before + 400);
+        assert_eq!(
+            mgr.toast.as_ref().map(|t| t.title.as_str()),
+            Some("GOLDEN TROPHY!")
+        );
     }
 }

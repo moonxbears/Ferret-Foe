@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/prop_apple.res" id="1_2ihym"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_2ihym"]
+friction = 0.34
+bounce = 0.48
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_lg7g0"]
+radius = 0.22
+
+[node name="Prop_Apple" type="RigidBody3D" unique_id=1581834058]
+mass = 0.7
+physics_material_override = SubResource("PhysicsMaterial_2ihym")
+continuous_cd = true
+linear_damp = 0.1
+angular_damp = 0.16
+metadata/prop_kind = "apple"
+metadata/_edit_group_ = true
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=643317098]
+shape = SubResource("SphereShape3D_lg7g0")
+
+[node name="Visuals" type="Node3D" parent="." unique_id=804526134]
+
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=1505395554]
+cast_shadow = 0
+visibility_range_end = 85.0
+mesh = ExtResource("1_2ihym")

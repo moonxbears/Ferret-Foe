@@ -1,0 +1,264 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/world/materials/vertex_color_lit.res" id="1_7vsa0"]
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/skyline_tower_06_shell.res" id="2_0afd8"]
+[ext_resource type="Material" path="res://assets/world/materials/vertex_color_glass.res" id="3_jwi5w"]
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/skyline_tower_06_glass.res" id="4_as7ef"]
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/doorway_glow_card.res" id="5_t2img"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7vsa0"]
+size = Vector3(24, 6.2, 24)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0afd8"]
+size = Vector3(5.2000003, 0.25, 4.2793107)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jwi5w"]
+size = Vector3(24, 5, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_as7ef"]
+size = Vector3(0.5, 5, 23)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_t2img"]
+size = Vector3(9.6, 5, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bsy3n"]
+size = Vector3(9.6, 5, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gnlk7"]
+size = Vector3(4.8, 1.4000001, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hpoya"]
+size = Vector3(0.5, 5, 10.925)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2uux2"]
+size = Vector3(0.5, 5, 10.925)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ndjmk"]
+size = Vector3(0.5, 4.1, 1.15)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1gmgl"]
+size = Vector3(24, 70.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_f6ela"]
+size = Vector3(24, 70.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mx3oh"]
+size = Vector3(0.5, 70.4, 23)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_elfkp"]
+size = Vector3(0.5, 70.4, 23)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jmerb"]
+size = Vector3(4.32, 0.35, 24)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_w655x"]
+size = Vector3(4.32, 0.35, 24)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qrcwv"]
+size = Vector3(15.36, 0.35, 3.12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lq1sk"]
+size = Vector3(15.36, 0.35, 3.12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_n2fv1"]
+size = Vector3(0.22, 0.62, 24)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_v3ebe"]
+size = Vector3(0.22, 0.62, 24)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jd26k"]
+size = Vector3(24, 0.62, 0.22)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_uiaci"]
+size = Vector3(24, 0.62, 0.22)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tjx0n"]
+size = Vector3(15.36, 48.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5qehl"]
+size = Vector3(15.36, 48.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wj3i8"]
+size = Vector3(0.5, 48.4, 16.76)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_r56fl"]
+size = Vector3(0.5, 48.4, 16.76)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6l2df"]
+size = Vector3(15.36, 0.35, 17.76)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_u6ben"]
+size = Vector3(15.36, 0.62, 0.22)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7d0as"]
+size = Vector3(15.36, 0.62, 0.22)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_13v16"]
+size = Vector3(0.22, 0.62, 17.32)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hd7g7"]
+size = Vector3(0.22, 0.62, 17.32)
+
+[node name="SkylineTower06" type="Node3D" unique_id=1024294282]
+metadata/_edit_group_ = true
+metadata/catalog_id = "skyline_tower_06"
+metadata/catalog_category = "buildings"
+metadata/building_slug = "skyline_tower_06"
+metadata/floor_count = 28
+metadata/base_floor_y_m = 1.2
+metadata/floor_heights_m = PackedFloat32Array(1.2, 6.55, 10.950001, 15.35, 19.75, 24.15, 28.55, 32.95, 37.350002, 41.750004, 46.150005, 50.550007, 54.95001, 59.35001, 63.75001, 68.15001, 72.55001, 76.95001, 81.35001, 85.750015, 90.15002, 94.55002, 98.95002, 103.35002, 107.75002, 112.150024, 116.550026, 120.95003)
+metadata/floor_scene_paths = PackedStringArray("res://scenes/world/interiors/skyline_tower_06_floor_ground.tscn", "res://scenes/world/interiors/skyline_tower_06_floor_t1_exec_b.tscn", "res://scenes/world/interiors/skyline_tower_06_floor_t1_loft_a.tscn", "res://scenes/world/interiors/skyline_tower_06_floor_t1_exec_b.tscn", "res://scenes/world/interiors/skyline_tower_06_floor_t1_loft_a.tscn", "res://scenes/world/interiors/skyline_tower_06_floor_t1_exec_b.tscn", "res://scenes/world/interiors/skyline_tower_06_floor_t1_loft_a.tscn", "res://scenes/world/interiors/skyline_tower_06_floor_t1_exec_b.tscn", "res://scenes/world/interiors/skyline_tower_06_floor_t1_loft_a.tscn", "res://scenes/world/interiors/skyline_tower_06_floor_t1_exec_b.tscn", "res://scenes/world/interiors/skyline_tower_06_floor_t1_loft_a.tscn", "res://scenes/world/interiors/skyline_tower_06_floor_t1_exec_b.tscn", "res://scenes/world/interiors/skyline_tower_06_floor_t1_loft_a.tscn", "res://scenes/world/interiors/skyline_tower_06_floor_t1_exec_b.tscn", "res://scenes/world/interiors/skyline_tower_06_floor_t1_loft_a.tscn", "res://scenes/world/interiors/skyline_tower_06_floor_t1_exec_b.tscn", "res://scenes/world/interiors/skyline_tower_06_floor_t1_loft_a.tscn", "res://scenes/world/interiors/skyline_tower_06_floor_t2_exec_b.tscn", "res://scenes/world/interiors/skyline_tower_06_floor_t2_loft_a.tscn", "res://scenes/world/interiors/skyline_tower_06_floor_t2_exec_b.tscn", "res://scenes/world/interiors/skyline_tower_06_floor_t2_loft_a.tscn", "res://scenes/world/interiors/skyline_tower_06_floor_t2_exec_b.tscn", "res://scenes/world/interiors/skyline_tower_06_floor_t2_loft_a.tscn", "res://scenes/world/interiors/skyline_tower_06_floor_t2_exec_b.tscn", "res://scenes/world/interiors/skyline_tower_06_floor_t2_loft_a.tscn", "res://scenes/world/interiors/skyline_tower_06_floor_t2_exec_b.tscn", "res://scenes/world/interiors/skyline_tower_06_floor_t2_loft_a.tscn", "res://scenes/world/interiors/skyline_tower_06_floor_crown.tscn")
+metadata/footprint_radius_m = 16.970562
+metadata/allow_interior_lights = true
+
+[node name="ShellMesh" type="MeshInstance3D" parent="." unique_id=1619088683]
+material_override = ExtResource("1_7vsa0")
+cast_shadow = 0
+mesh = ExtResource("2_0afd8")
+
+[node name="ShellGlassMesh" type="MeshInstance3D" parent="." unique_id=358543919]
+material_override = ExtResource("3_jwi5w")
+cast_shadow = 0
+mesh = ExtResource("4_as7ef")
+
+[node name="ShellCollision" type="StaticBody3D" parent="." unique_id=1319043685]
+
+[node name="PlinthFloor" type="CollisionShape3D" parent="ShellCollision" unique_id=140852225]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.9000001, 0)
+shape = SubResource("BoxShape3D_7vsa0")
+
+[node name="EntryRamp" type="CollisionShape3D" parent="ShellCollision" unique_id=1287425249]
+transform = Transform3D(1, 0, 0, 0, 0.8646252, -0.5024173, 0, 0.5024173, 0.8646252, 0, 0.016921878, 13.787198)
+shape = SubResource("BoxShape3D_0afd8")
+
+[node name="F0_BackWall" type="CollisionShape3D" parent="ShellCollision" unique_id=2069885397]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.7, -11.75)
+shape = SubResource("BoxShape3D_jwi5w")
+
+[node name="F0_RightWall" type="CollisionShape3D" parent="ShellCollision" unique_id=1303819941]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.75, 3.7, 0)
+shape = SubResource("BoxShape3D_as7ef")
+
+[node name="F0_FrontWallLeft" type="CollisionShape3D" parent="ShellCollision" unique_id=99443963]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2000003, 3.7, 11.75)
+shape = SubResource("BoxShape3D_t2img")
+
+[node name="F0_FrontWallRight" type="CollisionShape3D" parent="ShellCollision" unique_id=111153018]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2000003, 3.7, 11.75)
+shape = SubResource("BoxShape3D_bsy3n")
+
+[node name="F0_FrontLintel" type="CollisionShape3D" parent="ShellCollision" unique_id=1801278869]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, 11.75)
+shape = SubResource("BoxShape3D_gnlk7")
+
+[node name="F0_LeftWallFront" type="CollisionShape3D" parent="ShellCollision" unique_id=1185126289]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.75, 3.7, 6.0375)
+shape = SubResource("BoxShape3D_hpoya")
+
+[node name="F0_LeftWallBack" type="CollisionShape3D" parent="ShellCollision" unique_id=1887344250]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.75, 3.7, -6.0375)
+shape = SubResource("BoxShape3D_2uux2")
+
+[node name="F0_LeftVentLintel" type="CollisionShape3D" parent="ShellCollision" unique_id=395822425]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.75, 4.1499996, 0)
+shape = SubResource("BoxShape3D_ndjmk")
+
+[node name="T1_BackWall" type="CollisionShape3D" parent="ShellCollision" unique_id=1106347531]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 41.75, -11.75)
+shape = SubResource("BoxShape3D_1gmgl")
+
+[node name="T1_FrontWall" type="CollisionShape3D" parent="ShellCollision" unique_id=249853954]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 41.75, 11.75)
+shape = SubResource("BoxShape3D_f6ela")
+
+[node name="T1_LeftWall" type="CollisionShape3D" parent="ShellCollision" unique_id=163640127]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.75, 41.75, 0)
+shape = SubResource("BoxShape3D_mx3oh")
+
+[node name="T1_RightWall" type="CollisionShape3D" parent="ShellCollision" unique_id=901374810]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.75, 41.75, 0)
+shape = SubResource("BoxShape3D_elfkp")
+
+[node name="Setback_T2_Deck_0" type="CollisionShape3D" parent="ShellCollision" unique_id=1650661759]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.84, 76.77501, 0)
+shape = SubResource("BoxShape3D_jmerb")
+
+[node name="Setback_T2_Deck_1" type="CollisionShape3D" parent="ShellCollision" unique_id=978579141]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.84, 76.77501, 0)
+shape = SubResource("BoxShape3D_w655x")
+
+[node name="Setback_T2_Deck_2" type="CollisionShape3D" parent="ShellCollision" unique_id=1134064672]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 76.77501, -10.440001)
+shape = SubResource("BoxShape3D_qrcwv")
+
+[node name="Setback_T2_Deck_3" type="CollisionShape3D" parent="ShellCollision" unique_id=945498772]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 76.77501, 10.440001)
+shape = SubResource("BoxShape3D_lq1sk")
+
+[node name="Setback_T2_RailL" type="CollisionShape3D" parent="ShellCollision" unique_id=1627358101]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.89, 77.26, 0)
+shape = SubResource("BoxShape3D_n2fv1")
+
+[node name="Setback_T2_RailR" type="CollisionShape3D" parent="ShellCollision" unique_id=300522549]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.89, 77.26, 0)
+shape = SubResource("BoxShape3D_v3ebe")
+
+[node name="Setback_T2_RailB" type="CollisionShape3D" parent="ShellCollision" unique_id=206072370]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 77.26, -11.89)
+shape = SubResource("BoxShape3D_jd26k")
+
+[node name="Setback_T2_RailF" type="CollisionShape3D" parent="ShellCollision" unique_id=211261159]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 77.26, 11.89)
+shape = SubResource("BoxShape3D_uiaci")
+
+[node name="T2_BackWall" type="CollisionShape3D" parent="ShellCollision" unique_id=550732976]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 101.15001, -8.63)
+shape = SubResource("BoxShape3D_tjx0n")
+
+[node name="T2_FrontWall" type="CollisionShape3D" parent="ShellCollision" unique_id=1073899033]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 101.15001, 8.63)
+shape = SubResource("BoxShape3D_5qehl")
+
+[node name="T2_LeftWall" type="CollisionShape3D" parent="ShellCollision" unique_id=1840158591]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.43, 101.15001, 0)
+shape = SubResource("BoxShape3D_wj3i8")
+
+[node name="T2_RightWall" type="CollisionShape3D" parent="ShellCollision" unique_id=1809304159]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.43, 101.15001, 0)
+shape = SubResource("BoxShape3D_r56fl")
+
+[node name="RoofCap" type="CollisionShape3D" parent="ShellCollision" unique_id=382764605]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 125.175, 0)
+shape = SubResource("BoxShape3D_6l2df")
+
+[node name="RoofParapetBack" type="CollisionShape3D" parent="ShellCollision" unique_id=579543436]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 125.66, -8.77)
+shape = SubResource("BoxShape3D_u6ben")
+
+[node name="RoofParapetFront" type="CollisionShape3D" parent="ShellCollision" unique_id=1009327403]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 125.66, 8.77)
+shape = SubResource("BoxShape3D_7d0as")
+
+[node name="RoofParapetLeft" type="CollisionShape3D" parent="ShellCollision" unique_id=1136496010]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5699997, 125.66, 0)
+shape = SubResource("BoxShape3D_13v16")
+
+[node name="RoofParapetRight" type="CollisionShape3D" parent="ShellCollision" unique_id=937258879]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5699997, 125.66, 0)
+shape = SubResource("BoxShape3D_hd7g7")
+
+[node name="DoorwayGlow" type="Node3D" parent="." unique_id=1663053284]
+
+[node name="DoorwayTransomGlow" type="MeshInstance3D" parent="DoorwayGlow" unique_id=416845780]
+transform = Transform3D(3.8400002, 0, 0, 0, 0.1, 0, 0, 0, 0.24, 0, 4.7200003, 11.3)
+cast_shadow = 0
+visibility_range_end = 135.0
+mesh = ExtResource("5_t2img")
+
+[node name="DoorwayEntryBounce" type="MeshInstance3D" parent="DoorwayGlow" unique_id=983577208]
+transform = Transform3D(4.032, 0, 0, 0, 0.002, 0, 0, 0, 0.95, 0, 1.2135, 10.92)
+cast_shadow = 0
+visibility_range_end = 135.0
+mesh = ExtResource("5_t2img")
+
+[node name="InteriorMount" type="Node3D" parent="." unique_id=612572729]

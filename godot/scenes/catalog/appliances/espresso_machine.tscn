@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/espresso_machine.res" id="1_6kelk"]
+
+[node name="EspressoMachine" type="Node3D" unique_id=1425800951]
+metadata/_edit_group_ = true
+metadata/catalog_id = "espresso_machine"
+metadata/catalog_category = "appliances"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1263399846]
+cast_shadow = 0
+visibility_range_end = 75.0
+mesh = ExtResource("1_6kelk")

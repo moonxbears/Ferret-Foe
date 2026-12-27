@@ -54,6 +54,50 @@ impl PerfCollector {
         self.prev_pipeline_compiles = None;
     }
 
+    /// Reads only the 5 pipeline-compilation monitors to establish the post-prewarm baseline
+    /// without enabling Vulkan render-time measurement or reading `/proc/self/status`.
+    pub fn sample_boot_pipeline_compiles(&mut self) -> u32 {
+        let perf = Performance::singleton();
+        let compiles = PipelineCompiles {
+            canvas: monitor_u32(&perf, Monitor::PIPELINE_COMPILATIONS_CANVAS),
+            mesh: monitor_u32(&perf, Monitor::PIPELINE_COMPILATIONS_MESH),
+            surface: monitor_u32(&perf, Monitor::PIPELINE_COMPILATIONS_SURFACE),
+            draw: monitor_u32(&perf, Monitor::PIPELINE_COMPILATIONS_DRAW),
+            specialization: monitor_u32(&perf, Monitor::PIPELINE_COMPILATIONS_SPECIALIZATION),
+        };
+        self.prev_pipeline_compiles = Some(compiles);
+        compiles.total()
+    }
+
+    /// Enables or disables Vulkan GPU render-time measurement on `viewport_rid`.
+    ///
+    /// Tracks active state so steady-state disabled gameplay performs zero `RenderingServer`
+    /// FFI calls and Vulkan stops issuing per-pass GPU timestamp queries every frame.
+    pub fn set_measure_render_time(&mut self, viewport_rid: Option<Rid>, enabled: bool) {
+        if !self.has_rendering_device {
+            return;
+        }
+        if enabled {
+            let Some(vp_rid) = viewport_rid.filter(|rid| rid.is_valid()) else {
+                return;
+            };
+            if self.measured_viewport_rid != Some(vp_rid) {
+                let mut rs = RenderingServer::singleton();
+                if let Some(prev_rid) = self.measured_viewport_rid.take()
+                    && prev_rid.is_valid()
+                {
+                    rs.viewport_set_measure_render_time(prev_rid, false);
+                }
+                rs.viewport_set_measure_render_time(vp_rid, true);
+                self.measured_viewport_rid = Some(vp_rid);
+            }
+        } else if let Some(prev_rid) = self.measured_viewport_rid.take()
+            && prev_rid.is_valid()
+        {
+            RenderingServer::singleton().viewport_set_measure_render_time(prev_rid, false);
+        }
+    }
+
     /// Collects one [`FrameSample`] without mutating scene nodes or allocating on the heap.
     ///
     /// Pass `viewport_rid` from `self.base().get_viewport().map(|vp| vp.get_viewport_rid())`.
@@ -153,11 +197,8 @@ impl PerfCollector {
             return GpuPassSample::UNAVAILABLE;
         }
 
+        self.set_measure_render_time(Some(vp_rid), true);
         let mut rs = RenderingServer::singleton();
-        if self.measured_viewport_rid != Some(vp_rid) {
-            rs.viewport_set_measure_render_time(vp_rid, true);
-            self.measured_viewport_rid = Some(vp_rid);
-        }
 
         let gpu_ms = non_neg_f32(rs.viewport_get_measured_render_time_gpu(vp_rid));
         let render_cpu_ms = non_neg_f32(rs.viewport_get_measured_render_time_cpu(vp_rid));

@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/wardrobe_wood.res" id="1_con16"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_con16"]
+size = Vector3(1.12, 1.94, 0.56)
+
+[node name="WardrobeWood" type="StaticBody3D" unique_id=1331084412]
+metadata/_edit_group_ = true
+metadata/catalog_id = "wardrobe_wood"
+metadata/catalog_category = "furniture"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=578491207]
+visibility_range_end = 95.0
+mesh = ExtResource("1_con16")
+
+[node name="BodyCol" type="CollisionShape3D" parent="." unique_id=921826778]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0500001, 0)
+shape = SubResource("BoxShape3D_con16")

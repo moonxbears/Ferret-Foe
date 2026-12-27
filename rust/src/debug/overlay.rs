@@ -1,4 +1,4 @@
-//! In-game `F3` telemetry overlay and live `240x68` sparkline dashboard (GDExtension bridge).
+//! In-game `F3` telemetry overlay and live `196x54` sparkline dashboard (GDExtension bridge).
 //!
 //! Renders on a dedicated `CanvasLayer` (`layer = 50`) using `MouseFilter::IGNORE` so gameplay
 //! look/click input passes straight through. Layout is sized for the `1280x720` base viewport with
@@ -10,7 +10,15 @@ use crate::debug::metrics::{
     BottleneckKind, BottleneckReport, BottleneckSeverity, FRAME_BUDGET_MS, FrameSample,
     HALF_FRAME_BUDGET_MS, MetricStats, PerfHistory, TELEMETRY_HISTORY_CAP, bytes_to_mib,
 };
-use godot::builtin::{Color, PackedByteArray, Vector2};
+use crate::game::ui_theme::{
+    BORDER_STANDARD_PX, CARD_INNER_RGB, CARD_SURFACE_RGB, CARAMEL_BORDER_RGB, COCOA_MUTED_RGB,
+    CYAN_RGB, DANGER_BG_RGB, DANGER_RGB, DEBUG_PANEL_ALPHA, EMERALD_BG_RGB,
+    EMERALD_RGB, ESPRESSO_INK_RGB, FONT_BADGE_PX, FONT_CAPTION_PX, GOLD_INK_RGB, GOLD_RGB,
+    GPU_MAGENTA_RGB, LIME_INK_RGB, RADIUS_CARD_PX, RADIUS_HUD_SM_PX, RADIUS_MODAL_PX,
+    TEAL_INK_RGB, WARN_BG_RGB, WARN_RGB, make_bold_label, make_box_style, make_cartouche_style,
+    make_label, rgb, rgba, rgba8,
+};
+use godot::builtin::{PackedByteArray, Vector2};
 use godot::classes::canvas_item::TextureFilter;
 use godot::classes::control::MouseFilter;
 use godot::classes::image::Format as ImageFormat;
@@ -19,9 +27,8 @@ use godot::classes::texture_rect::ExpandMode;
 use godot::classes::{
     CanvasLayer, Image, ImageTexture, Label, Node, Panel, StyleBoxFlat, TextureRect,
 };
-use godot::global::godot_error;
+use godot::global::{HorizontalAlignment, VerticalAlignment, godot_error};
 use godot::obj::NewAlloc as _;
-use godot::obj::NewGd as _;
 use godot::prelude::Gd;
 use std::fmt::{self, Write as _};
 
@@ -29,12 +36,12 @@ use std::fmt::{self, Write as _};
 const OVERLAY_LAYER_INDEX: i32 = 50;
 
 /// Pixel width of the live timing sparkline texture.
-const SPARKLINE_W_PX: usize = 240;
+const SPARKLINE_W_PX: usize = 196;
 
 /// Pixel height of the live timing sparkline texture.
-const SPARKLINE_H_PX: usize = 68;
+const SPARKLINE_H_PX: usize = 54;
 
-/// Byte length of the RGBA8 sparkline buffer (`240 * 68 * 4`).
+/// Byte length of the RGBA8 sparkline buffer (`196 * 54 * 4`).
 const SPARKLINE_RGBA_BYTES: usize = SPARKLINE_W_PX * SPARKLINE_H_PX * 4;
 
 /// Top of the sparkline Y axis in milliseconds (two 60 FPS frames).
@@ -49,33 +56,65 @@ const OVERLAY_UPDATE_INTERVAL_SECS: f64 = 0.10;
 /// Pre-allocated scratch string capacity for label formatting.
 const FMT_BUF_CAPACITY_BYTES: usize = 512;
 
-/// Non-overlapping compact pill rectangle (`1280x720`, docked directly below `goals_panel`).
-const COMPACT_POS_X: f32 = 868.0;
-const COMPACT_POS_Y: f32 = 286.0;
-const COMPACT_W_PX: f32 = 398.0;
-const COMPACT_H_PX: f32 = 58.0;
+/// Non-overlapping compact pill rectangle (`1280x720`, docked below collectibles row, above gadget dock).
+const COMPACT_POS_X: f32 = 958.0;
+const COMPACT_POS_Y: f32 = 164.0;
+const COMPACT_W_PX: f32 = 310.0;
+const COMPACT_H_PX: f32 = 54.0;
 
-/// Non-overlapping full dashboard left card (below 4-line `feed_label`, above `ctrl_panel`).
-const FULL_LEFT_POS_X: f32 = 14.0;
-const FULL_LEFT_POS_Y: f32 = 208.0;
-const FULL_LEFT_W_PX: f32 = 376.0;
-const FULL_LEFT_H_PX: f32 = 446.0;
+/// Non-overlapping full dashboard left card (below top-left cluster, above bottom-left ability cluster).
+const FULL_LEFT_POS_X: f32 = 12.0;
+const FULL_LEFT_POS_Y: f32 = 92.0;
+const FULL_LEFT_W_PX: f32 = 304.0;
+const FULL_LEFT_H_PX: f32 = 342.0;
 
-/// Non-overlapping full dashboard right card (below `goals_panel`, above `gear_panel`).
-const FULL_RIGHT_POS_X: f32 = 902.0;
-const FULL_RIGHT_POS_Y: f32 = 286.0;
-const FULL_RIGHT_W_PX: f32 = 364.0;
-const FULL_RIGHT_H_PX: f32 = 374.0;
+/// Non-overlapping full dashboard right card (below collectibles row, above gadget status pill).
+const FULL_RIGHT_POS_X: f32 = 968.0;
+const FULL_RIGHT_POS_Y: f32 = 164.0;
+const FULL_RIGHT_W_PX: f32 = 300.0;
+const FULL_RIGHT_H_PX: f32 = 276.0;
 
-// Sparkline RGBA8 colors.
-const COLOR_BG: [u8; 4] = [10, 16, 26, 232];
-const COLOR_BORDER: [u8; 4] = [74, 108, 140, 220];
-const COLOR_GRID: [u8; 4] = [34, 48, 66, 200];
-const COLOR_LINE_16_MS: [u8; 4] = [228, 64, 64, 210];
-const COLOR_LINE_8_MS: [u8; 4] = [66, 210, 118, 200];
-const COLOR_TRACE_FRAME: [u8; 4] = [64, 232, 255, 255];
-const COLOR_TRACE_PHYSICS: [u8; 4] = [255, 222, 68, 255];
-const COLOR_TRACE_GPU: [u8; 4] = [255, 92, 224, 255];
+// Internal section geometry for FULL_RIGHT card (verified non-overlapping in unit test).
+const RIGHT_GPU_TITLE_Y_PX: f32 = 6.0;
+const RIGHT_GPU_LABEL_Y_PX: f32 = 20.0;
+const RIGHT_GPU_LABEL_H_PX: f32 = 78.0;
+const RIGHT_MEM_TITLE_Y_PX: f32 = 100.0;
+const RIGHT_MEM_LABEL_Y_PX: f32 = 114.0;
+const RIGHT_MEM_LABEL_H_PX: f32 = 28.0;
+const RIGHT_ORPHAN_Y_PX: f32 = 144.0;
+const RIGHT_ORPHAN_H_PX: f32 = 14.0;
+const RIGHT_WORLD_Y_PX: f32 = 160.0;
+const RIGHT_WORLD_H_PX: f32 = 54.0;
+const RIGHT_PHYS_TITLE_Y_PX: f32 = 218.0;
+const RIGHT_PHYS_LABEL_Y_PX: f32 = 232.0;
+const RIGHT_PHYS_LABEL_H_PX: f32 = 38.0;
+
+// Sparkline RGBA8 colors derived from canonical toy-box `ui_theme` tokens.
+#[inline]
+fn spark_colors() -> SparkColors {
+    SparkColors {
+        bg: rgba8(CARD_INNER_RGB, 0.96),
+        border: rgba8(CARAMEL_BORDER_RGB, 0.95),
+        grid: rgba8(CARAMEL_BORDER_RGB, 0.35),
+        line_16_ms: rgba8(DANGER_RGB, 0.85),
+        line_8_ms: rgba8(EMERALD_RGB, 0.80),
+        trace_frame: rgba8(CYAN_RGB, 1.0),
+        trace_physics: rgba8(GOLD_RGB, 1.0),
+        trace_gpu: rgba8(GPU_MAGENTA_RGB, 1.0),
+    }
+}
+
+#[derive(Clone, Copy)]
+struct SparkColors {
+    bg: [u8; 4],
+    border: [u8; 4],
+    grid: [u8; 4],
+    line_16_ms: [u8; 4],
+    line_8_ms: [u8; 4],
+    trace_frame: [u8; 4],
+    trace_physics: [u8; 4],
+    trace_gpu: [u8; 4],
+}
 
 /// Visibility state cycled by the `F3` hotkey.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -116,11 +155,11 @@ struct SparklineSurface {
 
 impl SparklineSurface {
     fn new() -> Option<Self> {
-        let mut rgba = vec![0u8; SPARKLINE_RGBA_BYTES];
-        clear_sparkline_bg(&mut rgba);
+        let mut rgba_buf = vec![0u8; SPARKLINE_RGBA_BYTES];
+        clear_sparkline_bg(&mut rgba_buf);
         let mut packed = PackedByteArray::new();
         packed.resize(SPARKLINE_RGBA_BYTES);
-        packed.as_mut_slice().copy_from_slice(&rgba);
+        packed.as_mut_slice().copy_from_slice(&rgba_buf);
 
         let image = Image::create_from_data(
             SPARKLINE_W_PX as i32,
@@ -133,26 +172,30 @@ impl SparklineSurface {
         Some(Self {
             image,
             texture,
-            rgba,
+            rgba: rgba_buf,
             packed,
             scratch: [0.0; TELEMETRY_HISTORY_CAP],
         })
     }
 
     fn redraw(&mut self, history: &PerfHistory) {
+        if !self.image.is_instance_valid() || !self.texture.is_instance_valid() {
+            return;
+        }
+        let pal = spark_colors();
         clear_sparkline_bg(&mut self.rgba);
-        plot_history_trace(&mut self.rgba, &mut self.scratch, &history.gpu_ms, COLOR_TRACE_GPU);
+        plot_history_trace(&mut self.rgba, &mut self.scratch, &history.gpu_ms, pal.trace_gpu);
         plot_history_trace(
             &mut self.rgba,
             &mut self.scratch,
             &history.physics_ms,
-            COLOR_TRACE_PHYSICS,
+            pal.trace_physics,
         );
         plot_history_trace(
             &mut self.rgba,
             &mut self.scratch,
             &history.frame_ms,
-            COLOR_TRACE_FRAME,
+            pal.trace_frame,
         );
 
         self.packed.as_mut_slice().copy_from_slice(&self.rgba);
@@ -205,55 +248,74 @@ impl DebugOverlay {
         layer.set_visible(false);
         parent.add_child(&layer);
 
-        // === COMPACT MODE PILL (docked below goals_panel, zero HUD overlap) ===
-        let mut compact_panel = make_panel(
-            Vector2::new(COMPACT_POS_X, COMPACT_POS_Y),
-            Vector2::new(COMPACT_W_PX, COMPACT_H_PX),
-            Color::from_rgba(0.05, 0.08, 0.13, 0.86),
-            Color::from_rgba(0.42, 0.72, 0.92, 0.85),
-            10,
-            6.0,
+        // === COMPACT MODE PILL (docked below collectibles row, zero HUD overlap) ===
+        let mut compact_panel = Panel::new_alloc();
+        compact_panel.set_mouse_filter(MouseFilter::IGNORE);
+        compact_panel.set_position(Vector2::new(COMPACT_POS_X, COMPACT_POS_Y));
+        compact_panel.set_size(Vector2::new(COMPACT_W_PX, COMPACT_H_PX));
+        compact_panel.add_theme_stylebox_override(
+            "panel",
+            &make_cartouche_style(
+                rgba(CARD_SURFACE_RGB, DEBUG_PANEL_ALPHA),
+                rgba(CARAMEL_BORDER_RGB, 0.90),
+                BORDER_STANDARD_PX,
+                RADIUS_HUD_SM_PX,
+                10,
+            ),
         );
         compact_panel.set_visible(false);
 
-        let mut compact_metrics_label =
-            make_label("FPS -- | -- ms | Phys -- | GPU --", 11, Color::from_rgb(0.94, 0.97, 1.0));
-        compact_metrics_label.set_position(Vector2::new(10.0, 8.0));
-        compact_metrics_label.set_size(Vector2::new(278.0, 42.0));
+        let mut compact_metrics_label = make_label(
+            "FPS -- | -- ms | Phys -- | GPU --\nDC -- | RSS --MB | Orph 0\nBldgs --/-- | Flr -- | Cache -- | Lgt --",
+            FONT_BADGE_PX,
+            rgb(ESPRESSO_INK_RGB),
+        );
+        compact_metrics_label.add_theme_constant_override("line_spacing", 1);
+        compact_metrics_label.set_position(Vector2::new(8.0, 4.0));
+        compact_metrics_label.set_size(Vector2::new(218.0, 46.0));
+        compact_metrics_label.set_vertical_alignment(VerticalAlignment::CENTER);
         compact_panel.add_child(&compact_metrics_label);
 
-        let (compact_status_panel, compact_status_style, compact_status_label) = make_status_pill(
-            Vector2::new(292.0, 12.0),
-            Vector2::new(96.0, 34.0),
+        let (compact_status_panel, compact_status_style, mut compact_status_label) = make_status_pill(
+            Vector2::new(230.0, 10.0),
+            Vector2::new(72.0, 34.0),
             "BALANCED",
-            10,
+            FONT_BADGE_PX,
         );
+        compact_status_label.set_horizontal_alignment(HorizontalAlignment::CENTER);
+        compact_status_label.set_vertical_alignment(VerticalAlignment::CENTER);
         compact_panel.add_child(&compact_status_panel);
         layer.add_child(&compact_panel);
 
         // === FULL DASHBOARD: LEFT CARD (sparkline + CPU subsystems + verdict) ===
-        let mut full_left_panel = make_panel(
-            Vector2::new(FULL_LEFT_POS_X, FULL_LEFT_POS_Y),
-            Vector2::new(FULL_LEFT_W_PX, FULL_LEFT_H_PX),
-            Color::from_rgba(0.04, 0.07, 0.12, 0.88),
-            Color::from_rgba(0.36, 0.72, 0.94, 0.82),
-            12,
-            8.0,
+        let mut full_left_panel = Panel::new_alloc();
+        full_left_panel.set_mouse_filter(MouseFilter::IGNORE);
+        full_left_panel.set_position(Vector2::new(FULL_LEFT_POS_X, FULL_LEFT_POS_Y));
+        full_left_panel.set_size(Vector2::new(FULL_LEFT_W_PX, FULL_LEFT_H_PX));
+        full_left_panel.add_theme_stylebox_override(
+            "panel",
+            &make_cartouche_style(
+                rgba(CARD_SURFACE_RGB, DEBUG_PANEL_ALPHA),
+                rgba(CARAMEL_BORDER_RGB, 0.90),
+                BORDER_STANDARD_PX,
+                RADIUS_MODAL_PX,
+                10,
+            ),
         );
         full_left_panel.set_visible(false);
 
-        let mut full_header_label = make_label(
+        let mut full_header_label = make_bold_label(
             "PERF TELEMETRY  [F3] FULL  |  [F4] Draw: Disabled",
-            11,
-            Color::from_rgb(0.56, 0.90, 1.0),
+            FONT_CAPTION_PX,
+            rgb(TEAL_INK_RGB),
         );
-        full_header_label.set_position(Vector2::new(12.0, 6.0));
-        full_header_label.set_size(Vector2::new(352.0, 18.0));
+        full_header_label.set_position(Vector2::new(10.0, 5.0));
+        full_header_label.set_size(Vector2::new(284.0, 15.0));
         full_left_panel.add_child(&full_header_label);
 
         let sparkline = SparklineSurface::new();
         if sparkline.is_none() {
-            godot_error!("DebugOverlay: failed to allocate 240x68 sparkline ImageTexture");
+            godot_error!("DebugOverlay: failed to allocate 196x54 sparkline ImageTexture");
         }
         if let Some(surface) = &sparkline {
             let mut graph_rect = TextureRect::new_alloc();
@@ -261,94 +323,115 @@ impl DebugOverlay {
             graph_rect.set_expand_mode(ExpandMode::IGNORE_SIZE);
             graph_rect.set_texture_filter(TextureFilter::NEAREST);
             graph_rect.set_mouse_filter(MouseFilter::IGNORE);
-            graph_rect.set_position(Vector2::new(12.0, 26.0));
+            graph_rect.set_position(Vector2::new(10.0, 22.0));
             graph_rect.set_size(Vector2::new(SPARKLINE_W_PX as f32, SPARKLINE_H_PX as f32));
             full_left_panel.add_child(&graph_rect);
         }
 
         let mut legend_label = make_label(
-            "FRAME (cyan)\nPHYS  (yel)\nGPU   (mag)\n16.7ms (red)\n8.3ms  (grn)",
-            10,
-            Color::from_rgb(0.84, 0.90, 0.96),
+            "FRAME (teal)\nPHYS  (gold)\nGPU   (pink)\n16.7ms (red)\n8.3ms  (grn)",
+            FONT_BADGE_PX,
+            rgb(COCOA_MUTED_RGB),
         );
-        legend_label.add_theme_constant_override("line_spacing", 0);
-        legend_label.set_position(Vector2::new(260.0, 25.0));
-        legend_label.set_size(Vector2::new(106.0, 70.0));
+        legend_label.add_theme_constant_override("line_spacing", -1);
+        legend_label.set_position(Vector2::new(212.0, 21.0));
+        legend_label.set_size(Vector2::new(84.0, 56.0));
         full_left_panel.add_child(&legend_label);
 
-        let mut cpu_title = make_label(
+        let mut cpu_title = make_bold_label(
             "CPU SUBSYSTEM BREAKDOWN (ms)",
-            11,
-            Color::from_rgb(1.0, 0.86, 0.40),
+            FONT_CAPTION_PX,
+            rgb(GOLD_INK_RGB),
         );
-        cpu_title.set_position(Vector2::new(12.0, 99.0));
+        cpu_title.set_position(Vector2::new(10.0, 80.0));
         full_left_panel.add_child(&cpu_title);
 
-        let mut full_cpu_label = make_label("", 11, Color::from_rgb(0.92, 0.95, 0.99));
-        full_cpu_label.add_theme_constant_override("line_spacing", 0);
-        full_cpu_label.set_position(Vector2::new(12.0, 117.0));
-        full_cpu_label.set_size(Vector2::new(352.0, 204.0));
+        let mut full_cpu_label = make_label("", FONT_BADGE_PX, rgb(ESPRESSO_INK_RGB));
+        full_cpu_label.add_theme_constant_override("line_spacing", -1);
+        full_cpu_label.set_position(Vector2::new(10.0, 95.0));
+        full_cpu_label.set_size(Vector2::new(284.0, 165.0));
         full_left_panel.add_child(&full_cpu_label);
 
         let (full_verdict_panel, full_verdict_style, full_verdict_label) = make_status_pill(
-            Vector2::new(12.0, 330.0),
-            Vector2::new(352.0, 104.0),
+            Vector2::new(10.0, 264.0),
+            Vector2::new(284.0, 68.0),
             "VERDICT: BALANCED",
-            11,
+            FONT_CAPTION_PX,
         );
         full_left_panel.add_child(&full_verdict_panel);
         layer.add_child(&full_left_panel);
 
-        // === FULL DASHBOARD: RIGHT CARD (GPU + memory + entities + Jolt 3D) ===
-        let mut full_right_panel = make_panel(
-            Vector2::new(FULL_RIGHT_POS_X, FULL_RIGHT_POS_Y),
-            Vector2::new(FULL_RIGHT_W_PX, FULL_RIGHT_H_PX),
-            Color::from_rgba(0.04, 0.07, 0.12, 0.88),
-            Color::from_rgba(0.36, 0.72, 0.94, 0.82),
-            12,
-            8.0,
+        // === FULL DASHBOARD: RIGHT CARD (GPU + memory + streaming + Jolt 3D) ===
+        let mut full_right_panel = Panel::new_alloc();
+        full_right_panel.set_mouse_filter(MouseFilter::IGNORE);
+        full_right_panel.set_position(Vector2::new(FULL_RIGHT_POS_X, FULL_RIGHT_POS_Y));
+        full_right_panel.set_size(Vector2::new(FULL_RIGHT_W_PX, FULL_RIGHT_H_PX));
+        full_right_panel.add_theme_stylebox_override(
+            "panel",
+            &make_cartouche_style(
+                rgba(CARD_SURFACE_RGB, DEBUG_PANEL_ALPHA),
+                rgba(CARAMEL_BORDER_RGB, 0.90),
+                BORDER_STANDARD_PX,
+                RADIUS_MODAL_PX,
+                10,
+            ),
         );
         full_right_panel.set_visible(false);
 
-        let mut gpu_title = make_label("GPU & RENDERING", 11, Color::from_rgb(1.0, 0.62, 0.92));
-        gpu_title.set_position(Vector2::new(12.0, 8.0));
+        let add_section_accent = |parent: &mut Gd<Panel>, y: f32, color: [f32; 3]| {
+            let mut bar = Panel::new_alloc();
+            bar.set_mouse_filter(MouseFilter::IGNORE);
+            bar.set_position(Vector2::new(10.0, y + 1.0));
+            bar.set_size(Vector2::new(3.0, 12.0));
+            bar.add_theme_stylebox_override(
+                "panel",
+                &make_box_style(rgb(color), rgb(color), 0, 2, 0.0),
+            );
+            parent.add_child(&bar);
+        };
+
+        add_section_accent(&mut full_right_panel, RIGHT_GPU_TITLE_Y_PX, GPU_MAGENTA_RGB);
+        let mut gpu_title = make_bold_label("GPU & RENDERING", FONT_CAPTION_PX, rgb(GPU_MAGENTA_RGB));
+        gpu_title.set_position(Vector2::new(17.0, RIGHT_GPU_TITLE_Y_PX));
         full_right_panel.add_child(&gpu_title);
 
-        let mut full_gpu_label = make_label("", 11, Color::from_rgb(0.92, 0.95, 0.99));
-        full_gpu_label.set_position(Vector2::new(12.0, 26.0));
-        full_gpu_label.set_size(Vector2::new(340.0, 114.0));
+        let mut full_gpu_label = make_label("", FONT_BADGE_PX, rgb(ESPRESSO_INK_RGB));
+        full_gpu_label.add_theme_constant_override("line_spacing", -1);
+        full_gpu_label.set_position(Vector2::new(10.0, RIGHT_GPU_LABEL_Y_PX));
+        full_gpu_label.set_size(Vector2::new(280.0, RIGHT_GPU_LABEL_H_PX));
         full_right_panel.add_child(&full_gpu_label);
 
-        let mut mem_title = make_label("MEMORY & ENTITIES", 11, Color::from_rgb(0.46, 0.94, 0.72));
-        mem_title.set_position(Vector2::new(12.0, 146.0));
+        add_section_accent(&mut full_right_panel, RIGHT_MEM_TITLE_Y_PX, EMERALD_RGB);
+        let mut mem_title = make_bold_label("MEMORY & STREAMING", FONT_CAPTION_PX, rgb(LIME_INK_RGB));
+        mem_title.set_position(Vector2::new(17.0, RIGHT_MEM_TITLE_Y_PX));
         full_right_panel.add_child(&mem_title);
 
-        let mut full_mem_label = make_label("", 11, Color::from_rgb(0.92, 0.95, 0.99));
-        full_mem_label.set_position(Vector2::new(12.0, 164.0));
-        full_mem_label.set_size(Vector2::new(340.0, 44.0));
+        let mut full_mem_label = make_label("", FONT_BADGE_PX, rgb(ESPRESSO_INK_RGB));
+        full_mem_label.add_theme_constant_override("line_spacing", -1);
+        full_mem_label.set_position(Vector2::new(10.0, RIGHT_MEM_LABEL_Y_PX));
+        full_mem_label.set_size(Vector2::new(280.0, RIGHT_MEM_LABEL_H_PX));
         full_right_panel.add_child(&full_mem_label);
 
-        let mut full_orphan_label = make_label(
-            "Orphan Nodes: 0",
-            11,
-            Color::from_rgb(0.45, 0.95, 0.60),
-        );
-        full_orphan_label.set_position(Vector2::new(12.0, 210.0));
-        full_orphan_label.set_size(Vector2::new(340.0, 18.0));
+        let mut full_orphan_label = make_bold_label("Orphan Nodes: 0", FONT_BADGE_PX, rgb(LIME_INK_RGB));
+        full_orphan_label.set_position(Vector2::new(10.0, RIGHT_ORPHAN_Y_PX));
+        full_orphan_label.set_size(Vector2::new(280.0, RIGHT_ORPHAN_H_PX));
         full_right_panel.add_child(&full_orphan_label);
 
-        let mut full_world_label = make_label("", 11, Color::from_rgb(0.88, 0.93, 0.98));
-        full_world_label.set_position(Vector2::new(12.0, 232.0));
-        full_world_label.set_size(Vector2::new(340.0, 56.0));
+        let mut full_world_label = make_label("", FONT_BADGE_PX, rgb(COCOA_MUTED_RGB));
+        full_world_label.add_theme_constant_override("line_spacing", -1);
+        full_world_label.set_position(Vector2::new(10.0, RIGHT_WORLD_Y_PX));
+        full_world_label.set_size(Vector2::new(280.0, RIGHT_WORLD_H_PX));
         full_right_panel.add_child(&full_world_label);
 
-        let mut phys_title = make_label("JOLT PHYSICS 3D", 11, Color::from_rgb(1.0, 0.86, 0.40));
-        phys_title.set_position(Vector2::new(12.0, 294.0));
+        add_section_accent(&mut full_right_panel, RIGHT_PHYS_TITLE_Y_PX, GOLD_RGB);
+        let mut phys_title = make_bold_label("JOLT PHYSICS 3D", FONT_CAPTION_PX, rgb(GOLD_INK_RGB));
+        phys_title.set_position(Vector2::new(17.0, RIGHT_PHYS_TITLE_Y_PX));
         full_right_panel.add_child(&phys_title);
 
-        let mut full_physics_label = make_label("", 11, Color::from_rgb(0.92, 0.95, 0.99));
-        full_physics_label.set_position(Vector2::new(12.0, 312.0));
-        full_physics_label.set_size(Vector2::new(340.0, 52.0));
+        let mut full_physics_label = make_label("", FONT_BADGE_PX, rgb(ESPRESSO_INK_RGB));
+        full_physics_label.add_theme_constant_override("line_spacing", -1);
+        full_physics_label.set_position(Vector2::new(10.0, RIGHT_PHYS_LABEL_Y_PX));
+        full_physics_label.set_size(Vector2::new(280.0, RIGHT_PHYS_LABEL_H_PX));
         full_right_panel.add_child(&full_physics_label);
 
         layer.add_child(&full_right_panel);
@@ -390,11 +473,21 @@ impl DebugOverlay {
     /// Switches overlay visibility mode and triggers immediate refresh on next update.
     pub fn set_mode(&mut self, mode: DebugOverlayMode) {
         self.mode = mode;
+        if !self.layer.is_instance_valid() {
+            return;
+        }
         self.layer.set_visible(mode != DebugOverlayMode::Off);
-        self.compact_panel.set_visible(mode == DebugOverlayMode::Compact);
+        if self.compact_panel.is_instance_valid() {
+            self.compact_panel
+                .set_visible(mode == DebugOverlayMode::Compact);
+        }
         let show_full = mode == DebugOverlayMode::Full;
-        self.full_left_panel.set_visible(show_full);
-        self.full_right_panel.set_visible(show_full);
+        if self.full_left_panel.is_instance_valid() {
+            self.full_left_panel.set_visible(show_full);
+        }
+        if self.full_right_panel.is_instance_valid() {
+            self.full_right_panel.set_visible(show_full);
+        }
         self.update_accum_secs = OVERLAY_UPDATE_INTERVAL_SECS;
     }
 
@@ -405,7 +498,7 @@ impl DebugOverlay {
         next
     }
 
-    /// Updates overlay text and `240x68` sparkline at `10 Hz`. Returns immediately when `Off`.
+    /// Updates overlay text and `196x54` sparkline at `10 Hz`. Returns immediately when `Off`.
     pub fn update(
         &mut self,
         sample: &FrameSample,
@@ -447,6 +540,9 @@ impl DebugOverlay {
         report: &BottleneckReport,
         debug_draw_label: &str,
     ) {
+        if !self.layer.is_instance_valid() {
+            return;
+        }
         match self.mode {
             DebugOverlayMode::Off => {}
             DebugOverlayMode::Compact => self.refresh_compact(sample, report),
@@ -455,20 +551,29 @@ impl DebugOverlay {
     }
 
     fn refresh_compact(&mut self, sample: &FrameSample, report: &BottleneckReport) {
+        if !self.compact_panel.is_instance_valid() {
+            return;
+        }
         let rss_mib = bytes_to_mib(sample.process_rss_bytes);
+        let w = &sample.world;
         if sample.gpu_available && sample.gpu_ms.is_finite() {
             write_label(
                 &mut self.fmt_buf,
                 &mut self.compact_metrics_label,
                 format_args!(
-                    "FPS {:4.0} | {:4.1}ms | P {:4.2} | GPU {:4.1}ms\nDC {:4} | RSS {:4.0}MB | Orph {}",
+                    "FPS {:4.0} | {:4.1}ms | P {:4.2} | GPU {:4.1}ms\nDC {:4} | RSS {:4.0}MB | Orph {}\nBldgs {}/{} | Flr {} | Cache {} | Lgt {}",
                     sample.fps,
                     sample.frame_ms,
                     sample.timings.total_physics_ms,
                     sample.gpu_ms,
                     sample.draw_calls_total,
                     rss_mib,
-                    sample.orphan_node_count
+                    sample.orphan_node_count,
+                    w.loaded_buildings,
+                    w.registered_buildings,
+                    w.loaded_floors,
+                    w.cached_floor_scenes,
+                    w.active_interior_lights,
                 ),
             );
         } else {
@@ -476,18 +581,26 @@ impl DebugOverlay {
                 &mut self.fmt_buf,
                 &mut self.compact_metrics_label,
                 format_args!(
-                    "FPS {:4.0} | {:4.1}ms | P {:4.2} | GPU N/A\nDC {:4} | RSS {:4.0}MB | Orph {}",
+                    "FPS {:4.0} | {:4.1}ms | P {:4.2} | GPU N/A\nDC {:4} | RSS {:4.0}MB | Orph {}\nBldgs {}/{} | Flr {} | Cache {} | Lgt {}",
                     sample.fps,
                     sample.frame_ms,
                     sample.timings.total_physics_ms,
                     sample.draw_calls_total,
                     rss_mib,
-                    sample.orphan_node_count
+                    sample.orphan_node_count,
+                    w.loaded_buildings,
+                    w.registered_buildings,
+                    w.loaded_floors,
+                    w.cached_floor_scenes,
+                    w.active_interior_lights,
                 ),
             );
         }
 
-        if self.last_compact_severity != Some(report.severity) {
+        if self.last_compact_severity != Some(report.severity)
+            && self.compact_status_panel.is_instance_valid()
+            && self.compact_status_style.is_instance_valid()
+        {
             apply_severity_style(&mut self.compact_status_style, report.severity);
             self.compact_status_panel
                 .add_theme_stylebox_override("panel", &self.compact_status_style);
@@ -507,6 +620,9 @@ impl DebugOverlay {
         report: &BottleneckReport,
         debug_draw_label: &str,
     ) {
+        if !self.full_left_panel.is_instance_valid() || !self.full_right_panel.is_instance_valid() {
+            return;
+        }
         if let Some(surface) = &mut self.sparkline {
             surface.redraw(history);
         }
@@ -529,12 +645,12 @@ impl DebugOverlay {
             format_args!(
                 "FPS: {:5.1}   Frame: {:5.2} ms  (Godot: {:5.2} ms)\n\
                  Frame Avg/P95/Max: {:5.2} / {:5.2} / {:5.2} ms\n\
-                 ----------------------------------------------\n\
+                 --------------------------------------\n\
                  Stream   : {:5.2} ms    Ferret  : {:5.2} ms\n\
                  Props    : {:5.2} ms    NPCs    : {:5.2} ms\n\
                  Vehicles : {:5.2} ms    Camera  : {:5.2} ms\n\
                  HUD      : {:5.2} ms    Process : {:5.2} ms\n\
-                 ----------------------------------------------\n\
+                 --------------------------------------\n\
                  Total Physics : {:5.2} ms  (Godot: {:5.2} ms)\n\
                  Phys  Avg/P95/Max: {:5.2} / {:5.2} / {:5.2} ms\n\
                  Subsystems Sum: {:5.2} ms",
@@ -561,7 +677,10 @@ impl DebugOverlay {
             ),
         );
 
-        if self.last_full_severity != Some(report.severity) {
+        if self.last_full_severity != Some(report.severity)
+            && self.full_verdict_panel.is_instance_valid()
+            && self.full_verdict_style.is_instance_valid()
+        {
             apply_severity_style(&mut self.full_verdict_style, report.severity);
             self.full_verdict_panel
                 .add_theme_stylebox_override("panel", &self.full_verdict_style);
@@ -648,11 +767,12 @@ impl DebugOverlay {
         );
 
         let orphan_alert = sample.orphan_node_count > 0;
-        if self.last_orphan_alert != Some(orphan_alert) {
+        if self.last_orphan_alert != Some(orphan_alert) && self.full_orphan_label.is_instance_valid()
+        {
             let color = if orphan_alert {
-                Color::from_rgb(1.0, 0.28, 0.28)
+                rgb(DANGER_RGB)
             } else {
-                Color::from_rgb(0.45, 0.95, 0.60)
+                rgb(EMERALD_RGB)
             };
             self.full_orphan_label
                 .add_theme_color_override("font_color", color);
@@ -679,8 +799,20 @@ impl DebugOverlay {
             format_args!(
                 "Chunks: {}   Landmarks: {}\n\
                  Props: {}    NPCs: {}\n\
-                 Active Ragdolls: {}   Particles: {}",
-                w.chunks, w.landmarks, w.props, w.npcs, w.ragdolls, w.particles,
+                 Active Ragdolls: {}   Particles: {}\n\
+                 Bldgs {}/{} | Flr {}/{} | Cache {} | Lgt {}",
+                w.chunks,
+                w.landmarks,
+                w.props,
+                w.npcs,
+                w.ragdolls,
+                w.particles,
+                w.loaded_buildings,
+                w.registered_buildings,
+                w.loaded_floors,
+                w.total_realized_floors,
+                w.cached_floor_scenes,
+                w.active_interior_lights,
             ),
         );
 
@@ -700,6 +832,9 @@ impl DebugOverlay {
 }
 
 fn write_label(buf: &mut String, label: &mut Gd<Label>, args: fmt::Arguments<'_>) {
+    if !label.is_instance_valid() {
+        return;
+    }
     buf.clear();
     if buf.write_fmt(args).is_ok() {
         label.set_text(buf.as_str());
@@ -712,6 +847,9 @@ fn write_verdict_label(
     sample: &FrameSample,
     report: &BottleneckReport,
 ) {
+    if !label.is_instance_valid() {
+        return;
+    }
     buf.clear();
     let res = match report.kind {
         BottleneckKind::Balanced => write!(
@@ -817,55 +955,17 @@ fn short_kind_label(kind: BottleneckKind) -> &'static str {
     }
 }
 
-fn make_panel(
-    pos: Vector2,
-    size: Vector2,
-    bg: Color,
-    border: Color,
-    radius: i32,
-    margin: f32,
-) -> Gd<Panel> {
-    let mut panel = Panel::new_alloc();
-    panel.set_position(pos);
-    panel.set_size(size);
-    panel.set_mouse_filter(MouseFilter::IGNORE);
-    panel.add_theme_stylebox_override("panel", &make_style(bg, border, 1, radius, margin));
-    panel
-}
-
-fn make_style(bg: Color, border: Color, border_width: i32, radius: i32, margin: f32) -> Gd<StyleBoxFlat> {
-    let mut sb = StyleBoxFlat::new_gd();
-    sb.set_bg_color(bg);
-    sb.set_border_color(border);
-    sb.set_border_width_all(border_width);
-    sb.set_corner_radius_all(radius);
-    sb.set_content_margin_all(margin);
-    sb
-}
-
-fn make_label(text: &str, font_size: i32, color: Color) -> Gd<Label> {
-    let mut l = Label::new_alloc();
-    l.set_text(text);
-    l.set_mouse_filter(MouseFilter::IGNORE);
-    l.add_theme_font_size_override("font_size", font_size);
-    l.add_theme_color_override("font_color", color);
-    l.add_theme_color_override("font_shadow_color", Color::from_rgba(0.0, 0.0, 0.0, 0.65));
-    l.add_theme_constant_override("shadow_offset_x", 1);
-    l.add_theme_constant_override("shadow_offset_y", 1);
-    l
-}
-
 fn make_status_pill(
     pos: Vector2,
     size: Vector2,
     initial_text: &str,
     font_size: i32,
 ) -> (Gd<Panel>, Gd<StyleBoxFlat>, Gd<Label>) {
-    let style = make_style(
-        Color::from_rgba(0.08, 0.24, 0.14, 0.90),
-        Color::from_rgba(0.28, 0.88, 0.48, 0.95),
-        1,
-        8,
+    let style = make_box_style(
+        rgba(EMERALD_BG_RGB, 0.94),
+        rgba(EMERALD_RGB, 0.95),
+        BORDER_STANDARD_PX,
+        RADIUS_CARD_PX,
         6.0,
     );
     let mut panel = Panel::new_alloc();
@@ -874,9 +974,17 @@ fn make_status_pill(
     panel.set_mouse_filter(MouseFilter::IGNORE);
     panel.add_theme_stylebox_override("panel", &style);
 
-    let mut label = make_label(initial_text, font_size, Color::from_rgb(0.96, 0.99, 0.97));
-    label.set_position(Vector2::new(8.0, 6.0));
-    label.set_size(Vector2::new((size.x - 16.0).max(16.0), (size.y - 12.0).max(12.0)));
+    let (inset_x, inset_y) = if size.y <= 40.0 {
+        (4.0, 4.0)
+    } else {
+        (8.0, 6.0)
+    };
+    let mut label = make_bold_label(initial_text, font_size, rgb(ESPRESSO_INK_RGB));
+    label.set_position(Vector2::new(inset_x, inset_y));
+    label.set_size(Vector2::new(
+        (size.x - inset_x * 2.0).max(16.0),
+        (size.y - inset_y * 2.0).max(12.0),
+    ));
     label.set_autowrap_mode(AutowrapMode::WORD_SMART);
     panel.add_child(&label);
     (panel, style, label)
@@ -884,18 +992,9 @@ fn make_status_pill(
 
 fn apply_severity_style(style: &mut Gd<StyleBoxFlat>, severity: BottleneckSeverity) {
     let (bg, border) = match severity {
-        BottleneckSeverity::Ok => (
-            Color::from_rgba(0.08, 0.24, 0.14, 0.92),
-            Color::from_rgba(0.28, 0.88, 0.48, 0.95),
-        ),
-        BottleneckSeverity::Warn => (
-            Color::from_rgba(0.30, 0.20, 0.04, 0.92),
-            Color::from_rgba(0.98, 0.74, 0.18, 0.95),
-        ),
-        BottleneckSeverity::Critical => (
-            Color::from_rgba(0.34, 0.06, 0.08, 0.94),
-            Color::from_rgba(1.0, 0.30, 0.30, 0.98),
-        ),
+        BottleneckSeverity::Ok => (rgba(EMERALD_BG_RGB, 0.92), rgba(EMERALD_RGB, 0.95)),
+        BottleneckSeverity::Warn => (rgba(WARN_BG_RGB, 0.92), rgba(WARN_RGB, 0.95)),
+        BottleneckSeverity::Critical => (rgba(DANGER_BG_RGB, 0.94), rgba(DANGER_RGB, 0.98)),
     };
     style.set_bg_color(bg);
     style.set_border_color(border);
@@ -931,29 +1030,30 @@ fn draw_hline(rgba: &mut [u8], y: usize, color: [u8; 4], dashed: bool) {
 }
 
 fn clear_sparkline_bg(rgba: &mut [u8]) {
+    let pal = spark_colors();
     for chunk in rgba.chunks_exact_mut(4) {
-        chunk.copy_from_slice(&COLOR_BG);
+        chunk.copy_from_slice(&pal.bg);
     }
 
     // Vertical quarter-second guide lines across 120 samples (2 seconds).
-    for step in [60usize, 120, 180] {
+    for step in [49usize, 98, 147] {
         for y in 1..(SPARKLINE_H_PX - 1) {
-            set_pixel(rgba, step, y, COLOR_GRID);
+            set_pixel(rgba, step, y, pal.grid);
         }
     }
 
-    draw_hline(rgba, ms_to_y(SPARKLINE_MID_HIGH_MS), COLOR_GRID, true);
-    draw_hline(rgba, ms_to_y(FRAME_BUDGET_MS), COLOR_LINE_16_MS, false);
-    draw_hline(rgba, ms_to_y(HALF_FRAME_BUDGET_MS), COLOR_LINE_8_MS, true);
+    draw_hline(rgba, ms_to_y(SPARKLINE_MID_HIGH_MS), pal.grid, true);
+    draw_hline(rgba, ms_to_y(FRAME_BUDGET_MS), pal.line_16_ms, false);
+    draw_hline(rgba, ms_to_y(HALF_FRAME_BUDGET_MS), pal.line_8_ms, true);
 
     // Outer 1px border.
     for x in 0..SPARKLINE_W_PX {
-        set_pixel(rgba, x, 0, COLOR_BORDER);
-        set_pixel(rgba, x, SPARKLINE_H_PX - 1, COLOR_BORDER);
+        set_pixel(rgba, x, 0, pal.border);
+        set_pixel(rgba, x, SPARKLINE_H_PX - 1, pal.border);
     }
     for y in 0..SPARKLINE_H_PX {
-        set_pixel(rgba, 0, y, COLOR_BORDER);
-        set_pixel(rgba, SPARKLINE_W_PX - 1, y, COLOR_BORDER);
+        set_pixel(rgba, 0, y, pal.border);
+        set_pixel(rgba, SPARKLINE_W_PX - 1, y, pal.border);
     }
 }
 
@@ -1009,5 +1109,98 @@ fn plot_history_trace(
             set_pixel(rgba, x, y, color);
         }
         prev = Some((x, y));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::game::hud::{
+        ABILITY_CLUSTER_RECT_PX, COLLECTIBLES_ROW_RECT_PX, EVENT_BANNER_RECT_PX,
+        GEAR_DOCK_RECT_PX, GEAR_STATUS_RECT_PX, MINI_FRAME_RECT_PX, PROMPT_PANEL_RECT_PX,
+        SCORE_PANEL_RECT_PX,
+    };
+    use crate::game::ui_theme::{BASE_VIEWPORT_H_PX, BASE_VIEWPORT_W_PX};
+
+    fn rects_overlap(a: [f32; 4], b: [f32; 4]) -> bool {
+        a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]
+    }
+
+    #[test]
+    fn overlay_panels_fit_viewport_and_do_not_overlap_hud() {
+        let hud_rects = [
+            ("SCORE", SCORE_PANEL_RECT_PX),
+            ("EVENT", EVENT_BANNER_RECT_PX),
+            ("MINI", MINI_FRAME_RECT_PX),
+            ("COLLECTIBLES", COLLECTIBLES_ROW_RECT_PX),
+            ("PROMPT", PROMPT_PANEL_RECT_PX),
+            ("ABILITY", ABILITY_CLUSTER_RECT_PX),
+            ("GEAR_DOCK", GEAR_DOCK_RECT_PX),
+            ("GEAR_STATUS", GEAR_STATUS_RECT_PX),
+        ];
+        let compact = [
+            COMPACT_POS_X,
+            COMPACT_POS_Y,
+            COMPACT_POS_X + COMPACT_W_PX,
+            COMPACT_POS_Y + COMPACT_H_PX,
+        ];
+        let full_left = [
+            FULL_LEFT_POS_X,
+            FULL_LEFT_POS_Y,
+            FULL_LEFT_POS_X + FULL_LEFT_W_PX,
+            FULL_LEFT_POS_Y + FULL_LEFT_H_PX,
+        ];
+        let full_right = [
+            FULL_RIGHT_POS_X,
+            FULL_RIGHT_POS_Y,
+            FULL_RIGHT_POS_X + FULL_RIGHT_W_PX,
+            FULL_RIGHT_POS_Y + FULL_RIGHT_H_PX,
+        ];
+
+        for (name, r) in [
+            ("COMPACT", compact),
+            ("FULL_LEFT", full_left),
+            ("FULL_RIGHT", full_right),
+        ] {
+            assert!(
+                r[0] >= 0.0 && r[2] <= BASE_VIEWPORT_W_PX && r[1] >= 0.0 && r[3] <= BASE_VIEWPORT_H_PX,
+                "debug panel {name} out of 1280x720 bounds: {r:?}"
+            );
+            for (hud_name, hr) in hud_rects {
+                assert!(
+                    !rects_overlap(r, hr),
+                    "debug panel {name} {r:?} overlaps HUD {hud_name} {hr:?}"
+                );
+            }
+        }
+        assert!(!rects_overlap(full_left, full_right));
+    }
+
+    #[test]
+    fn full_right_card_sections_fit_and_stay_disjoint() {
+        let sections = [
+            ("gpu_title", RIGHT_GPU_TITLE_Y_PX, RIGHT_GPU_TITLE_Y_PX + 14.0),
+            ("gpu_label", RIGHT_GPU_LABEL_Y_PX, RIGHT_GPU_LABEL_Y_PX + RIGHT_GPU_LABEL_H_PX),
+            ("mem_title", RIGHT_MEM_TITLE_Y_PX, RIGHT_MEM_TITLE_Y_PX + 14.0),
+            ("mem_label", RIGHT_MEM_LABEL_Y_PX, RIGHT_MEM_LABEL_Y_PX + RIGHT_MEM_LABEL_H_PX),
+            ("orphan_label", RIGHT_ORPHAN_Y_PX, RIGHT_ORPHAN_Y_PX + RIGHT_ORPHAN_H_PX),
+            ("world_label", RIGHT_WORLD_Y_PX, RIGHT_WORLD_Y_PX + RIGHT_WORLD_H_PX),
+            ("phys_title", RIGHT_PHYS_TITLE_Y_PX, RIGHT_PHYS_TITLE_Y_PX + 14.0),
+            ("phys_label", RIGHT_PHYS_LABEL_Y_PX, RIGHT_PHYS_LABEL_Y_PX + RIGHT_PHYS_LABEL_H_PX),
+        ];
+        for pair in sections.windows(2) {
+            assert!(
+                pair[0].2 <= pair[1].1,
+                "FULL_RIGHT section '{}' ends at {} past '{}' start at {}",
+                pair[0].0,
+                pair[0].2,
+                pair[1].0,
+                pair[1].1
+            );
+        }
+        assert!(
+            sections[sections.len() - 1].2 <= FULL_RIGHT_H_PX,
+            "FULL_RIGHT last section overflows card height {FULL_RIGHT_H_PX}"
+        );
     }
 }

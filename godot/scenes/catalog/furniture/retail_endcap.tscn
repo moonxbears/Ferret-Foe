@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/retail_endcap.res" id="1_oq08a"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_oq08a"]
+size = Vector3(0.82, 0.18, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_o5b2l"]
+size = Vector3(0.82, 1.68, 0.04)
+
+[node name="RetailEndcap" type="StaticBody3D" unique_id=1083643194]
+metadata/_edit_group_ = true
+metadata/catalog_id = "retail_endcap"
+metadata/catalog_category = "furniture"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=130246539]
+visibility_range_end = 95.0
+mesh = ExtResource("1_oq08a")
+
+[node name="PlinthCol" type="CollisionShape3D" parent="." unique_id=65755172]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0)
+shape = SubResource("BoxShape3D_oq08a")
+
+[node name="BackCol" type="CollisionShape3D" parent="." unique_id=1005046794]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, -0.13)
+shape = SubResource("BoxShape3D_o5b2l")

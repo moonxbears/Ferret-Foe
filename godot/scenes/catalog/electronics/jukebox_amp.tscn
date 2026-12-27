@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/jukebox_amp.res" id="1_quv8u"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_quv8u"]
+size = Vector3(1.35, 1.75, 0.85)
+
+[node name="JukeboxAmp" type="StaticBody3D" unique_id=69806697]
+metadata/_edit_group_ = true
+metadata/catalog_id = "jukebox_amp"
+metadata/catalog_category = "electronics"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=310875685]
+visibility_range_end = 120.0
+mesh = ExtResource("1_quv8u")
+
+[node name="JukeboxCol" type="CollisionShape3D" parent="." unique_id=1516273730]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, 0)
+shape = SubResource("BoxShape3D_quv8u")

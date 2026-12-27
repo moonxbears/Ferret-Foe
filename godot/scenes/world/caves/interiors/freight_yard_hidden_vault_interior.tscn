@@ -1,0 +1,168 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/world/materials/stone.res" id="1_1qdp2"]
+[ext_resource type="Material" path="res://assets/world/materials/steel.res" id="2_qil75"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/furniture/cellar_storage_shelf_steel.tscn" id="3_s7puo"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/outdoor/relic_pedestal_steel.tscn" id="4_wbl4r"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/gags/secret_relic.tscn" id="5_2fkdk"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_traffic_cone.tscn" id="6_hhexr"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_trash_can.tscn" id="7_bm5hn"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_barrel.tscn" id="8_711b6"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_can_stack.tscn" id="9_m5uod"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_7x7gp"]
+size = Vector3(6.8, 0.8, 6.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pretp"]
+size = Vector3(6.8, 0.8, 6.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ouhdu"]
+size = Vector3(10.4, 0.8, 8.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8ym8p"]
+size = Vector3(10.4, 0.8, 8.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vsjl0"]
+size = Vector3(5.6, 0.5, 0.45)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_lxe3r"]
+friction = 0.36
+bounce = 0.48
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_5gku1"]
+friction = 0.42
+bounce = 0.36
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_u31um"]
+friction = 0.54
+bounce = 0.24
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_pd328"]
+friction = 0.38
+bounce = 0.44
+
+[node name="CaveInterior_FreightYardHiddenVault" type="Node3D" unique_id=611224731]
+
+[node name="Floor_VestibuleAndApron" type="StaticBody3D" parent="." unique_id=386836462]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 5.2)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="Floor_VestibuleAndApron" unique_id=74300642]
+material_override = ExtResource("1_1qdp2")
+cast_shadow = 0
+visibility_range_end = 130.0
+mesh = SubResource("BoxMesh_7x7gp")
+
+[node name="Collision" type="CollisionShape3D" parent="Floor_VestibuleAndApron" unique_id=1086651357]
+shape = SubResource("BoxShape3D_pretp")
+
+[node name="Floor_MainChamber" type="StaticBody3D" parent="." unique_id=1938707360]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, -1.9000001)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="Floor_MainChamber" unique_id=1414660311]
+material_override = ExtResource("1_1qdp2")
+cast_shadow = 0
+visibility_range_end = 130.0
+mesh = SubResource("BoxMesh_ouhdu")
+
+[node name="Collision" type="CollisionShape3D" parent="Floor_MainChamber" unique_id=1475791558]
+shape = SubResource("BoxShape3D_8ym8p")
+
+[node name="VestibuleArchBeam" type="MeshInstance3D" parent="." unique_id=2088882271]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.75, 2)
+material_override = ExtResource("2_qil75")
+cast_shadow = 0
+visibility_range_end = 130.0
+mesh = SubResource("BoxMesh_vsjl0")
+
+[node name="InteriorObjects" type="Node3D" parent="." unique_id=169653099]
+
+[node name="CellarStorageShelfSteel_01" type="StaticBody3D" parent="InteriorObjects" unique_id=1841922819 instance=ExtResource("3_s7puo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8, 0, -1.8)
+metadata/_edit_group_ = true
+metadata/catalog_id = "cellar_storage_shelf_steel"
+metadata/catalog_category = "furniture"
+
+[node name="CellarStorageShelfSteel_02" type="StaticBody3D" parent="InteriorObjects" unique_id=1361148173 instance=ExtResource("3_s7puo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 0, -1.8)
+metadata/_edit_group_ = true
+metadata/catalog_id = "cellar_storage_shelf_steel"
+metadata/catalog_category = "furniture"
+
+[node name="RelicPedestalSteel_03" type="StaticBody3D" parent="InteriorObjects" unique_id=1936517834 instance=ExtResource("4_wbl4r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4)
+metadata/_edit_group_ = true
+metadata/catalog_id = "relic_pedestal_steel"
+metadata/catalog_category = "outdoor"
+
+[node name="SecretRelic" type="Node3D" parent="InteriorObjects" unique_id=1034645551 instance=ExtResource("5_2fkdk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, -4)
+metadata/_edit_group_ = true
+metadata/catalog_id = "secret_relic"
+metadata/catalog_category = "gags"
+
+[node name="CaveFillLight_01" type="OmniLight3D" parent="." unique_id=480278382]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0.8)
+light_color = Color(1, 0.76, 0.38, 1)
+light_energy = 2.0
+omni_range = 11.0
+omni_attenuation = 1.15
+
+[node name="CaveFillLight_02" type="OmniLight3D" parent="." unique_id=635378936]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, -3.7)
+light_color = Color(1, 0.84, 0.42, 1)
+light_energy = 2.7
+omni_range = 8.5
+omni_attenuation = 1.15
+
+[node name="CaveProbe" type="ReflectionProbe" parent="." unique_id=2018063216]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0.2)
+intensity = 0.65
+size = Vector3(10.6, 5.6, 13.4)
+box_projection = true
+interior = true
+ambient_mode = 2
+ambient_color = Color(0.08, 0.1, 0.15, 1)
+ambient_color_energy = 0.24
+
+[node name="ChaosProps" type="Node3D" parent="." unique_id=605044381]
+
+[node name="TrafficCone_01" type="RigidBody3D" parent="ChaosProps" unique_id=307427976 instance=ExtResource("6_hhexr")]
+transform = Transform3D(-0.55784327, 0, 0.82994634, 0, 1, 0, -0.82994634, 0, -0.55784327, -2.8, 0.35, 0.6)
+mass = 1.4
+physics_material_override = SubResource("PhysicsMaterial_lxe3r")
+linear_damp = 0.16
+angular_damp = 0.2
+metadata/prop_kind = "traffic_cone"
+metadata/_edit_group_ = true
+metadata/prop_scale = 1.0523666
+
+[node name="TrashCan_02" type="RigidBody3D" parent="ChaosProps" unique_id=1238128961 instance=ExtResource("7_bm5hn")]
+transform = Transform3D(-0.9033196, 0, 0.4289682, 0, 1, 0, -0.4289682, 0, -0.9033196, 2.8, 0.35, 0.6)
+mass = 5.8
+physics_material_override = SubResource("PhysicsMaterial_5gku1")
+linear_damp = 0.12
+angular_damp = 0.22
+metadata/prop_kind = "trash_can"
+metadata/_edit_group_ = true
+metadata/prop_scale = 1.1332061
+
+[node name="Barrel_03" type="RigidBody3D" parent="ChaosProps" unique_id=818027585 instance=ExtResource("8_711b6")]
+transform = Transform3D(0.07504276, 0, 0.99718034, 0, 1, 0, -0.99718034, 0, 0.07504276, -2.9, 0.35, -3.9)
+mass = 5.5
+physics_material_override = SubResource("PhysicsMaterial_u31um")
+linear_damp = 0.12
+angular_damp = 0.26
+metadata/prop_kind = "barrel"
+metadata/_edit_group_ = true
+
+[node name="CanStack_04" type="RigidBody3D" parent="ChaosProps" unique_id=240859520 instance=ExtResource("9_m5uod")]
+transform = Transform3D(-0.0122011695, 0, 0.99992555, 0, 1, 0, -0.99992555, 0, -0.0122011695, 2.9, 0.35, -3.9)
+mass = 2.2
+physics_material_override = SubResource("PhysicsMaterial_pd328")
+linear_damp = 0.12
+angular_damp = 0.18
+metadata/prop_kind = "can_stack"
+metadata/_edit_group_ = true
+metadata/prop_scale = 0.9414381

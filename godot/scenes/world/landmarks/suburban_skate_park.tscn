@@ -1,0 +1,426 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/world/materials/sidewalk.res" id="1_ie2r3"]
+[ext_resource type="Material" path="res://assets/world/materials/pastel_blue.res" id="2_mg38c"]
+[ext_resource type="Material" path="res://assets/world/materials/cream_wall.res" id="3_7ke0w"]
+[ext_resource type="Material" path="res://assets/world/materials/wood_plank.res" id="3_ie2r3"]
+[ext_resource type="Material" path="res://assets/world/materials/wood_dark.res" id="4_gqffn"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/furniture/skate_bench.tscn" id="6_7ke0w"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_skateboard.tscn" id="7_fldbf"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/lighting/street_lamp.tscn" id="7_gqffn"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_traffic_cone.tscn" id="8_3m0nw"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/gags/geyser_pad.tscn" id="8_t08sd"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/gags/hoard_den.tscn" id="9_fldbf"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_soccer_ball.tscn" id="9_kxsp0"]
+[ext_resource type="Material" path="res://assets/world/materials/steel_dark.res" id="9_t08sd"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_beach_ball.tscn" id="10_ad1ch"]
+[ext_resource type="Material" path="res://assets/world/materials/ancient_relic_gold.res" id="10_fldbf"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_trash_can.tscn" id="11_qos0i"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_pizza_box.tscn" id="12_j25hl"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_red_solo_cup_prop.tscn" id="13_x4wmr"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_t08sd"]
+size = Vector3(34, 0.24, 26)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fldbf"]
+size = Vector3(34, 0.24, 26)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3m0nw"]
+size = Vector3(10, 0.3, 8.462718)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kxsp0"]
+size = Vector3(10, 0.3, 8.462718)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ad1ch"]
+size = Vector3(10, 0.3, 8.462718)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qos0i"]
+size = Vector3(10, 0.3, 8.462718)
+
+[sub_resource type="BoxMesh" id="BoxMesh_j25hl"]
+size = Vector3(3.4, 3, 10)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_x4wmr"]
+size = Vector3(3.4, 3, 10)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bf1r8"]
+size = Vector3(3.4, 3, 10)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3entg"]
+size = Vector3(3.4, 3, 10)
+
+[sub_resource type="BoxMesh" id="BoxMesh_u4u7q"]
+size = Vector3(0.28, 0.16, 10.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_kplm8"]
+size = Vector3(0.28, 0.16, 10.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1hbh6"]
+size = Vector3(4.2, 0.3, 3.9588003)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cos30"]
+size = Vector3(4.2, 0.3, 3.9588003)
+
+[sub_resource type="BoxMesh" id="BoxMesh_exmvf"]
+size = Vector3(4.2, 1.1, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4ygf3"]
+size = Vector3(4.2, 1.1, 4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_n45dx"]
+size = Vector3(0.42, 2.2, 0.42)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nf27g"]
+size = Vector3(0.42, 2.2, 0.42)
+
+[sub_resource type="BoxMesh" id="BoxMesh_n07js"]
+size = Vector3(0.52, 0.12, 0.52)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0dxrf"]
+size = Vector3(0.42, 2.2, 0.42)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_h54xt"]
+size = Vector3(0.42, 2.2, 0.42)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vilsr"]
+size = Vector3(0.52, 0.12, 0.52)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_b3s1a"]
+friction = 0.12
+bounce = 0.32
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_lxe3r"]
+friction = 0.36
+bounce = 0.48
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_8hn22"]
+friction = 0.28
+bounce = 0.78
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_fgiy7"]
+friction = 0.22
+bounce = 0.84
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_5gku1"]
+friction = 0.42
+bounce = 0.36
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_uqd6k"]
+friction = 0.22
+bounce = 0.38
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_fq7na"]
+friction = 0.32
+bounce = 0.5
+
+[node name="LM_SuburbanSkatePark" type="Node3D" unique_id=999481805]
+
+[node name="SkateDeck" type="StaticBody3D" parent="." unique_id=1787112551]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="SkateDeck" unique_id=1332493518]
+material_override = ExtResource("1_ie2r3")
+cast_shadow = 0
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_t08sd")
+
+[node name="Collision" type="CollisionShape3D" parent="SkateDeck" unique_id=1446524525]
+shape = SubResource("BoxShape3D_fldbf")
+
+[node name="HalfpipeWestRamp" type="StaticBody3D" parent="." unique_id=74252808]
+transform = Transform3D(-4.371139e-08, 0.32613635, -0.94532275, 0, 0.94532275, 0.32613635, 1, 1.4255873e-08, -4.132137e-08, -8.5, 1.62, -2)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="HalfpipeWestRamp" unique_id=783369385]
+material_override = ExtResource("2_mg38c")
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_3m0nw")
+
+[node name="Collision" type="CollisionShape3D" parent="HalfpipeWestRamp" unique_id=898311610]
+shape = SubResource("BoxShape3D_kxsp0")
+
+[node name="HalfpipeEastRamp" type="StaticBody3D" parent="." unique_id=488566551]
+transform = Transform3D(-4.371139e-08, -0.32613635, 0.94532275, 0, 0.94532275, 0.32613635, -1, 1.4255873e-08, -4.132137e-08, 8.5, 1.62, -2)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="HalfpipeEastRamp" unique_id=77680289]
+material_override = ExtResource("2_mg38c")
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_ad1ch")
+
+[node name="Collision" type="CollisionShape3D" parent="HalfpipeEastRamp" unique_id=5656058]
+shape = SubResource("BoxShape3D_qos0i")
+
+[node name="HalfpipeWestDeck" type="StaticBody3D" parent="." unique_id=1738418111]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.2, 1.5, -2)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="HalfpipeWestDeck" unique_id=481616246]
+material_override = ExtResource("3_7ke0w")
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_j25hl")
+
+[node name="Collision" type="CollisionShape3D" parent="HalfpipeWestDeck" unique_id=969346310]
+shape = SubResource("BoxShape3D_x4wmr")
+
+[node name="HalfpipeEastDeck" type="StaticBody3D" parent="." unique_id=715936297]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.2, 1.5, -2)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="HalfpipeEastDeck" unique_id=1265700459]
+material_override = ExtResource("3_7ke0w")
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_bf1r8")
+
+[node name="Collision" type="CollisionShape3D" parent="HalfpipeEastDeck" unique_id=145461741]
+shape = SubResource("BoxShape3D_3entg")
+
+[node name="HalfpipeWestCoping" type="MeshInstance3D" parent="." unique_id=627894421]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 3.04, -2)
+material_override = ExtResource("4_gqffn")
+cast_shadow = 0
+visibility_range_end = 72.0
+mesh = SubResource("BoxMesh_u4u7q")
+
+[node name="HalfpipeEastCoping" type="MeshInstance3D" parent="." unique_id=395710551]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 3.04, -2)
+material_override = ExtResource("4_gqffn")
+cast_shadow = 0
+visibility_range_end = 72.0
+mesh = SubResource("BoxMesh_kplm8")
+
+[node name="FunboxRampNorth" type="StaticBody3D" parent="." unique_id=1299403953]
+transform = Transform3D(-1, 2.4512298e-08, -8.3915964e-08, 0, 0.9598867, 0.280388, 8.742278e-08, 0.280388, -0.9598867, 0, 0.795, 5.1)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="FunboxRampNorth" unique_id=1611966346]
+material_override = ExtResource("3_ie2r3")
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_1hbh6")
+
+[node name="Collision" type="CollisionShape3D" parent="FunboxRampNorth" unique_id=1822712733]
+shape = SubResource("BoxShape3D_cos30")
+
+[node name="FunboxTop" type="StaticBody3D" parent="." unique_id=1971474600]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.79, 1.2)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="FunboxTop" unique_id=1299074746]
+material_override = ExtResource("3_ie2r3")
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_exmvf")
+
+[node name="Collision" type="CollisionShape3D" parent="FunboxTop" unique_id=2101011473]
+shape = SubResource("BoxShape3D_4ygf3")
+
+[node name="SkateBench_01" type="StaticBody3D" parent="." unique_id=749508140 instance=ExtResource("6_7ke0w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.24, 9.5)
+metadata/_edit_group_ = true
+metadata/catalog_id = "skate_bench"
+metadata/catalog_category = "furniture"
+
+[node name="SkateBench_02" type="StaticBody3D" parent="." unique_id=1452673603 instance=ExtResource("6_7ke0w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.24, 9.5)
+metadata/_edit_group_ = true
+metadata/catalog_id = "skate_bench"
+metadata/catalog_category = "furniture"
+
+[node name="ParkLamp_01" type="StaticBody3D" parent="." unique_id=1774730281 instance=ExtResource("7_gqffn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, 0.24, -11.5)
+metadata/_edit_group_ = true
+metadata/catalog_id = "street_lamp"
+metadata/catalog_category = "lighting"
+
+[node name="ParkLamp_02" type="StaticBody3D" parent="." unique_id=1681607139 instance=ExtResource("7_gqffn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0.24, -11.5)
+metadata/_edit_group_ = true
+metadata/catalog_id = "street_lamp"
+metadata/catalog_category = "lighting"
+
+[node name="SplashPad" type="StaticBody3D" parent="." unique_id=1656888354 instance=ExtResource("8_t08sd")]
+transform = Transform3D(1.2222223, 0, 0, 0, 1, 0, 0, 0, 1.2222223, 0, 0.2, -9.5)
+metadata/_edit_group_ = true
+metadata/catalog_id = "geyser_pad"
+metadata/catalog_category = "gags"
+
+[node name="SkateBarricadePost_L" type="StaticBody3D" parent="." unique_id=1206083340]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 1.1, 13.6)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="SkateBarricadePost_L" unique_id=616221530]
+material_override = ExtResource("9_t08sd")
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_n45dx")
+
+[node name="Collision" type="CollisionShape3D" parent="SkateBarricadePost_L" unique_id=1196591491]
+shape = SubResource("BoxShape3D_nf27g")
+
+[node name="SkateBarricadePost_LCap" type="MeshInstance3D" parent="." unique_id=1414357596]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 2.26, 13.6)
+material_override = ExtResource("10_fldbf")
+cast_shadow = 0
+visibility_range_end = 72.0
+mesh = SubResource("BoxMesh_n07js")
+
+[node name="SkateBarricadePost_R" type="StaticBody3D" parent="." unique_id=1486638851]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 1.1, 13.6)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="SkateBarricadePost_R" unique_id=623677847]
+material_override = ExtResource("9_t08sd")
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_0dxrf")
+
+[node name="Collision" type="CollisionShape3D" parent="SkateBarricadePost_R" unique_id=976818717]
+shape = SubResource("BoxShape3D_h54xt")
+
+[node name="SkateBarricadePost_RCap" type="MeshInstance3D" parent="." unique_id=1649134503]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 2.26, 13.6)
+material_override = ExtResource("10_fldbf")
+cast_shadow = 0
+visibility_range_end = 72.0
+mesh = SubResource("BoxMesh_vilsr")
+
+[node name="HoardDen" type="Node3D" parent="." unique_id=801616731 instance=ExtResource("9_fldbf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.28, -9.5)
+metadata/_edit_group_ = true
+metadata/catalog_id = "hoard_den"
+metadata/catalog_category = "gags"
+
+[node name="ChaosProps" type="Node3D" parent="." unique_id=647379212]
+
+[node name="Skateboard_01" type="RigidBody3D" parent="ChaosProps" unique_id=1436878190 instance=ExtResource("7_fldbf")]
+transform = Transform3D(0.87758255, 0, 0.47942555, 0, 1, 0, -0.47942555, 0, 0.87758255, -5.5, 0.45, 2.5)
+mass = 2.6
+physics_material_override = SubResource("PhysicsMaterial_b3s1a")
+linear_damp = 0.08
+angular_damp = 0.2
+metadata/prop_kind = "skateboard"
+metadata/_edit_group_ = true
+metadata/prop_scale = 1.15
+
+[node name="Skateboard_02" type="RigidBody3D" parent="ChaosProps" unique_id=697921837 instance=ExtResource("7_fldbf")]
+transform = Transform3D(0.87758255, 0, 0.47942555, 0, 1, 0, -0.47942555, 0, 0.87758255, 5.5, 0.45, 2.5)
+mass = 2.6
+physics_material_override = SubResource("PhysicsMaterial_b3s1a")
+linear_damp = 0.08
+angular_damp = 0.2
+metadata/prop_kind = "skateboard"
+metadata/_edit_group_ = true
+metadata/prop_scale = 1.15
+
+[node name="Skateboard_03" type="RigidBody3D" parent="ChaosProps" unique_id=1401076001 instance=ExtResource("7_fldbf")]
+transform = Transform3D(0.87758255, 0, 0.47942555, 0, 1, 0, -0.47942555, 0, 0.87758255, 0, 0.45, 5.5)
+mass = 2.6
+physics_material_override = SubResource("PhysicsMaterial_b3s1a")
+linear_damp = 0.08
+angular_damp = 0.2
+metadata/prop_kind = "skateboard"
+metadata/_edit_group_ = true
+metadata/prop_scale = 1.15
+
+[node name="Skateboard_04" type="RigidBody3D" parent="ChaosProps" unique_id=1993350895 instance=ExtResource("7_fldbf")]
+transform = Transform3D(0.87758255, 0, 0.47942555, 0, 1, 0, -0.47942555, 0, 0.87758255, -3, 0.45, -5)
+mass = 2.6
+physics_material_override = SubResource("PhysicsMaterial_b3s1a")
+linear_damp = 0.08
+angular_damp = 0.2
+metadata/prop_kind = "skateboard"
+metadata/_edit_group_ = true
+metadata/prop_scale = 1.15
+
+[node name="TrafficCone_05" type="RigidBody3D" parent="ChaosProps" unique_id=307427976 instance=ExtResource("8_3m0nw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.4, 6)
+mass = 1.4
+physics_material_override = SubResource("PhysicsMaterial_lxe3r")
+linear_damp = 0.16
+angular_damp = 0.2
+metadata/prop_kind = "traffic_cone"
+metadata/_edit_group_ = true
+
+[node name="TrafficCone_06" type="RigidBody3D" parent="ChaosProps" unique_id=1513998183 instance=ExtResource("8_3m0nw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.4, 6)
+mass = 1.4
+physics_material_override = SubResource("PhysicsMaterial_lxe3r")
+linear_damp = 0.16
+angular_damp = 0.2
+metadata/prop_kind = "traffic_cone"
+metadata/_edit_group_ = true
+
+[node name="TrafficCone_07" type="RigidBody3D" parent="ChaosProps" unique_id=586182118 instance=ExtResource("8_3m0nw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.4, -8.5)
+mass = 1.4
+physics_material_override = SubResource("PhysicsMaterial_lxe3r")
+linear_damp = 0.16
+angular_damp = 0.2
+metadata/prop_kind = "traffic_cone"
+metadata/_edit_group_ = true
+
+[node name="TrafficCone_08" type="RigidBody3D" parent="ChaosProps" unique_id=441656734 instance=ExtResource("8_3m0nw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.4, -8.5)
+mass = 1.4
+physics_material_override = SubResource("PhysicsMaterial_lxe3r")
+linear_damp = 0.16
+angular_damp = 0.2
+metadata/prop_kind = "traffic_cone"
+metadata/_edit_group_ = true
+
+[node name="SoccerBall_09" type="RigidBody3D" parent="ChaosProps" unique_id=964366895 instance=ExtResource("9_kxsp0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0.6, 8.5)
+mass = 0.7
+physics_material_override = SubResource("PhysicsMaterial_8hn22")
+gravity_scale = 0.62
+linear_damp = 0.18
+angular_damp = 0.16
+metadata/prop_kind = "soccer_ball"
+metadata/_edit_group_ = true
+metadata/prop_scale = 1.15
+
+[node name="BeachBall_10" type="RigidBody3D" parent="ChaosProps" unique_id=1226391620 instance=ExtResource("10_ad1ch")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.8, -8.5)
+mass = 0.6
+physics_material_override = SubResource("PhysicsMaterial_fgiy7")
+gravity_scale = 0.55
+linear_damp = 0.62
+angular_damp = 0.28
+metadata/prop_kind = "beach_ball"
+metadata/_edit_group_ = true
+metadata/prop_scale = 1.1
+
+[node name="TrashCan_11" type="RigidBody3D" parent="ChaosProps" unique_id=1238128961 instance=ExtResource("11_qos0i")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0.6, 9.5)
+mass = 5.8
+physics_material_override = SubResource("PhysicsMaterial_5gku1")
+linear_damp = 0.12
+angular_damp = 0.22
+metadata/prop_kind = "trash_can"
+metadata/_edit_group_ = true
+
+[node name="TrashCan_12" type="RigidBody3D" parent="ChaosProps" unique_id=1426633556 instance=ExtResource("11_qos0i")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0.6, 9.5)
+mass = 5.8
+physics_material_override = SubResource("PhysicsMaterial_5gku1")
+linear_damp = 0.12
+angular_damp = 0.22
+metadata/prop_kind = "trash_can"
+metadata/_edit_group_ = true
+
+[node name="PizzaBox_13" type="RigidBody3D" parent="ChaosProps" unique_id=844016231 instance=ExtResource("12_j25hl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.72, 9.5)
+mass = 1.2
+physics_material_override = SubResource("PhysicsMaterial_uqd6k")
+linear_damp = 0.26
+angular_damp = 0.22
+metadata/prop_kind = "pizza_box"
+metadata/_edit_group_ = true
+
+[node name="RedSoloCupProp_14" type="RigidBody3D" parent="ChaosProps" unique_id=1777000213 instance=ExtResource("13_x4wmr")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.72, 9.5)
+mass = 0.4
+physics_material_override = SubResource("PhysicsMaterial_fq7na")
+linear_damp = 0.22
+angular_damp = 0.16
+metadata/prop_kind = "red_solo_cup_prop"
+metadata/_edit_group_ = true
+metadata/prop_scale = 1.1

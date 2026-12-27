@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/backyard_pool.res" id="1_iwyap"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_iwyap"]
+size = Vector3(8.2, 0.36, 0.55)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_a5a52"]
+size = Vector3(8.2, 0.36, 0.55)
+
+[node name="BackyardPool" type="StaticBody3D" unique_id=1458793706]
+metadata/_edit_group_ = true
+metadata/catalog_id = "backyard_pool"
+metadata/catalog_category = "outdoor"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=2018390643]
+cast_shadow = 0
+visibility_range_end = 220.0
+mesh = ExtResource("1_iwyap")
+
+[node name="CopingNorth" type="CollisionShape3D" parent="." unique_id=474760250]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, -2.6)
+shape = SubResource("BoxShape3D_iwyap")
+
+[node name="CopingSouth" type="CollisionShape3D" parent="." unique_id=1867575821]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 2.6)
+shape = SubResource("BoxShape3D_a5a52")

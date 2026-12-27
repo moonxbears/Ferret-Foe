@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/prop_red_solo_cup_prop.res" id="1_fq7na"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_fq7na"]
+friction = 0.32
+bounce = 0.5
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_urjps"]
+height = 0.28
+radius = 0.14
+
+[node name="Prop_RedSoloCupProp" type="RigidBody3D" unique_id=1777000213]
+mass = 0.4
+physics_material_override = SubResource("PhysicsMaterial_fq7na")
+linear_damp = 0.22
+angular_damp = 0.16
+metadata/prop_kind = "red_solo_cup_prop"
+metadata/_edit_group_ = true
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=803294469]
+shape = SubResource("CylinderShape3D_urjps")
+
+[node name="Visuals" type="Node3D" parent="." unique_id=282411506]
+
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=165351375]
+cast_shadow = 0
+visibility_range_end = 85.0
+mesh = ExtResource("1_fq7na")

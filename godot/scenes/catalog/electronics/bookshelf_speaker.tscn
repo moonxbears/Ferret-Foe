@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/bookshelf_speaker.res" id="1_pbf03"]
+
+[node name="BookshelfSpeaker" type="Node3D" unique_id=280089568]
+metadata/_edit_group_ = true
+metadata/catalog_id = "bookshelf_speaker"
+metadata/catalog_category = "electronics"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1584634232]
+cast_shadow = 0
+visibility_range_end = 55.0
+mesh = ExtResource("1_pbf03")

@@ -1,0 +1,1359 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/world/ocean.tscn" id="layer_ocean"]
+[ext_resource type="PackedScene" path="res://scenes/world/island_terrain.tscn" id="layer_terrain"]
+[ext_resource type="PackedScene" path="res://scenes/world/world_dressing.tscn" id="layer_dressing"]
+[ext_resource type="PackedScene" path="res://scenes/world/world_activities.tscn" id="layer_activities"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/main_highway.tscn" id="road_main_highway"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/north_highway_turnaround.tscn" id="road_north_highway_turnaround"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/frontier_ridge_trail.tscn" id="road_frontier_ridge_trail"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/frontier_mine_trail.tscn" id="road_frontier_mine_trail"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/rural_north_farm_road.tscn" id="road_rural_north_farm_road"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/rural_orchard_lane.tscn" id="road_rural_orchard_lane"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/rural_west_farm_lane.tscn" id="road_rural_west_farm_lane"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/rural_covered_bridge_road.tscn" id="road_rural_covered_bridge_road"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/rural_field_cross_road.tscn" id="road_rural_field_cross_road"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/rural_scenic_falls_spur.tscn" id="road_rural_scenic_falls_spur"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/rural_kayak_spur.tscn" id="road_rural_kayak_spur"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/rurban_parkway.tscn" id="road_rurban_parkway"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/rurban_north_suburban_connector.tscn" id="road_rurban_north_suburban_connector"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/rurban_central_suburban_connector.tscn" id="road_rurban_central_suburban_connector"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/rurban_south_suburban_connector.tscn" id="road_rurban_south_suburban_connector"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/urban_north_avenue.tscn" id="road_urban_north_avenue"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/urban_museum_avenue.tscn" id="road_urban_museum_avenue"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/urban_aquarium_avenue.tscn" id="road_urban_aquarium_avenue"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/urban_harbor_avenue.tscn" id="road_urban_harbor_avenue"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/urban_south_bridge_approach.tscn" id="road_urban_south_bridge_approach"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/urban_marina_avenue.tscn" id="road_urban_marina_avenue"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/mega_north_spine.tscn" id="road_mega_north_spine"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/mega_dome_connector.tscn" id="road_mega_dome_connector"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/mega_coast_road.tscn" id="road_mega_coast_road"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/mega_pier_connector.tscn" id="road_mega_pier_connector"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/suburban_collector_01.tscn" id="road_suburban_collector_01"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/suburban_collector_02.tscn" id="road_suburban_collector_02"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/suburban_collector_03.tscn" id="road_suburban_collector_03"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/suburban_collector_04.tscn" id="road_suburban_collector_04"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/suburban_collector_05.tscn" id="road_suburban_collector_05"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/suburban_collector_06.tscn" id="road_suburban_collector_06"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/suburban_collector_07.tscn" id="road_suburban_collector_07"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/suburban_collector_08.tscn" id="road_suburban_collector_08"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/suburban_collector_09.tscn" id="road_suburban_collector_09"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/suburban_culdesac_01.tscn" id="road_suburban_culdesac_01"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/suburban_culdesac_02.tscn" id="road_suburban_culdesac_02"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/suburban_culdesac_03.tscn" id="road_suburban_culdesac_03"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/suburban_culdesac_04.tscn" id="road_suburban_culdesac_04"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/suburban_culdesac_05.tscn" id="road_suburban_culdesac_05"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/suburban_culdesac_06.tscn" id="road_suburban_culdesac_06"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/suburban_culdesac_07.tscn" id="road_suburban_culdesac_07"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/suburban_culdesac_08.tscn" id="road_suburban_culdesac_08"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/suburban_culdesac_09.tscn" id="road_suburban_culdesac_09"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/suburban_culdesac_10.tscn" id="road_suburban_culdesac_10"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/suburban_culdesac_11.tscn" id="road_suburban_culdesac_11"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/suburban_culdesac_12.tscn" id="road_suburban_culdesac_12"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/suburban_culdesac_13.tscn" id="road_suburban_culdesac_13"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/suburban_culdesac_14.tscn" id="road_suburban_culdesac_14"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/suburban_culdesac_15.tscn" id="road_suburban_culdesac_15"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/suburban_culdesac_16.tscn" id="road_suburban_culdesac_16"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/urban_grid_u_5.tscn" id="road_urban_grid_u_5"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/urban_grid_u_6.tscn" id="road_urban_grid_u_6"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/urban_grid_u_7.tscn" id="road_urban_grid_u_7"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/urban_grid_u_9.tscn" id="road_urban_grid_u_9"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/urban_grid_u_10.tscn" id="road_urban_grid_u_10"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/urban_grid_u_11.tscn" id="road_urban_grid_u_11"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/urban_grid_u_12.tscn" id="road_urban_grid_u_12"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/urban_grid_u_13.tscn" id="road_urban_grid_u_13"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/urban_grid_u_14.tscn" id="road_urban_grid_u_14"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/urban_grid_v_m10.tscn" id="road_urban_grid_v_m10"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/urban_grid_v_m9.tscn" id="road_urban_grid_v_m9"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/urban_grid_v_m8.tscn" id="road_urban_grid_v_m8"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/urban_grid_v_m7.tscn" id="road_urban_grid_v_m7"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/urban_grid_v_m6.tscn" id="road_urban_grid_v_m6"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/urban_grid_v_m4.tscn" id="road_urban_grid_v_m4"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/urban_grid_v_m3.tscn" id="road_urban_grid_v_m3"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/urban_grid_v_m2.tscn" id="road_urban_grid_v_m2"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/urban_grid_v_m1.tscn" id="road_urban_grid_v_m1"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/urban_grid_v_0.tscn" id="road_urban_grid_v_0"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/urban_grid_v_1.tscn" id="road_urban_grid_v_1"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/mega_grid_u_10.tscn" id="road_mega_grid_u_10"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/mega_grid_u_11.tscn" id="road_mega_grid_u_11"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/mega_grid_u_12.tscn" id="road_mega_grid_u_12"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/mega_grid_u_13.tscn" id="road_mega_grid_u_13"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/mega_grid_u_14.tscn" id="road_mega_grid_u_14"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/mega_grid_u_15.tscn" id="road_mega_grid_u_15"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/mega_grid_u_16.tscn" id="road_mega_grid_u_16"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/mega_grid_u_17.tscn" id="road_mega_grid_u_17"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/mega_grid_u_18.tscn" id="road_mega_grid_u_18"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/mega_grid_u_19.tscn" id="road_mega_grid_u_19"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/mega_grid_u_20.tscn" id="road_mega_grid_u_20"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/mega_grid_u_21.tscn" id="road_mega_grid_u_21"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/mega_grid_u_22.tscn" id="road_mega_grid_u_22"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/mega_grid_u_23.tscn" id="road_mega_grid_u_23"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/mega_grid_u_24.tscn" id="road_mega_grid_u_24"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/mega_grid_v_m20.tscn" id="road_mega_grid_v_m20"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/mega_grid_v_m19.tscn" id="road_mega_grid_v_m19"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/mega_grid_v_m18.tscn" id="road_mega_grid_v_m18"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/mega_grid_v_m17.tscn" id="road_mega_grid_v_m17"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/mega_grid_v_m16.tscn" id="road_mega_grid_v_m16"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/mega_grid_v_m15.tscn" id="road_mega_grid_v_m15"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/mega_grid_v_m14.tscn" id="road_mega_grid_v_m14"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/mega_grid_v_m13.tscn" id="road_mega_grid_v_m13"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/mega_grid_v_m12.tscn" id="road_mega_grid_v_m12"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/mega_grid_v_m11.tscn" id="road_mega_grid_v_m11"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/mega_grid_v_m10.tscn" id="road_mega_grid_v_m10"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/mega_grid_v_m9.tscn" id="road_mega_grid_v_m9"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/mega_grid_v_m8.tscn" id="road_mega_grid_v_m8"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/intersection_fillets.tscn" id="road_intersection_fillets"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/bridge_flare_curbs.tscn" id="road_bridge_flare_curbs"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/bridge_flare_sidewalks.tscn" id="road_bridge_flare_sidewalks"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/urban_seawall.tscn" id="road_urban_seawall"]
+[ext_resource type="PackedScene" path="res://scenes/world/roads/urban_boardwalk.tscn" id="road_urban_boardwalk"]
+[ext_resource type="PackedScene" path="res://scenes/world/rivers/river_main.tscn" id="river_river_main"]
+[ext_resource type="PackedScene" path="res://scenes/world/rivers/river_branch_north.tscn" id="river_river_branch_north"]
+[ext_resource type="PackedScene" path="res://scenes/world/rivers/river_branch_south.tscn" id="river_river_branch_south"]
+[ext_resource type="PackedScene" path="res://scenes/world/rivers/waterfall_west.tscn" id="river_waterfall_west"]
+[ext_resource type="PackedScene" path="res://scenes/world/rivers/waterfall_east.tscn" id="river_waterfall_east"]
+[ext_resource type="PackedScene" path="res://scenes/world/rivers/ridge_cascade.tscn" id="river_ridge_cascade"]
+[ext_resource type="PackedScene" path="res://scenes/world/rivers/frontier_alpine_tarn.tscn" id="river_frontier_alpine_tarn"]
+[ext_resource type="PackedScene" path="res://scenes/world/rivers/suburban_north_pond.tscn" id="river_suburban_north_pond"]
+[ext_resource type="PackedScene" path="res://scenes/world/rivers/suburban_central_park_pond.tscn" id="river_suburban_central_park_pond"]
+[ext_resource type="PackedScene" path="res://scenes/world/rails/main_rail_loop.tscn" id="rail_main_rail_loop"]
+[ext_resource type="PackedScene" path="res://scenes/world/rails/megalopolis_rail_loop.tscn" id="rail_megalopolis_rail_loop"]
+[ext_resource type="PackedScene" path="res://scenes/world/bridges/northern_highway_bridge.tscn" id="bridge_northern_highway_bridge"]
+[ext_resource type="PackedScene" path="res://scenes/world/bridges/central_suspension_bridge.tscn" id="bridge_central_suspension_bridge"]
+[ext_resource type="PackedScene" path="res://scenes/world/bridges/southern_coastal_crossing.tscn" id="bridge_southern_coastal_crossing"]
+[ext_resource type="PackedScene" path="res://scenes/world/bridges/cross_bay_rail_bridge.tscn" id="bridge_cross_bay_rail_bridge"]
+[ext_resource type="PackedScene" path="res://scenes/world/bridges/rural_highway_river_bridge.tscn" id="bridge_rural_highway_river_bridge"]
+[ext_resource type="PackedScene" path="res://scenes/world/bridges/south_river_mouth_bridge.tscn" id="bridge_south_river_mouth_bridge"]
+[ext_resource type="PackedScene" path="res://scenes/world/bridges/waterfall_east_creek_bridge.tscn" id="bridge_waterfall_east_creek_bridge"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/decor/awning_striped_coral.tscn" id="cat_awning_striped_coral"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/decor/awning_striped_coral_side.tscn" id="cat_awning_striped_coral_side"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/furniture/cafe_bistro_table.tscn" id="cat_cafe_bistro_table"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/foliage/potted_mini_tree.tscn" id="cat_potted_mini_tree"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/foliage/potted_shrub.tscn" id="cat_potted_shrub"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/outdoor/rail_station_canopy.tscn" id="cat_rail_station_canopy"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/lighting/rail_station_lantern.tscn" id="cat_rail_station_lantern"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/outdoor/rail_station_platform.tscn" id="cat_rail_station_platform"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/electronics/rooftop_antenna.tscn" id="cat_rooftop_antenna"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/electronics/rooftop_antenna_short.tscn" id="cat_rooftop_antenna_short"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/outdoor/rooftop_water_tower.tscn" id="cat_rooftop_water_tower"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/buildings/skyline_tower_01.tscn" id="skyline_tower_01"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/buildings/skyline_tower_02.tscn" id="skyline_tower_02"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/buildings/skyline_tower_03.tscn" id="skyline_tower_03"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/buildings/skyline_tower_04.tscn" id="skyline_tower_04"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/buildings/skyline_tower_05.tscn" id="skyline_tower_05"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/buildings/skyline_tower_06.tscn" id="skyline_tower_06"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/buildings/skyline_tower_07.tscn" id="skyline_tower_07"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/buildings/skyline_tower_08.tscn" id="skyline_tower_08"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/buildings/skyline_tower_09.tscn" id="skyline_tower_09"]
+[ext_resource type="PackedScene" path="res://scenes/world/districts/frontier_forest.tscn" id="district_frontier_forest"]
+[ext_resource type="PackedScene" path="res://scenes/world/districts/rural_farmland.tscn" id="district_rural_farmland"]
+[ext_resource type="PackedScene" path="res://scenes/world/districts/rurban_estates.tscn" id="district_rurban_estates"]
+[ext_resource type="PackedScene" path="res://scenes/world/districts/suburban_neighborhood.tscn" id="district_suburban_neighborhood"]
+[ext_resource type="PackedScene" path="res://scenes/world/districts/peri_urban_strip.tscn" id="district_peri_urban_strip"]
+[ext_resource type="PackedScene" path="res://scenes/world/districts/urban_city_blocks.tscn" id="district_urban_city_blocks"]
+[ext_resource type="PackedScene" path="res://scenes/world/districts/megalopolis_city_blocks.tscn" id="district_megalopolis_city_blocks"]
+[ext_resource type="ShaderMaterial" path="res://assets/world/materials/sky.res" id="sky_mat"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/fire_lookout.tscn" id="lm_fire_lookout"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/pine_ridge_campground.tscn" id="lm_pine_ridge_campground"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/wilderness_lodge.tscn" id="lm_wilderness_lodge"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/historic_cave_mine.tscn" id="lm_historic_cave_mine"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/scenic_falls_viewpoint.tscn" id="lm_scenic_falls_viewpoint"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/red_barn_windmill.tscn" id="lm_red_barn_windmill"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/apple_orchard_market.tscn" id="lm_apple_orchard_market"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/equestrian_ranch.tscn" id="lm_equestrian_ranch"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/river_kayak_picnic.tscn" id="lm_river_kayak_picnic"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/covered_bridge.tscn" id="lm_covered_bridge"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/botanical_garden.tscn" id="lm_botanical_garden"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/heritage_amphitheater.tscn" id="lm_heritage_amphitheater"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/golf_course_clubhouse.tscn" id="lm_golf_course_clubhouse"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/water_tower.tscn" id="lm_water_tower"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/cul_de_sacs_pools.tscn" id="lm_cul_de_sacs_pools"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/strip_mall.tscn" id="lm_strip_mall"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/planetarium.tscn" id="lm_planetarium"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/city_art_museum.tscn" id="lm_city_art_museum"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/fountain_square.tscn" id="lm_fountain_square"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/clock_tower_plaza.tscn" id="lm_clock_tower_plaza"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/seafood_market.tscn" id="lm_seafood_market"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/boardwalk_marina.tscn" id="lm_boardwalk_marina"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/aquarium.tscn" id="lm_aquarium"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/coastal_lighthouse.tscn" id="lm_coastal_lighthouse"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/observation_dome.tscn" id="lm_observation_dome"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/historic_fort.tscn" id="lm_historic_fort"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/carnival_pier.tscn" id="lm_carnival_pier"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/timber_mill.tscn" id="lm_timber_mill"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/country_fairground.tscn" id="lm_country_fairground"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/suburban_skate_park.tscn" id="lm_suburban_skate_park"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/food_truck_plaza.tscn" id="lm_food_truck_plaza"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/arcade_bazaar.tscn" id="lm_arcade_bazaar"]
+[ext_resource type="PackedScene" path="res://scenes/world/landmarks/metro_skybridge_plaza.tscn" id="lm_metro_skybridge_plaza"]
+[ext_resource type="PackedScene" path="res://scenes/world/caves/whispering_crystal_caverns.tscn" id="cave_whispering_crystal_caverns"]
+[ext_resource type="PackedScene" path="res://scenes/world/caves/twin_falls_grotto.tscn" id="cave_twin_falls_grotto"]
+[ext_resource type="PackedScene" path="res://scenes/world/caves/bluff_hollow_smuggler_den.tscn" id="cave_bluff_hollow_smuggler_den"]
+[ext_resource type="PackedScene" path="res://scenes/world/caves/glowshroom_warren.tscn" id="cave_glowshroom_warren"]
+[ext_resource type="PackedScene" path="res://scenes/world/caves/basalt_tide_vault.tscn" id="cave_basalt_tide_vault"]
+[ext_resource type="PackedScene" path="res://scenes/world/caves/star_fort_catacombs.tscn" id="cave_star_fort_catacombs"]
+[ext_resource type="PackedScene" path="res://scenes/world/caves/alpine_tarn_shrine.tscn" id="cave_alpine_tarn_shrine"]
+[ext_resource type="PackedScene" path="res://scenes/world/caves/orchard_root_cellar.tscn" id="cave_orchard_root_cellar"]
+[ext_resource type="PackedScene" path="res://scenes/world/caves/cul_de_sac_bunker_hideout.tscn" id="cave_cul_de_sac_bunker_hideout"]
+[ext_resource type="PackedScene" path="res://scenes/world/caves/freight_yard_hidden_vault.tscn" id="cave_freight_yard_hidden_vault"]
+[ext_resource type="PackedScene" path="res://scenes/world/caves/seawall_smuggler_arch.tscn" id="cave_seawall_smuggler_arch"]
+[ext_resource type="PackedScene" path="res://scenes/world/caves/stargazer_sub_vault.tscn" id="cave_stargazer_sub_vault"]
+
+[sub_resource type="Sky" id="Sky_island"]
+sky_material = ExtResource("sky_mat")
+
+[sub_resource type="Environment" id="Environment_island"]
+background_mode = 2
+sky = SubResource("Sky_island")
+ambient_light_source = 3
+ambient_light_color = Color(0.56, 0.76, 0.97, 1)
+ambient_light_sky_contribution = 0.78
+ambient_light_energy = 0.36
+tonemap_mode = 4
+tonemap_exposure = 0.96
+tonemap_agx_white = 14.0
+tonemap_agx_contrast = 1.28
+ssao_enabled = true
+ssao_radius = 1.15
+ssao_intensity = 2.15
+ssao_power = 1.5
+ssao_detail = 0.35
+ssao_horizon = 0.06
+ssil_enabled = false
+ssil_radius = 2.8
+ssil_intensity = 0.42
+ssil_sharpness = 0.85
+ssil_normal_rejection = 1.0
+glow_enabled = true
+glow_normalized = true
+glow_intensity = 0.16
+glow_strength = 0.9
+glow_bloom = 0.015
+glow_hdr_threshold = 1.65
+glow_hdr_scale = 1.2
+fog_enabled = true
+fog_light_color = Color(0.62, 0.85, 0.97, 1)
+fog_light_energy = 1.0
+fog_sun_scatter = 0.26
+fog_density = 0.00032
+fog_aerial_perspective = 0.45
+fog_sky_affect = 0.06
+adjustment_enabled = true
+adjustment_brightness = 1.01
+adjustment_contrast = 1.04
+adjustment_saturation = 1.1
+
+[node name="IslandWorld" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_island")
+
+[node name="SunLight" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.6, 0.7, 0)
+light_color = Color(1, 0.935, 0.79, 1)
+light_energy = 1.68
+light_angular_distance = 0.55
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.2
+shadow_blur = 1.05
+directional_shadow_mode = 2
+directional_shadow_split_1 = 0.08
+directional_shadow_split_2 = 0.22
+directional_shadow_split_3 = 0.5
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 150.0
+
+[node name="Ocean" parent="." instance=ExtResource("layer_ocean")]
+
+[node name="IslandTerrain" parent="." instance=ExtResource("layer_terrain")]
+
+[node name="WorldDressing" parent="." instance=ExtResource("layer_dressing")]
+
+[node name="Activities" parent="." instance=ExtResource("layer_activities")]
+
+[node name="Roads" type="Node3D" parent="."]
+
+[node name="MainHighway" parent="Roads" instance=ExtResource("road_main_highway")]
+position = Vector3(268.381, 22.251, -172.253)
+
+[node name="NorthHighwayTurnaround" parent="Roads" instance=ExtResource("road_north_highway_turnaround")]
+position = Vector3(-600.000, 5.874, -982.000)
+
+[node name="FrontierRidgeTrail" parent="Roads" instance=ExtResource("road_frontier_ridge_trail")]
+position = Vector3(-1088.333, 65.691, -387.912)
+
+[node name="FrontierMineTrail" parent="Roads" instance=ExtResource("road_frontier_mine_trail")]
+position = Vector3(-1369.290, 78.599, -20.147)
+
+[node name="RuralNorthFarmRoad" parent="Roads" instance=ExtResource("road_rural_north_farm_road")]
+position = Vector3(-380.130, 9.175, -240.098)
+
+[node name="RuralOrchardLane" parent="Roads" instance=ExtResource("road_rural_orchard_lane")]
+position = Vector3(-206.683, 10.063, -418.485)
+
+[node name="RuralWestFarmLane" parent="Roads" instance=ExtResource("road_rural_west_farm_lane")]
+position = Vector3(-729.585, 12.579, -274.974)
+
+[node name="RuralCoveredBridgeRoad" parent="Roads" instance=ExtResource("road_rural_covered_bridge_road")]
+position = Vector3(-397.000, 8.088, 225.000)
+
+[node name="RuralFieldCrossRoad" parent="Roads" instance=ExtResource("road_rural_field_cross_road")]
+position = Vector3(-609.894, 27.480, 469.025)
+
+[node name="RuralScenicFallsSpur" parent="Roads" instance=ExtResource("road_rural_scenic_falls_spur")]
+position = Vector3(-962.528, 25.081, 465.022)
+
+[node name="RuralKayakSpur" parent="Roads" instance=ExtResource("road_rural_kayak_spur")]
+position = Vector3(-411.670, 9.410, 647.648)
+
+[node name="RurbanParkway" parent="Roads" instance=ExtResource("road_rurban_parkway")]
+position = Vector3(-101.701, 12.413, -32.519)
+
+[node name="RurbanNorthSuburbanConnector" parent="Roads" instance=ExtResource("road_rurban_north_suburban_connector")]
+position = Vector3(-2.023, 5.475, -572.398)
+
+[node name="RurbanCentralSuburbanConnector" parent="Roads" instance=ExtResource("road_rurban_central_suburban_connector")]
+position = Vector3(-76.504, 5.391, -56.009)
+
+[node name="RurbanSouthSuburbanConnector" parent="Roads" instance=ExtResource("road_rurban_south_suburban_connector")]
+position = Vector3(-55.889, 7.254, 234.228)
+
+[node name="UrbanNorthAvenue" parent="Roads" instance=ExtResource("road_urban_north_avenue")]
+position = Vector3(713.897, 15.896, -112.436)
+
+[node name="UrbanMuseumAvenue" parent="Roads" instance=ExtResource("road_urban_museum_avenue")]
+position = Vector3(732.831, 23.966, 69.192)
+
+[node name="UrbanAquariumAvenue" parent="Roads" instance=ExtResource("road_urban_aquarium_avenue")]
+position = Vector3(867.138, 20.055, 150.295)
+
+[node name="UrbanHarborAvenue" parent="Roads" instance=ExtResource("road_urban_harbor_avenue")]
+position = Vector3(864.159, 8.291, 467.615)
+
+[node name="UrbanSouthBridgeApproach" parent="Roads" instance=ExtResource("road_urban_south_bridge_approach")]
+position = Vector3(941.220, 12.974, 189.810)
+
+[node name="UrbanMarinaAvenue" parent="Roads" instance=ExtResource("road_urban_marina_avenue")]
+position = Vector3(945.343, 6.107, 378.730)
+
+[node name="MegaNorthSpine" parent="Roads" instance=ExtResource("road_mega_north_spine")]
+position = Vector3(1281.493, 23.267, -671.587)
+
+[node name="MegaDomeConnector" parent="Roads" instance=ExtResource("road_mega_dome_connector")]
+position = Vector3(1334.899, 14.071, -317.029)
+
+[node name="MegaCoastRoad" parent="Roads" instance=ExtResource("road_mega_coast_road")]
+position = Vector3(1594.257, 23.773, -194.405)
+
+[node name="MegaPierConnector" parent="Roads" instance=ExtResource("road_mega_pier_connector")]
+position = Vector3(1409.409, 12.936, 112.087)
+
+[node name="SuburbanCollector_01" parent="Roads" instance=ExtResource("road_suburban_collector_01")]
+position = Vector3(172.732, 11.799, -18.230)
+
+[node name="SuburbanCollector_02" parent="Roads" instance=ExtResource("road_suburban_collector_02")]
+position = Vector3(203.313, 17.502, -50.475)
+
+[node name="SuburbanCollector_03" parent="Roads" instance=ExtResource("road_suburban_collector_03")]
+position = Vector3(233.330, 17.336, -0.536)
+
+[node name="SuburbanCollector_04" parent="Roads" instance=ExtResource("road_suburban_collector_04")]
+position = Vector3(404.927, 18.041, 15.899)
+
+[node name="SuburbanCollector_05" parent="Roads" instance=ExtResource("road_suburban_collector_05")]
+position = Vector3(60.229, 6.517, 10.405)
+
+[node name="SuburbanCollector_06" parent="Roads" instance=ExtResource("road_suburban_collector_06")]
+position = Vector3(216.837, 8.605, 203.145)
+
+[node name="SuburbanCollector_07" parent="Roads" instance=ExtResource("road_suburban_collector_07")]
+position = Vector3(303.509, 18.902, -614.771)
+
+[node name="SuburbanCollector_08" parent="Roads" instance=ExtResource("road_suburban_collector_08")]
+position = Vector3(304.085, 13.846, -626.574)
+
+[node name="SuburbanCollector_09" parent="Roads" instance=ExtResource("road_suburban_collector_09")]
+position = Vector3(226.306, 12.543, 617.331)
+
+[node name="SuburbanCulDeSac_01" parent="Roads" instance=ExtResource("road_suburban_culdesac_01")]
+position = Vector3(166.203, 9.294, -33.225)
+
+[node name="SuburbanCulDeSac_02" parent="Roads" instance=ExtResource("road_suburban_culdesac_02")]
+position = Vector3(344.143, 22.852, -125.000)
+
+[node name="SuburbanCulDeSac_03" parent="Roads" instance=ExtResource("road_suburban_culdesac_03")]
+position = Vector3(338.881, 6.784, 52.665)
+
+[node name="SuburbanCulDeSac_04" parent="Roads" instance=ExtResource("road_suburban_culdesac_04")]
+position = Vector3(345.685, 9.691, -326.166)
+
+[node name="SuburbanCulDeSac_05" parent="Roads" instance=ExtResource("road_suburban_culdesac_05")]
+position = Vector3(230.471, 8.688, -426.596)
+
+[node name="SuburbanCulDeSac_06" parent="Roads" instance=ExtResource("road_suburban_culdesac_06")]
+position = Vector3(201.795, 23.606, -279.867)
+
+[node name="SuburbanCulDeSac_07" parent="Roads" instance=ExtResource("road_suburban_culdesac_07")]
+position = Vector3(150.341, 6.179, 131.366)
+
+[node name="SuburbanCulDeSac_08" parent="Roads" instance=ExtResource("road_suburban_culdesac_08")]
+position = Vector3(185.000, 7.195, 255.790)
+
+[node name="SuburbanCulDeSac_09" parent="Roads" instance=ExtResource("road_suburban_culdesac_09")]
+position = Vector3(275.710, 11.794, 328.288)
+
+[node name="SuburbanCulDeSac_10" parent="Roads" instance=ExtResource("road_suburban_culdesac_10")]
+position = Vector3(222.000, 4.774, 412.269)
+
+[node name="SuburbanCulDeSac_11" parent="Roads" instance=ExtResource("road_suburban_culdesac_11")]
+position = Vector3(158.422, 12.854, -698.000)
+
+[node name="SuburbanCulDeSac_12" parent="Roads" instance=ExtResource("road_suburban_culdesac_12")]
+position = Vector3(238.680, 17.254, -722.311)
+
+[node name="SuburbanCulDeSac_13" parent="Roads" instance=ExtResource("road_suburban_culdesac_13")]
+position = Vector3(340.539, 13.189, -724.036)
+
+[node name="SuburbanCulDeSac_14" parent="Roads" instance=ExtResource("road_suburban_culdesac_14")]
+position = Vector3(453.729, 4.071, -642.391)
+
+[node name="SuburbanCulDeSac_15" parent="Roads" instance=ExtResource("road_suburban_culdesac_15")]
+position = Vector3(152.000, 11.891, 746.872)
+
+[node name="SuburbanCulDeSac_16" parent="Roads" instance=ExtResource("road_suburban_culdesac_16")]
+position = Vector3(309.592, 4.816, 727.301)
+
+[node name="UrbanGridU5" parent="Roads" instance=ExtResource("road_urban_grid_u_5")]
+position = Vector3(703.122, 10.150, -260.492)
+
+[node name="UrbanGridU6" parent="Roads" instance=ExtResource("road_urban_grid_u_6")]
+position = Vector3(685.974, 15.495, -135.468)
+
+[node name="UrbanGridU7" parent="Roads" instance=ExtResource("road_urban_grid_u_7")]
+position = Vector3(715.209, 19.619, -62.872)
+
+[node name="UrbanGridU9" parent="Roads" instance=ExtResource("road_urban_grid_u_9")]
+position = Vector3(704.104, 19.087, 160.962)
+
+[node name="UrbanGridU10" parent="Roads" instance=ExtResource("road_urban_grid_u_10")]
+position = Vector3(617.381, 17.052, 364.627)
+
+[node name="UrbanGridU11" parent="Roads" instance=ExtResource("road_urban_grid_u_11")]
+position = Vector3(716.191, 15.994, 358.583)
+
+[node name="UrbanGridU12" parent="Roads" instance=ExtResource("road_urban_grid_u_12")]
+position = Vector3(791.810, 13.564, 378.753)
+
+[node name="UrbanGridU13" parent="Roads" instance=ExtResource("road_urban_grid_u_13")]
+position = Vector3(844.237, 13.787, 425.136)
+
+[node name="UrbanGridU14" parent="Roads" instance=ExtResource("road_urban_grid_u_14")]
+position = Vector3(966.239, 6.697, 392.879)
+
+[node name="UrbanGridVM10" parent="Roads" instance=ExtResource("road_urban_grid_v_m10")]
+position = Vector3(752.527, 10.271, -263.514)
+
+[node name="UrbanGridVM9" parent="Roads" instance=ExtResource("road_urban_grid_v_m9")]
+position = Vector3(732.357, 18.116, -187.895)
+
+[node name="UrbanGridVM8" parent="Roads" instance=ExtResource("road_urban_grid_v_m8")]
+position = Vector3(948.108, 9.920, 96.449)
+
+[node name="UrbanGridVM7" parent="Roads" instance=ExtResource("road_urban_grid_v_m7")]
+position = Vector3(849.298, 12.239, 102.492)
+
+[node name="UrbanGridVM6" parent="Roads" instance=ExtResource("road_urban_grid_v_m6")]
+position = Vector3(802.915, 16.998, 154.919)
+
+[node name="UrbanGridVM4" parent="Roads" instance=ExtResource("road_urban_grid_v_m4")]
+position = Vector3(788.788, 17.852, 329.348)
+
+[node name="UrbanGridVM3" parent="Roads" instance=ExtResource("road_urban_grid_v_m3")]
+position = Vector3(742.405, 11.036, 381.775)
+
+[node name="UrbanGridVM2" parent="Roads" instance=ExtResource("road_urban_grid_v_m2")]
+position = Vector3(696.021, 8.981, 434.202)
+
+[node name="UrbanGridVM1" parent="Roads" instance=ExtResource("road_urban_grid_v_m1")]
+position = Vector3(649.638, 13.423, 486.629)
+
+[node name="UrbanGridV0" parent="Roads" instance=ExtResource("road_urban_grid_v_0")]
+position = Vector3(603.255, 13.227, 539.055)
+
+[node name="UrbanGridV1" parent="Roads" instance=ExtResource("road_urban_grid_v_1")]
+position = Vector3(583.085, 8.260, 614.674)
+
+[node name="MegaGridU10" parent="Roads" instance=ExtResource("road_mega_grid_u_10")]
+position = Vector3(1061.216, 9.150, -513.825)
+
+[node name="MegaGridU11" parent="Roads" instance=ExtResource("road_mega_grid_u_11")]
+position = Vector3(1116.074, 8.943, -480.862)
+
+[node name="MegaGridU12" parent="Roads" instance=ExtResource("road_mega_grid_u_12")]
+position = Vector3(1170.933, 7.363, -447.900)
+
+[node name="MegaGridU13" parent="Roads" instance=ExtResource("road_mega_grid_u_13")]
+position = Vector3(1242.273, 7.379, -442.367)
+
+[node name="MegaGridU14" parent="Roads" instance=ExtResource("road_mega_grid_u_14")]
+position = Vector3(1280.650, 7.560, -381.975)
+
+[node name="MegaGridU15" parent="Roads" instance=ExtResource("road_mega_grid_u_15")]
+position = Vector3(1335.509, 9.810, -349.012)
+
+[node name="MegaGridU16" parent="Roads" instance=ExtResource("road_mega_grid_u_16")]
+position = Vector3(1390.368, 18.224, -316.050)
+
+[node name="MegaGridU17" parent="Roads" instance=ExtResource("road_mega_grid_u_17")]
+position = Vector3(1445.227, 15.990, -283.087)
+
+[node name="MegaGridU18" parent="Roads" instance=ExtResource("road_mega_grid_u_18")]
+position = Vector3(1450.642, 18.750, -167.837)
+
+[node name="MegaGridU19" parent="Roads" instance=ExtResource("road_mega_grid_u_19")]
+position = Vector3(1489.019, 19.700, -107.445)
+
+[node name="MegaGridU20" parent="Roads" instance=ExtResource("road_mega_grid_u_20")]
+position = Vector3(1510.915, 18.126, -19.624)
+
+[node name="MegaGridU21" parent="Roads" instance=ExtResource("road_mega_grid_u_21")]
+position = Vector3(1549.293, 15.609, 40.768)
+
+[node name="MegaGridU22" parent="Roads" instance=ExtResource("road_mega_grid_u_22")]
+position = Vector3(1587.670, 16.236, 101.160)
+
+[node name="MegaGridU23" parent="Roads" instance=ExtResource("road_mega_grid_u_23")]
+position = Vector3(1609.567, 13.492, 188.981)
+
+[node name="MegaGridU24" parent="Roads" instance=ExtResource("road_mega_grid_u_24")]
+position = Vector3(1680.906, 18.128, 194.514)
+
+[node name="MegaGridVM20" parent="Roads" instance=ExtResource("road_mega_grid_v_m20")]
+position = Vector3(1566.128, 23.378, -546.433)
+
+[node name="MegaGridVM19" parent="Roads" instance=ExtResource("road_mega_grid_v_m19")]
+position = Vector3(1478.307, 11.243, -524.537)
+
+[node name="MegaGridVM18" parent="Roads" instance=ExtResource("road_mega_grid_v_m18")]
+position = Vector3(1472.774, 7.910, -453.197)
+
+[node name="MegaGridVM17" parent="Roads" instance=ExtResource("road_mega_grid_v_m17")]
+position = Vector3(1412.382, 10.281, -414.819)
+
+[node name="MegaGridVM16" parent="Roads" instance=ExtResource("road_mega_grid_v_m16")]
+position = Vector3(1379.420, 14.020, -359.960)
+
+[node name="MegaGridVM15" parent="Roads" instance=ExtResource("road_mega_grid_v_m15")]
+position = Vector3(1373.887, 18.152, -288.621)
+
+[node name="MegaGridVM14" parent="Roads" instance=ExtResource("road_mega_grid_v_m14")]
+position = Vector3(1395.783, 19.937, -200.799)
+
+[node name="MegaGridVM13" parent="Roads" instance=ExtResource("road_mega_grid_v_m13")]
+position = Vector3(1417.679, 19.222, -112.978)
+
+[node name="MegaGridVM12" parent="Roads" instance=ExtResource("road_mega_grid_v_m12")]
+position = Vector3(1439.575, 16.679, -25.157)
+
+[node name="MegaGridVM11" parent="Roads" instance=ExtResource("road_mega_grid_v_m11")]
+position = Vector3(1461.472, 14.605, 62.664)
+
+[node name="MegaGridVM10" parent="Roads" instance=ExtResource("road_mega_grid_v_m10")]
+position = Vector3(1483.368, 12.029, 150.485)
+
+[node name="MegaGridVM9" parent="Roads" instance=ExtResource("road_mega_grid_v_m9")]
+position = Vector3(1422.976, 8.134, 188.863)
+
+[node name="MegaGridVM8" parent="Roads" instance=ExtResource("road_mega_grid_v_m8")]
+position = Vector3(1444.872, 7.984, 276.684)
+
+[node name="IntersectionFillets" parent="Roads" instance=ExtResource("road_intersection_fillets")]
+position = Vector3(280.012, 22.022, 12.382)
+
+[node name="BridgeFlareCurbs" parent="Roads" instance=ExtResource("road_bridge_flare_curbs")]
+position = Vector3(1069.994, 11.639, -55.088)
+
+[node name="BridgeFlareSidewalks" parent="Roads" instance=ExtResource("road_bridge_flare_sidewalks")]
+position = Vector3(1069.996, 11.913, -55.089)
+
+[node name="UrbanSeawall" parent="Roads" instance=ExtResource("road_urban_seawall")]
+position = Vector3(963.026, 3.420, 36.811)
+
+[node name="UrbanBoardwalk" parent="Roads" instance=ExtResource("road_urban_boardwalk")]
+position = Vector3(1075.517, 2.332, 228.730)
+
+[node name="Rivers" type="Node3D" parent="."]
+
+[node name="RiverMain" parent="Rivers" instance=ExtResource("river_river_main")]
+position = Vector3(-583.619, 5.344, 397.918)
+
+[node name="RiverBranchNorth" parent="Rivers" instance=ExtResource("river_river_branch_north")]
+position = Vector3(-1136.182, 64.370, -171.726)
+
+[node name="RiverBranchSouth" parent="Rivers" instance=ExtResource("river_river_branch_south")]
+position = Vector3(-1177.554, 36.920, 86.740)
+
+[node name="WaterfallWest" parent="Rivers" instance=ExtResource("river_waterfall_west")]
+position = Vector3(-1229.302, 17.050, 499.493)
+
+[node name="WaterfallEast" parent="Rivers" instance=ExtResource("river_waterfall_east")]
+position = Vector3(-1118.369, 16.861, 521.733)
+
+[node name="RidgeCascade" parent="Rivers" instance=ExtResource("river_ridge_cascade")]
+position = Vector3(-1136.433, 42.008, -274.755)
+
+[node name="FrontierAlpineTarn" parent="Rivers" instance=ExtResource("river_frontier_alpine_tarn")]
+position = Vector3(-1286.167, 19.256, 291.189)
+
+[node name="SuburbanNorthPond" parent="Rivers" instance=ExtResource("river_suburban_north_pond")]
+position = Vector3(396.833, 4.450, -618.335)
+
+[node name="SuburbanCentralParkPond" parent="Rivers" instance=ExtResource("river_suburban_central_park_pond")]
+position = Vector3(223.893, 11.996, -195.923)
+
+[node name="Rails" type="Node3D" parent="."]
+
+[node name="MainRailLoop" parent="Rails" instance=ExtResource("rail_main_rail_loop")]
+position = Vector3(323.768, 17.899, 80.787)
+
+[node name="MegalopolisRailLoop" parent="Rails" instance=ExtResource("rail_megalopolis_rail_loop")]
+position = Vector3(1401.687, 16.372, -189.222)
+
+[node name="Bridges" type="Node3D" parent="."]
+
+[node name="NorthernHighwayBridge" parent="Bridges" instance=ExtResource("bridge_northern_highway_bridge")]
+position = Vector3(875.427, 0.000, -440.259)
+
+[node name="CentralSuspensionBridge" parent="Bridges" instance=ExtResource("bridge_central_suspension_bridge")]
+position = Vector3(997.875, 0.000, -186.715)
+
+[node name="SouthernCoastalCrossing" parent="Bridges" instance=ExtResource("bridge_southern_coastal_crossing")]
+position = Vector3(1161.395, 0.000, 93.436)
+
+[node name="CrossBayRailBridge" parent="Bridges" instance=ExtResource("bridge_cross_bay_rail_bridge")]
+position = Vector3(895.831, 8.901, -539.214)
+
+[node name="RuralHighwayRiverBridge" parent="Bridges" instance=ExtResource("bridge_rural_highway_river_bridge")]
+position = Vector3(-695.000, 12.734, 72.000)
+
+[node name="SouthRiverMouthBridge" parent="Bridges" instance=ExtResource("bridge_south_river_mouth_bridge")]
+position = Vector3(-290.000, 7.998, 548.000)
+
+[node name="WaterfallEastCreekBridge" parent="Bridges" instance=ExtResource("bridge_waterfall_east_creek_bridge")]
+position = Vector3(-1110.394, 35.673, 466.888)
+
+[node name="RailStations" type="Node3D" parent="."]
+
+[node name="Station_RurbanNorthBotanical" parent="RailStations" instance=ExtResource("cat_rail_station_platform")]
+position = Vector3(-204.054, 22.018, -424.364)
+rotation = Vector3(0, 5.660038, 0)
+
+[node name="Station_RurbanNorthBotanical_Canopy" parent="RailStations" instance=ExtResource("cat_rail_station_canopy")]
+position = Vector3(-204.054, 22.018, -424.364)
+rotation = Vector3(0, 5.660038, 0)
+
+[node name="Station_RurbanNorthBotanical_Lantern" parent="RailStations" instance=ExtResource("cat_rail_station_lantern")]
+position = Vector3(-203.973, 25.868, -424.305)
+rotation = Vector3(0, 5.660038, 0)
+
+[node name="Station_AmphitheaterCrossing" parent="RailStations" instance=ExtResource("cat_rail_station_platform")]
+position = Vector3(-269.613, 5.163, 36.391)
+rotation = Vector3(0, 0.026487, 0)
+
+[node name="Station_AmphitheaterCrossing_Canopy" parent="RailStations" instance=ExtResource("cat_rail_station_canopy")]
+position = Vector3(-269.613, 5.163, 36.391)
+rotation = Vector3(0, 0.026487, 0)
+
+[node name="Station_AmphitheaterCrossing_Lantern" parent="RailStations" instance=ExtResource("cat_rail_station_lantern")]
+position = Vector3(-269.513, 9.013, 36.389)
+rotation = Vector3(0, 0.026487, 0)
+
+[node name="Station_GolfCourseStation" parent="RailStations" instance=ExtResource("cat_rail_station_platform")]
+position = Vector3(-227.504, 5.452, 439.411)
+rotation = Vector3(0, 0.365160, 0)
+
+[node name="Station_GolfCourseStation_Canopy" parent="RailStations" instance=ExtResource("cat_rail_station_canopy")]
+position = Vector3(-227.504, 5.452, 439.411)
+rotation = Vector3(0, 0.365160, 0)
+
+[node name="Station_GolfCourseStation_Lantern" parent="RailStations" instance=ExtResource("cat_rail_station_lantern")]
+position = Vector3(-227.411, 9.302, 439.375)
+rotation = Vector3(0, 0.365160, 0)
+
+[node name="Station_StripMallSouth" parent="RailStations" instance=ExtResource("cat_rail_station_platform")]
+position = Vector3(250.651, 10.198, 659.873)
+rotation = Vector3(0, 1.692071, 0)
+
+[node name="Station_StripMallSouth_Canopy" parent="RailStations" instance=ExtResource("cat_rail_station_canopy")]
+position = Vector3(250.651, 10.198, 659.873)
+rotation = Vector3(0, 1.692071, 0)
+
+[node name="Station_StripMallSouth_Lantern" parent="RailStations" instance=ExtResource("cat_rail_station_lantern")]
+position = Vector3(250.639, 14.048, 659.774)
+rotation = Vector3(0, 1.692071, 0)
+
+[node name="Station_PeriUrbanArtMuseum" parent="RailStations" instance=ExtResource("cat_rail_station_platform")]
+position = Vector3(716.725, 13.558, 467.244)
+rotation = Vector3(0, 2.417279, 0)
+
+[node name="Station_PeriUrbanArtMuseum_Canopy" parent="RailStations" instance=ExtResource("cat_rail_station_canopy")]
+position = Vector3(716.725, 13.558, 467.244)
+rotation = Vector3(0, 2.417279, 0)
+
+[node name="Station_PeriUrbanArtMuseum_Lantern" parent="RailStations" instance=ExtResource("cat_rail_station_lantern")]
+position = Vector3(716.650, 17.408, 467.177)
+rotation = Vector3(0, 2.417279, 0)
+
+[node name="Station_PlanetariumJunction" parent="RailStations" instance=ExtResource("cat_rail_station_platform")]
+position = Vector3(708.343, 14.477, -236.503)
+rotation = Vector3(0, 3.795420, 0)
+
+[node name="Station_PlanetariumJunction_Canopy" parent="RailStations" instance=ExtResource("cat_rail_station_canopy")]
+position = Vector3(708.343, 14.477, -236.503)
+rotation = Vector3(0, 3.795420, 0)
+
+[node name="Station_PlanetariumJunction_Lantern" parent="RailStations" instance=ExtResource("cat_rail_station_lantern")]
+position = Vector3(708.263, 18.327, -236.442)
+rotation = Vector3(0, 3.795420, 0)
+
+[node name="Station_LighthouseTerminal" parent="RailStations" instance=ExtResource("cat_rail_station_platform")]
+position = Vector3(1150.678, 8.136, -546.471)
+rotation = Vector3(0, 5.237632, 0)
+
+[node name="Station_LighthouseTerminal_Canopy" parent="RailStations" instance=ExtResource("cat_rail_station_canopy")]
+position = Vector3(1150.678, 8.136, -546.471)
+rotation = Vector3(0, 5.237632, 0)
+
+[node name="Station_LighthouseTerminal_Lantern" parent="RailStations" instance=ExtResource("cat_rail_station_lantern")]
+position = Vector3(1150.728, 11.986, -546.385)
+rotation = Vector3(0, 5.237632, 0)
+
+[node name="Station_ObservationDomeStop" parent="RailStations" instance=ExtResource("cat_rail_station_platform")]
+position = Vector3(1515.731, 28.777, -574.046)
+rotation = Vector3(0, 4.261904, 0)
+
+[node name="Station_ObservationDomeStop_Canopy" parent="RailStations" instance=ExtResource("cat_rail_station_canopy")]
+position = Vector3(1515.731, 28.777, -574.046)
+rotation = Vector3(0, 4.261904, 0)
+
+[node name="Station_ObservationDomeStop_Lantern" parent="RailStations" instance=ExtResource("cat_rail_station_lantern")]
+position = Vector3(1515.687, 32.627, -573.956)
+rotation = Vector3(0, 4.261904, 0)
+
+[node name="Station_StarFortOverlook" parent="RailStations" instance=ExtResource("cat_rail_station_platform")]
+position = Vector3(1690.173, 24.555, -28.551)
+rotation = Vector3(0, 3.158285, 0)
+
+[node name="Station_StarFortOverlook_Canopy" parent="RailStations" instance=ExtResource("cat_rail_station_canopy")]
+position = Vector3(1690.173, 24.555, -28.551)
+rotation = Vector3(0, 3.158285, 0)
+
+[node name="Station_StarFortOverlook_Lantern" parent="RailStations" instance=ExtResource("cat_rail_station_lantern")]
+position = Vector3(1690.073, 28.405, -28.549)
+rotation = Vector3(0, 3.158285, 0)
+
+[node name="Station_CarnivalPierExpress" parent="RailStations" instance=ExtResource("cat_rail_station_platform")]
+position = Vector3(1527.172, 8.363, 228.056)
+rotation = Vector3(0, 1.600467, 0)
+
+[node name="Station_CarnivalPierExpress_Canopy" parent="RailStations" instance=ExtResource("cat_rail_station_canopy")]
+position = Vector3(1527.172, 8.363, 228.056)
+rotation = Vector3(0, 1.600467, 0)
+
+[node name="Station_CarnivalPierExpress_Lantern" parent="RailStations" instance=ExtResource("cat_rail_station_lantern")]
+position = Vector3(1527.169, 12.213, 227.956)
+rotation = Vector3(0, 1.600467, 0)
+
+[node name="MegalopolisSkyline" type="Node3D" parent="."]
+
+[node name="SkylineTower_01" parent="MegalopolisSkyline" instance=ExtResource("skyline_tower_01")]
+position = Vector3(1516.448, 29.140, -90.964)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_01_Acc01_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1506.358, 29.929, -82.035)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_01_Acc02_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1513.301, 29.929, -77.863)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_01_Acc03_RooftopWaterTower" parent="MegalopolisSkyline" instance=ExtResource("cat_rooftop_water_tower")]
+position = Vector3(1516.448, 198.490, -90.964)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_02" parent="MegalopolisSkyline" instance=ExtResource("skyline_tower_02")]
+position = Vector3(1538.581, 9.216, -376.324)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_02_Acc01_PottedMiniTree" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_mini_tree")]
+position = Vector3(1518.599, 9.915, -372.581)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_02_Acc02_PottedMiniTree" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_mini_tree")]
+position = Vector3(1544.657, 9.914, -356.924)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_02_Acc03_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1542.247, 9.914, -356.797)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_02_Acc04_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1551.742, 94.966, -373.666)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_02_Acc05_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1550.712, 94.966, -371.952)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_02_Acc06_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1549.682, 94.966, -370.237)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_02_Acc07_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1548.652, 94.966, -368.523)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_02_Acc08_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1547.622, 94.966, -366.809)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_02_Acc09_PottedMiniTree" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_mini_tree")]
+position = Vector3(1541.966, 94.966, -359.824)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_02_Acc10_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1540.217, 94.966, -360.408)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_02_Acc11_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1531.937, 94.966, -365.267)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_03" parent="MegalopolisSkyline" instance=ExtResource("skyline_tower_03")]
+position = Vector3(1560.241, 8.760, 84.678)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_03_Acc01_AwningStripedCoral" parent="MegalopolisSkyline" instance=ExtResource("cat_awning_striped_coral")]
+position = Vector3(1553.525, 14.010, 95.855)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_03_Acc02_AwningStripedCoralSide" parent="MegalopolisSkyline" instance=ExtResource("cat_awning_striped_coral_side")]
+position = Vector3(1571.418, 13.210, 91.394)
+rotation = Vector3(0, 1.029744, 0)
+
+[node name="SkylineTower_03_Acc03_CafeBistroTable" parent="MegalopolisSkyline" instance=ExtResource("cat_cafe_bistro_table")]
+position = Vector3(1573.880, 9.304, 89.840)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_03_Acc04_CafeBistroTable" parent="MegalopolisSkyline" instance=ExtResource("cat_cafe_bistro_table")]
+position = Vector3(1572.541, 9.304, 92.069)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_03_Acc05_CafeBistroTable" parent="MegalopolisSkyline" instance=ExtResource("cat_cafe_bistro_table")]
+position = Vector3(1571.202, 9.305, 94.297)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_03_Acc06_PottedMiniTree" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_mini_tree")]
+position = Vector3(1541.167, 9.304, 89.142)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_03_Acc07_PottedMiniTree" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_mini_tree")]
+position = Vector3(1565.254, 9.304, 103.615)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_03_Acc08_PottedMiniTree" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_mini_tree")]
+position = Vector3(1544.547, 76.910, 88.081)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_03_Acc09_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1545.783, 76.910, 86.024)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_03_Acc10_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1550.212, 76.910, 78.652)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_03_Acc11_PottedMiniTree" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_mini_tree")]
+position = Vector3(1564.604, 76.910, 100.133)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_03_Acc12_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1565.840, 76.910, 98.076)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_03_Acc13_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1570.270, 76.910, 90.704)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_03_Acc14_RooftopAntenna" parent="MegalopolisSkyline" instance=ExtResource("cat_rooftop_antenna")]
+position = Vector3(1560.589, 118.990, 79.051)
+rotation = Vector3(0, -0.541052, 0)
+scale = Vector3(1.5000, 1.5000, 1.5000)
+
+[node name="SkylineTower_03_Acc15_RooftopAntennaShort" parent="MegalopolisSkyline" instance=ExtResource("cat_rooftop_antenna_short")]
+position = Vector3(1561.789, 118.990, 79.772)
+rotation = Vector3(0, -0.541052, 0)
+scale = Vector3(1.5000, 1.5000, 1.5000)
+
+[node name="SkylineTower_04" parent="MegalopolisSkyline" instance=ExtResource("skyline_tower_04")]
+position = Vector3(1483.486, 25.432, -36.105)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_04_Acc01_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1471.851, 26.230, -24.605)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_04_Acc02_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1478.794, 26.230, -20.433)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_04_Acc03_RooftopWaterTower" parent="MegalopolisSkyline" instance=ExtResource("cat_rooftop_water_tower")]
+position = Vector3(1483.486, 172.782, -36.105)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_05" parent="MegalopolisSkyline" instance=ExtResource("skyline_tower_05")]
+position = Vector3(1406.731, 25.402, -156.889)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_05_Acc01_PottedMiniTree" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_mini_tree")]
+position = Vector3(1388.121, 25.921, -153.488)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_05_Acc02_PottedMiniTree" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_mini_tree")]
+position = Vector3(1412.465, 25.921, -138.861)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_05_Acc03_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1410.055, 25.921, -138.734)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_05_Acc04_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1419.035, 119.952, -154.746)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_05_Acc05_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1418.005, 119.952, -153.032)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_05_Acc06_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1416.974, 119.952, -151.317)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_05_Acc07_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1415.944, 119.952, -149.603)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_05_Acc08_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1414.914, 119.952, -147.889)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_05_Acc09_PottedMiniTree" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_mini_tree")]
+position = Vector3(1409.774, 119.952, -141.761)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_05_Acc10_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1408.025, 119.952, -142.345)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_05_Acc11_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1400.602, 119.952, -146.689)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_06" parent="MegalopolisSkyline" instance=ExtResource("skyline_tower_06")]
+position = Vector3(1571.307, 22.880, -58.001)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_06_Acc01_AwningStripedCoral" parent="MegalopolisSkyline" instance=ExtResource("cat_awning_striped_coral")]
+position = Vector3(1565.106, 28.130, -47.681)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_06_Acc02_AwningStripedCoralSide" parent="MegalopolisSkyline" instance=ExtResource("cat_awning_striped_coral_side")]
+position = Vector3(1581.627, 27.330, -51.800)
+rotation = Vector3(0, 1.029744, 0)
+
+[node name="SkylineTower_06_Acc03_CafeBistroTable" parent="MegalopolisSkyline" instance=ExtResource("cat_cafe_bistro_table")]
+position = Vector3(1584.089, 23.354, -53.354)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_06_Acc04_CafeBistroTable" parent="MegalopolisSkyline" instance=ExtResource("cat_cafe_bistro_table")]
+position = Vector3(1582.750, 23.354, -51.125)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_06_Acc05_CafeBistroTable" parent="MegalopolisSkyline" instance=ExtResource("cat_cafe_bistro_table")]
+position = Vector3(1581.411, 23.324, -48.897)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_06_Acc06_PottedMiniTree" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_mini_tree")]
+position = Vector3(1553.606, 23.354, -53.879)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_06_Acc07_PottedMiniTree" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_mini_tree")]
+position = Vector3(1575.978, 23.352, -40.437)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_06_Acc08_PottedMiniTree" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_mini_tree")]
+position = Vector3(1556.985, 99.830, -54.940)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_06_Acc09_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1558.221, 99.830, -56.997)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_06_Acc10_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1562.135, 99.830, -63.512)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_06_Acc11_PottedMiniTree" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_mini_tree")]
+position = Vector3(1575.328, 99.830, -43.918)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_06_Acc12_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1576.564, 99.830, -45.976)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_06_Acc13_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1580.479, 99.830, -52.490)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_06_Acc14_RooftopAntenna" parent="MegalopolisSkyline" instance=ExtResource("cat_rooftop_antenna")]
+position = Vector3(1571.457, 150.710, -63.298)
+rotation = Vector3(0, -0.541052, 0)
+scale = Vector3(1.5000, 1.5000, 1.5000)
+
+[node name="SkylineTower_06_Acc15_RooftopAntennaShort" parent="MegalopolisSkyline" instance=ExtResource("cat_rooftop_antenna_short")]
+position = Vector3(1572.657, 150.710, -62.577)
+rotation = Vector3(0, -0.541052, 0)
+scale = Vector3(1.5000, 1.5000, 1.5000)
+
+[node name="SkylineTower_07" parent="MegalopolisSkyline" instance=ExtResource("skyline_tower_07")]
+position = Vector3(1527.515, 24.783, -233.644)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_07_Acc01_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1516.395, 25.438, -223.001)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_07_Acc02_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1523.338, 25.438, -218.829)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_07_Acc03_RooftopWaterTower" parent="MegalopolisSkyline" instance=ExtResource("cat_rooftop_water_tower")]
+position = Vector3(1527.515, 176.533, -233.644)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_08" parent="MegalopolisSkyline" instance=ExtResource("skyline_tower_08")]
+position = Vector3(1450.524, 18.539, 18.753)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_08_Acc01_PottedMiniTree" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_mini_tree")]
+position = Vector3(1430.542, 19.163, 22.496)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_08_Acc02_PottedMiniTree" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_mini_tree")]
+position = Vector3(1456.600, 19.042, 38.153)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_08_Acc03_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1454.190, 19.180, 38.280)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_08_Acc04_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1463.685, 91.089, 21.411)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_08_Acc05_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1462.655, 91.089, 23.125)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_08_Acc06_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1461.625, 91.089, 24.840)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_08_Acc07_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1460.595, 91.089, 26.554)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_08_Acc08_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1459.565, 91.089, 28.268)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_08_Acc09_PottedMiniTree" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_mini_tree")]
+position = Vector3(1453.909, 91.089, 35.253)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_08_Acc10_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1452.160, 91.089, 34.669)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_08_Acc11_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1443.880, 91.089, 29.810)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_09" parent="MegalopolisSkyline" instance=ExtResource("skyline_tower_09")]
+position = Vector3(1461.590, 30.095, -123.926)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_09_Acc01_AwningStripedCoral" parent="MegalopolisSkyline" instance=ExtResource("cat_awning_striped_coral")]
+position = Vector3(1454.874, 35.345, -112.749)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_09_Acc02_AwningStripedCoralSide" parent="MegalopolisSkyline" instance=ExtResource("cat_awning_striped_coral_side")]
+position = Vector3(1472.767, 34.545, -117.210)
+rotation = Vector3(0, 1.029744, 0)
+
+[node name="SkylineTower_09_Acc03_CafeBistroTable" parent="MegalopolisSkyline" instance=ExtResource("cat_cafe_bistro_table")]
+position = Vector3(1475.229, 30.992, -118.764)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_09_Acc04_CafeBistroTable" parent="MegalopolisSkyline" instance=ExtResource("cat_cafe_bistro_table")]
+position = Vector3(1473.890, 30.992, -116.535)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_09_Acc05_CafeBistroTable" parent="MegalopolisSkyline" instance=ExtResource("cat_cafe_bistro_table")]
+position = Vector3(1472.551, 30.992, -114.307)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_09_Acc06_PottedMiniTree" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_mini_tree")]
+position = Vector3(1442.516, 30.922, -119.462)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_09_Acc07_PottedMiniTree" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_mini_tree")]
+position = Vector3(1466.603, 30.992, -104.989)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_09_Acc08_PottedMiniTree" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_mini_tree")]
+position = Vector3(1445.896, 89.445, -120.523)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_09_Acc09_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1447.132, 89.445, -122.580)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_09_Acc10_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1451.561, 89.445, -129.952)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_09_Acc11_PottedMiniTree" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_mini_tree")]
+position = Vector3(1465.953, 89.445, -108.471)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_09_Acc12_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1467.189, 89.445, -110.528)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_09_Acc13_PottedShrub" parent="MegalopolisSkyline" instance=ExtResource("cat_potted_shrub")]
+position = Vector3(1471.619, 89.445, -117.900)
+rotation = Vector3(0, -0.541052, 0)
+
+[node name="SkylineTower_09_Acc14_RooftopAntenna" parent="MegalopolisSkyline" instance=ExtResource("cat_rooftop_antenna")]
+position = Vector3(1461.938, 127.125, -129.553)
+rotation = Vector3(0, -0.541052, 0)
+scale = Vector3(1.5000, 1.5000, 1.5000)
+
+[node name="SkylineTower_09_Acc15_RooftopAntennaShort" parent="MegalopolisSkyline" instance=ExtResource("cat_rooftop_antenna_short")]
+position = Vector3(1463.138, 127.125, -128.832)
+rotation = Vector3(0, -0.541052, 0)
+scale = Vector3(1.5000, 1.5000, 1.5000)
+
+[node name="Districts" type="Node3D" parent="."]
+
+[node name="FrontierForest" parent="Districts" instance=ExtResource("district_frontier_forest")]
+
+[node name="RuralFarmland" parent="Districts" instance=ExtResource("district_rural_farmland")]
+
+[node name="RurbanEstates" parent="Districts" instance=ExtResource("district_rurban_estates")]
+
+[node name="SuburbanNeighborhood" parent="Districts" instance=ExtResource("district_suburban_neighborhood")]
+
+[node name="PeriUrbanStrip" parent="Districts" instance=ExtResource("district_peri_urban_strip")]
+
+[node name="UrbanCityBlocks" parent="Districts" instance=ExtResource("district_urban_city_blocks")]
+
+[node name="MegalopolisCityBlocks" parent="Districts" instance=ExtResource("district_megalopolis_city_blocks")]
+
+[node name="Landmarks" type="Node3D" parent="."]
+
+[node name="LM_FireLookout" parent="Landmarks" instance=ExtResource("lm_fire_lookout")]
+position = Vector3(-1290.000, 114.932, -560.000)
+rotation = Vector3(0, 1.900000, 0)
+
+[node name="LM_PineRidgeCampground" parent="Landmarks" instance=ExtResource("lm_pine_ridge_campground")]
+position = Vector3(-880.000, 19.257, -540.000)
+rotation = Vector3(0, 2.350000, 0)
+
+[node name="LM_WildernessLodge" parent="Landmarks" instance=ExtResource("lm_wilderness_lodge")]
+position = Vector3(-1020.000, 40.105, -240.000)
+rotation = Vector3(0, 1.570000, 0)
+
+[node name="LM_HistoricCaveMine" parent="Landmarks" instance=ExtResource("lm_historic_cave_mine")]
+position = Vector3(-1580.000, 82.489, 30.000)
+rotation = Vector3(0, 1.570000, 0)
+
+[node name="LM_ScenicFallsViewpoint" parent="Landmarks" instance=ExtResource("lm_scenic_falls_viewpoint")]
+position = Vector3(-1165.000, 32.136, 495.000)
+rotation = Vector3(0, 0.200000, 0)
+
+[node name="LM_RedBarnWindmill" parent="Landmarks" instance=ExtResource("lm_red_barn_windmill")]
+position = Vector3(-640.000, 7.883, -5.000)
+rotation = Vector3(0, 1.570000, 0)
+
+[node name="LM_AppleOrchardMarket" parent="Landmarks" instance=ExtResource("lm_apple_orchard_market")]
+position = Vector3(-365.000, 4.885, -135.000)
+rotation = Vector3(0, 0.900000, 0)
+
+[node name="LM_EquestrianRanch" parent="Landmarks" instance=ExtResource("lm_equestrian_ranch")]
+position = Vector3(-630.000, 20.143, 470.000)
+rotation = Vector3(0, 1.200000, 0)
+
+[node name="LM_RiverKayakPicnic" parent="Landmarks" instance=ExtResource("lm_river_kayak_picnic")]
+position = Vector3(-317.000, 3.167, 690.000)
+rotation = Vector3(0, 1.570000, 0)
+
+[node name="LM_CoveredBridge" parent="Landmarks" instance=ExtResource("lm_covered_bridge")]
+position = Vector3(-425.000, 3.086, 225.000)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="LM_BotanicalGarden" parent="Landmarks" instance=ExtResource("lm_botanical_garden")]
+position = Vector3(-115.000, 11.027, -620.000)
+rotation = Vector3(0, 0.000000, 0)
+
+[node name="LM_HeritageAmphitheater" parent="Landmarks" instance=ExtResource("lm_heritage_amphitheater")]
+position = Vector3(-185.000, 4.800, -145.000)
+rotation = Vector3(0, 1.570000, 0)
+
+[node name="LM_GolfCourseClubhouse" parent="Landmarks" instance=ExtResource("lm_golf_course_clubhouse")]
+position = Vector3(-145.000, 4.800, 335.000)
+rotation = Vector3(0, 1.200000, 0)
+
+[node name="LM_WaterTower" parent="Landmarks" instance=ExtResource("lm_water_tower")]
+position = Vector3(135.000, 30.313, -335.000)
+rotation = Vector3(0, 0.000000, 0)
+
+[node name="LM_CulDeSacsPools" parent="Landmarks" instance=ExtResource("lm_cul_de_sacs_pools")]
+position = Vector3(225.000, 6.812, 20.000)
+rotation = Vector3(0, 0.000000, 0)
+
+[node name="LM_StripMall" parent="Landmarks" instance=ExtResource("lm_strip_mall")]
+position = Vector3(225.000, 4.946, 565.000)
+rotation = Vector3(0, 0.000000, 0)
+
+[node name="LM_Planetarium" parent="Landmarks" instance=ExtResource("lm_planetarium")]
+position = Vector3(741.423, 18.339, -39.680)
+rotation = Vector3(0, 0.846485, 0)
+
+[node name="LM_CityArtMuseum" parent="Landmarks" instance=ExtResource("lm_city_art_museum")]
+position = Vector3(808.000, 22.483, 332.000)
+rotation = Vector3(0, 2.620000, 0)
+
+[node name="LM_FountainSquare" parent="Landmarks" instance=ExtResource("lm_fountain_square")]
+position = Vector3(835.000, 22.483, 285.000)
+rotation = Vector3(0, 2.620000, 0)
+
+[node name="LM_ClockTowerPlaza" parent="Landmarks" instance=ExtResource("lm_clock_tower_plaza")]
+position = Vector3(870.450, 7.120, 448.328)
+rotation = Vector3(0, 0.846485, 0)
+
+[node name="LM_SeafoodMarket" parent="Landmarks" instance=ExtResource("lm_seafood_market")]
+position = Vector3(795.000, 7.707, 615.000)
+rotation = Vector3(0, 0.400000, 0)
+
+[node name="LM_BoardwalkMarina" parent="Landmarks" instance=ExtResource("lm_boardwalk_marina")]
+position = Vector3(1005.000, 4.742, 420.000)
+rotation = Vector3(0, 0.800000, 0)
+
+[node name="LM_Aquarium" parent="Landmarks" instance=ExtResource("lm_aquarium")]
+position = Vector3(1010.000, 6.904, 95.000)
+rotation = Vector3(0, -1.570000, 0)
+
+[node name="LM_CoastalLighthouse" parent="Landmarks" instance=ExtResource("lm_coastal_lighthouse")]
+position = Vector3(1035.000, 29.665, -760.000)
+rotation = Vector3(0, 2.350000, 0)
+
+[node name="LM_ObservationDome" parent="Landmarks" instance=ExtResource("lm_observation_dome")]
+position = Vector3(1550.000, 40.021, -675.000)
+rotation = Vector3(0, -1.900000, 0)
+
+[node name="LM_HistoricFort" parent="Landmarks" instance=ExtResource("lm_historic_fort")]
+position = Vector3(1735.000, 26.550, -10.000)
+rotation = Vector3(0, -1.570000, 0)
+
+[node name="LM_CarnivalPier" parent="Landmarks" instance=ExtResource("lm_carnival_pier")]
+position = Vector3(1520.000, 8.099, 285.000)
+rotation = Vector3(0, 0.000000, 0)
+
+[node name="LM_TimberMill" parent="Landmarks" instance=ExtResource("lm_timber_mill")]
+position = Vector3(-1030.000, 29.239, 350.000)
+rotation = Vector3(0, 1.200000, 0)
+
+[node name="LM_CountryFairground" parent="Landmarks" instance=ExtResource("lm_country_fairground")]
+position = Vector3(-465.000, 11.171, -465.000)
+rotation = Vector3(0, 0.400000, 0)
+
+[node name="LM_SuburbanSkatePark" parent="Landmarks" instance=ExtResource("lm_suburban_skate_park")]
+position = Vector3(240.000, 6.047, 270.000)
+rotation = Vector3(0, 0.000000, 0)
+
+[node name="LM_FoodTruckPlaza" parent="Landmarks" instance=ExtResource("lm_food_truck_plaza")]
+position = Vector3(505.000, 4.800, -120.000)
+rotation = Vector3(0, -1.570000, 0)
+
+[node name="LM_ArcadeBazaar" parent="Landmarks" instance=ExtResource("lm_arcade_bazaar")]
+position = Vector3(672.830, 12.069, 460.415)
+rotation = Vector3(0, 0.846485, 0)
+
+[node name="LM_MetroSkybridgePlaza" parent="Landmarks" instance=ExtResource("lm_metro_skybridge_plaza")]
+position = Vector3(1384.835, 16.793, -244.710)
+rotation = Vector3(0, -2.111848, 0)
+
+[node name="Caves" type="Node3D" parent="."]
+
+[node name="Cave_WhisperingCrystalCaverns" parent="Caves" instance=ExtResource("cave_whispering_crystal_caverns")]
+position = Vector3(-1585.000, 88.499, -320.000)
+rotation = Vector3(0, 1.570000, 0)
+
+[node name="Cave_TwinFallsGrotto" parent="Caves" instance=ExtResource("cave_twin_falls_grotto")]
+position = Vector3(-1420.000, 72.600, 440.000)
+rotation = Vector3(0, 0.650000, 0)
+
+[node name="Cave_BluffHollowSmugglerDen" parent="Caves" instance=ExtResource("cave_bluff_hollow_smuggler_den")]
+position = Vector3(-510.000, 6.687, 305.000)
+rotation = Vector3(0, 1.570000, 0)
+
+[node name="Cave_GlowshroomWarren" parent="Caves" instance=ExtResource("cave_glowshroom_warren")]
+position = Vector3(-185.000, 26.868, -360.000)
+rotation = Vector3(0, 1.570000, 0)
+
+[node name="Cave_BasaltTideVault" parent="Caves" instance=ExtResource("cave_basalt_tide_vault")]
+position = Vector3(1685.000, 20.431, 240.000)
+rotation = Vector3(0, 2.350000, 0)
+
+[node name="Cave_StarFortCatacombs" parent="Caves" instance=ExtResource("cave_star_fort_catacombs")]
+position = Vector3(1725.000, 14.691, 95.000)
+rotation = Vector3(0, 1.570000, 0)
+
+[node name="Cave_AlpineTarnShrine" parent="Caves" instance=ExtResource("cave_alpine_tarn_shrine")]
+position = Vector3(-1350.000, 34.585, 210.000)
+rotation = Vector3(0, 0.750000, 0)
+
+[node name="Cave_OrchardRootCellar" parent="Caves" instance=ExtResource("cave_orchard_root_cellar")]
+position = Vector3(-420.000, 4.800, -290.000)
+rotation = Vector3(0, 0.900000, 0)
+
+[node name="Cave_CulDeSacBunkerHideout" parent="Caves" instance=ExtResource("cave_cul_de_sac_bunker_hideout")]
+position = Vector3(140.000, 19.461, -120.000)
+rotation = Vector3(0, 0.000000, 0)
+
+[node name="Cave_FreightYardHiddenVault" parent="Caves" instance=ExtResource("cave_freight_yard_hidden_vault")]
+position = Vector3(500.000, 8.282, -340.000)
+rotation = Vector3(0, 1.570000, 0)
+
+[node name="Cave_SeawallSmugglerArch" parent="Caves" instance=ExtResource("cave_seawall_smuggler_arch")]
+position = Vector3(720.000, 20.509, 595.000)
+rotation = Vector3(0, 0.400000, 0)
+
+[node name="Cave_StargazerSubVault" parent="Caves" instance=ExtResource("cave_stargazer_sub_vault")]
+position = Vector3(1590.000, 9.257, 268.000)
+rotation = Vector3(0, 2.350000, 0)
+

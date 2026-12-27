@@ -1,0 +1,102 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/world/materials/water_river.res" id="1_dqs0e"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rivers/river_branch_north/river_branch_north_stream_seg_01.res" id="2_obg5r"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rivers/river_branch_north/river_branch_north_stream_seg_02.res" id="3_h2o4t"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rivers/river_branch_north/river_branch_north_stream_seg_03.res" id="4_24q33"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rivers/river_branch_north/river_branch_north_stream_seg_04.res" id="5_trvdx"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rivers/river_branch_north/river_branch_north_stream_seg_05.res" id="6_5xtov"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rivers/river_branch_north/river_branch_north_stream_seg_06.res" id="7_5pluc"]
+[ext_resource type="Material" path="res://assets/world/materials/gravel_trail.res" id="9_2ndxd"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rivers/river_branch_north/river_branch_north_river_bed_01.res" id="10_oj7ve"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rivers/river_branch_north/river_branch_north_river_bed_02.res" id="11_mjk53"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rivers/river_branch_north/river_branch_north_river_bed_03.res" id="12_gwwmo"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rivers/river_branch_north/river_branch_north_river_bed_04.res" id="13_or8yb"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rivers/river_branch_north/river_branch_north_river_bed_05.res" id="14_ddox4"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rivers/river_branch_north/river_branch_north_river_bed_06.res" id="15_0eqa1"]
+
+[node name="RiverBranchNorth" type="Node3D" unique_id=705214955]
+
+[node name="StreamSeg_01" type="MeshInstance3D" parent="." unique_id=1167427354]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -183.30127, 37.160835, -183.29453)
+material_override = ExtResource("1_dqs0e")
+cast_shadow = 0
+visibility_range_end = 650.0
+mesh = ExtResource("2_obg5r")
+
+[node name="StreamSeg_02" type="MeshInstance3D" parent="." unique_id=806063082]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -101.08984, 2.1480484, -98.00458)
+material_override = ExtResource("1_dqs0e")
+cast_shadow = 0
+visibility_range_end = 650.0
+mesh = ExtResource("3_h2o4t")
+
+[node name="StreamSeg_03" type="MeshInstance3D" parent="." unique_id=56829977]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.47754, -25.020123, -5.8135986)
+material_override = ExtResource("1_dqs0e")
+cast_shadow = 0
+visibility_range_end = 650.0
+mesh = ExtResource("4_24q33")
+
+[node name="StreamSeg_04" type="MeshInstance3D" parent="." unique_id=1520697053]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.69348, -40.070324, 76.822334)
+material_override = ExtResource("1_dqs0e")
+cast_shadow = 0
+visibility_range_end = 650.0
+mesh = ExtResource("5_trvdx")
+
+[node name="StreamSeg_05" type="MeshInstance3D" parent="." unique_id=92381817]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 145.70715, -49.20778, 152.80309)
+material_override = ExtResource("1_dqs0e")
+cast_shadow = 0
+visibility_range_end = 650.0
+mesh = ExtResource("6_5xtov")
+
+[node name="StreamSeg_06" type="MeshInstance3D" parent="." unique_id=1281654521]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 208.06006, -52.282166, 204.66428)
+material_override = ExtResource("1_dqs0e")
+cast_shadow = 0
+visibility_range_end = 650.0
+mesh = ExtResource("7_5pluc")
+
+[node name="RiverBed_01" type="MeshInstance3D" parent="." unique_id=822004922]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -183.30127, 35.810837, -183.29453)
+material_override = ExtResource("9_2ndxd")
+cast_shadow = 0
+visibility_range_end = 650.0
+mesh = ExtResource("10_oj7ve")
+
+[node name="RiverBed_02" type="MeshInstance3D" parent="." unique_id=1679874506]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -101.08984, 0.7980499, -98.00458)
+material_override = ExtResource("9_2ndxd")
+cast_shadow = 0
+visibility_range_end = 650.0
+mesh = ExtResource("11_mjk53")
+
+[node name="RiverBed_03" type="MeshInstance3D" parent="." unique_id=357560373]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.47754, -26.370121, -5.8135986)
+material_override = ExtResource("9_2ndxd")
+cast_shadow = 0
+visibility_range_end = 650.0
+mesh = ExtResource("12_gwwmo")
+
+[node name="RiverBed_04" type="MeshInstance3D" parent="." unique_id=913384908]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.69348, -41.420322, 76.822334)
+material_override = ExtResource("9_2ndxd")
+cast_shadow = 0
+visibility_range_end = 650.0
+mesh = ExtResource("13_or8yb")
+
+[node name="RiverBed_05" type="MeshInstance3D" parent="." unique_id=1652509999]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 145.70715, -50.55778, 152.80309)
+material_override = ExtResource("9_2ndxd")
+cast_shadow = 0
+visibility_range_end = 650.0
+mesh = ExtResource("14_ddox4")
+
+[node name="RiverBed_06" type="MeshInstance3D" parent="." unique_id=2114713650]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 208.06006, -53.632164, 204.66428)
+material_override = ExtResource("9_2ndxd")
+cast_shadow = 0
+visibility_range_end = 650.0
+mesh = ExtResource("15_0eqa1")

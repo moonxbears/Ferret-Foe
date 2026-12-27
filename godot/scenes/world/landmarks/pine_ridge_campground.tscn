@@ -1,0 +1,358 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/catalog/buildings/log_cabin.tscn" id="1_rd73m"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/decor/window_flower_box.tscn" id="2_7c8dm"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/outdoor/campfire_stone_ring.tscn" id="3_o5ocv"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/outdoor/campfire_embers.tscn" id="4_fv3he"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/outdoor/camp_tent_blue.tscn" id="5_tk3h4"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/outdoor/camp_tent_yellow.tscn" id="6_03fy6"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_barrel.tscn" id="7_1g77a"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/foliage/tree_pine.tscn" id="7_mo24h"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/gags/hoard_den.tscn" id="8_unfvr"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_log_bundle.tscn" id="8_uyy2q"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_picnic_basket.tscn" id="9_1g77a"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_trash_can.tscn" id="10_gik8r"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_suitcase.tscn" id="11_rd73m"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_soccer_ball.tscn" id="12_7c8dm"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_coffee_cup.tscn" id="13_1g77a"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_u31um"]
+friction = 0.54
+bounce = 0.24
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_6ljb3"]
+friction = 0.7
+bounce = 0.16
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_w1503"]
+friction = 0.44
+bounce = 0.34
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_5gku1"]
+friction = 0.42
+bounce = 0.36
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_7mma7"]
+friction = 0.18
+bounce = 0.25
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_8hn22"]
+friction = 0.28
+bounce = 0.78
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_18gqo"]
+friction = 0.35
+bounce = 0.46
+
+[node name="LM_PineRidgeCampground" type="Node3D" unique_id=221417759]
+
+[node name="CabinWest" type="Node3D" parent="." unique_id=384628280 instance=ExtResource("1_rd73m")]
+transform = Transform3D(0.8253356, 0, 0.5646425, 0, 1, 0, -0.5646425, 0, 0.8253356, -12, 0, -8)
+metadata/_edit_group_ = true
+metadata/catalog_id = "log_cabin"
+metadata/catalog_category = "buildings"
+metadata/building_slug = "log_cabin"
+metadata/floor_count = 1
+metadata/base_floor_y_m = 0.24
+metadata/floor_heights_m = PackedFloat32Array(0.24)
+metadata/floor_scene_paths = PackedStringArray("res://scenes/world/interiors/log_cabin_floor_00.tscn")
+metadata/footprint_radius_m = 4.89183
+metadata/allow_interior_lights = true
+
+[node name="CabinWest_FlowerBox01" type="Node3D" parent="." unique_id=1162933861 instance=ExtResource("2_7c8dm")]
+transform = Transform3D(0.8253356, 0, 0.5646425, 0, 1, 0, -0.5646425, 0, 0.8253356, -11.992182, 1.165, -3.6495442)
+metadata/_edit_group_ = true
+metadata/catalog_id = "window_flower_box"
+metadata/catalog_category = "decor"
+
+[node name="CabinWest_FlowerBox02" type="Node3D" parent="." unique_id=1739200324 instance=ExtResource("2_7c8dm")]
+transform = Transform3D(0.8253356, 0, 0.5646425, 0, 1, 0, -0.5646425, 0, 0.8253356, -7.948038, 1.165, -6.4162927)
+metadata/_edit_group_ = true
+metadata/catalog_id = "window_flower_box"
+metadata/catalog_category = "decor"
+
+[node name="CabinEast" type="Node3D" parent="." unique_id=330227610 instance=ExtResource("1_rd73m")]
+transform = Transform3D(0.8253356, 0, -0.5646425, 0, 1, 0, 0.5646425, 0, 0.8253356, 12, 0, -8)
+metadata/_edit_group_ = true
+metadata/catalog_id = "log_cabin"
+metadata/catalog_category = "buildings"
+metadata/building_slug = "log_cabin"
+metadata/floor_count = 1
+metadata/base_floor_y_m = 0.24
+metadata/floor_heights_m = PackedFloat32Array(0.24)
+metadata/floor_scene_paths = PackedStringArray("res://scenes/world/interiors/log_cabin_floor_00.tscn")
+metadata/footprint_radius_m = 4.89183
+metadata/allow_interior_lights = true
+
+[node name="CabinEast_FlowerBox01" type="Node3D" parent="." unique_id=163615820 instance=ExtResource("2_7c8dm")]
+transform = Transform3D(0.8253356, 0, -0.5646425, 0, 1, 0, 0.5646425, 0, 0.8253356, 7.948038, 1.165, -6.4162927)
+metadata/_edit_group_ = true
+metadata/catalog_id = "window_flower_box"
+metadata/catalog_category = "decor"
+
+[node name="CabinEast_FlowerBox02" type="Node3D" parent="." unique_id=242110342 instance=ExtResource("2_7c8dm")]
+transform = Transform3D(0.8253356, 0, -0.5646425, 0, 1, 0, 0.5646425, 0, 0.8253356, 11.992182, 1.165, -3.6495442)
+metadata/_edit_group_ = true
+metadata/catalog_id = "window_flower_box"
+metadata/catalog_category = "decor"
+
+[node name="CabinNorth" type="Node3D" parent="." unique_id=1758721480 instance=ExtResource("1_rd73m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -15)
+metadata/_edit_group_ = true
+metadata/catalog_id = "log_cabin"
+metadata/catalog_category = "buildings"
+metadata/building_slug = "log_cabin"
+metadata/floor_count = 1
+metadata/base_floor_y_m = 0.24
+metadata/floor_heights_m = PackedFloat32Array(0.24)
+metadata/floor_scene_paths = PackedStringArray("res://scenes/world/interiors/log_cabin_floor_00.tscn")
+metadata/footprint_radius_m = 4.89183
+metadata/allow_interior_lights = true
+
+[node name="CabinNorth_FlowerBox01" type="Node3D" parent="." unique_id=973420336 instance=ExtResource("2_7c8dm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.45, 1.165, -11.405)
+metadata/_edit_group_ = true
+metadata/catalog_id = "window_flower_box"
+metadata/catalog_category = "decor"
+
+[node name="CabinNorth_FlowerBox02" type="Node3D" parent="." unique_id=1393334010 instance=ExtResource("2_7c8dm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 1.165, -11.405)
+metadata/_edit_group_ = true
+metadata/catalog_id = "window_flower_box"
+metadata/catalog_category = "decor"
+
+[node name="CampfireRing" type="StaticBody3D" parent="." unique_id=2019606899 instance=ExtResource("3_o5ocv")]
+metadata/_edit_group_ = true
+metadata/catalog_id = "campfire_stone_ring"
+metadata/catalog_category = "outdoor"
+
+[node name="CampfireRing_Embers" type="Node3D" parent="." unique_id=1403804761 instance=ExtResource("4_fv3he")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+metadata/_edit_group_ = true
+metadata/catalog_id = "campfire_embers"
+metadata/catalog_category = "outdoor"
+
+[node name="TentBlue" type="StaticBody3D" parent="." unique_id=1509016473 instance=ExtResource("5_tk3h4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 7)
+metadata/_edit_group_ = true
+metadata/catalog_id = "camp_tent_blue"
+metadata/catalog_category = "outdoor"
+
+[node name="TentYellow" type="StaticBody3D" parent="." unique_id=1499794292 instance=ExtResource("6_03fy6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 7)
+metadata/_edit_group_ = true
+metadata/catalog_id = "camp_tent_yellow"
+metadata/catalog_category = "outdoor"
+
+[node name="PineTree_01" type="StaticBody3D" parent="." unique_id=251328436 instance=ExtResource("7_mo24h")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, -20, 0, -4)
+metadata/_edit_group_ = true
+metadata/catalog_id = "tree_pine"
+metadata/catalog_category = "foliage"
+
+[node name="PineTree_02" type="StaticBody3D" parent="." unique_id=514341591 instance=ExtResource("7_mo24h")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 20, 0, -4)
+metadata/_edit_group_ = true
+metadata/catalog_id = "tree_pine"
+metadata/catalog_category = "foliage"
+
+[node name="PineTree_03" type="StaticBody3D" parent="." unique_id=941676549 instance=ExtResource("7_mo24h")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, -18, 0, 14)
+metadata/_edit_group_ = true
+metadata/catalog_id = "tree_pine"
+metadata/catalog_category = "foliage"
+
+[node name="PineTree_04" type="StaticBody3D" parent="." unique_id=1279462419 instance=ExtResource("7_mo24h")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 18, 0, 14)
+metadata/_edit_group_ = true
+metadata/catalog_id = "tree_pine"
+metadata/catalog_category = "foliage"
+
+[node name="PineTree_05" type="StaticBody3D" parent="." unique_id=955788841 instance=ExtResource("7_mo24h")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, -6, 0, -24)
+metadata/_edit_group_ = true
+metadata/catalog_id = "tree_pine"
+metadata/catalog_category = "foliage"
+
+[node name="PineTree_06" type="StaticBody3D" parent="." unique_id=1698579207 instance=ExtResource("7_mo24h")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 6, 0, -24)
+metadata/_edit_group_ = true
+metadata/catalog_id = "tree_pine"
+metadata/catalog_category = "foliage"
+
+[node name="HoardDen" type="Node3D" parent="." unique_id=801616731 instance=ExtResource("8_unfvr")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.28, -8)
+metadata/_edit_group_ = true
+metadata/catalog_id = "hoard_den"
+metadata/catalog_category = "gags"
+
+[node name="ChaosProps" type="Node3D" parent="." unique_id=1975269327]
+
+[node name="Barrel_01" type="RigidBody3D" parent="ChaosProps" unique_id=818027585 instance=ExtResource("7_1g77a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.8, 2)
+mass = 5.5
+physics_material_override = SubResource("PhysicsMaterial_u31um")
+linear_damp = 0.12
+angular_damp = 0.26
+metadata/prop_kind = "barrel"
+metadata/_edit_group_ = true
+metadata/prop_scale = 0.95
+
+[node name="Barrel_02" type="RigidBody3D" parent="ChaosProps" unique_id=164324588 instance=ExtResource("7_1g77a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.8, 2)
+mass = 5.5
+physics_material_override = SubResource("PhysicsMaterial_u31um")
+linear_damp = 0.12
+angular_damp = 0.26
+metadata/prop_kind = "barrel"
+metadata/_edit_group_ = true
+metadata/prop_scale = 0.95
+
+[node name="Barrel_03" type="RigidBody3D" parent="ChaosProps" unique_id=1646360778 instance=ExtResource("7_1g77a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.8, -3.5)
+mass = 5.5
+physics_material_override = SubResource("PhysicsMaterial_u31um")
+linear_damp = 0.12
+angular_damp = 0.26
+metadata/prop_kind = "barrel"
+metadata/_edit_group_ = true
+metadata/prop_scale = 0.95
+
+[node name="Barrel_04" type="RigidBody3D" parent="ChaosProps" unique_id=1912213383 instance=ExtResource("7_1g77a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0.8, -3)
+mass = 5.5
+physics_material_override = SubResource("PhysicsMaterial_u31um")
+linear_damp = 0.12
+angular_damp = 0.26
+metadata/prop_kind = "barrel"
+metadata/_edit_group_ = true
+metadata/prop_scale = 0.95
+
+[node name="Barrel_05" type="RigidBody3D" parent="ChaosProps" unique_id=154385526 instance=ExtResource("7_1g77a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 4.2)
+mass = 5.5
+physics_material_override = SubResource("PhysicsMaterial_u31um")
+linear_damp = 0.12
+angular_damp = 0.26
+metadata/prop_kind = "barrel"
+metadata/_edit_group_ = true
+metadata/prop_scale = 0.95
+
+[node name="LogBundle_06" type="RigidBody3D" parent="ChaosProps" unique_id=1892836869 instance=ExtResource("8_uyy2q")]
+transform = Transform3D(0.921061, 0, 0.38941833, 0, 1, 0, -0.38941833, 0, 0.921061, -9.5, 0.6, 4.5)
+mass = 11.0
+physics_material_override = SubResource("PhysicsMaterial_6ljb3")
+linear_damp = 0.14
+angular_damp = 0.36
+metadata/prop_kind = "log_bundle"
+metadata/_edit_group_ = true
+
+[node name="LogBundle_07" type="RigidBody3D" parent="ChaosProps" unique_id=951780790 instance=ExtResource("8_uyy2q")]
+transform = Transform3D(0.921061, 0, 0.38941833, 0, 1, 0, -0.38941833, 0, 0.921061, 9.5, 0.6, 4.5)
+mass = 11.0
+physics_material_override = SubResource("PhysicsMaterial_6ljb3")
+linear_damp = 0.14
+angular_damp = 0.36
+metadata/prop_kind = "log_bundle"
+metadata/_edit_group_ = true
+
+[node name="PicnicBasket_08" type="RigidBody3D" parent="ChaosProps" unique_id=373799128 instance=ExtResource("9_1g77a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0.5, 6.2)
+mass = 2.8
+physics_material_override = SubResource("PhysicsMaterial_w1503")
+linear_damp = 0.14
+angular_damp = 0.22
+metadata/prop_kind = "picnic_basket"
+metadata/_edit_group_ = true
+
+[node name="PicnicBasket_09" type="RigidBody3D" parent="ChaosProps" unique_id=1851137658 instance=ExtResource("9_1g77a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0.5, 6)
+mass = 2.8
+physics_material_override = SubResource("PhysicsMaterial_w1503")
+linear_damp = 0.14
+angular_damp = 0.22
+metadata/prop_kind = "picnic_basket"
+metadata/_edit_group_ = true
+
+[node name="TrashCan_10" type="RigidBody3D" parent="ChaosProps" unique_id=1238128961 instance=ExtResource("10_gik8r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0.6, 1)
+mass = 5.8
+physics_material_override = SubResource("PhysicsMaterial_5gku1")
+linear_damp = 0.12
+angular_damp = 0.22
+metadata/prop_kind = "trash_can"
+metadata/_edit_group_ = true
+
+[node name="Suitcase_11" type="RigidBody3D" parent="ChaosProps" unique_id=694299045 instance=ExtResource("11_rd73m")]
+transform = Transform3D(0.6967067, 0, 0.7173561, 0, 1, 0, -0.7173561, 0, 0.6967067, -7.5, 0.5, 9.2)
+mass = 6.2
+physics_material_override = SubResource("PhysicsMaterial_7mma7")
+linear_damp = 0.14
+angular_damp = 0.28
+metadata/prop_kind = "suitcase"
+metadata/_edit_group_ = true
+
+[node name="SoccerBall_12" type="RigidBody3D" parent="ChaosProps" unique_id=964366895 instance=ExtResource("12_7c8dm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.6, 9.8)
+mass = 0.7
+physics_material_override = SubResource("PhysicsMaterial_8hn22")
+gravity_scale = 0.62
+linear_damp = 0.18
+angular_damp = 0.16
+metadata/prop_kind = "soccer_ball"
+metadata/_edit_group_ = true
+metadata/prop_scale = 1.1
+
+[node name="CoffeeCup_13" type="RigidBody3D" parent="ChaosProps" unique_id=1308514598 instance=ExtResource("13_1g77a")]
+transform = Transform3D(0.8253356, 0, 0.5646425, 0, 1, 0, -0.5646425, 0, 0.8253356, -15.493206, 1, -8.324217)
+mass = 0.8
+physics_material_override = SubResource("PhysicsMaterial_18gqo")
+linear_damp = 0.14
+angular_damp = 0.18
+metadata/prop_kind = "coffee_cup"
+metadata/_edit_group_ = true
+
+[node name="CoffeeCup_14" type="RigidBody3D" parent="ChaosProps" unique_id=627758126 instance=ExtResource("13_1g77a")]
+transform = Transform3D(0.8253356, 0, 0.5646425, 0, 1, 0, -0.5646425, 0, 0.8253356, -13.31432, 1, -9.814874)
+mass = 0.8
+physics_material_override = SubResource("PhysicsMaterial_18gqo")
+linear_damp = 0.14
+angular_damp = 0.18
+metadata/prop_kind = "coffee_cup"
+metadata/_edit_group_ = true
+
+[node name="CoffeeCup_15" type="RigidBody3D" parent="ChaosProps" unique_id=461745125 instance=ExtResource("13_1g77a")]
+transform = Transform3D(0.8253356, 0, -0.5646425, 0, 1, 0, 0.5646425, 0, 0.8253356, 11.036393, 1, -11.373287)
+mass = 0.8
+physics_material_override = SubResource("PhysicsMaterial_18gqo")
+linear_damp = 0.14
+angular_damp = 0.18
+metadata/prop_kind = "coffee_cup"
+metadata/_edit_group_ = true
+
+[node name="CoffeeCup_16" type="RigidBody3D" parent="ChaosProps" unique_id=966509495 instance=ExtResource("13_1g77a")]
+transform = Transform3D(0.8253356, 0, -0.5646425, 0, 1, 0, 0.5646425, 0, 0.8253356, 13.21528, 1, -9.88263)
+mass = 0.8
+physics_material_override = SubResource("PhysicsMaterial_18gqo")
+linear_damp = 0.14
+angular_damp = 0.18
+metadata/prop_kind = "coffee_cup"
+metadata/_edit_group_ = true
+
+[node name="CoffeeCup_17" type="RigidBody3D" parent="ChaosProps" unique_id=504936717 instance=ExtResource("13_1g77a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, 1, -17.24)
+mass = 0.8
+physics_material_override = SubResource("PhysicsMaterial_18gqo")
+linear_damp = 0.14
+angular_damp = 0.18
+metadata/prop_kind = "coffee_cup"
+metadata/_edit_group_ = true
+
+[node name="CoffeeCup_18" type="RigidBody3D" parent="ChaosProps" unique_id=503697144 instance=ExtResource("13_1g77a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.059999987, 1, -17.24)
+mass = 0.8
+physics_material_override = SubResource("PhysicsMaterial_18gqo")
+linear_damp = 0.14
+angular_damp = 0.18
+metadata/prop_kind = "coffee_cup"
+metadata/_edit_group_ = true

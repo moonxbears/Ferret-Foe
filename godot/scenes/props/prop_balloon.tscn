@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/prop_balloon.res" id="1_7ok16"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_7ok16"]
+friction = 0.22
+bounce = 0.85
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_dqnmv"]
+radius = 0.42
+
+[node name="Prop_Balloon" type="RigidBody3D" unique_id=104888588]
+mass = 0.4
+physics_material_override = SubResource("PhysicsMaterial_7ok16")
+gravity_scale = 0.12
+linear_damp = 1.35
+angular_damp = 0.45
+metadata/prop_kind = "balloon"
+metadata/_edit_group_ = true
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=895673555]
+shape = SubResource("SphereShape3D_dqnmv")
+
+[node name="Visuals" type="Node3D" parent="." unique_id=1023801152]
+
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=270499196]
+cast_shadow = 0
+visibility_range_end = 85.0
+mesh = ExtResource("1_7ok16")

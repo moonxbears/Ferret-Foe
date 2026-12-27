@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/prop_golf_ball.res" id="1_y8iaj"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_y8iaj"]
+friction = 0.24
+bounce = 0.8
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_e8hbt"]
+radius = 0.28
+
+[node name="Prop_GolfBall" type="RigidBody3D" unique_id=1692687414]
+mass = 1.1
+physics_material_override = SubResource("PhysicsMaterial_y8iaj")
+continuous_cd = true
+linear_damp = 0.06
+angular_damp = 0.12
+metadata/prop_kind = "golf_ball"
+metadata/_edit_group_ = true
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1080733433]
+shape = SubResource("SphereShape3D_e8hbt")
+
+[node name="Visuals" type="Node3D" parent="." unique_id=2071350566]
+
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=213766260]
+cast_shadow = 0
+visibility_range_end = 85.0
+mesh = ExtResource("1_y8iaj")

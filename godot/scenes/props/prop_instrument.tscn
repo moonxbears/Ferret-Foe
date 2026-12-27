@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/prop_instrument.res" id="1_sb3dc"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_sb3dc"]
+friction = 0.38
+bounce = 0.38
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_w0k1q"]
+height = 0.44
+radius = 0.38
+
+[node name="Prop_Instrument" type="RigidBody3D" unique_id=865503853]
+mass = 3.2
+physics_material_override = SubResource("PhysicsMaterial_sb3dc")
+linear_damp = 0.14
+angular_damp = 0.22
+metadata/prop_kind = "instrument"
+metadata/_edit_group_ = true
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=373487669]
+shape = SubResource("CylinderShape3D_w0k1q")
+
+[node name="Visuals" type="Node3D" parent="." unique_id=82444168]
+
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=1278001505]
+visibility_range_end = 85.0
+mesh = ExtResource("1_sb3dc")

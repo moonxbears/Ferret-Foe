@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/hanging_lantern_shroom.res" id="1_shysr"]
+
+[node name="HangingLanternShroom" type="Node3D" unique_id=2142326310]
+metadata/_edit_group_ = true
+metadata/catalog_id = "hanging_lantern_shroom"
+metadata/catalog_category = "lighting"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=923099620]
+cast_shadow = 0
+visibility_range_end = 120.0
+mesh = ExtResource("1_shysr")

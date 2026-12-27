@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/reception_desk_standard.res" id="1_mshpk"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mshpk"]
+size = Vector3(2.4, 0.94, 0.86)
+
+[node name="ReceptionDeskStandard" type="StaticBody3D" unique_id=1923733887]
+metadata/_edit_group_ = true
+metadata/catalog_id = "reception_desk_standard"
+metadata/catalog_category = "furniture"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1198056626]
+visibility_range_end = 95.0
+mesh = ExtResource("1_mshpk")
+
+[node name="DeskCol" type="CollisionShape3D" parent="." unique_id=897890129]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.47, 0)
+shape = SubResource("BoxShape3D_mshpk")

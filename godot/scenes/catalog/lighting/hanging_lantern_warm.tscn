@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/hanging_lantern_warm.res" id="1_my4gk"]
+
+[node name="HangingLanternWarm" type="Node3D" unique_id=1236356639]
+metadata/_edit_group_ = true
+metadata/catalog_id = "hanging_lantern_warm"
+metadata/catalog_category = "lighting"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=633066222]
+cast_shadow = 0
+visibility_range_end = 120.0
+mesh = ExtResource("1_my4gk")

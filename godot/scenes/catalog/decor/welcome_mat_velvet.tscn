@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/welcome_mat_velvet.res" id="1_htmla"]
+
+[node name="WelcomeMatVelvet" type="Node3D" unique_id=1843236670]
+metadata/_edit_group_ = true
+metadata/catalog_id = "welcome_mat_velvet"
+metadata/catalog_category = "decor"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1510507590]
+cast_shadow = 0
+visibility_range_end = 55.0
+mesh = ExtResource("1_htmla")

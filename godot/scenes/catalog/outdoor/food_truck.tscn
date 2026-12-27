@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/food_truck.res" id="1_s67xa"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_s67xa"]
+size = Vector3(2.6, 2.9, 6.2)
+
+[node name="FoodTruck" type="StaticBody3D" unique_id=1438633759]
+metadata/_edit_group_ = true
+metadata/catalog_id = "food_truck"
+metadata/catalog_category = "outdoor"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=959590449]
+visibility_range_end = 165.0
+mesh = ExtResource("1_s67xa")
+
+[node name="TruckCol" type="CollisionShape3D" parent="." unique_id=315973303]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+shape = SubResource("BoxShape3D_s67xa")

@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/rooftop_antenna.res" id="1_7gtif"]
+
+[node name="RooftopAntenna" type="Node3D" unique_id=979471511]
+metadata/_edit_group_ = true
+metadata/catalog_id = "rooftop_antenna"
+metadata/catalog_category = "electronics"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1752970035]
+cast_shadow = 0
+visibility_range_end = 1250.0
+mesh = ExtResource("1_7gtif")

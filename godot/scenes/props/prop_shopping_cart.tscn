@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/prop_shopping_cart.res" id="1_ie6lc"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_ie6lc"]
+friction = 0.12
+bounce = 0.26
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_63xn6"]
+size = Vector3(0.75, 0.62, 1.05)
+
+[node name="Prop_ShoppingCart" type="RigidBody3D" unique_id=878321186]
+mass = 6.5
+physics_material_override = SubResource("PhysicsMaterial_ie6lc")
+linear_damp = 0.12
+angular_damp = 0.26
+metadata/prop_kind = "shopping_cart"
+metadata/_edit_group_ = true
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1335279095]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+shape = SubResource("BoxShape3D_63xn6")
+
+[node name="Visuals" type="Node3D" parent="." unique_id=1232897376]
+
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=1203082372]
+visibility_range_end = 85.0
+mesh = ExtResource("1_ie6lc")

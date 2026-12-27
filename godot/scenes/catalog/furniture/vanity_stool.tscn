@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/vanity_stool.res" id="1_dne7u"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_dne7u"]
+height = 0.12
+radius = 0.22
+
+[node name="VanityStool" type="StaticBody3D" unique_id=40886874]
+metadata/_edit_group_ = true
+metadata/catalog_id = "vanity_stool"
+metadata/catalog_category = "furniture"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1258322616]
+visibility_range_end = 75.0
+mesh = ExtResource("1_dne7u")
+
+[node name="SeatCol" type="CollisionShape3D" parent="." unique_id=1876744277]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42000002, 0)
+shape = SubResource("CylinderShape3D_dne7u")

@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/elevator_door.res" id="1_8e35a"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_l07wh"]
+size = Vector3(1.72, 2.75, 0.36)
+
+[node name="ElevatorDoor" type="StaticBody3D" unique_id=1787082642]
+metadata/_edit_group_ = true
+metadata/catalog_id = "elevator_door"
+metadata/catalog_category = "furniture"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=2097058692]
+visibility_range_end = 95.0
+mesh = ExtResource("1_8e35a")
+
+[node name="SurroundCol" type="CollisionShape3D" parent="." unique_id=532338951]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.375, 0)
+shape = SubResource("BoxShape3D_l07wh")

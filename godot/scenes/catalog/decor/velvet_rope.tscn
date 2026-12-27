@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/velvet_rope.res" id="1_emqyw"]
+
+[node name="VelvetRope" type="Node3D" unique_id=63868859]
+metadata/_edit_group_ = true
+metadata/catalog_id = "velvet_rope"
+metadata/catalog_category = "decor"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=188254320]
+cast_shadow = 0
+visibility_range_end = 55.0
+mesh = ExtResource("1_emqyw")

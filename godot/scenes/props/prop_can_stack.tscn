@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/prop_can_stack.res" id="1_pd328"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_pd328"]
+friction = 0.38
+bounce = 0.44
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_7c4kc"]
+height = 0.62
+radius = 0.28
+
+[node name="Prop_CanStack" type="RigidBody3D" unique_id=240859520]
+mass = 2.2
+physics_material_override = SubResource("PhysicsMaterial_pd328")
+linear_damp = 0.12
+angular_damp = 0.18
+metadata/prop_kind = "can_stack"
+metadata/_edit_group_ = true
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1948673440]
+shape = SubResource("CylinderShape3D_7c4kc")
+
+[node name="Visuals" type="Node3D" parent="." unique_id=321644914]
+
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=1943418116]
+visibility_range_end = 85.0
+mesh = ExtResource("1_pd328")

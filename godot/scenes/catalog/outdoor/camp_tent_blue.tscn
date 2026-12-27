@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/camp_tent_blue.res" id="1_mjc03"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mjc03"]
+size = Vector3(2.8, 1.85, 3.2)
+
+[node name="CampTentBlue" type="StaticBody3D" unique_id=1509016473]
+metadata/_edit_group_ = true
+metadata/catalog_id = "camp_tent_blue"
+metadata/catalog_category = "outdoor"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=78151026]
+visibility_range_end = 320.0
+mesh = ExtResource("1_mjc03")
+
+[node name="TentCol" type="CollisionShape3D" parent="." unique_id=1028581926]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.925, 0)
+shape = SubResource("BoxShape3D_mjc03")

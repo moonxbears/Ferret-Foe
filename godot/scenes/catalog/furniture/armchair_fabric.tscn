@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/armchair_fabric.res" id="1_sqdru"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sqdru"]
+size = Vector3(0.92, 0.2, 0.82)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jpt5g"]
+size = Vector3(0.92, 0.54, 0.15)
+
+[node name="ArmchairFabric" type="StaticBody3D" unique_id=1403360038]
+metadata/_edit_group_ = true
+metadata/catalog_id = "armchair_fabric"
+metadata/catalog_category = "furniture"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1080123479]
+visibility_range_end = 75.0
+mesh = ExtResource("1_sqdru")
+
+[node name="BaseCol" type="CollisionShape3D" parent="." unique_id=729318510]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.02)
+shape = SubResource("BoxShape3D_sqdru")
+
+[node name="BackCol" type="CollisionShape3D" parent="." unique_id=587744231]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -0.33)
+shape = SubResource("BoxShape3D_jpt5g")

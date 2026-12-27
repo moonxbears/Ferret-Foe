@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/hanging_lantern_cyan.res" id="1_rp2xb"]
+
+[node name="HangingLanternCyan" type="Node3D" unique_id=1700504007]
+metadata/_edit_group_ = true
+metadata/catalog_id = "hanging_lantern_cyan"
+metadata/catalog_category = "lighting"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1043079605]
+cast_shadow = 0
+visibility_range_end = 120.0
+mesh = ExtResource("1_rp2xb")

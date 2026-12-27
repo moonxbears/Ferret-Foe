@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/catalog/gags/hoard_den.tscn" id="1_jf52u"]
+[ext_resource type="Material" path="res://assets/world/materials/vertex_color_lit.res" id="2_bqtty"]
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/main_hoard_den_burrow.res" id="3_8542o"]
+
+[node name="MainHoardDen" type="Node3D" unique_id=1529735824]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -900, 28.023062, -700)
+
+[node name="HoardDen" type="Node3D" parent="." unique_id=801616731 instance=ExtResource("1_jf52u")]
+metadata/_edit_group_ = true
+metadata/catalog_id = "hoard_den"
+metadata/catalog_category = "gags"
+
+[node name="BurrowBaseline" type="MeshInstance3D" parent="." unique_id=1721275975]
+material_override = ExtResource("2_bqtty")
+cast_shadow = 0
+visibility_range_end = 120.0
+mesh = ExtResource("3_8542o")

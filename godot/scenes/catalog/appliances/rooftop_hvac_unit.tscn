@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/rooftop_hvac_unit.res" id="1_gkgs1"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gkgs1"]
+size = Vector3(2.1, 1.1, 1.6)
+
+[node name="RooftopHvacUnit" type="StaticBody3D" unique_id=303838470]
+metadata/_edit_group_ = true
+metadata/catalog_id = "rooftop_hvac_unit"
+metadata/catalog_category = "appliances"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1469106112]
+visibility_range_end = 220.0
+mesh = ExtResource("1_gkgs1")
+
+[node name="HvacCol" type="CollisionShape3D" parent="." unique_id=510315125]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("BoxShape3D_gkgs1")

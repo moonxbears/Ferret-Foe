@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/floor_planter_terracotta.res" id="1_bgxl0"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_bgxl0"]
+height = 0.34
+radius = 0.23
+
+[node name="FloorPlanterTerracotta" type="StaticBody3D" unique_id=431359638]
+metadata/_edit_group_ = true
+metadata/catalog_id = "floor_planter_terracotta"
+metadata/catalog_category = "foliage"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1017623085]
+visibility_range_end = 75.0
+mesh = ExtResource("1_bgxl0")
+
+[node name="PotCol" type="CollisionShape3D" parent="." unique_id=1918618841]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.31, 0)
+shape = SubResource("CylinderShape3D_bgxl0")

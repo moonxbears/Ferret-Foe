@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/centerpiece_bowl.res" id="1_xm11h"]
+
+[node name="CenterpieceBowl" type="Node3D" unique_id=1170456371]
+metadata/_edit_group_ = true
+metadata/catalog_id = "centerpiece_bowl"
+metadata/catalog_category = "decor"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=230299612]
+cast_shadow = 0
+visibility_range_end = 55.0
+mesh = ExtResource("1_xm11h")

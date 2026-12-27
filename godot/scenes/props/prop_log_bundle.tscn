@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/world/materials/vertex_color_lit.res" id="1_6ljb3"]
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/prop_log_bundle.res" id="2_rykxl"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_6ljb3"]
+friction = 0.7
+bounce = 0.16
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rykxl"]
+size = Vector3(0.78, 0.64, 1.15)
+
+[node name="Prop_LogBundle" type="RigidBody3D" unique_id=1892836869]
+mass = 11.0
+physics_material_override = SubResource("PhysicsMaterial_6ljb3")
+linear_damp = 0.14
+angular_damp = 0.36
+metadata/prop_kind = "log_bundle"
+metadata/_edit_group_ = true
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1192312138]
+shape = SubResource("BoxShape3D_rykxl")
+
+[node name="Visuals" type="Node3D" parent="." unique_id=1883292148]
+
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=1898498054]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.32, 0)
+material_override = ExtResource("1_6ljb3")
+cast_shadow = 0
+visibility_range_end = 85.0
+mesh = ExtResource("2_rykxl")

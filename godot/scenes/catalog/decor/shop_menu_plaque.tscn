@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/shop_menu_plaque.res" id="1_cwk5p"]
+
+[node name="ShopMenuPlaque" type="Node3D" unique_id=1526969628]
+metadata/_edit_group_ = true
+metadata/catalog_id = "shop_menu_plaque"
+metadata/catalog_category = "decor"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1941213999]
+cast_shadow = 0
+visibility_range_end = 76.0
+mesh = ExtResource("1_cwk5p")

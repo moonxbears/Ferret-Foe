@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/rail_station_platform.res" id="1_era17"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_era17"]
+size = Vector3(4.6, 0.55, 16)
+
+[node name="RailStationPlatform" type="StaticBody3D" unique_id=2059043605]
+metadata/_edit_group_ = true
+metadata/catalog_id = "rail_station_platform"
+metadata/catalog_category = "outdoor"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=581043745]
+visibility_range_end = 360.0
+mesh = ExtResource("1_era17")
+
+[node name="PlatformCol" type="CollisionShape3D" parent="." unique_id=152232381]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.275, 0)
+shape = SubResource("BoxShape3D_era17")

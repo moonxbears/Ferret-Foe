@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/world/materials/vertex_color_lit.res" id="1_t2fv3"]
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/prop_lawn_chair.res" id="2_xgooa"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_sh7lp"]
+friction = 0.48
+bounce = 0.26
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4vm5w"]
+size = Vector3(0.64, 0.88, 0.6)
+
+[node name="Prop_LawnChair" type="RigidBody3D" unique_id=23506769]
+mass = 3.6
+physics_material_override = SubResource("PhysicsMaterial_sh7lp")
+linear_damp = 0.16
+angular_damp = 0.26
+metadata/prop_kind = "lawn_chair"
+metadata/_edit_group_ = true
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1751736465]
+shape = SubResource("BoxShape3D_4vm5w")
+
+[node name="Visuals" type="Node3D" parent="." unique_id=1998209022]
+
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=1892608985]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.44, 0)
+material_override = ExtResource("1_t2fv3")
+cast_shadow = 0
+visibility_range_end = 85.0
+mesh = ExtResource("2_xgooa")

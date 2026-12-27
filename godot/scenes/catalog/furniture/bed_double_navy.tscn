@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/bed_double_navy.res" id="1_tgven"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_atgem"]
+size = Vector3(1.6, 0.22, 1.86)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_67j7t"]
+size = Vector3(1.74, 1.12, 0.11)
+
+[node name="BedDoubleNavy" type="StaticBody3D" unique_id=1164336395]
+metadata/_edit_group_ = true
+metadata/catalog_id = "bed_double_navy"
+metadata/catalog_category = "furniture"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1102220897]
+visibility_range_end = 95.0
+mesh = ExtResource("1_tgven")
+
+[node name="MattressCol" type="CollisionShape3D" parent="." unique_id=8480669]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.37, 0.03)
+shape = SubResource("BoxShape3D_atgem")
+
+[node name="HeadboardCol" type="CollisionShape3D" parent="." unique_id=1491922548]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, -0.95)
+shape = SubResource("BoxShape3D_67j7t")

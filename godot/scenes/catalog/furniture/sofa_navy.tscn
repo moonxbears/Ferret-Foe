@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/sofa_navy.res" id="1_64hi7"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_77vf2"]
+size = Vector3(2.06, 0.2, 0.84)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tbyms"]
+size = Vector3(2.06, 0.56, 0.16)
+
+[node name="SofaNavy" type="StaticBody3D" unique_id=359693062]
+metadata/_edit_group_ = true
+metadata/catalog_id = "sofa_navy"
+metadata/catalog_category = "furniture"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1739928647]
+visibility_range_end = 95.0
+mesh = ExtResource("1_64hi7")
+
+[node name="BaseCol" type="CollisionShape3D" parent="." unique_id=1668810963]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.02)
+shape = SubResource("BoxShape3D_77vf2")
+
+[node name="BackCol" type="CollisionShape3D" parent="." unique_id=239875235]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, -0.34)
+shape = SubResource("BoxShape3D_tbyms")

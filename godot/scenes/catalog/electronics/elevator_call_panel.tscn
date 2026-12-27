@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/elevator_call_panel.res" id="1_gba1d"]
+
+[node name="ElevatorCallPanel" type="Node3D" unique_id=808810678]
+metadata/_edit_group_ = true
+metadata/catalog_id = "elevator_call_panel"
+metadata/catalog_category = "electronics"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1604756731]
+cast_shadow = 0
+visibility_range_end = 55.0
+mesh = ExtResource("1_gba1d")

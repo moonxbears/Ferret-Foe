@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/world/materials/vertex_color_lit.res" id="1_w1503"]
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/prop_picnic_basket.res" id="2_188av"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_w1503"]
+friction = 0.44
+bounce = 0.34
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_188av"]
+size = Vector3(0.56, 0.48, 0.4)
+
+[node name="Prop_PicnicBasket" type="RigidBody3D" unique_id=373799128]
+mass = 2.8
+physics_material_override = SubResource("PhysicsMaterial_w1503")
+linear_damp = 0.14
+angular_damp = 0.22
+metadata/prop_kind = "picnic_basket"
+metadata/_edit_group_ = true
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=427258165]
+shape = SubResource("BoxShape3D_188av")
+
+[node name="Visuals" type="Node3D" parent="." unique_id=1817172008]
+
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=158806050]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.26, 0)
+material_override = ExtResource("1_w1503")
+cast_shadow = 0
+visibility_range_end = 85.0
+mesh = ExtResource("2_188av")

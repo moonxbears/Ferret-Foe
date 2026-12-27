@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/prop_floppy_fish.res" id="1_a3820"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_a3820"]
+friction = 0.26
+bounce = 0.52
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_6ivjw"]
+radius = 0.2
+
+[node name="Prop_FloppyFish" type="RigidBody3D" unique_id=35282655]
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_a3820")
+linear_damp = 0.16
+angular_damp = 0.14
+metadata/prop_kind = "floppy_fish"
+metadata/_edit_group_ = true
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1327334466]
+shape = SubResource("SphereShape3D_6ivjw")
+
+[node name="Visuals" type="Node3D" parent="." unique_id=410851735]
+
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=1302779293]
+cast_shadow = 0
+visibility_range_end = 85.0
+mesh = ExtResource("1_a3820")

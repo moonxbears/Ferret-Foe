@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/cellar_storage_shelf_wood.res" id="1_liby1"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_m2gji"]
+size = Vector3(0.95, 1.3, 2.8)
+
+[node name="CellarStorageShelfWood" type="StaticBody3D" unique_id=317568177]
+metadata/_edit_group_ = true
+metadata/catalog_id = "cellar_storage_shelf_wood"
+metadata/catalog_category = "furniture"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=307379696]
+visibility_range_end = 95.0
+mesh = ExtResource("1_liby1")
+
+[node name="ShelfCol" type="CollisionShape3D" parent="." unique_id=232903189]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+shape = SubResource("BoxShape3D_m2gji")

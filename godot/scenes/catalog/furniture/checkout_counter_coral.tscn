@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/checkout_counter_coral.res" id="1_nxv02"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nxv02"]
+size = Vector3(2.2, 0.9, 0.8)
+
+[node name="CheckoutCounterCoral" type="StaticBody3D" unique_id=527878652]
+metadata/_edit_group_ = true
+metadata/catalog_id = "checkout_counter_coral"
+metadata/catalog_category = "furniture"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=38065325]
+visibility_range_end = 95.0
+mesh = ExtResource("1_nxv02")
+
+[node name="CounterCol" type="CollisionShape3D" parent="." unique_id=270405195]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("BoxShape3D_nxv02")

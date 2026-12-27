@@ -1,3 +1,7 @@
 [gd_scene format=3 uid="uid://frizzy_foe_main"]
 
+[ext_resource type="PackedScene" path="res://scenes/world/island_world.tscn" id="1_world"]
+
 [node name="FrizzyFoeGame" type="FrizzyFoeGame"]
+
+[node name="IslandWorld" parent="." instance=ExtResource("1_world")]

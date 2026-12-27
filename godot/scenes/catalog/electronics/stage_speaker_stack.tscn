@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/stage_speaker_stack.res" id="1_ka7fv"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ka7fv"]
+size = Vector3(2.6, 4.2, 2.2)
+
+[node name="StageSpeakerStack" type="StaticBody3D" unique_id=601702347]
+metadata/_edit_group_ = true
+metadata/catalog_id = "stage_speaker_stack"
+metadata/catalog_category = "electronics"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1412966311]
+visibility_range_end = 220.0
+mesh = ExtResource("1_ka7fv")
+
+[node name="SpeakerCol" type="CollisionShape3D" parent="." unique_id=1769597096]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+shape = SubResource("BoxShape3D_ka7fv")

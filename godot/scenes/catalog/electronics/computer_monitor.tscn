@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/computer_monitor.res" id="1_sl4j8"]
+
+[node name="ComputerMonitor" type="Node3D" unique_id=946764893]
+metadata/_edit_group_ = true
+metadata/catalog_id = "computer_monitor"
+metadata/catalog_category = "electronics"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=750759285]
+cast_shadow = 0
+visibility_range_end = 55.0
+mesh = ExtResource("1_sl4j8")

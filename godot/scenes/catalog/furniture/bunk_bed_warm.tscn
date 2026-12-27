@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/bunk_bed_warm.res" id="1_mqp2d"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_l5s62"]
+size = Vector3(1.06, 0.34, 1.98)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8nccu"]
+size = Vector3(1.06, 0.34, 1.98)
+
+[node name="BunkBedWarm" type="StaticBody3D" unique_id=573899263]
+metadata/_edit_group_ = true
+metadata/catalog_id = "bunk_bed_warm"
+metadata/catalog_category = "furniture"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=210719009]
+visibility_range_end = 95.0
+mesh = ExtResource("1_mqp2d")
+
+[node name="LowerBunkCol" type="CollisionShape3D" parent="." unique_id=1577625180]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35000002, 0)
+shape = SubResource("BoxShape3D_l5s62")
+
+[node name="UpperBunkCol" type="CollisionShape3D" parent="." unique_id=869011407]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3499999, 0)
+shape = SubResource("BoxShape3D_8nccu")

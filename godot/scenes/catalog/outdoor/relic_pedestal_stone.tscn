@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/relic_pedestal_stone.res" id="1_2gcw2"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_3471u"]
+height = 1.11
+radius = 1.15
+
+[node name="RelicPedestalStone" type="StaticBody3D" unique_id=759071502]
+metadata/_edit_group_ = true
+metadata/catalog_id = "relic_pedestal_stone"
+metadata/catalog_category = "outdoor"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=939958447]
+visibility_range_end = 95.0
+mesh = ExtResource("1_2gcw2")
+
+[node name="PedestalCol" type="CollisionShape3D" parent="." unique_id=734684062]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.555, 0)
+shape = SubResource("CylinderShape3D_3471u")

@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/water_bucket.res" id="1_1gb2e"]
+
+[node name="WaterBucket" type="Node3D" unique_id=1023552902]
+metadata/_edit_group_ = true
+metadata/catalog_id = "water_bucket"
+metadata/catalog_category = "decor"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=221594275]
+cast_shadow = 0
+visibility_range_end = 55.0
+mesh = ExtResource("1_1gb2e")

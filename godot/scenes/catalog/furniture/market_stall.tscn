@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/market_stall.res" id="1_i3jmn"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_i3jmn"]
+size = Vector3(3.76, 1.18, 1.98)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ba421"]
+size = Vector3(0.18, 1.58, 0.18)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_glp70"]
+size = Vector3(0.18, 1.58, 0.18)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_m5sg1"]
+size = Vector3(0.18, 1.58, 0.18)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tnwp6"]
+size = Vector3(0.18, 1.58, 0.18)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1qebk"]
+size = Vector3(3.74, 0.22, 2.48)
+
+[node name="MarketStall" type="StaticBody3D" unique_id=529277024]
+metadata/_edit_group_ = true
+metadata/catalog_id = "market_stall"
+metadata/catalog_category = "furniture"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1162897697]
+visibility_range_end = 120.0
+mesh = ExtResource("1_i3jmn")
+
+[node name="CounterBaseCol" type="CollisionShape3D" parent="." unique_id=215386901]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.59, 0.04)
+shape = SubResource("BoxShape3D_i3jmn")
+
+[node name="PostNWCol" type="CollisionShape3D" parent="." unique_id=2042808700]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.66, 1.97, -0.78)
+shape = SubResource("BoxShape3D_ba421")
+
+[node name="PostNECol" type="CollisionShape3D" parent="." unique_id=1429122482]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.66, 1.97, -0.78)
+shape = SubResource("BoxShape3D_glp70")
+
+[node name="PostSWCol" type="CollisionShape3D" parent="." unique_id=21742255]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.66, 1.97, 0.78)
+shape = SubResource("BoxShape3D_m5sg1")
+
+[node name="PostSECol" type="CollisionShape3D" parent="." unique_id=1109764520]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.66, 1.97, 0.78)
+shape = SubResource("BoxShape3D_tnwp6")
+
+[node name="CanopyRoofCol" type="CollisionShape3D" parent="." unique_id=261730359]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7299998, 0.24)
+shape = SubResource("BoxShape3D_1qebk")

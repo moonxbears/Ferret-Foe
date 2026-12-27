@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/produce_bin.res" id="1_g4ch1"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g4ch1"]
+size = Vector3(1.9, 0.8, 0.94)
+
+[node name="ProduceBin" type="StaticBody3D" unique_id=484456567]
+metadata/_edit_group_ = true
+metadata/catalog_id = "produce_bin"
+metadata/catalog_category = "furniture"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1128241651]
+visibility_range_end = 95.0
+mesh = ExtResource("1_g4ch1")
+
+[node name="BinCol" type="CollisionShape3D" parent="." unique_id=1061037207]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+shape = SubResource("BoxShape3D_g4ch1")

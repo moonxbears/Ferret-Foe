@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/filing_cabinet.res" id="1_s1nb5"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_s1nb5"]
+size = Vector3(0.52, 1.42, 0.62)
+
+[node name="FilingCabinet" type="StaticBody3D" unique_id=236423472]
+metadata/_edit_group_ = true
+metadata/catalog_id = "filing_cabinet"
+metadata/catalog_category = "furniture"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=954541514]
+visibility_range_end = 75.0
+mesh = ExtResource("1_s1nb5")
+
+[node name="CabinetCol" type="CollisionShape3D" parent="." unique_id=2121108912]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.71, 0)
+shape = SubResource("BoxShape3D_s1nb5")

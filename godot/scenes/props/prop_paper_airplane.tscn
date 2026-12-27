@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/world/materials/vertex_color_lit.res" id="1_ndrov"]
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/prop_paper_airplane.res" id="2_6pejm"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_s5ykx"]
+friction = 0.32
+bounce = 0.18
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fiye5"]
+size = Vector3(0.54, 0.14, 0.62)
+
+[node name="Prop_PaperAirplane" type="RigidBody3D" unique_id=1849943748]
+mass = 0.25
+physics_material_override = SubResource("PhysicsMaterial_s5ykx")
+gravity_scale = 0.34
+linear_damp = 0.85
+angular_damp = 0.42
+metadata/prop_kind = "paper_airplane"
+metadata/_edit_group_ = true
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1883635847]
+shape = SubResource("BoxShape3D_fiye5")
+
+[node name="Visuals" type="Node3D" parent="." unique_id=966411012]
+
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=410505246]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, 0)
+material_override = ExtResource("1_ndrov")
+cast_shadow = 0
+visibility_range_end = 85.0
+mesh = ExtResource("2_6pejm")

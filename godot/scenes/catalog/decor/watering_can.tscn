@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/watering_can.res" id="1_63c47"]
+
+[node name="WateringCan" type="Node3D" unique_id=1415203315]
+metadata/_edit_group_ = true
+metadata/catalog_id = "watering_can"
+metadata/catalog_category = "decor"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=274176584]
+cast_shadow = 0
+visibility_range_end = 55.0
+mesh = ExtResource("1_63c47")

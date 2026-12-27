@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/ceiling_lantern.res" id="1_4tioi"]
+
+[node name="CeilingLantern" type="Node3D" unique_id=82101826]
+metadata/_edit_group_ = true
+metadata/catalog_id = "ceiling_lantern"
+metadata/catalog_category = "lighting"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1890176564]
+cast_shadow = 0
+visibility_range_end = 75.0
+mesh = ExtResource("1_4tioi")

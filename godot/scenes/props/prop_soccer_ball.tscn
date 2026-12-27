@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/world/materials/vertex_color_lit.res" id="1_8hn22"]
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/prop_soccer_ball.res" id="2_x6632"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_8hn22"]
+friction = 0.28
+bounce = 0.78
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_x6632"]
+radius = 0.28
+
+[node name="Prop_SoccerBall" type="RigidBody3D" unique_id=964366895]
+mass = 0.7
+physics_material_override = SubResource("PhysicsMaterial_8hn22")
+gravity_scale = 0.62
+linear_damp = 0.18
+angular_damp = 0.16
+metadata/prop_kind = "soccer_ball"
+metadata/_edit_group_ = true
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=229954848]
+shape = SubResource("SphereShape3D_x6632")
+
+[node name="Visuals" type="Node3D" parent="." unique_id=464473319]
+
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=1367769294]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.28, 0)
+material_override = ExtResource("1_8hn22")
+cast_shadow = 0
+visibility_range_end = 85.0
+mesh = ExtResource("2_x6632")

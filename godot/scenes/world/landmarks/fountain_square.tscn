@@ -1,0 +1,449 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/world/materials/cobble.res" id="1_51s57"]
+[ext_resource type="Material" path="res://assets/world/materials/marble.res" id="1_fpwrd"]
+[ext_resource type="Material" path="res://assets/world/materials/sidewalk.res" id="2_7ojsb"]
+[ext_resource type="Material" path="res://assets/world/materials/marble_dark.res" id="4_srt1h"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_coffee_cup.tscn" id="6_6ln6e"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/furniture/cafe_bistro_table.tscn" id="6_srt1h"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_potted_plant.tscn" id="7_64db2"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/outdoor/cafe_patio_umbrella.tscn" id="7_yrqom"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_trash_can.tscn" id="8_0smmn"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/furniture/cafe_stool.tscn" id="8_mmc7n"]
+[ext_resource type="Material" path="res://assets/world/materials/water_pool.res" id="8_vcchu"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/lighting/street_lamp.tscn" id="9_eqf0g"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_suitcase.tscn" id="9_ny652"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/foliage/flower_planter.tscn" id="10_vcchu"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_pizza_box.tscn" id="10_xgdrp"]
+[ext_resource type="PackedScene" path="res://scenes/props/prop_skateboard.tscn" id="11_8jd44"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/gags/geyser_pad.tscn" id="11_kdxvy"]
+[ext_resource type="PackedScene" path="res://scenes/catalog/gags/hoard_den.tscn" id="12_vaji4"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_srt1h"]
+size = Vector3(34, 0.24, 34)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_yrqom"]
+size = Vector3(34, 0.24, 34)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mmc7n"]
+size = Vector3(34.8, 0.26, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_eqf0g"]
+size = Vector3(34.8, 0.26, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vcchu"]
+size = Vector3(0.5, 0.26, 34.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_kdxvy"]
+size = Vector3(0.5, 0.26, 34.8)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_vaji4"]
+top_radius = 8.65
+bottom_radius = 8.85
+height = 0.36
+radial_segments = 24
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_k05hl"]
+top_radius = 7.8
+bottom_radius = 8.2
+height = 1.2
+radial_segments = 24
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_nvse0"]
+height = 1.2
+radius = 8.2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_34c4k"]
+top_radius = 7.0
+bottom_radius = 7.0
+height = 0.8
+radial_segments = 20
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_348hk"]
+top_radius = 1.4
+bottom_radius = 2.0
+height = 3.6
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_na1bh"]
+height = 3.6
+radius = 2.0
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_18gqo"]
+friction = 0.35
+bounce = 0.46
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_fxka1"]
+friction = 0.64
+bounce = 0.2
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_5gku1"]
+friction = 0.42
+bounce = 0.36
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_7mma7"]
+friction = 0.18
+bounce = 0.25
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_uqd6k"]
+friction = 0.22
+bounce = 0.38
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_b3s1a"]
+friction = 0.12
+bounce = 0.32
+
+[node name="LM_FountainSquare" type="Node3D" unique_id=776639698]
+
+[node name="PlazaFloor" type="StaticBody3D" parent="." unique_id=772964060]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="PlazaFloor" unique_id=1825808894]
+material_override = ExtResource("1_51s57")
+cast_shadow = 0
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_srt1h")
+
+[node name="Collision" type="CollisionShape3D" parent="PlazaFloor" unique_id=1456555094]
+shape = SubResource("BoxShape3D_yrqom")
+
+[node name="PlazaCurbN" type="MeshInstance3D" parent="." unique_id=1796131963]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, -17.2)
+material_override = ExtResource("2_7ojsb")
+cast_shadow = 0
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_mmc7n")
+
+[node name="PlazaCurbS" type="MeshInstance3D" parent="." unique_id=472129920]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 17.2)
+material_override = ExtResource("2_7ojsb")
+cast_shadow = 0
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_eqf0g")
+
+[node name="PlazaCurbW" type="MeshInstance3D" parent="." unique_id=1130734148]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.2, 0.13, 0)
+material_override = ExtResource("2_7ojsb")
+cast_shadow = 0
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_vcchu")
+
+[node name="PlazaCurbE" type="MeshInstance3D" parent="." unique_id=1505428769]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.2, 0.13, 0)
+material_override = ExtResource("2_7ojsb")
+cast_shadow = 0
+visibility_range_end = 285.0
+mesh = SubResource("BoxMesh_kdxvy")
+
+[node name="FountainBasinCollar" type="MeshInstance3D" parent="." unique_id=1242764366]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32, 0)
+material_override = ExtResource("2_7ojsb")
+cast_shadow = 0
+visibility_range_end = 285.0
+mesh = SubResource("CylinderMesh_vaji4")
+
+[node name="FountainBasin" type="StaticBody3D" parent="." unique_id=266851595]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="FountainBasin" unique_id=1463951794]
+material_override = ExtResource("1_fpwrd")
+visibility_range_end = 285.0
+mesh = SubResource("CylinderMesh_k05hl")
+
+[node name="Collision" type="CollisionShape3D" parent="FountainBasin" unique_id=1161091968]
+shape = SubResource("CylinderShape3D_nvse0")
+
+[node name="FountainWater" type="MeshInstance3D" parent="." unique_id=468745974]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+material_override = ExtResource("8_vcchu")
+cast_shadow = 0
+visibility_range_end = 285.0
+mesh = SubResource("CylinderMesh_34c4k")
+
+[node name="FountainCore" type="StaticBody3D" parent="." unique_id=285535222]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="FountainCore" unique_id=1769460089]
+material_override = ExtResource("4_srt1h")
+visibility_range_end = 285.0
+mesh = SubResource("CylinderMesh_348hk")
+
+[node name="Collision" type="CollisionShape3D" parent="FountainCore" unique_id=962790653]
+shape = SubResource("CylinderShape3D_na1bh")
+
+[node name="SquareCafeTable_01" type="StaticBody3D" parent="." unique_id=858402434 instance=ExtResource("6_srt1h")]
+transform = Transform3D(0.71091354, 0, 0.7032794, 0, 1, 0, -0.7032794, 0, 0.71091354, -13.8, 0.24, -13.8)
+metadata/_edit_group_ = true
+metadata/catalog_id = "cafe_bistro_table"
+metadata/catalog_category = "furniture"
+
+[node name="SquareCafeTable_01_Umbrella" type="StaticBody3D" parent="." unique_id=1380398795 instance=ExtResource("7_yrqom")]
+transform = Transform3D(0.71091354, 0, 0.7032794, 0, 1, 0, -0.7032794, 0, 0.71091354, -13.8, 0.24, -13.8)
+metadata/_edit_group_ = true
+metadata/catalog_id = "cafe_patio_umbrella"
+metadata/catalog_category = "outdoor"
+
+[node name="SquareCafeTable_01_Stool01" type="StaticBody3D" parent="." unique_id=1094539050 instance=ExtResource("8_mmc7n")]
+transform = Transform3D(0.71091354, 0, 0.7032794, 0, 1, 0, -0.7032794, 0, 0.71091354, -14.4966955, 0.24, -13.110786)
+metadata/_edit_group_ = true
+metadata/catalog_id = "cafe_stool"
+metadata/catalog_category = "furniture"
+
+[node name="SquareCafeTable_01_Stool02" type="StaticBody3D" parent="." unique_id=2056298572 instance=ExtResource("8_mmc7n")]
+transform = Transform3D(0.71091354, 0, 0.7032794, 0, 1, 0, -0.7032794, 0, 0.71091354, -13.103305, 0.24, -14.489214)
+metadata/_edit_group_ = true
+metadata/catalog_id = "cafe_stool"
+metadata/catalog_category = "furniture"
+
+[node name="SquareCafeTable_02" type="StaticBody3D" parent="." unique_id=481979196 instance=ExtResource("6_srt1h")]
+transform = Transform3D(0.71091354, 0, -0.7032794, 0, 1, 0, 0.7032794, 0, 0.71091354, 13.8, 0.24, -13.8)
+metadata/_edit_group_ = true
+metadata/catalog_id = "cafe_bistro_table"
+metadata/catalog_category = "furniture"
+
+[node name="SquareCafeTable_02_Umbrella" type="StaticBody3D" parent="." unique_id=682108990 instance=ExtResource("7_yrqom")]
+transform = Transform3D(0.71091354, 0, -0.7032794, 0, 1, 0, 0.7032794, 0, 0.71091354, 13.8, 0.24, -13.8)
+metadata/_edit_group_ = true
+metadata/catalog_id = "cafe_patio_umbrella"
+metadata/catalog_category = "outdoor"
+
+[node name="SquareCafeTable_02_Stool01" type="StaticBody3D" parent="." unique_id=650703222 instance=ExtResource("8_mmc7n")]
+transform = Transform3D(0.71091354, 0, -0.7032794, 0, 1, 0, 0.7032794, 0, 0.71091354, 13.103305, 0.24, -14.489214)
+metadata/_edit_group_ = true
+metadata/catalog_id = "cafe_stool"
+metadata/catalog_category = "furniture"
+
+[node name="SquareCafeTable_02_Stool02" type="StaticBody3D" parent="." unique_id=26990222 instance=ExtResource("8_mmc7n")]
+transform = Transform3D(0.71091354, 0, -0.7032794, 0, 1, 0, 0.7032794, 0, 0.71091354, 14.4966955, 0.24, -13.110786)
+metadata/_edit_group_ = true
+metadata/catalog_id = "cafe_stool"
+metadata/catalog_category = "furniture"
+
+[node name="SquareCafeTable_03" type="StaticBody3D" parent="." unique_id=825600346 instance=ExtResource("6_srt1h")]
+transform = Transform3D(-0.702713, 0, 0.7114734, 0, 1, 0, -0.7114734, 0, -0.702713, -13.8, 0.24, 13.8)
+metadata/_edit_group_ = true
+metadata/catalog_id = "cafe_bistro_table"
+metadata/catalog_category = "furniture"
+
+[node name="SquareCafeTable_03_Umbrella" type="StaticBody3D" parent="." unique_id=1306317182 instance=ExtResource("7_yrqom")]
+transform = Transform3D(-0.702713, 0, 0.7114734, 0, 1, 0, -0.7114734, 0, -0.702713, -13.8, 0.24, 13.8)
+metadata/_edit_group_ = true
+metadata/catalog_id = "cafe_patio_umbrella"
+metadata/catalog_category = "outdoor"
+
+[node name="SquareCafeTable_03_Stool01" type="StaticBody3D" parent="." unique_id=1581089939 instance=ExtResource("8_mmc7n")]
+transform = Transform3D(-0.702713, 0, 0.7114734, 0, 1, 0, -0.7114734, 0, -0.702713, -13.111341, 0.24, 14.497244)
+metadata/_edit_group_ = true
+metadata/catalog_id = "cafe_stool"
+metadata/catalog_category = "furniture"
+
+[node name="SquareCafeTable_03_Stool02" type="StaticBody3D" parent="." unique_id=483074966 instance=ExtResource("8_mmc7n")]
+transform = Transform3D(-0.702713, 0, 0.7114734, 0, 1, 0, -0.7114734, 0, -0.702713, -14.488659, 0.24, 13.1027565)
+metadata/_edit_group_ = true
+metadata/catalog_id = "cafe_stool"
+metadata/catalog_category = "furniture"
+
+[node name="SquareCafeTable_04" type="StaticBody3D" parent="." unique_id=2060350908 instance=ExtResource("6_srt1h")]
+transform = Transform3D(-0.702713, 0, -0.7114734, 0, 1, 0, 0.7114734, 0, -0.702713, 13.8, 0.24, 13.8)
+metadata/_edit_group_ = true
+metadata/catalog_id = "cafe_bistro_table"
+metadata/catalog_category = "furniture"
+
+[node name="SquareCafeTable_04_Umbrella" type="StaticBody3D" parent="." unique_id=1008046381 instance=ExtResource("7_yrqom")]
+transform = Transform3D(-0.702713, 0, -0.7114734, 0, 1, 0, 0.7114734, 0, -0.702713, 13.8, 0.24, 13.8)
+metadata/_edit_group_ = true
+metadata/catalog_id = "cafe_patio_umbrella"
+metadata/catalog_category = "outdoor"
+
+[node name="SquareCafeTable_04_Stool01" type="StaticBody3D" parent="." unique_id=2042953294 instance=ExtResource("8_mmc7n")]
+transform = Transform3D(-0.702713, 0, -0.7114734, 0, 1, 0, 0.7114734, 0, -0.702713, 14.488659, 0.24, 13.1027565)
+metadata/_edit_group_ = true
+metadata/catalog_id = "cafe_stool"
+metadata/catalog_category = "furniture"
+
+[node name="SquareCafeTable_04_Stool02" type="StaticBody3D" parent="." unique_id=19059174 instance=ExtResource("8_mmc7n")]
+transform = Transform3D(-0.702713, 0, -0.7114734, 0, 1, 0, 0.7114734, 0, -0.702713, 13.111341, 0.24, 14.497244)
+metadata/_edit_group_ = true
+metadata/catalog_id = "cafe_stool"
+metadata/catalog_category = "furniture"
+
+[node name="SquareLamp_01" type="StaticBody3D" parent="." unique_id=1774730281 instance=ExtResource("9_eqf0g")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, 0.24, -6.5)
+metadata/_edit_group_ = true
+metadata/catalog_id = "street_lamp"
+metadata/catalog_category = "lighting"
+
+[node name="SquareLamp_02" type="StaticBody3D" parent="." unique_id=1827964733 instance=ExtResource("9_eqf0g")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0.24, -6.5)
+metadata/_edit_group_ = true
+metadata/catalog_id = "street_lamp"
+metadata/catalog_category = "lighting"
+
+[node name="SquareLamp_03" type="StaticBody3D" parent="." unique_id=1183611530 instance=ExtResource("9_eqf0g")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, 0.24, 6.5)
+metadata/_edit_group_ = true
+metadata/catalog_id = "street_lamp"
+metadata/catalog_category = "lighting"
+
+[node name="SquareLamp_04" type="StaticBody3D" parent="." unique_id=311847432 instance=ExtResource("9_eqf0g")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0.24, 6.5)
+metadata/_edit_group_ = true
+metadata/catalog_id = "street_lamp"
+metadata/catalog_category = "lighting"
+
+[node name="SquarePlanter_01" type="StaticBody3D" parent="." unique_id=871481742 instance=ExtResource("10_vcchu")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.24, -15.2)
+metadata/_edit_group_ = true
+metadata/catalog_id = "flower_planter"
+metadata/catalog_category = "foliage"
+
+[node name="SquarePlanter_02" type="StaticBody3D" parent="." unique_id=1851545888 instance=ExtResource("10_vcchu")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.24, -15.2)
+metadata/_edit_group_ = true
+metadata/catalog_id = "flower_planter"
+metadata/catalog_category = "foliage"
+
+[node name="SquarePlanter_03" type="StaticBody3D" parent="." unique_id=477963591 instance=ExtResource("10_vcchu")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.24, 15.2)
+metadata/_edit_group_ = true
+metadata/catalog_id = "flower_planter"
+metadata/catalog_category = "foliage"
+
+[node name="SquarePlanter_04" type="StaticBody3D" parent="." unique_id=810442879 instance=ExtResource("10_vcchu")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.24, 15.2)
+metadata/_edit_group_ = true
+metadata/catalog_id = "flower_planter"
+metadata/catalog_category = "foliage"
+
+[node name="FountainGeyser" type="StaticBody3D" parent="." unique_id=1656888354 instance=ExtResource("11_kdxvy")]
+transform = Transform3D(1.3333334, 0, 0, 0, 1, 0, 0, 0, 1.3333334, 0, 2, 0)
+metadata/_edit_group_ = true
+metadata/catalog_id = "geyser_pad"
+metadata/catalog_category = "gags"
+
+[node name="HoardDen" type="Node3D" parent="." unique_id=801616731 instance=ExtResource("12_vaji4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, -13)
+metadata/_edit_group_ = true
+metadata/catalog_id = "hoard_den"
+metadata/catalog_category = "gags"
+
+[node name="ChaosProps" type="Node3D" parent="." unique_id=1056854646]
+
+[node name="CoffeeCup_01" type="RigidBody3D" parent="ChaosProps" unique_id=1308514598 instance=ExtResource("6_6ln6e")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.65, -8)
+mass = 0.8
+physics_material_override = SubResource("PhysicsMaterial_18gqo")
+linear_damp = 0.14
+angular_damp = 0.18
+metadata/prop_kind = "coffee_cup"
+metadata/_edit_group_ = true
+metadata/prop_scale = 1.1
+
+[node name="PottedPlant_02" type="RigidBody3D" parent="ChaosProps" unique_id=306032562 instance=ExtResource("7_64db2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.8, -8)
+mass = 3.6
+physics_material_override = SubResource("PhysicsMaterial_fxka1")
+linear_damp = 0.14
+angular_damp = 0.32
+metadata/prop_kind = "potted_plant"
+metadata/_edit_group_ = true
+
+[node name="CoffeeCup_03" type="RigidBody3D" parent="ChaosProps" unique_id=1167554406 instance=ExtResource("6_6ln6e")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.65, -8)
+mass = 0.8
+physics_material_override = SubResource("PhysicsMaterial_18gqo")
+linear_damp = 0.14
+angular_damp = 0.18
+metadata/prop_kind = "coffee_cup"
+metadata/_edit_group_ = true
+metadata/prop_scale = 1.1
+
+[node name="PottedPlant_04" type="RigidBody3D" parent="ChaosProps" unique_id=1076320661 instance=ExtResource("7_64db2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0.8, -8)
+mass = 3.6
+physics_material_override = SubResource("PhysicsMaterial_fxka1")
+linear_damp = 0.14
+angular_damp = 0.32
+metadata/prop_kind = "potted_plant"
+metadata/_edit_group_ = true
+
+[node name="CoffeeCup_05" type="RigidBody3D" parent="ChaosProps" unique_id=1554865945 instance=ExtResource("6_6ln6e")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0.65, 8)
+mass = 0.8
+physics_material_override = SubResource("PhysicsMaterial_18gqo")
+linear_damp = 0.14
+angular_damp = 0.18
+metadata/prop_kind = "coffee_cup"
+metadata/_edit_group_ = true
+metadata/prop_scale = 1.1
+
+[node name="PottedPlant_06" type="RigidBody3D" parent="ChaosProps" unique_id=960116192 instance=ExtResource("7_64db2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.8, 8)
+mass = 3.6
+physics_material_override = SubResource("PhysicsMaterial_fxka1")
+linear_damp = 0.14
+angular_damp = 0.32
+metadata/prop_kind = "potted_plant"
+metadata/_edit_group_ = true
+
+[node name="CoffeeCup_07" type="RigidBody3D" parent="ChaosProps" unique_id=821561415 instance=ExtResource("6_6ln6e")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.65, 8)
+mass = 0.8
+physics_material_override = SubResource("PhysicsMaterial_18gqo")
+linear_damp = 0.14
+angular_damp = 0.18
+metadata/prop_kind = "coffee_cup"
+metadata/_edit_group_ = true
+metadata/prop_scale = 1.1
+
+[node name="PottedPlant_08" type="RigidBody3D" parent="ChaosProps" unique_id=625733097 instance=ExtResource("7_64db2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0.8, 8)
+mass = 3.6
+physics_material_override = SubResource("PhysicsMaterial_fxka1")
+linear_damp = 0.14
+angular_damp = 0.32
+metadata/prop_kind = "potted_plant"
+metadata/_edit_group_ = true
+
+[node name="TrashCan_09" type="RigidBody3D" parent="ChaosProps" unique_id=1238128961 instance=ExtResource("8_0smmn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 0.6, 0)
+mass = 5.8
+physics_material_override = SubResource("PhysicsMaterial_5gku1")
+linear_damp = 0.12
+angular_damp = 0.22
+metadata/prop_kind = "trash_can"
+metadata/_edit_group_ = true
+
+[node name="Suitcase_10" type="RigidBody3D" parent="ChaosProps" unique_id=694299045 instance=ExtResource("9_ny652")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0.5, 9.8)
+mass = 6.2
+physics_material_override = SubResource("PhysicsMaterial_7mma7")
+linear_damp = 0.14
+angular_damp = 0.28
+metadata/prop_kind = "suitcase"
+metadata/_edit_group_ = true
+
+[node name="PizzaBox_11" type="RigidBody3D" parent="ChaosProps" unique_id=844016231 instance=ExtResource("10_xgdrp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0.55, 10.5)
+mass = 1.2
+physics_material_override = SubResource("PhysicsMaterial_uqd6k")
+linear_damp = 0.26
+angular_damp = 0.22
+metadata/prop_kind = "pizza_box"
+metadata/_edit_group_ = true
+
+[node name="Skateboard_12" type="RigidBody3D" parent="ChaosProps" unique_id=1436878190 instance=ExtResource("11_8jd44")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.45, 11)
+mass = 2.6
+physics_material_override = SubResource("PhysicsMaterial_b3s1a")
+linear_damp = 0.08
+angular_damp = 0.2
+metadata/prop_kind = "skateboard"
+metadata/_edit_group_ = true

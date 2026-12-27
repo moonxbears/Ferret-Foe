@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/park_bench.res" id="1_yekid"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_yekid"]
+size = Vector3(1.9, 0.88, 0.68)
+
+[node name="ParkBench" type="StaticBody3D" unique_id=207044720]
+metadata/_edit_group_ = true
+metadata/catalog_id = "park_bench"
+metadata/catalog_category = "furniture"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=801950945]
+visibility_range_end = 76.0
+mesh = ExtResource("1_yekid")
+
+[node name="BenchCol" type="CollisionShape3D" parent="." unique_id=1439340018]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.44, 0)
+shape = SubResource("BoxShape3D_yekid")

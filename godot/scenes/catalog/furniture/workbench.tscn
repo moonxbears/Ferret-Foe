@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/workbench.res" id="1_q0o4l"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_q0o4l"]
+size = Vector3(2, 0.09, 0.74)
+
+[node name="Workbench" type="StaticBody3D" unique_id=2108794744]
+metadata/_edit_group_ = true
+metadata/catalog_id = "workbench"
+metadata/catalog_category = "furniture"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1202978644]
+visibility_range_end = 95.0
+mesh = ExtResource("1_q0o4l")
+
+[node name="TopCol" type="CollisionShape3D" parent="." unique_id=1218586777]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.845, 0)
+shape = SubResource("BoxShape3D_q0o4l")

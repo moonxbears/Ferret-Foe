@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/potted_shrub.res" id="1_xv1k3"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_xv1k3"]
+height = 0.62
+radius = 0.39
+
+[node name="PottedShrub" type="StaticBody3D" unique_id=159699497]
+metadata/_edit_group_ = true
+metadata/catalog_id = "potted_shrub"
+metadata/catalog_category = "foliage"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1262466618]
+visibility_range_end = 76.0
+mesh = ExtResource("1_xv1k3")
+
+[node name="PlanterCol" type="CollisionShape3D" parent="." unique_id=1517579468]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.31, 0)
+shape = SubResource("CylinderShape3D_xv1k3")

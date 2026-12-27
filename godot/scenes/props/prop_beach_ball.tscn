@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/prop_beach_ball.res" id="1_fgiy7"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_fgiy7"]
+friction = 0.22
+bounce = 0.84
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_ysvsx"]
+radius = 0.42
+
+[node name="Prop_BeachBall" type="RigidBody3D" unique_id=1226391620]
+mass = 0.6
+physics_material_override = SubResource("PhysicsMaterial_fgiy7")
+gravity_scale = 0.55
+linear_damp = 0.62
+angular_damp = 0.28
+metadata/prop_kind = "beach_ball"
+metadata/_edit_group_ = true
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=584658737]
+shape = SubResource("SphereShape3D_ysvsx")
+
+[node name="Visuals" type="Node3D" parent="." unique_id=1662008230]
+
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=1690827673]
+cast_shadow = 0
+visibility_range_end = 85.0
+mesh = ExtResource("1_fgiy7")

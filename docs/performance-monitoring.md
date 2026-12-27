@@ -257,3 +257,56 @@ Prioritized findings from auditing the current simulation, streaming, and render
     - L483 (`let _ = (&self.pink_mat, &BoxMesh::new_gd, &BoxShape3D::new_gd);`) can be deleted during the next cleanup pass.
 12. **Vehicle rail height lookups in `rust/src/physics/vehicles.rs`**
     - Two trains call `map.height()` per tick (negligible at `N = 2`; cache rail samples if fleet size expands).
+
+---
+
+## 7. Post-M7 Headless Verification Snapshot & Pending Live GPU Sign-Off
+
+Measured after Milestone M7 (`ObservationDome` climax heist Beats `1–8`, `ClimaxDomeController` 24-slot shard pool, 3 playable vents, `CleaningBotPool` Dome/Museum sharing, `apply_postgame_celebration_unlock`, and fresh `--bake-world`) on Godot `4.8-stable` (`--headless`, `gpu_avail=false`, `RenderingDevice` unavailable):
+
+### Measured Headless Results
+
+- **Rust Unit Tests & Build:**
+  - `climax_dome`: `6 passed; 0 failed`
+  - `rail_schedule`: `4 passed; 0 failed`
+  - `vents`: `8 passed; 0 failed`
+  - `story`: `45 passed; 0 failed` (includes `climax_beats_1_through_8_and_2_4s_unlock_wave` and `climax_b8_blocked_before_shatter_and_before_wave_complete`)
+  - `story_overlay`: `7 passed; 0 failed` (includes `celebration_mood_switches_all_33_landmarks_to_madness_active`)
+  - `world::builders::tests`: `2 passed; 0 failed`
+  - `world::builders::megalopolis::tests`: `4 passed; 0 failed`
+  - `time_freeze`: `6 passed; 0 failed`
+  - `cleaning_bot`: `2 passed; 0 failed`
+  - `camera_director`: `7 passed; 0 failed`
+  - `cargo build`: succeeded cleanly (dev profile)
+- **Headless `--bake-world`:** exit `0` (`terrain_tiles=59 roads=101 rivers=9 rails=2 bridges=7 stations=10 skyline_towers=9 districts=7 district_items=3262 dressing_instances=58227 grass_bake_ms=858 landmarks=33 caves=12 activities=30t/24r/14c`)
+- **Headless Story Verification:**
+  - `test_story_climax_dome.gd`: `7/7 passed`, `0` orphan nodes
+  - `test_story_cinematography_and_anims.gd`: `4/4 passed`, `0` orphan nodes (default `Onboarding` startup keeps `cleaning_bot_active == 0`)
+- **Headless `--smoke-test`:**
+  - `SMOKE TEST PASSED! Discovered=14/33 Trophies=2/30 Rings=0/24 Trials=0/14 Races=0/6 Tasks=1/24 Score=4864 Ragdolls=0`
+  - `SMOKE TRAVERSAL: traffic_total=112 traffic_vis=13 traffic_dist=4003.0m world_peds=260 active_path_peds=5 active_building_roam=4 ped_dist=1172.8m`
+  - `SMOKE PERF: phys_avg=0.61ms phys_p95=1.62ms worst_stream=3.41ms static_mem=803.8MiB rss=925.2MiB orphans=0 gpu_avail=false`
+
+> **Note on Headless Coverage:** Running with `--headless` disables Forward+ Vulkan rendering, compute, GPU timestamps, VRAM counters, shader pipeline compilation counts, and visual output (`gpu_avail=false`). No GPU frame times, draw calls, or visual results from post-M7 are claimed below.
+
+### Pending Live RTX 5070 Vulkan GPU Sign-Off
+
+The following live GPU checks have **not** been executed in this headless pass and remain pending on the target **NVIDIA RTX 5070 Laptop GPU** (`1280×720` Forward+ Vulkan windowed):
+
+1. **Live GPU Benchmark (`--perf-bench`):**
+   ```bash
+   ROOT_DIR="/home/moony/Documents/dev/projects/frizzy foe"
+   GODOT_BIN="${GODOT_BIN:-/home/moony/Downloads/Godot_v4.8-stable_linux.x86_64}"
+   DISPLAY=:0 "$GODOT_BIN" --path "$ROOT_DIR/godot" --windowed --resolution 1280x720 \
+     --audio-driver Dummy -- --perf-bench /tmp/frizzy_bench_post_m7
+   ```
+   Verify `frame_ms` p95 `<= 16.67 ms`, `gpu_ms` `< 12.0 ms`, `worst stream_ms` `< 8.0 ms`, `draw_calls` `< 400`, steady-state shader compiles `0`, and `orphans == 0` against Section 4 baseline.
+2. **Visual & Shader Capture (`--capture-shots`):**
+   ```bash
+   ROOT_DIR="/home/moony/Documents/dev/projects/frizzy foe"
+   GODOT_BIN="${GODOT_BIN:-/home/moony/Downloads/Godot_v4.8-stable_linux.x86_64}"
+   DISPLAY=:0 "$GODOT_BIN" --path "$ROOT_DIR/godot" --windowed --resolution 1280x720 \
+     --audio-driver Dummy -- --capture-shots /tmp/frizzy_shots_post_m7
+   ```
+   Inspect `ObservationDome` frosted shutters (`g_dome_frost`), SW intake vent + overhead dump chute collar, Beat 4 desk treehouse sketch texture & nose sticker flutter, Beat 6 dolly-zoom FOV & bullet-time screen FX, Beat 7 24-shard glass shatter, Beat 8 celebration lighting/balloons/confetti (`g_story_celebration`), and `06_debug_perf_overlay.png` live `F3` telemetry.
+3. **Interactive Audio Sign-Off:** Verify real audio playback (non-Dummy driver) for PA lines `#17–#20`, `GlassShatter`, `LandmarkFanfare`, and post-game celebration music stems.
