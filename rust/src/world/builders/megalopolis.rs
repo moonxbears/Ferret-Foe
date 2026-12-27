@@ -264,6 +264,7 @@ const LIGHTHOUSE_RISER_BRACKET_YS_M: [f32; 4] = [7.45, 14.8, 18.2, 21.2];
 const LIGHTHOUSE_RISER_PIER_CENTER_X_M: f32 = 9.50;
 const LIGHTHOUSE_RISER_PIER_WIDTH_M: f32 = 1.65;
 const LIGHTHOUSE_INTAKE_RAMP_TOP_Y_M: f32 = 5.00;
+#[cfg(test)]
 const LIGHTHOUSE_STAIR_FLIGHT_HALF_THICK_M: f32 = 0.15;
 
 /// Tapered outer radius of `LighthouseTower` at local elevation `y_m`.
@@ -377,11 +378,11 @@ fn add_lighthouse_vent_riser(
             true,
             VIS_RANGE_BUILDING_M,
         );
-        let x0 = lighthouse_tower_radius_at_y(by) - 0.28;
+        let x0 = lighthouse_tower_radius_at_y(by) - 0.45;
         let x1 = 8.70_f32;
         let beam_len = (x1 - x0).max(0.4);
         let beam_cx = 0.5 * (x0 + x1);
-        for (side_label, sz) in [("S", 0.88_f32), ("N", -0.88_f32)] {
+        for (side_label, sz) in [("S", 0.72_f32), ("N", -0.72_f32)] {
             add_box_part(
                 root,
                 &format!("RiserWallBracket_{idx:02}_{side_label}"),
@@ -1796,11 +1797,11 @@ mod tests {
         assert!((ramp_top_y - intake_bore_floor_y).abs() < 1e-3, "ramp_top={ramp_top_y} != bore={intake_bore_floor_y}");
 
         // Verify every riser wall-tie bracket clears MuseumRoofIntake top (7.23) and maintains > 2.8 m
-        // vertical clearance from StairFlight2 across z ∈ [-0.88, +0.88].
+        // vertical clearance from StairFlight2 across z ∈ [-0.72, +0.72].
         let intake_top_y = intake.start[1] + intake.inner_height_m * 0.5 + intake.wall_thick_m;
         for by in LIGHTHOUSE_RISER_BRACKET_YS_M {
             assert!(by - 0.14 > intake_top_y, "bracket y={by} overlaps MuseumRoofIntake top={intake_top_y}");
-            for sz in [-0.88_f32, 0.88] {
+            for sz in [-0.72_f32, 0.72] {
                 let stair_t = (5.7 - sz) / (5.7 - (-6.8));
                 let stair_y = 7.5 + stair_t * (15.0 - 7.5);
                 assert!((by - stair_y).abs() > 2.8, "bracket y={by} intrudes on StairFlight2 y={stair_y} at z={sz}");
