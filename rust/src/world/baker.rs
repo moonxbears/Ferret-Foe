@@ -1177,7 +1177,7 @@ fn normalize3(v: [f32; 3]) -> Option<[f32; 3]> {
 }
 
 /// Push a CW front-facing quad (`dot((p1 - p0) x (p2 - p0), normal) < 0`) matching `MeshBuffer`.
-fn push_cw_quad(
+pub(crate) fn push_cw_quad(
     buf: &mut MeshBuffer,
     p0: [f32; 3],
     mut p1: [f32; 3],
@@ -1574,7 +1574,7 @@ fn buffer_to_concave_shape(buf: &MeshBuffer) -> Gd<ConcavePolygonShape3D> {
 }
 
 #[allow(clippy::too_many_arguments)]
-fn attach_mesh_buffer_part(
+pub(crate) fn attach_mesh_buffer_part(
     parent: &mut Gd<Node3D>,
     name: &str,
     mut buf: MeshBuffer,

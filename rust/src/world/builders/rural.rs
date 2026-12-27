@@ -1,5 +1,6 @@
 //! Rural (T2) hero landmark builders: Red Barn, Apple Orchard, Ranch, River Kayak, Covered Bridge, and Country Fairground.
 
+use crate::world::baker::{attach_mesh_buffer_part, push_cw_quad};
 use crate::world::builders::{
     GagKind, GagTrigger, HoardDenInfo, LandmarkGameplaySpawns, NpcActivity, NpcRole, NpcSpawn,
     PropKind, PropSpawn, SpinnerSpec, VIS_RANGE_BUILDING_M, VIS_RANGE_DETAIL_M,
@@ -13,7 +14,7 @@ use crate::world::interiors::builder::collect_interior_prop_spawns;
 use crate::world::interiors::{BuildingArchetype, ExclusionBox, InteriorSpec, generate_interior};
 use crate::world::landmarks::LandmarkId;
 use crate::world::materials::{MaterialKey, MaterialPalette};
-use crate::world::mesh_batch::DEFAULT_CYL_SEGS;
+use crate::world::mesh_batch::{DEFAULT_CYL_SEGS, MeshBuffer};
 use crate::world::mesh_cache::MeshCache;
 use godot::classes::{Material, Node3D};
 use godot::prelude::*;
@@ -35,7 +36,53 @@ const COVERED_BRIDGE_RAMP_FOOT_TOP_Y_M: f32 = 0.10;
 const COVERED_BRIDGE_RAMP_HALF_THICK_M: f32 = 0.15;
 const COVERED_BRIDGE_PIER_BOTTOM_Y_M: f32 = -6.0;
 const COVERED_BRIDGE_PIER_DEPTH_M: f32 = 4.0;
-const COVERED_BRIDGE_RAMP_BACKING_SEGS: usize = 4;
+const COVERED_BRIDGE_WINGWALL_WIDTH_M: f32 = COVERED_BRIDGE_DECK_W_M - 0.10;
+const COVERED_BRIDGE_WINGWALL_INNER_Z_M: f32 = COVERED_BRIDGE_DECK_HALF_LEN_M - 0.05;
+const COVERED_BRIDGE_WINGWALL_UV_TILE_M: f32 = 3.5;
+
+/// Build a watertight CW dressed-stone wingwall wedge prism filling directly under one
+/// `CoveredBridge` approach ramp from its plank centerline down to `COVERED_BRIDGE_PIER_BOTTOM_Y_M`.
+fn covered_bridge_ramp_wingwall_buffer(sign: f32) -> MeshBuffer {
+    let ramp_foot_cy = COVERED_BRIDGE_RAMP_FOOT_TOP_Y_M - COVERED_BRIDGE_RAMP_HALF_THICK_M;
+    let ramp_top_cy = COVERED_BRIDGE_DECK_TOP_Y_M - COVERED_BRIDGE_RAMP_HALF_THICK_M;
+    let inner_z = sign * COVERED_BRIDGE_WINGWALL_INNER_Z_M;
+    let outer_z = sign * COVERED_BRIDGE_RAMP_OUTER_M;
+    let (z0, top_z0, z1, top_z1) = if inner_z < outer_z {
+        (inner_z, ramp_top_cy, outer_z, ramp_foot_cy)
+    } else {
+        (outer_z, ramp_foot_cy, inner_z, ramp_top_cy)
+    };
+    let hw = COVERED_BRIDGE_WINGWALL_WIDTH_M * 0.5;
+    let bot = COVERED_BRIDGE_PIER_BOTTOM_Y_M;
+    let uv = |u: f32, v: f32| {
+        [
+            u / COVERED_BRIDGE_WINGWALL_UV_TILE_M,
+            v / COVERED_BRIDGE_WINGWALL_UV_TILE_M,
+        ]
+    };
+
+    let b_w0 = [-hw, bot, z0];
+    let b_e0 = [hw, bot, z0];
+    let b_w1 = [-hw, bot, z1];
+    let b_e1 = [hw, bot, z1];
+    let t_w0 = [-hw, top_z0, z0];
+    let t_e0 = [hw, top_z0, z0];
+    let t_w1 = [-hw, top_z1, z1];
+    let t_e1 = [hw, top_z1, z1];
+
+    let mut buf = MeshBuffer::new();
+    // Top sloped face tucked squarely along the ramp slab centerline.
+    push_cw_quad(&mut buf, t_w0, t_e0, t_e1, t_w1, uv(t_w0[0], t_w0[2]), uv(t_e0[0], t_e0[2]), uv(t_e1[0], t_e1[2]), uv(t_w1[0], t_w1[2]), [0.0, 1.0, 0.0]);
+    // Bottom foundation face anchored into the riverbed and shore bank.
+    push_cw_quad(&mut buf, b_w0, b_w1, b_e1, b_e0, uv(b_w0[0], b_w0[2]), uv(b_w1[0], b_w1[2]), uv(b_e1[0], b_e1[2]), uv(b_e0[0], b_e0[2]), [0.0, -1.0, 0.0]);
+    // West (-X) and east (+X) masonry cheek walls.
+    push_cw_quad(&mut buf, b_w0, t_w0, t_w1, b_w1, uv(b_w0[2], b_w0[1]), uv(t_w0[2], t_w0[1]), uv(t_w1[2], t_w1[1]), uv(b_w1[2], b_w1[1]), [-1.0, 0.0, 0.0]);
+    push_cw_quad(&mut buf, b_e0, b_e1, t_e1, t_e0, uv(b_e0[2], b_e0[1]), uv(b_e1[2], b_e1[1]), uv(t_e1[2], t_e1[1]), uv(t_e0[2], t_e0[1]), [1.0, 0.0, 0.0]);
+    // North (-Z) and south (+Z) end caps.
+    push_cw_quad(&mut buf, b_w0, b_e0, t_e0, t_w0, uv(b_w0[0], b_w0[1]), uv(b_e0[0], b_e0[1]), uv(t_e0[0], t_e0[1]), uv(t_w0[0], t_w0[1]), [0.0, 0.0, -1.0]);
+    push_cw_quad(&mut buf, b_w1, t_w1, t_e1, b_e1, uv(b_w1[0], b_w1[1]), uv(t_w1[0], t_w1[1]), uv(t_e1[0], t_e1[1]), uv(b_e1[0], b_e1[1]), [0.0, 0.0, 1.0]);
+    buf
+}
 
 fn add_socket_marker(parent: &mut Gd<Node3D>, name: &str, local_pos: Vector3) {
     let mut marker = Node3D::new_alloc();
@@ -664,7 +711,6 @@ pub fn build_rural_static(
             let ramp_len = ramp_span_z.hypot(ramp_dy);
             let ramp_pitch_abs = ramp_dy.atan2(ramp_span_z);
             let pier_h = COVERED_BRIDGE_DECK_BOT_Y_M - COVERED_BRIDGE_PIER_BOTTOM_Y_M;
-            let backing_seg_len = ramp_span_z / COVERED_BRIDGE_RAMP_BACKING_SEGS as f32;
 
             for (ramp_name, abut_prefix, sign) in [
                 ("NorthApproachRamp", "North", -1.0_f32),
@@ -705,28 +751,17 @@ pub fn build_rural_static(
                     true,
                     VIS_RANGE_BUILDING_M,
                 );
-                // Stepped stone wingwall backing keeping ramp undersides completely solid into both banks.
-                for bi in 0..COVERED_BRIDGE_RAMP_BACKING_SEGS {
-                    let frac_far = (bi as f32 + 1.0) / COVERED_BRIDGE_RAMP_BACKING_SEGS as f32;
-                    let frac_mid = (bi as f32 + 0.5) / COVERED_BRIDGE_RAMP_BACKING_SEGS as f32;
-                    let seg_z = sign * (COVERED_BRIDGE_DECK_HALF_LEN_M + frac_mid * ramp_span_z);
-                    let seg_top = COVERED_BRIDGE_DECK_TOP_Y_M
-                        + (COVERED_BRIDGE_RAMP_FOOT_TOP_Y_M - COVERED_BRIDGE_DECK_TOP_Y_M)
-                            * frac_far
-                        - 0.25;
-                    let seg_h = (seg_top - COVERED_BRIDGE_PIER_BOTTOM_Y_M).max(1.0);
-                    add_box_part(
-                        &mut root,
-                        &format!("{abut_prefix}RampWingwall_{:02}", bi + 1),
-                        Vector3::new(0.0, COVERED_BRIDGE_PIER_BOTTOM_Y_M + seg_h * 0.5, seg_z),
-                        Vector3::new(COVERED_BRIDGE_DECK_W_M - 0.1, seg_h, backing_seg_len + 0.15),
-                        Vector3::ZERO,
-                        &stone,
-                        true,
-                        true,
-                        VIS_RANGE_BUILDING_M,
-                    );
-                }
+                // Continuous sloped stone wingwall wedge sealing the entire ramp underside into both banks.
+                let wingwall = covered_bridge_ramp_wingwall_buffer(sign);
+                attach_mesh_buffer_part(
+                    &mut root,
+                    &format!("{abut_prefix}RampWingwall"),
+                    wingwall,
+                    &stone,
+                    true,
+                    true,
+                    VIS_RANGE_BUILDING_M,
+                );
                 // Low timber ramp curbs aligned with main parapet lines.
                 let curb_mid_z = sign * (COVERED_BRIDGE_DECK_HALF_LEN_M + ramp_span_z * 0.5);
                 let curb_mid_y = (COVERED_BRIDGE_RAMP_FOOT_TOP_Y_M + COVERED_BRIDGE_DECK_TOP_Y_M) * 0.5 + 0.25;
@@ -1155,14 +1190,97 @@ mod tests {
 
     #[test]
     fn covered_bridge_ramps_and_piers_align_flush_with_deck_and_banks() {
-        let ramp_foot_top =
-            (COVERED_BRIDGE_RAMP_FOOT_TOP_Y_M - COVERED_BRIDGE_RAMP_HALF_THICK_M)
-                + COVERED_BRIDGE_RAMP_HALF_THICK_M;
-        let ramp_deck_top = (COVERED_BRIDGE_DECK_TOP_Y_M - COVERED_BRIDGE_RAMP_HALF_THICK_M)
-            + COVERED_BRIDGE_RAMP_HALF_THICK_M;
+        let ramp_foot_cy = COVERED_BRIDGE_RAMP_FOOT_TOP_Y_M - COVERED_BRIDGE_RAMP_HALF_THICK_M;
+        let ramp_top_cy = COVERED_BRIDGE_DECK_TOP_Y_M - COVERED_BRIDGE_RAMP_HALF_THICK_M;
+        let ramp_foot_top = ramp_foot_cy + COVERED_BRIDGE_RAMP_HALF_THICK_M;
+        let ramp_deck_top = ramp_top_cy + COVERED_BRIDGE_RAMP_HALF_THICK_M;
         assert!((ramp_deck_top - COVERED_BRIDGE_DECK_TOP_Y_M).abs() <= 1e-5);
         assert!((ramp_foot_top - 0.10).abs() <= 1e-5);
         assert!((COVERED_BRIDGE_RAMP_OUTER_M - 36.0).abs() <= 1e-5);
         assert!(COVERED_BRIDGE_PIER_BOTTOM_Y_M <= -5.0);
+
+        let ramp_span_z = COVERED_BRIDGE_RAMP_OUTER_M - COVERED_BRIDGE_DECK_HALF_LEN_M;
+        let ramp_pitch = (ramp_top_cy - ramp_foot_cy).atan2(ramp_span_z);
+        let vert_half_thick = COVERED_BRIDGE_RAMP_HALF_THICK_M / ramp_pitch.cos();
+
+        for sign in [-1.0_f32, 1.0_f32] {
+            let buf = covered_bridge_ramp_wingwall_buffer(sign);
+            assert_eq!(buf.triangle_count(), 12, "wingwall wedge must be a closed 6-quad prism");
+            assert_eq!(buf.vertex_count(), 24);
+            let (bmin, bmax) = buf.aabb().expect("non-empty wingwall buffer");
+            assert!((bmin[0] + COVERED_BRIDGE_WINGWALL_WIDTH_M * 0.5).abs() <= 1e-5);
+            assert!((bmax[0] - COVERED_BRIDGE_WINGWALL_WIDTH_M * 0.5).abs() <= 1e-5);
+            assert!((bmin[1] - COVERED_BRIDGE_PIER_BOTTOM_Y_M).abs() <= 1e-5);
+            assert!((bmax[1] - ramp_top_cy).abs() <= 1e-5);
+            assert!(
+                (bmax[2] - bmin[2]) >= ramp_span_z + 0.04,
+                "wingwall must tuck under deck and reach outer ramp foot"
+            );
+
+            // Verify CW outward winding on every triangle (`dot((p1 - p0) x (p2 - p0), n) < 0`).
+            for tri in buf.indices.chunks_exact(3) {
+                let p0 = buf.positions[tri[0] as usize];
+                let p1 = buf.positions[tri[1] as usize];
+                let p2 = buf.positions[tri[2] as usize];
+                let n = buf.normals[tri[0] as usize];
+                let e1 = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]];
+                let e2 = [p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]];
+                let c = [
+                    e1[1] * e2[2] - e1[2] * e2[1],
+                    e1[2] * e2[0] - e1[0] * e2[2],
+                    e1[0] * e2[1] - e1[1] * e2[0],
+                ];
+                let dot = c[0] * n[0] + c[1] * n[1] + c[2] * n[2];
+                assert!(dot < -1e-4, "sign={sign}: triangle not CW outward (dot={dot})");
+            }
+
+            // Verify all 6 outward face orientations are present on the emitted mesh.
+            let mut has_face = [false; 6];
+            for n in buf.normals.iter() {
+                if n[1] > 0.9 { has_face[0] = true; }
+                if n[1] < -0.9 { has_face[1] = true; }
+                if n[0] < -0.9 { has_face[2] = true; }
+                if n[0] > 0.9 { has_face[3] = true; }
+                if n[2] < -0.9 { has_face[4] = true; }
+                if n[2] > 0.9 { has_face[5] = true; }
+            }
+            assert!(has_face.iter().all(|&ok| ok), "sign={sign}: missing outward face: {has_face:?}");
+
+            // Sample actual emitted top-face vertices: must sit strictly inside the ramp plank slab.
+            let mut top_inner_z = 0.0_f32;
+            let mut top_inner_y = 0.0_f32;
+            let mut top_outer_z = 0.0_f32;
+            let mut top_outer_y = 0.0_f32;
+            let mut found_inner = false;
+            let mut found_outer = false;
+            for (p, n) in buf.positions.iter().zip(buf.normals.iter()) {
+                if n[1] > 0.9 {
+                    if (p[2].abs() - COVERED_BRIDGE_WINGWALL_INNER_Z_M).abs() <= 1e-4 {
+                        top_inner_z = p[2];
+                        top_inner_y = p[1];
+                        found_inner = true;
+                    }
+                    if (p[2].abs() - COVERED_BRIDGE_RAMP_OUTER_M).abs() <= 1e-4 {
+                        top_outer_z = p[2];
+                        top_outer_y = p[1];
+                        found_outer = true;
+                    }
+                }
+            }
+            assert!(found_inner && found_outer, "sign={sign}: top face missing inner/outer edges");
+            for sample in 0..=4 {
+                let t = sample as f32 / 4.0;
+                let z = sign * (COVERED_BRIDGE_DECK_HALF_LEN_M + t * ramp_span_z);
+                let frac = (z - top_inner_z) / (top_outer_z - top_inner_z);
+                let wedge_top = top_inner_y + (top_outer_y - top_inner_y) * frac;
+                let ramp_cy = ramp_top_cy + (ramp_foot_cy - ramp_top_cy) * t;
+                let ramp_bot = ramp_cy - vert_half_thick;
+                let ramp_top = ramp_cy + vert_half_thick;
+                assert!(
+                    wedge_top > ramp_bot && wedge_top < ramp_top,
+                    "sign={sign} z={z}: wedge_top={wedge_top} outside slab [{ramp_bot}, {ramp_top}]"
+                );
+            }
+        }
     }
 }
