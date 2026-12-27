@@ -235,7 +235,20 @@ fn make_sphere_shape(radius: f32) -> Gd<Shape3D> {
 }
 
 impl FerretAgent {
+    /// Heap-allocating constructor keeping `FerretAgent` off mobile render-thread stacks.
+    #[inline(never)]
+    pub fn new_boxed(
+        parent: &mut Gd<Node3D>,
+        spawn_pos: Vector3,
+        spawn_yaw: f32,
+        mats: &MaterialPalette,
+        mesh_cache: &MeshCache,
+    ) -> Box<Self> {
+        Box::new(Self::new(parent, spawn_pos, spawn_yaw, mats, mesh_cache))
+    }
+
     /// Construct the player ferret rig, pre-attached gear visuals, and pooled particle `MultiMesh`.
+    #[inline(never)]
     pub fn new(
         parent: &mut Gd<Node3D>,
         spawn_pos: Vector3,

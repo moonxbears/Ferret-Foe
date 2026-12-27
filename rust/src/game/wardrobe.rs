@@ -3267,12 +3267,12 @@ pub struct WardrobeOverlay {
     tab_buttons: [Gd<Button>; TAB_COUNT],
     grid_scroll: Gd<ScrollContainer>,
     grid_canvas: Gd<Control>,
-    item_cards: [ItemCardNodes; GearKind::COUNT],
+    item_cards: Vec<ItemCardNodes>,
     slot_cards: [SlotMiniCardNodes; GearSlot::COUNT],
     starter_kit_button: Gd<Button>,
     unequip_all_button: Gd<Button>,
     preview_stage_host: Gd<Control>,
-    stage_3d: Option<PreviewStage3D>,
+    stage_3d: Option<Box<PreviewStage3D>>,
     pending_stage_assets: Option<PreviewStageAssets>,
     time_tint_overlay: Gd<Panel>,
     time_tint_badge: Gd<Panel>,
@@ -3326,7 +3326,7 @@ pub struct WardrobeOverlay {
 fn build_item_cards(
     grid_canvas: &mut Gd<Control>,
     styles: &WardrobeStyles,
-) -> [ItemCardNodes; GearKind::COUNT] {
+) -> Vec<ItemCardNodes> {
     let card_hover = make_puffy_stylebox(PALETTE_CREAM_HOVER, PuffyShape::RoundedCard, 0.0);
     let card_focus: Gd<StyleBox> =
         make_focus_style(rgb(CARD_INNER_RGB), RADIUS_CARD_PX, 0.0).upcast();
@@ -3349,7 +3349,8 @@ fn build_item_cards(
     let mut cd_buf = String::with_capacity(24);
     let mut ability_buf = String::with_capacity(48);
 
-    std::array::from_fn(|idx| {
+    let mut cards = Vec::with_capacity(GearKind::COUNT);
+    for idx in 0..GearKind::COUNT {
         let spec = &GEAR_CATALOG[idx];
         let slot_ink = rgb(slot_ink_rgb(spec.slot));
         let accent_col = rgb(spec.accent_rgb);
@@ -3473,7 +3474,7 @@ fn build_item_cards(
         button.add_child(&cd_lbl);
 
         grid_canvas.add_child(&button);
-        ItemCardNodes {
+        cards.push(ItemCardNodes {
             button,
             name_label,
             equipped_badge,
@@ -3485,8 +3486,9 @@ fn build_item_cards(
                 is_active_v: false,
             },
             last_badge_input_rev: None,
-        }
-    })
+        });
+    }
+    cards
 }
 
 fn build_slots_bar(
@@ -4076,7 +4078,21 @@ fn build_right_pane(
 }
 
 impl WardrobeOverlay {
+    /// Builds the hidden `[I]` Wearables Library & Live Ability Studio overlay directly on the heap
+    /// (preventing a large stack frame on mobile render threads).
+    #[inline(never)]
+    pub fn new_boxed(
+        hud_layer: &mut Gd<CanvasLayer>,
+        ferret_assets: &FerretSharedAssets,
+        mats: &MaterialPalette,
+        mesh_cache: &MeshCache,
+        vfx_shaders: &VfxShaderPalette,
+    ) -> Box<Self> {
+        Box::new(Self::new(hud_layer, ferret_assets, mats, mesh_cache, vfx_shaders))
+    }
+
     /// Builds the hidden `[I]` Wearables Library & Live Ability Studio overlay under `hud_layer`.
+    #[inline(never)]
     pub fn new(
         hud_layer: &mut Gd<CanvasLayer>,
         ferret_assets: &FerretSharedAssets,
@@ -4326,14 +4342,14 @@ impl WardrobeOverlay {
         {
             return;
         }
-        self.stage_3d = Some(PreviewStage3D::new(
+        self.stage_3d = Some(Box::new(PreviewStage3D::new(
             &mut self.preview_stage_host,
             self.selected_kind,
             &assets.ferret_assets,
             &assets.mats,
             &assets.mesh_cache,
             &assets.vfx_shaders,
-        ));
+        )));
     }
 
     /// Returns `true` while the Wardrobe overlay is open.

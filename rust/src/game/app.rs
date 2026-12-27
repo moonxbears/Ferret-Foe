@@ -293,27 +293,27 @@ struct DebugInputOverride {
 struct GameState {
     map: Arc<IslandMap>,
     shader_globals: ShaderGlobalNames,
-    audio: AudioBank,
+    audio: Box<AudioBank>,
     chaos: ChaosManager,
     activities: ActivityTracker,
     activity_world: ActivityWorld,
-    streamer: WorldStreamer,
+    streamer: Box<WorldStreamer>,
     elevators: ElevatorRuntimeController,
     grass_field: GrassField,
     underwater: UnderwaterController,
-    ferret: FerretAgent,
+    ferret: Box<FerretAgent>,
     camera: OrbitCamera,
-    props: PropWorld,
-    npcs: NpcWorld,
+    props: Box<PropWorld>,
+    npcs: Box<NpcWorld>,
     stray_dog: StrayDogController,
     stray_dog_node: Option<Gd<Node3D>>,
     cleaning_bots: CleaningBotPool,
-    vehicles: VehicleWorld,
-    hud: HudController,
-    activity_journal: ActivityJournal,
-    wardrobe: WardrobeOverlay,
-    controls_menu: ControlsMenu,
-    menus: GameMenuController,
+    vehicles: Box<VehicleWorld>,
+    hud: Box<HudController>,
+    activity_journal: Box<ActivityJournal>,
+    wardrobe: Box<WardrobeOverlay>,
+    controls_menu: Box<ControlsMenu>,
+    menus: Box<GameMenuController>,
     settings: GameSettings,
     save_summaries: [SaveSlotSummary; SAVE_SLOT_COUNT],
     controls_return_target: Option<MenuReturnTarget>,
@@ -328,10 +328,10 @@ struct GameState {
     debug_quit_requested: bool,
     elevator_picker: ElevatorFloorPicker,
     active_elevator_picker_idx: Option<usize>,
-    touch_controls: TouchControlsOverlay,
-    input: InputManager,
+    touch_controls: Box<TouchControlsOverlay>,
+    input: Box<InputManager>,
     story: StoryRuntime,
-    story_overlay: StoryWorldOverlay,
+    story_overlay: Box<StoryWorldOverlay>,
     main_hoard_den: MainHoardDenController,
     climax_dome: ClimaxDomeController,
     ep1_lookout_points: Ep1LookoutPoints,
@@ -352,7 +352,7 @@ struct GameState {
     last_biome_madness: [f32; EPISODE_COUNT],
     last_dome_frost: f32,
     last_story_celebration: f32,
-    ability_vfx: AbilityWorldVfx,
+    ability_vfx: Box<AbilityWorldVfx>,
     time_stop_queue: DeferredTimeStopQueue,
     v_hold_secs: f32,
     v_hold_detonated: bool,
@@ -372,7 +372,7 @@ struct GameState {
     debug_overlay: DebugOverlay,
     perf_collector: PerfCollector,
     perf_budgets: PerfBudgets,
-    perf_history: PerfHistory,
+    perf_history: Box<PerfHistory>,
     last_timings: SubsystemTimings,
     last_hud_render_ms: f32,
     last_sample: Option<FrameSample>,
@@ -420,11 +420,11 @@ struct GameState {
     pending_teleport_pos: Option<[f32; 3]>,
     active_cave_gags: HashMap<SecretSiteId, Vec<CaveGagSpec>>,
     #[allow(dead_code)]
-    mats: MaterialPalette,
+    mats: Box<MaterialPalette>,
     #[allow(dead_code)]
-    mesh_cache: MeshCache,
-    multiplayer: MultiplayerSession,
-    remote_ferrets: RemoteFerretManager,
+    mesh_cache: Box<MeshCache>,
+    multiplayer: Box<MultiplayerSession>,
+    remote_ferrets: Box<RemoteFerretManager>,
     mp_prefs: MultiplayerPrefs,
     mp_events_scratch: Vec<NetSessionEvent>,
     mp_samples_scratch: Vec<RemoteFerretSample>,
@@ -514,7 +514,7 @@ const PACK4_CAPTURE_SHOTS: [(GearKind, &str); 16] = [
 #[class(base = Node3D)]
 pub struct FrizzyFoeGame {
     base: Base<Node3D>,
-    state: Option<GameState>,
+    state: Option<Box<GameState>>,
 }
 
 #[godot_api]
@@ -678,15 +678,17 @@ impl INode3D for FrizzyFoeGame {
             return;
         }
 
+        godot_print!("Frizzy Foe boot: ready start");
         let map = Arc::new(IslandMap::new());
         let mats = match MaterialPalette::load_from_assets() {
-            Ok(m) => m,
+            Ok(m) => Box::new(m),
             Err(err) => {
                 godot_error!("Frizzy Foe failed to load baked materials: {err}");
                 return;
             }
         };
-        let mesh_cache = MeshCache::new();
+        godot_print!("Frizzy Foe boot: materials loaded");
+        let mesh_cache = Box::new(MeshCache::new());
         let shader_globals = ShaderGlobalNames::new();
         Self::apply_initial_shader_globals(&shader_globals);
 
@@ -702,13 +704,13 @@ impl INode3D for FrizzyFoeGame {
         }
         apply_audio_settings_to_server(&settings);
 
-        let mut audio = AudioBank::new(&mut root_node);
+        let mut audio = Box::new(AudioBank::new(&mut root_node));
         let mut music = MusicController::new(&mut root_node);
         let mut pa_system = PaSystem::new(&mut root_node);
         let mut chaos = ChaosManager::new();
         let mut activities = ActivityTracker::new(compute_world_activities(&map));
         let mut streamer = match WorldStreamer::attach(&root_n3d, Arc::clone(&map)) {
-            Ok(s) => s,
+            Ok(s) => Box::new(s),
             Err(err) => {
                 godot_error!("Frizzy Foe failed to attach baked IslandWorld: {err}");
                 pa_system.shutdown();
@@ -717,6 +719,7 @@ impl INode3D for FrizzyFoeGame {
                 return;
             }
         };
+        godot_print!("Frizzy Foe boot: streamer attached");
         let mut elevators = match ElevatorRuntimeController::attach(streamer.building_streamer(), &mats) {
             Ok(e) => e,
             Err(err) => {
@@ -737,8 +740,8 @@ impl INode3D for FrizzyFoeGame {
         }
         let mut activity_world =
             ActivityWorld::new(&mut root_n3d, activities.layout(), &mats, &mesh_cache);
-        let mut props = PropWorld::new();
-        let mut npcs = NpcWorld::new(&mut root_n3d, &mats, &mesh_cache);
+        let mut props = Box::new(PropWorld::new());
+        let mut npcs = Box::new(NpcWorld::new(&mut root_n3d, &mats, &mesh_cache));
         npcs.init_world_pedestrians(&map);
         npcs.spawn_showcase_cast(&map);
         let mut stray_dog = StrayDogController::mount(&mut root_n3d, &mats, &mesh_cache);
@@ -746,7 +749,7 @@ impl INode3D for FrizzyFoeGame {
             .get_node_or_null("StrayDog")
             .and_then(|n| n.try_cast::<Node3D>().ok());
         let mut cleaning_bots = CleaningBotPool::mount(&mut root_n3d, &mats, &mesh_cache);
-        let mut vehicles = VehicleWorld::new(&mut root_n3d, &map, &mats, &mesh_cache);
+        let mut vehicles = Box::new(VehicleWorld::new(&mut root_n3d, &map, &mats, &mesh_cache));
 
         let automated_run = smoke_mode
             || capture_dir.is_some()
@@ -872,7 +875,7 @@ impl INode3D for FrizzyFoeGame {
                 ),
             start_pos,
         );
-        let mut ferret = FerretAgent::new(
+        let mut ferret = FerretAgent::new_boxed(
             &mut root_n3d,
             start_pos,
             start_yaw + std::f32::consts::PI,
@@ -885,7 +888,7 @@ impl INode3D for FrizzyFoeGame {
             UnderwaterController::new(&mut root_n3d, &host_root, &mesh_cache, &mats);
         let vfx_shaders = VfxShaderPalette::new();
         let mut hud = match HudController::new(&mut root_node, &vfx_shaders) {
-            Ok(h) => h,
+            Ok(h) => Box::new(h),
             Err(err) => {
                 godot_error!("Frizzy Foe failed to initialize HUD: {err}");
                 underwater.shutdown();
@@ -914,16 +917,16 @@ impl INode3D for FrizzyFoeGame {
                 return;
             }
         };
-        let activity_journal = ActivityJournal::new(&mut hud.layer, activities.layout());
-        let wardrobe = WardrobeOverlay::new(
+        let activity_journal = Box::new(ActivityJournal::new(&mut hud.layer, activities.layout()));
+        let wardrobe = WardrobeOverlay::new_boxed(
             &mut hud.layer,
             &ferret.shared_assets,
             &mats,
             &mesh_cache,
             &vfx_shaders,
         );
-        let controls_menu = ControlsMenu::new(&mut hud.layer);
-        let mut menus = GameMenuController::new(&mut root_node);
+        let controls_menu = Box::new(ControlsMenu::new(&mut hud.layer));
+        let mut menus = Box::new(GameMenuController::new(&mut root_node));
         let save_summaries = list_save_slot_summaries();
         let has_mp_cli = cli_host_port.is_some() || cli_join_target.is_some();
         let start_on_main = should_start_on_main_menu(
@@ -938,17 +941,17 @@ impl INode3D for FrizzyFoeGame {
             mp_prefs.player_name = sanitize_player_name(&name_override);
         }
         menus.set_multiplayer_profile(&mp_prefs.player_name, mp_prefs.color_idx);
-        let remote_ferrets = RemoteFerretManager::new(
+        let remote_ferrets = Box::new(RemoteFerretManager::new(
             &mut root_n3d,
             ferret.shared_assets.clone(),
-            mats.clone(),
-            mesh_cache.clone(),
-        );
-        let multiplayer = MultiplayerSession::new();
+            (*mats).clone(),
+            (*mesh_cache).clone(),
+        ));
+        let multiplayer = Box::new(MultiplayerSession::new());
         let last_synced_gear_mask = ferret.gear.equipped_mask().words();
         let elevator_picker = ElevatorFloorPicker::new(&mut root_node);
-        let mut touch_controls = TouchControlsOverlay::new(&mut root_node);
-        let mut input = InputManager::new_loading_config();
+        let mut touch_controls = Box::new(TouchControlsOverlay::new(&mut root_node));
+        let mut input = Box::new(InputManager::new_loading_config());
         let _lifecycle_listener = mount_mobile_lifecycle_listener(&mut root_node);
         let initial_quality_tier = settings
             .graphics_quality
@@ -958,11 +961,11 @@ impl INode3D for FrizzyFoeGame {
         ferret
             .rig
             .set_fur_shell_count(initial_quality_profile.fur_shell_count);
-        let ability_vfx = AbilityWorldVfx::new(&mut root_n3d, &mats, &mesh_cache, &vfx_shaders);
+        let ability_vfx = Box::new(AbilityWorldVfx::new(&mut root_n3d, &mats, &mesh_cache, &vfx_shaders));
         let debug_overlay = DebugOverlay::new(&mut root_node);
         let perf_collector = PerfCollector::new();
         let perf_budgets = PerfBudgets::default();
-        let perf_history = PerfHistory::new();
+        let perf_history = Box::new(PerfHistory::new());
         let bench_runner = bench_dir.map(|dir| PerfBenchRunner::new(dir, perf_budgets));
 
         // Activate nearby static landmarks' scene-owned props, NPCs, gags, hoard dens, spinners, and interior lighting.
@@ -1003,7 +1006,7 @@ impl INode3D for FrizzyFoeGame {
         camera.set_shake_enabled(settings.screen_shake_enabled);
         camera.set_automated_run(automated_run);
         camera.set_skip_cinematics(story.state().skip_cinematics);
-        let mut story_overlay = StoryWorldOverlay::mount(&mut root_n3d, story.biome_moods());
+        let mut story_overlay = Box::new(StoryWorldOverlay::mount(&mut root_n3d, story.biome_moods()));
         let ep1_lookout_points = story_overlay.ep1_lookout_points(&map);
         let ep2_perfection_points = story_overlay.ep2_perfection_points(&map);
         let ep3_museum_points = story_overlay.ep3_museum_points(&map);
@@ -1231,7 +1234,7 @@ impl INode3D for FrizzyFoeGame {
             initial_quality_tier
         );
 
-        self.state = Some(GameState {
+        self.state = Some(Box::new(GameState {
             map,
             shader_globals,
             audio,
@@ -1391,7 +1394,7 @@ impl INode3D for FrizzyFoeGame {
             mp_world_clock_secs: 0.0,
             mp_world_clock_snap_pending: false,
             mp_clock_drift_secs: 0.0,
-        });
+        }));
         if let Some(st) = &mut self.state {
             Self::sync_story_bots(st, start_pos);
             if let Some(port) = cli_host_port {
@@ -11055,5 +11058,19 @@ mod tests {
             CameraBeatKind::DenTreehouseReveal
         )));
         assert!(!is_autosave_milestone(&StoryEvent::ClimaxBeatEntered(ClimaxBeat::Beat2)));
+    }
+
+    #[test]
+    fn root_node_and_game_state_stay_compact_for_mobile_stacks() {
+        assert!(
+            std::mem::size_of::<FrizzyFoeGame>() <= 64,
+            "FrizzyFoeGame must stay tiny on the stack (got {} B)",
+            std::mem::size_of::<FrizzyFoeGame>()
+        );
+        assert!(
+            std::mem::size_of::<GameState>() <= 16_384,
+            "GameState must stay compact for mobile threads (got {} B)",
+            std::mem::size_of::<GameState>()
+        );
     }
 }
