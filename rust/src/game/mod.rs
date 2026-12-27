@@ -63,8 +63,9 @@ pub use save::{
     SaveSlotId, SaveSlotSummary,
 };
 pub use settings::{
-    GameSettings, GraphicsQuality, ResolvedGraphicsQuality, WindowModeSetting,
-    apply_audio_settings_to_server, apply_display_settings_to_server, is_mobile_platform_os,
+    DEFAULT_UI_SCALE, GameSettings, GraphicsQuality, MAX_UI_SCALE, MIN_UI_SCALE,
+    ResolvedGraphicsQuality, UI_SCALE_STEP, WindowModeSetting, apply_audio_settings_to_server,
+    apply_display_settings_to_server, apply_ui_scale_to_window, is_mobile_platform_os,
 };
 pub use story::{StoryCliOpts, StoryRuntime};
 pub use touch_controls::{

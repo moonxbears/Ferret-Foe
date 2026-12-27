@@ -5,12 +5,13 @@ use crate::game::music::MUSIC_BUS_NAME;
 use crate::game::pa_system::PA_BUS_NAME;
 use crate::game::save::atomic_io::{remove_user_file_if_exists, write_user_file_atomically};
 use crate::game::settings::model::{
-    BUS_MUTE_THRESHOLD_LINEAR, GameSettings, GraphicsQuality, WindowModeSetting, linear_to_bus_db,
+    BUS_MUTE_THRESHOLD_LINEAR, DEFAULT_UI_SCALE, GameSettings, GraphicsQuality, MAX_UI_SCALE,
+    MIN_UI_SCALE, WindowModeSetting, linear_to_bus_db,
 };
 use godot::classes::display_server::{VSyncMode, WindowMode};
 use godot::classes::file_access::ModeFlags;
-use godot::classes::{AudioServer, DisplayServer, FileAccess, Os, RenderingServer};
-use godot::obj::Singleton as _;
+use godot::classes::{AudioServer, DisplayServer, FileAccess, Node, Os, RenderingServer};
+use godot::obj::{Gd, Singleton as _};
 use godot::prelude::GString;
 use std::fmt::Write as _;
 
@@ -60,6 +61,7 @@ pub fn serialize_game_settings(settings: &GameSettings) -> String {
     push_kv(&mut out, "window_mode", safe.window_mode.id());
     push_bool(&mut out, "vsync_enabled", safe.vsync_enabled);
     push_kv(&mut out, "graphics_quality", safe.graphics_quality.id());
+    push_f32(&mut out, "ui_scale", safe.ui_scale);
     out.push('\n');
 
     out.push_str("[gameplay]\n");
@@ -182,6 +184,7 @@ fn parse_display(
             Some(q) => settings.graphics_quality = q,
             None => warnings.push(format!("line {line_no}: invalid graphics_quality '{val}'")),
         },
+        "ui_scale" => assign_f32(&mut settings.ui_scale, key, val, line_no, warnings),
         other => warnings.push(format!("line {line_no}: unknown display key '{other}'")),
     }
 }
@@ -306,6 +309,19 @@ pub fn apply_display_settings_to_server(settings: &GameSettings) {
     });
 }
 
+/// Applies the user-configured `ui_scale` factor onto the root `Window`'s `content_scale_factor`,
+/// clamping non-finite or out-of-range values into `[MIN_UI_SCALE, MAX_UI_SCALE]`.
+pub fn apply_ui_scale_to_window(root: &Gd<Node>, ui_scale: f32) {
+    let clamped = if ui_scale.is_finite() {
+        ui_scale.clamp(MIN_UI_SCALE, MAX_UI_SCALE)
+    } else {
+        DEFAULT_UI_SCALE
+    };
+    if let Some(mut win) = root.get_window() {
+        win.set_content_scale_factor(clamped);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -321,6 +337,7 @@ mod tests {
             window_mode: WindowModeSetting::Borderless,
             vsync_enabled: false,
             graphics_quality: GraphicsQuality::Medium,
+            ui_scale: 1.15,
             base_fov_deg: 74.0,
             screen_shake_enabled: false,
             skip_cinematics: true,
@@ -344,6 +361,7 @@ mute_all = maybe
 [display]
 window_mode = ultra
 vsync_enabled = false
+ui_scale = 0.25
 [gameplay]
 base_fov_deg = 20.0
 screen_shake_enabled = no
@@ -358,6 +376,7 @@ bogus_line
         assert_eq!(decoded.window_mode, WindowModeSetting::Windowed);
         assert!(!decoded.vsync_enabled);
         assert_eq!(decoded.graphics_quality, GraphicsQuality::Auto);
+        assert_eq!(decoded.ui_scale, MIN_UI_SCALE);
         assert_eq!(decoded.base_fov_deg, 58.0);
         assert!(!decoded.screen_shake_enabled);
     }

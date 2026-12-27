@@ -527,6 +527,8 @@ pub struct WorldStreamer {
     shadow_batch_culls: Vec<ShadowNodeCull>,
     batch_summary: BatchSummary,
     multimesh_prewarm_entries: Vec<MultiMeshPrewarmEntry>,
+    tile_shadow_cull_dist_m: f32,
+    dressing_visual_cull_dist_m: f32,
     last_cull_focus_xz: [f32; 2],
     landmarks: HashMap<LandmarkId, MountedLandmark>,
     active_count: usize,
@@ -703,6 +705,8 @@ impl WorldStreamer {
             shadow_batch_culls,
             batch_summary,
             multimesh_prewarm_entries,
+            tile_shadow_cull_dist_m: TILE_SHADOW_CULL_DIST_M,
+            dressing_visual_cull_dist_m: DRESSING_VISUAL_CULL_DIST_M,
             last_cull_focus_xz: [f32::NAN, f32::NAN],
             landmarks,
             active_count: 0,
@@ -1027,6 +1031,31 @@ impl WorldStreamer {
         self.building_streamer.shutdown();
     }
 
+    /// Updates runtime shadow and dressing visibility cull radii (clamped to finite `>= 20.0 m`).
+    /// Invalidates the cached focus position when either radius changes by more than `0.5 m` so
+    /// the next [`Self::update`] immediately refreshes culling.
+    pub fn set_cull_distances(&mut self, shadow_dist_m: f32, dressing_vis_dist_m: f32) {
+        const MIN_CULL_DIST_M: f32 = 20.0;
+        const CHANGE_EPS_M: f32 = 0.5;
+        let next_shadow = if shadow_dist_m.is_finite() {
+            shadow_dist_m.max(MIN_CULL_DIST_M)
+        } else {
+            self.tile_shadow_cull_dist_m
+        };
+        let next_vis = if dressing_vis_dist_m.is_finite() {
+            dressing_vis_dist_m.max(MIN_CULL_DIST_M)
+        } else {
+            self.dressing_visual_cull_dist_m
+        };
+        if (next_shadow - self.tile_shadow_cull_dist_m).abs() > CHANGE_EPS_M
+            || (next_vis - self.dressing_visual_cull_dist_m).abs() > CHANGE_EPS_M
+        {
+            self.tile_shadow_cull_dist_m = next_shadow;
+            self.dressing_visual_cull_dist_m = next_vis;
+            self.last_cull_focus_xz = [f32::NAN, f32::NAN];
+        }
+    }
+
     /// Updates cached terrain shadow casting and dressing visual/shadow culling when the player
     /// crosses a coarse `CULL_UPDATE_MOVE_THRESHOLD_M` step (zero tree traversals, zero allocs).
     fn update_tile_culling(&mut self, focus_pos: Vector3, force: bool) {
@@ -1044,7 +1073,7 @@ impl WorldStreamer {
         }
         self.last_cull_focus_xz = [fx, fz];
 
-        let shadow_r_sq = TILE_SHADOW_CULL_DIST_M * TILE_SHADOW_CULL_DIST_M;
+        let shadow_r_sq = self.tile_shadow_cull_dist_m * self.tile_shadow_cull_dist_m;
         for tile in &mut self.terrain_tiles {
             let want_shadow =
                 tile_edge_dist_sq_m(fx, fz, tile.center_xz[0], tile.center_xz[1]) <= shadow_r_sq;
@@ -1060,7 +1089,7 @@ impl WorldStreamer {
             }
         }
 
-        let vis_r_sq = DRESSING_VISUAL_CULL_DIST_M * DRESSING_VISUAL_CULL_DIST_M;
+        let vis_r_sq = self.dressing_visual_cull_dist_m * self.dressing_visual_cull_dist_m;
         for tile in &mut self.dressing_tiles {
             let edge_d_sq = tile_edge_dist_sq_m(fx, fz, tile.center_xz[0], tile.center_xz[1]);
             let want_visible = edge_d_sq <= vis_r_sq;

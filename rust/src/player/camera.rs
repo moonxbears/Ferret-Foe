@@ -270,6 +270,17 @@ impl OrbitCamera {
         self.user_fov_offset_deg = clamped - BASE_FOV_DEG;
     }
 
+    /// Sets the camera far clip plane in meters (clamped to `200.0..=5000.0`).
+    pub fn set_far_clip_m(&mut self, far_m: f32) {
+        const MIN_FAR_CLIP_M: f32 = 200.0;
+        const MAX_FAR_CLIP_M: f32 = 5000.0;
+        if !far_m.is_finite() || !self.camera.is_instance_valid() {
+            return;
+        }
+        let clamped = far_m.clamp(MIN_FAR_CLIP_M, MAX_FAR_CLIP_M);
+        self.camera.set_far(clamped);
+    }
+
     /// Enables or disables camera trauma shake (immediately clearing active shake when disabled).
     pub fn set_shake_enabled(&mut self, enabled: bool) {
         self.shake_enabled = enabled;

@@ -16,6 +16,15 @@ pub const DEFAULT_MUSIC_VOLUME: f32 = 0.85;
 /// Default PA loudspeaker bus linear gain.
 pub const DEFAULT_PA_VOLUME: f32 = 1.0;
 
+/// Minimum user-configurable UI scale factor (`75%`).
+pub const MIN_UI_SCALE: f32 = 0.75;
+/// Maximum user-configurable UI scale factor (`120%`).
+pub const MAX_UI_SCALE: f32 = 1.20;
+/// Default UI scale factor (`100%`).
+pub const DEFAULT_UI_SCALE: f32 = 1.00;
+/// UI stepper increment for UI scale factor (`5%`).
+pub const UI_SCALE_STEP: f32 = 0.05;
+
 /// Minimum user-configurable camera base vertical FOV in degrees.
 pub const MIN_BASE_FOV_DEG: f32 = 58.0;
 /// Maximum user-configurable camera base vertical FOV in degrees (`+8 deg` speed boost stays `<= 88 deg`).
@@ -178,6 +187,7 @@ pub struct GameSettings {
     pub window_mode: WindowModeSetting,
     pub vsync_enabled: bool,
     pub graphics_quality: GraphicsQuality,
+    pub ui_scale: f32,
     pub base_fov_deg: f32,
     pub screen_shake_enabled: bool,
     pub skip_cinematics: bool,
@@ -194,6 +204,7 @@ impl Default for GameSettings {
             window_mode: WindowModeSetting::default(),
             vsync_enabled: true,
             graphics_quality: GraphicsQuality::default(),
+            ui_scale: DEFAULT_UI_SCALE,
             base_fov_deg: DEFAULT_BASE_FOV_DEG,
             screen_shake_enabled: true,
             skip_cinematics: false,
@@ -228,6 +239,7 @@ impl GameSettings {
             MAX_VOLUME_LINEAR,
             DEFAULT_PA_VOLUME,
         );
+        self.ui_scale = clamp_finite(self.ui_scale, MIN_UI_SCALE, MAX_UI_SCALE, DEFAULT_UI_SCALE);
         self.base_fov_deg = clamp_finite(
             self.base_fov_deg,
             MIN_BASE_FOV_DEG,
@@ -274,6 +286,7 @@ mod tests {
             sfx_volume: 4.5,
             music_volume: -0.5,
             pa_volume: f32::INFINITY,
+            ui_scale: 2.5,
             base_fov_deg: 120.0,
             ..GameSettings::default()
         };
@@ -282,7 +295,22 @@ mod tests {
         assert_eq!(s.sfx_volume, MAX_VOLUME_LINEAR);
         assert_eq!(s.music_volume, MIN_VOLUME_LINEAR);
         assert_eq!(s.pa_volume, DEFAULT_PA_VOLUME);
+        assert_eq!(s.ui_scale, MAX_UI_SCALE);
         assert_eq!(s.base_fov_deg, MAX_BASE_FOV_DEG);
+
+        let mut low_and_non_finite = GameSettings {
+            ui_scale: 0.2,
+            ..GameSettings::default()
+        };
+        assert_eq!(GameSettings::default().ui_scale, DEFAULT_UI_SCALE);
+        low_and_non_finite.clamp();
+        assert_eq!(low_and_non_finite.ui_scale, MIN_UI_SCALE);
+        low_and_non_finite.ui_scale = f32::NAN;
+        low_and_non_finite.clamp();
+        assert_eq!(low_and_non_finite.ui_scale, DEFAULT_UI_SCALE);
+        low_and_non_finite.ui_scale = f32::INFINITY;
+        low_and_non_finite.clamp();
+        assert_eq!(low_and_non_finite.ui_scale, DEFAULT_UI_SCALE);
     }
 
     #[test]

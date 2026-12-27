@@ -40,6 +40,7 @@ global uniform vec3 g_ferret_pos;
 // Per-episode biome madness (x = Ep1, y = Ep2, z = Ep3, w = Ep4) & post-climax celebration lift.
 global uniform vec4 g_biome_madness;
 global uniform float g_story_celebration;
+global uniform float g_shader_quality;
 
 varying vec3 v_color;
 varying vec3 v_flower_col;
@@ -212,7 +213,7 @@ void vertex() {
 		ground_y = sample_height_bilinear(height_uv_for_world(wxz));
 		if (ground_y <= sea_level + min_grass_height_m) {
 			env_cull = true;
-		} else {
+		} else if (g_shader_quality >= 0.75) {
 			float h_l = sample_height_bilinear(height_uv_for_world(wxz - vec2(height_map_step_m, 0.0)));
 			float h_r = sample_height_bilinear(height_uv_for_world(wxz + vec2(height_map_step_m, 0.0)));
 			float h_d = sample_height_bilinear(height_uv_for_world(wxz - vec2(0.0, height_map_step_m)));

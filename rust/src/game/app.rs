@@ -32,8 +32,8 @@ use crate::game::save::{
     load_slot_from_user_dir, save_slot_to_user_dir, story_phase_display_label,
 };
 use crate::game::settings::{
-    GameSettings, WindowModeSetting, apply_audio_settings_to_server,
-    apply_display_settings_to_server, load_game_settings_from_user_dir,
+    GameSettings, GraphicsQuality, WindowModeSetting, apply_audio_settings_to_server,
+    apply_display_settings_to_server, apply_ui_scale_to_window, load_game_settings_from_user_dir,
     save_game_settings_to_user_dir,
 };
 use crate::game::story::{
@@ -957,7 +957,15 @@ impl INode3D for FrizzyFoeGame {
             .graphics_quality
             .resolve(input.platform_caps().is_mobile_os);
         let initial_quality_profile = GraphicsQualityProfile::for_tier(initial_quality_tier);
-        apply_graphics_quality_profile(&root_n3d, &mut grass_field, initial_quality_profile, true);
+        apply_graphics_quality_profile(
+            &root_n3d,
+            &mut grass_field,
+            &mut streamer,
+            &mut camera,
+            initial_quality_profile,
+            true,
+        );
+        apply_ui_scale_to_window(&root_node, settings.ui_scale);
         ferret
             .rig
             .set_fur_shell_count(initial_quality_profile.fur_shell_count);
@@ -3851,6 +3859,8 @@ impl FrizzyFoeGame {
         dict.set("mute_all", st.settings.mute_all);
         dict.set("window_mode", st.settings.window_mode.id());
         dict.set("vsync_enabled", st.settings.vsync_enabled);
+        dict.set("graphics_quality", st.settings.graphics_quality.id());
+        dict.set("ui_scale", f64::from(st.settings.ui_scale));
         dict.set("base_fov_deg", f64::from(st.settings.base_fov_deg));
         dict.set("screen_shake_enabled", st.settings.screen_shake_enabled);
         dict.set("skip_cinematics", st.settings.skip_cinematics);
@@ -4120,6 +4130,16 @@ impl FrizzyFoeGame {
         if let Some(v) = dict.get("vsync_enabled").and_then(|v| v.try_to::<bool>().ok()) {
             st.settings.vsync_enabled = v;
         }
+        if let Some(v) = dict
+            .get("graphics_quality")
+            .and_then(|v| v.try_to::<GString>().ok())
+            && let Some(q) = GraphicsQuality::from_id(&v.to_string())
+        {
+            st.settings.graphics_quality = q;
+        }
+        if let Some(v) = dict.get("ui_scale").and_then(|v| v.try_to::<f64>().ok()) {
+            st.settings.ui_scale = v as f32;
+        }
         if let Some(v) = dict.get("base_fov_deg").and_then(|v| v.try_to::<f64>().ok()) {
             st.settings.base_fov_deg = v as f32;
         }
@@ -4159,6 +4179,8 @@ impl FrizzyFoeGame {
         dict.set("mute_all", st.settings.mute_all);
         dict.set("window_mode", st.settings.window_mode.id());
         dict.set("vsync_enabled", st.settings.vsync_enabled);
+        dict.set("graphics_quality", st.settings.graphics_quality.id());
+        dict.set("ui_scale", f64::from(st.settings.ui_scale));
         dict.set("base_fov_deg", f64::from(st.settings.base_fov_deg));
         dict.set("screen_shake_enabled", st.settings.screen_shake_enabled);
         dict.set("skip_cinematics", st.settings.skip_cinematics);
@@ -6631,25 +6653,26 @@ impl FrizzyFoeGame {
             .graphics_quality
             .resolve(st.input.platform_caps().is_mobile_os);
         let quality_profile = GraphicsQualityProfile::for_tier(quality_tier);
-        let rs = RenderingServer::singleton();
-        let global_key = StringName::from("g_shader_quality");
-        let mut rs_mut = rs;
-        rs_mut.global_shader_parameter_set(&global_key, &quality_profile.shader_quality.to_variant());
-        st.grass_field
-            .apply_quality_ratios(quality_profile.grass_ring_ratios);
+        if let Some(root_n3d) = st
+            .ferret
+            .body
+            .get_parent()
+            .and_then(|p| p.try_cast::<Node3D>().ok())
+        {
+            apply_graphics_quality_profile(
+                &root_n3d,
+                &mut st.grass_field,
+                &mut st.streamer,
+                &mut st.camera,
+                quality_profile,
+                true,
+            );
+            let root_node: Gd<Node> = root_n3d.upcast();
+            apply_ui_scale_to_window(&root_node, st.settings.ui_scale);
+        }
         st.ferret
             .rig
             .set_fur_shell_count(quality_profile.fur_shell_count);
-        if rs_mut.get_rendering_device().is_some()
-            && let Some(mut vp) = st.ferret.body.get_viewport()
-        {
-            vp.set_msaa_3d(if quality_profile.msaa_2x {
-                godot::classes::viewport::Msaa::MSAA_2X
-            } else {
-                godot::classes::viewport::Msaa::DISABLED
-            });
-            vp.set_scaling_3d_scale(quality_profile.render_scale);
-        }
         st.camera.set_base_fov_deg(st.settings.base_fov_deg);
         st.camera.set_shake_enabled(st.settings.screen_shake_enabled);
         st.story.set_skip_cinematics(st.settings.skip_cinematics);

@@ -7,8 +7,9 @@ use crate::game::input::{
 };
 use crate::game::menus::state::{poll_edge, step_linear_focus};
 use crate::game::settings::{
-    BASE_FOV_STEP_DEG, GameSettings, MAX_BASE_FOV_DEG, MAX_VOLUME_LINEAR, MIN_BASE_FOV_DEG,
-    MIN_VOLUME_LINEAR, VOLUME_STEP_LINEAR, step_clamped_f32,
+    BASE_FOV_STEP_DEG, GameSettings, MAX_BASE_FOV_DEG, MAX_UI_SCALE, MAX_VOLUME_LINEAR,
+    MIN_BASE_FOV_DEG, MIN_UI_SCALE, MIN_VOLUME_LINEAR, UI_SCALE_STEP, VOLUME_STEP_LINEAR,
+    step_clamped_f32,
 };
 use crate::game::ui_art::{PuffyShape, StickerIcon, make_puffy_stylebox, make_sticker_icon_rect};
 use crate::game::ui_theme::{
@@ -50,24 +51,24 @@ const TAB_GAP_PX: f32 = 12.0;
 const TAB_W_PX: f32 = (INNER_W_PX - TAB_GAP_PX * (TAB_COUNT as f32 - 1.0)) / TAB_COUNT as f32;
 
 const WELL_RECT_PX: [f32; 4] = [PAD_X_PX, 112.0, CARD_W_PX - PAD_X_PX, 502.0];
-const ROW_COUNT: usize = 5;
+const ROW_COUNT: usize = 6;
 const ROW_X_PX: f32 = PAD_X_PX + 14.0;
-const ROW_Y0_PX: f32 = 128.0;
+const ROW_Y0_PX: f32 = 122.0;
 const ROW_W_PX: f32 = INNER_W_PX - 28.0; // 844 px
-const ROW_H_PX: f32 = 64.0;
-const ROW_GAP_PX: f32 = 10.0;
+const ROW_H_PX: f32 = 54.0;
+const ROW_GAP_PX: f32 = 8.0;
 
-// Interior rects inside each 844x64 row.
-const ROW_TITLE_RECT_PX: [f32; 4] = [16.0, 8.0, 500.0, 34.0];
-const ROW_DESC_RECT_PX: [f32; 4] = [16.0, 34.0, 500.0, 56.0];
-const ROW_MINUS_RECT_PX: [f32; 4] = [520.0, 14.0, 572.0, 50.0];
-const ROW_VALUE_RECT_PX: [f32; 4] = [580.0, 10.0, 768.0, 34.0];
-const ROW_METER_RECT_PX: [f32; 4] = [586.0, 36.0, 762.0, 50.0];
+// Interior rects inside each 844x54 row.
+const ROW_TITLE_RECT_PX: [f32; 4] = [16.0, 4.0, 500.0, 28.0];
+const ROW_DESC_RECT_PX: [f32; 4] = [16.0, 28.0, 500.0, 50.0];
+const ROW_MINUS_RECT_PX: [f32; 4] = [520.0, 9.0, 572.0, 45.0];
+const ROW_VALUE_RECT_PX: [f32; 4] = [580.0, 5.0, 768.0, 28.0];
+const ROW_METER_RECT_PX: [f32; 4] = [586.0, 31.0, 762.0, 45.0];
 const ROW_METER_W_PX: f32 = ROW_METER_RECT_PX[2] - ROW_METER_RECT_PX[0];
-const ROW_PLUS_RECT_PX: [f32; 4] = [776.0, 14.0, 828.0, 50.0];
-const ROW_WIDE_BTN_RECT_PX: [f32; 4] = [520.0, 14.0, 828.0, 50.0];
-const ROW_TOGGLE_LEFT_RECT_PX: [f32; 4] = [520.0, 14.0, 668.0, 50.0];
-const ROW_TEST_RIGHT_RECT_PX: [f32; 4] = [680.0, 14.0, 828.0, 50.0];
+const ROW_PLUS_RECT_PX: [f32; 4] = [776.0, 9.0, 828.0, 45.0];
+const ROW_WIDE_BTN_RECT_PX: [f32; 4] = [520.0, 9.0, 828.0, 45.0];
+const ROW_TOGGLE_LEFT_RECT_PX: [f32; 4] = [520.0, 9.0, 668.0, 45.0];
+const ROW_TEST_RIGHT_RECT_PX: [f32; 4] = [680.0, 9.0, 828.0, 45.0];
 
 const TOAST_RECT_PX: [f32; 4] = [PAD_X_PX, 514.0, 710.0, 548.0];
 const RESET_RECT_PX: [f32; 4] = [722.0, 514.0, CARD_W_PX - PAD_X_PX, 548.0];
@@ -116,6 +117,14 @@ impl SettingsTab {
             Self::Audio => StickerIcon::SoundSpeaker,
             Self::DisplayGameplay => StickerIcon::DisplayMonitor,
             Self::Controls => StickerIcon::Gamepad,
+        }
+    }
+
+    const fn row_count(self) -> usize {
+        match self {
+            Self::Audio => 5,
+            Self::DisplayGameplay => 6,
+            Self::Controls => 5,
         }
     }
 
@@ -544,7 +553,8 @@ impl SettingsOverlay {
             return None;
         }
         if nav.move_y != 0 {
-            self.focused_row = step_linear_focus(self.focused_row, ROW_COUNT, nav.move_y);
+            self.focused_row =
+                step_linear_focus(self.focused_row, self.active_tab.row_count(), nav.move_y);
             return None;
         }
         if nav.move_x != 0 {
@@ -623,7 +633,8 @@ impl SettingsOverlay {
                 return None;
             }
         }
-        for row_idx in 0..ROW_COUNT {
+        let visible_rows = self.active_tab.row_count();
+        for row_idx in 0..visible_rows {
             let minus_hit = poll_edge(
                 self.rows[row_idx].minus_btn.is_pressed(),
                 &mut self.rows[row_idx].prev_minus,
@@ -747,6 +758,16 @@ impl SettingsOverlay {
             }
             (SettingsTab::DisplayGameplay, 2) => {
                 let next = step_clamped_f32(
+                    settings.ui_scale,
+                    sign * UI_SCALE_STEP,
+                    MIN_UI_SCALE,
+                    MAX_UI_SCALE,
+                );
+                changed = (next - settings.ui_scale).abs() > 1e-4;
+                settings.ui_scale = next;
+            }
+            (SettingsTab::DisplayGameplay, 3) => {
+                let next = step_clamped_f32(
                     settings.base_fov_deg,
                     sign * BASE_FOV_STEP_DEG,
                     MIN_BASE_FOV_DEG,
@@ -755,11 +776,11 @@ impl SettingsOverlay {
                 changed = (next - settings.base_fov_deg).abs() > 1e-4;
                 settings.base_fov_deg = next;
             }
-            (SettingsTab::DisplayGameplay, 3) => {
+            (SettingsTab::DisplayGameplay, 4) => {
                 settings.screen_shake_enabled = !settings.screen_shake_enabled;
                 changed = true;
             }
-            (SettingsTab::DisplayGameplay, 4) => {
+            (SettingsTab::DisplayGameplay, 5) => {
                 settings.skip_cinematics = !settings.skip_cinematics;
                 changed = true;
             }
@@ -816,9 +837,15 @@ impl SettingsOverlay {
             );
         }
 
+        let visible_rows = self.active_tab.row_count();
         for idx in 0..ROW_COUNT {
             let focused = idx == self.focused_row;
             let row = &mut self.rows[idx];
+            let is_visible = idx < visible_rows;
+            row.panel.set_visible(is_visible);
+            if !is_visible {
+                continue;
+            }
             row.panel.add_theme_stylebox_override(
                 "panel",
                 if focused {
@@ -956,6 +983,19 @@ impl SettingsOverlay {
                 }
                 (SettingsTab::DisplayGameplay, 2) => {
                     self.scratch.clear();
+                    let _ = write!(self.scratch, "{:.0}%", settings.ui_scale * 100.0);
+                    let ratio = norm_ratio(settings.ui_scale, MIN_UI_SCALE, MAX_UI_SCALE);
+                    configure_stepper(
+                        row,
+                        "UI Scale",
+                        "Scale HUD, menus, and touch controls (75%–120%).",
+                        &self.scratch,
+                        ratio,
+                        rgb(VIOLET_RGB),
+                    );
+                }
+                (SettingsTab::DisplayGameplay, 3) => {
+                    self.scratch.clear();
                     let _ = write!(self.scratch, "{:.0}°", settings.base_fov_deg);
                     let ratio = norm_ratio(settings.base_fov_deg, MIN_BASE_FOV_DEG, MAX_BASE_FOV_DEG);
                     configure_stepper(
@@ -967,7 +1007,7 @@ impl SettingsOverlay {
                         rgb(CYAN_RGB),
                     );
                 }
-                (SettingsTab::DisplayGameplay, 3) => {
+                (SettingsTab::DisplayGameplay, 4) => {
                     configure_toggle(
                         row,
                         "Screen Shake",
@@ -979,7 +1019,7 @@ impl SettingsOverlay {
                         &self.common,
                     );
                 }
-                (SettingsTab::DisplayGameplay, 4) => {
+                (SettingsTab::DisplayGameplay, 5) => {
                     configure_toggle(
                         row,
                         "Skip Story Cinematics",

@@ -415,6 +415,7 @@ func _check_settings_audio_and_controls_return(game_root: Node3D) -> void:
 		"mute_all": true,
 		"window_mode": "windowed",
 		"vsync_enabled": false,
+		"ui_scale": 1.15,
 		"base_fov_deg": 76.0,
 		"screen_shake_enabled": false,
 		"skip_cinematics": true,
@@ -435,6 +436,13 @@ func _check_settings_audio_and_controls_return(game_root: Node3D) -> void:
 	if not bool(reloaded.get("ok", false)) or int(reloaded.get("warning_count", -1)) != 0:
 		_fail("debug_reload_game_settings returned errors/warnings: %s" % str(reloaded))
 		ok = false
+	if absf(float(reloaded.get("ui_scale", 0.0)) - 1.15) > 0.01:
+		_fail("Reloaded ui_scale mismatch: %s" % str(reloaded))
+		ok = false
+	var win: Window = game_root.get_window()
+	if win != null and absf(win.content_scale_factor - 1.15) > 0.01:
+		_fail("Expected window content_scale_factor ~= 1.15, got %.3f" % win.content_scale_factor)
+		ok = false
 	if absf(float(reloaded.get("base_fov_deg", 0.0)) - 76.0) > 0.05:
 		_fail("Reloaded base_fov_deg mismatch: %s" % str(reloaded))
 		ok = false
@@ -444,6 +452,9 @@ func _check_settings_audio_and_controls_return(game_root: Node3D) -> void:
 
 	# Reset settings cleanly before verifying UI navigation.
 	game_root.call("debug_reset_game_settings")
+	if win != null and absf(win.content_scale_factor - 1.0) > 0.01:
+		_fail("Expected window content_scale_factor reset to 1.0, got %.3f" % win.content_scale_factor)
+		ok = false
 
 	# Escape -> Settings -> Controls tab -> Open Keybinds -> Escape returns to Settings -> Escape returns to Escape Menu -> Escape resumes.
 	await _tap_key(KEY_ESCAPE)

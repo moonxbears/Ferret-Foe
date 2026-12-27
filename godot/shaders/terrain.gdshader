@@ -25,9 +25,9 @@ uniform sampler2D biome_weights_a : filter_linear, repeat_disable;
 uniform sampler2D biome_weights_b : filter_linear, repeat_disable;
 uniform sampler2D shore_weights_tex : filter_linear, repeat_disable;
 
-uniform sampler2D detail_organic_tex : filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D detail_rock_tex : filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D detail_pave_tex : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D detail_organic_tex : filter_linear_mipmap, repeat_enable;
+uniform sampler2D detail_rock_tex : filter_linear_mipmap, repeat_enable;
+uniform sampler2D detail_pave_tex : filter_linear_mipmap, repeat_enable;
 uniform sampler2D grass_mask_tex : hint_default_white, filter_linear, repeat_disable;
 
 uniform vec2 world_half_size = vec2(2000.0, 1100.0);
@@ -156,12 +156,9 @@ float sd_round_box(vec2 p, vec2 b, float r) {
 	return length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0) - r;
 }
 
-// Sample a tileable normal+height detail texture at two rotated, incommensurate scales to prevent tiling.
+// Decode two pre-sampled tileable normal+height taps taken at rotated, incommensurate scales.
 // Returns vec3(world_slope_x, world_slope_z, height_01).
-vec3 sample_detail_dual(sampler2D tex, vec2 xz, float scale_a, float scale_b) {
-	vec4 a = texture(tex, xz * scale_a);
-	mat2 rot = mat2(vec2(0.80, -0.60), vec2(0.60, 0.80));
-	vec4 b = texture(tex, (rot * xz) * scale_b + vec2(0.37, 0.71));
+vec3 decode_detail_dual(vec4 a, vec4 b) {
 	vec2 na = a.xy * 2.0 - 1.0;
 	vec2 nb_local = b.xy * 2.0 - 1.0;
 	vec2 nb = vec2(nb_local.x * 0.80 + nb_local.y * 0.60, -nb_local.x * 0.60 + nb_local.y * 0.80);
@@ -170,27 +167,29 @@ vec3 sample_detail_dual(sampler2D tex, vec2 xz, float scale_a, float scale_b) {
 	return vec3(slope, h);
 }
 
-// Dual-scale triplanar rock detail sampling returning vec4(world_normal_delta_xyz, height_01).
-vec4 sample_rock_detail_triplanar(vec3 wp, vec3 wn, float scale) {
+// Dual-scale triplanar rock detail sampling using explicit LOD so branchy calls never need implicit derivatives.
+// Returns vec4(world_normal_delta_xyz, height_01).
+vec4 sample_rock_detail_triplanar(vec3 wp, vec3 wn, float scale, float rock_lod) {
 	vec3 w = pow(abs(wn), vec3(4.0));
 	w /= max(w.x + w.y + w.z, 0.0001);
 	float s2 = scale * 2.75;
+	float lod2 = min(rock_lod + 1.46, 8.0);
 	vec3 delta = vec3(0.0);
 	float h = 0.0;
 	if (w.x > 0.01) {
-		vec4 sx = mix(texture(detail_rock_tex, wp.zy * scale), texture(detail_rock_tex, wp.zy * s2 + vec2(0.41, 0.23)), 0.40);
+		vec4 sx = mix(textureLod(detail_rock_tex, wp.zy * scale, rock_lod), textureLod(detail_rock_tex, wp.zy * s2 + vec2(0.41, 0.23), lod2), 0.40);
 		vec2 nx = sx.xy * 2.0 - 1.0;
 		delta += vec3(0.0, -nx.y, nx.x) * w.x;
 		h += sx.a * w.x;
 	}
 	if (w.y > 0.01) {
-		vec4 sy = mix(texture(detail_rock_tex, wp.xz * scale), texture(detail_rock_tex, wp.xz * s2 + vec2(0.17, 0.63)), 0.40);
+		vec4 sy = mix(textureLod(detail_rock_tex, wp.xz * scale, rock_lod), textureLod(detail_rock_tex, wp.xz * s2 + vec2(0.17, 0.63), lod2), 0.40);
 		vec2 ny = sy.xy * 2.0 - 1.0;
 		delta += vec3(ny.x, 0.0, -ny.y) * w.y;
 		h += sy.a * w.y;
 	}
 	if (w.z > 0.01) {
-		vec4 sz = mix(texture(detail_rock_tex, wp.xy * scale), texture(detail_rock_tex, wp.xy * s2 + vec2(0.71, 0.13)), 0.40);
+		vec4 sz = mix(textureLod(detail_rock_tex, wp.xy * scale, rock_lod), textureLod(detail_rock_tex, wp.xy * s2 + vec2(0.71, 0.13), lod2), 0.40);
 		vec2 nz = sz.xy * 2.0 - 1.0;
 		delta += vec3(nz.x, -nz.y, 0.0) * w.z;
 		h += sz.a * w.z;
@@ -298,7 +297,7 @@ vec3 sample_basalt(vec3 wp, vec3 wn, vec4 rock_det, out vec3 out_ndelta) {
 
 // Dressed ashlar granite harbor seawall with bold staggered courses, deep recessed mortar AO,
 // varied stone tones, and beveled relief crisp enough to read across the bay.
-vec3 sample_seawall_granite(vec3 wp, vec3 wn, float fw_y, vec4 rock_det, out vec3 out_ndelta) {
+vec3 sample_seawall_granite(vec3 wp, vec3 wn, float fw_y, float fw_horiz, vec4 rock_det, out vec3 out_ndelta) {
 	vec3 w = pow(abs(wn), vec3(4.0));
 	w /= max(w.x + w.y + w.z, 0.0001);
 
@@ -306,7 +305,6 @@ vec3 sample_seawall_granite(vec3 wp, vec3 wn, float fw_y, vec4 rock_det, out vec
 	float block_w = 2.65;
 	float row_idx = floor(wp.y / course_h);
 	float stagger = mod(row_idx, 2.0) * (block_w * 0.5);
-	float fw_horiz = max(fwidth(wp.x), fwidth(wp.z));
 	float joint_fade = 1.0 - smoothstep(0.45, 2.0, max(fw_y, fw_horiz));
 
 	float mortar_y = grid_line_aa(wp.y, course_h, 0.075, max(fw_y * 0.7, 0.045));
@@ -452,12 +450,22 @@ void fragment() {
 	float fw_x = fwidth(xz.x);
 	float fw_z = fwidth(xz.y);
 	float fw_y = fwidth(world_pos.y);
+	float fw_horiz = max(fw_x, fw_z);
 	float fw_water = max(fwidth(water_sdf), 0.008);
+	float rock_lod = clamp(log2(max(max(fw_horiz, fw_y), 0.0001) * 0.09 * 512.0), 0.0, 8.0);
 
 	float macro_n = fbm3(xz * 0.014 + vec2(4.2, -2.7));
 	float mid_n = fbm3(xz * 0.068 + vec2(-1.9, 5.4));
-	vec3 org_det = sample_detail_dual(detail_organic_tex, xz, 0.12, 0.34);
-	vec3 pave_det = sample_detail_dual(detail_pave_tex, xz, 0.14, 0.38);
+	mat2 detail_rot = mat2(vec2(0.80, -0.60), vec2(0.60, 0.80));
+	vec2 rot_xz_det = detail_rot * xz;
+	vec3 org_det = decode_detail_dual(
+		texture(detail_organic_tex, xz * 0.12),
+		texture(detail_organic_tex, rot_xz_det * 0.34 + vec2(0.37, 0.71))
+	);
+	vec3 pave_det = decode_detail_dual(
+		texture(detail_pave_tex, xz * 0.14),
+		texture(detail_pave_tex, rot_xz_det * 0.38 + vec2(0.37, 0.71))
+	);
 
 	float warp_atten = smoothstep(0.30, 0.86, land_factor) * smoothstep(0.28, 0.72, water_sdf);
 	vec2 warp_mid = vec2(
@@ -791,7 +799,7 @@ void fragment() {
 	vec4 rock_det = vec4(0.0, 0.0, 0.0, 0.5);
 	bool need_rock_det = (rock_blend > 0.01) || (scree_mask > 0.01) || need_cliff_shore || need_bas_shore || need_wall_shore;
 	if (need_rock_det) {
-		rock_det = sample_rock_detail_triplanar(world_pos, wn, 0.09);
+		rock_det = sample_rock_detail_triplanar(world_pos, wn, 0.09, rock_lod);
 	}
 
 	if (scree_mask > 0.01) {
@@ -907,7 +915,7 @@ void fragment() {
 
 	if (need_wall_shore) {
 		vec3 sw_nd;
-		vec3 sw_col = sample_seawall_granite(world_pos, wn, fw_y, rock_det, sw_nd);
+		vec3 sw_col = sample_seawall_granite(world_pos, wn, fw_y, fw_horiz, rock_det, sw_nd);
 		float coping = smoothstep(0.68, 0.88, wn.y) * (1.0 - smoothstep(0.42, 0.64, water_sdf));
 		sw_col = mix(sw_col, srgb_to_lin(vec3(0.81, 0.79, 0.73)), coping * 0.62);
 		float seawall_tide = (1.0 - smoothstep(sea_level + 0.15, sea_level + 1.05 + (rock_det.a - 0.5) * 0.35, h));

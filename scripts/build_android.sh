@@ -52,9 +52,15 @@ export ANDROID_NDK_ROOT="$ANDROID_NDK_HOME"
 if [[ -d "$ROOT_DIR/godot/android" ]]; then
   touch "$ROOT_DIR/godot/android/.gdignore"
 fi
-MANIFEST_XML="$ROOT_DIR/godot/android/build/src/main/AndroidManifest.xml"
-if [[ -f "$MANIFEST_XML" ]]; then
-  python3 - "$MANIFEST_XML" <<'PY'
+MANIFEST_PATHS=(
+  "$ROOT_DIR/godot/android/build/AndroidManifest.xml"
+  "$ROOT_DIR/godot/android/build/src/main/AndroidManifest.xml"
+)
+FOUND_MANIFEST=0
+for MANIFEST_XML in "${MANIFEST_PATHS[@]}"; do
+  if [[ -f "$MANIFEST_XML" ]]; then
+    FOUND_MANIFEST=1
+    python3 - "$MANIFEST_XML" <<'PY'
 from pathlib import Path
 import re, sys
 
@@ -83,6 +89,10 @@ if not patched:
 path.write_text("".join(parts), encoding="utf-8")
 print(f"Patched android:largeHeap=\"true\" in {path}")
 PY
+  fi
+done
+if [[ "$FOUND_MANIFEST" -eq 0 ]]; then
+  echo "Note: No AndroidManifest.xml template found under godot/android/build/; skipping largeHeap patch."
 fi
 
 CARGO_FLAGS=()
