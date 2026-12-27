@@ -90,6 +90,8 @@ const CROSSING_SLOPE_SAMPLE_M: f32 = 2.0;
 const I_RAIL_HEIGHT_M: f32 = 0.220;
 const BALLAST_CROWN_HALF_W_M: f32 = 1.62;
 const BALLAST_CROWN_COLLIDER_OFFSET_M: f32 = 0.03;
+const BALLAST_CROWN_PEAK_OFFSET_M: f32 = 0.045;
+const BALLAST_BELOW_RAIL_FOOT_CLEAR_M: f32 = 0.025;
 const BALLAST_SHOULDER_OUTER_W_M: f32 = 2.62;
 const BALLAST_SHOULDER_DROP_M: f32 = 0.27;
 const GROUND_COLLIDER_THICK_M: f32 = 0.80;
@@ -787,26 +789,56 @@ fn track_rail_base_y(s: &TrackSample) -> f32 {
 #[inline]
 fn track_rail_base_y_at(s: &TrackSample, px: f32, pz: f32, rail_top_floor_y: f32) -> f32 {
     let open_base = s.y + TIE_HEIGHT_M;
-    let crossing_base = match s.crossing_plane {
-        Some(c) => {
-            crossing_deck_top_y_clamped(&c, px, pz)
-                + (CROSSING_RAIL_TOP_PROUD_OF_ROAD_M - CROSSING_DECK_PROUD_OF_ROAD_M)
-                - I_RAIL_HEIGHT_M
+    if s.crossing_core_lock
+        && let Some(c) = s.crossing_plane
+    {
+        // Crossing decks are already lifted clear of terrain and asphalt across a 9x9 grid, so
+        // locked deck samples track the exact banked plane without uphill cross-slope bleed.
+        return crossing_deck_top_y_clamped(&c, px, pz)
+            + (CROSSING_RAIL_TOP_PROUD_OF_ROAD_M - CROSSING_DECK_PROUD_OF_ROAD_M)
+            - I_RAIL_HEIGHT_M;
+    }
+    // `s.y` already blends smoothly from `crossing_bed_y` into open land over 14 symmetric passes;
+    // apply only the lateral crossing-bank delta outside the locked core so rails never double-blend
+    // or plunge beneath ballast at crossing approach boundaries.
+    let blended = match s.crossing_plane {
+        Some(c) if s.crossing_rail_blend > 0.0 => {
+            let bank_delta = crossing_deck_top_y_clamped(&c, px, pz)
+                - crossing_deck_top_y_clamped(&c, s.x, s.z);
+            open_base + bank_delta * s.crossing_rail_blend
         }
-        None => s.crossing_road_y + CROSSING_RAIL_TOP_PROUD_OF_ROAD_M - I_RAIL_HEIGHT_M,
+        _ => open_base,
     };
-    let blended = lerp(open_base, crossing_base, s.crossing_rail_blend);
-    // Crossing decks are already lifted clear of terrain and asphalt across a 5x5 grid, so locked
-    // deck samples track the exact banked plane without uphill cross-slope bleed.
-    if s.over_water || (s.crossing_core_lock && s.crossing_plane.is_some()) {
+    if s.over_water {
         blended
     } else {
         blended.max(rail_top_floor_y - I_RAIL_HEIGHT_M)
     }
 }
 
+#[inline]
+fn track_rail_bases_lr(s: &TrackSample) -> (f32, f32) {
+    let rx = -s.tz;
+    let rz = s.tx;
+    let bl = track_rail_base_y_at(
+        s,
+        s.x - rx * RAIL_HALF_GAUGE_M,
+        s.z - rz * RAIL_HALF_GAUGE_M,
+        s.rail_top_floor_l,
+    );
+    let br = track_rail_base_y_at(
+        s,
+        s.x + rx * RAIL_HALF_GAUGE_M,
+        s.z + rz * RAIL_HALF_GAUGE_M,
+        s.rail_top_floor_r,
+    );
+    (bl, br)
+}
+
 fn track_ballast_center_y(s: &TrackSample) -> f32 {
     let rail_base_y = track_rail_base_y(s);
+    let (rail_base_l, rail_base_r) = track_rail_bases_lr(s);
+    let min_rail_base_y = rail_base_l.min(rail_base_r);
     let clear_floor = if !s.over_water && s.crossing_ballast_blend <= 0.0 {
         s.smooth_sleeper_floor_y + CROSSING_BALLAST_MIN_ABOVE_GROUND_M
     } else {
@@ -818,7 +850,12 @@ fn track_ballast_center_y(s: &TrackSample) -> f32 {
     // Ease-in quadratically so pebble ballast stays full-height right up to the wooden deck lip
     // before tucking cleanly below the planks (no hollow trough or floating rails).
     let bb_ease = s.crossing_ballast_blend * s.crossing_ballast_blend;
-    lerp(open_deck_y, open_deck_y.min(crossing_sink_y), bb_ease)
+    let raw_center_y = lerp(open_deck_y, open_deck_y.min(crossing_sink_y), bb_ease);
+    // Hard invariant: never let the ballast crown peak exceed either emitted rail's foot bottom
+    // (fixes concave crossing approaches where `clear_floor` previously swelled gravel over rails).
+    let rail_foot_cap_y =
+        min_rail_base_y - BALLAST_CROWN_PEAK_OFFSET_M - BALLAST_BELOW_RAIL_FOOT_CLEAR_M;
+    raw_center_y.min(rail_foot_cap_y)
 }
 
 fn build_ballast_profile(s: &TrackSample, right: [f32; 2], drop: f32) -> ([[f32; 3]; 9], [[f32; 3]; 9]) {
@@ -2749,6 +2786,65 @@ mod tests {
                         );
                     }
                 }
+            }
+        }
+    }
+
+    #[test]
+    fn ballast_never_buries_steel_rails_on_any_track_or_chord() {
+        const MIN_CLEAR_M: f32 = 0.020;
+        let map = IslandMap::new();
+        let ([_, _, _], [main_cr, mega_cr, link_cr], asphalt_grid) = collect_grade_crossings(
+            &map,
+            &[
+                (map.rail_main.as_slice(), true),
+                (map.rail_mega.as_slice(), true),
+                (map.rail_cross_bay_link.as_slice(), false),
+            ],
+        );
+        for (lbl, pts, closed, is_bridge, cr) in [
+            ("main_loop", &map.rail_main, true, false, &main_cr),
+            ("mega_loop", &map.rail_mega, true, false, &mega_cr),
+            ("cross_bay_bridge", &map.rail_cross_bay_link, false, true, &link_cr),
+        ] {
+            let samples = build_track_samples_with_crossings(
+                &map,
+                pts,
+                closed,
+                is_bridge,
+                cr,
+                Some(&asphalt_grid),
+            );
+            let n = samples.len();
+            assert!(n >= 2, "{lbl}: expected track samples");
+            let seg_count = if closed { n } else { n - 1 };
+            for i in 0..n {
+                let s = &samples[i];
+                let (rl, rr) = track_rail_bases_lr(s);
+                let min_rail = rl.min(rr);
+                let ballast_top = track_ballast_center_y(s) + BALLAST_CROWN_PEAK_OFFSET_M;
+                assert!(
+                    ballast_top <= min_rail - MIN_CLEAR_M,
+                    "{lbl}[{i}] ({:.1},{:.1}): ballast top {ballast_top:.3} clips/buries rail foot {min_rail:.3} (cb={:.2} rb={:.2})",
+                    s.x, s.z, s.crossing_ballast_blend, s.crossing_rail_blend
+                );
+            }
+            for i in 0..seg_count {
+                let s0 = &samples[i];
+                let s1 = &samples[(i + 1) % n];
+                let (rl0, rr0) = track_rail_bases_lr(s0);
+                let (rl1, rr1) = track_rail_bases_lr(s1);
+                let mid_rail = 0.5 * (rl0.min(rr0) + rl1.min(rr1));
+                let mid_ballast =
+                    0.5 * (track_ballast_center_y(s0) + track_ballast_center_y(s1))
+                        + BALLAST_CROWN_PEAK_OFFSET_M;
+                assert!(
+                    mid_ballast <= mid_rail - MIN_CLEAR_M,
+                    "{lbl}[{i}..{}] chord mid ({:.1},{:.1}): ballast top {mid_ballast:.3} clips/buries rail foot {mid_rail:.3}",
+                    (i + 1) % n,
+                    0.5 * (s0.x + s1.x),
+                    0.5 * (s0.z + s1.z)
+                );
             }
         }
     }
