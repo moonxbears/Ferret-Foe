@@ -80,7 +80,7 @@ use godot::classes::viewport::Msaa;
 use godot::classes::{
     ArrayMesh, Button, Camera3D, CanvasLayer, ColorRect, Control, DirectionalLight3D, Environment,
     Label, Material, MeshInstance3D, MultiMesh, MultiMeshInstance3D, Node3D, OmniLight3D, Panel,
-    RenderingServer, ResourceLoader, ScrollContainer, ShaderMaterial, Sky, StandardMaterial3D,
+    ResourceLoader, ScrollContainer, ShaderMaterial, Sky, StandardMaterial3D,
     StyleBox, StyleBoxFlat, SubViewport, SubViewportContainer, TextureRect, WorldEnvironment,
 };
 use godot::global::{HorizontalAlignment, VerticalAlignment};
@@ -1934,10 +1934,7 @@ impl PreviewStage3D {
         viewport.set_update_mode(SubViewportUpdateMode::DISABLED);
 
         // Sunny storybook island sky & AGX tonemap matching `Environment_island` and `sky.res`.
-        let world_env = if RenderingServer::singleton()
-            .get_rendering_device()
-            .is_some()
-        {
+        let world_env = if crate::game::has_live_gpu_display() {
             let mut env = Environment::new_gd();
             if let Some(sky_mat) = ResourceLoader::singleton()
                 .load(SKY_MAT_PATH)
@@ -4218,9 +4215,7 @@ impl WardrobeOverlay {
             build_slots_bar(&mut card, &styles);
 
         // Right pane: Live Ability Preview Studio & Inspector (3D stage built lazily on first open).
-        let has_gpu = RenderingServer::singleton()
-            .get_rendering_device()
-            .is_some();
+        let has_gpu = crate::game::has_live_gpu_display();
         let init_frame = AbilityPreviewSim::sample_at(initial_kind, 0.0, false);
         let right = build_right_pane(
             &mut card,
@@ -4336,10 +4331,7 @@ impl WardrobeOverlay {
         let Some(assets) = self.pending_stage_assets.take() else {
             return;
         };
-        if RenderingServer::singleton()
-            .get_rendering_device()
-            .is_none()
-        {
+        if !crate::game::has_live_gpu_display() {
             return;
         }
         self.stage_3d = Some(Box::new(PreviewStage3D::new(

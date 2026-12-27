@@ -91,10 +91,24 @@ void vertex() {
 
 	// Apply per-instance tint fully on foliage leaves, lightly on blossoms to keep pastels bright.
 	vec3 base_col = raw_col;
+#if CURRENT_RENDERER != RENDERER_COMPATIBILITY
 	if (INSTANCE_CUSTOM.a > 0.01) {
 		float tint_w = clamp(INSTANCE_CUSTOM.a, 0.0, 1.0) * mix(0.14, 1.0, is_leaf);
-		base_col *= mix(vec3(1.0), INSTANCE_CUSTOM.rgb, tint_w);
+		base_col *= mix(vec3(1.0), clamp(INSTANCE_CUSTOM.rgb, vec3(0.5), vec3(1.5)), tint_w);
 	}
+#else
+	// Work around Godot 4.8 GLES3 MultiMesh attribute offset bug when use_custom_data=true & use_colors=false:
+	// derive subtle organic per-instance canopy variation from world-locked instance origin.
+	vec3 hp3 = fract(vec3(inst_origin.xz, inst_origin.x + inst_origin.z) * vec3(0.1031, 0.1030, 0.0973));
+	hp3 += dot(hp3, hp3.yzx + 33.33);
+	vec3 h_rand = fract((hp3.xxy + hp3.yzz) * hp3.zyx);
+	vec3 gl_tint = vec3(
+		mix(0.90, 1.12, h_rand.x),
+		mix(0.95, 1.12, h_rand.y),
+		mix(0.80, 1.02, h_rand.z)
+	);
+	base_col *= mix(vec3(1.0), gl_tint, 0.45 * is_leaf);
+#endif
 	v_albedo = base_col;
 }
 
@@ -167,7 +181,8 @@ void fragment() {
 	float soft_up_w = 0.24 * is_leaf + 0.14 * is_blossom;
 	NORMAL = normalize(mix(NORMAL + leaf_bump, view_up, soft_up_w));
 
-	ALBEDO = clamp(final_col, vec3(0.0), vec3(1.0));
+	vec3 clamped_col = clamp(final_col, vec3(0.0), vec3(1.0));
+	ALBEDO = clamped_col;
 	// Matte velvety foliage roughness (kills plastic balloon sheen on deciduous trees!).
 	ROUGHNESS = 0.92 * is_leaf + 0.78 * is_blossom + 0.94 * is_bark;
 	METALLIC = 0.0;
@@ -177,7 +192,7 @@ void fragment() {
 
 	// Warm golden-lime subsurface backlight wraps sunlight softly through outer leaf clusters.
 	float tip_rim = smoothstep(0.18, 0.95, max(up_fac, v_height_mask)) * mix(0.65, 1.15, clamp(cluster_step * 0.5 + 0.5, 0.0, 1.0));
-	vec3 leaf_backlight = final_col * vec3(0.84, 0.96, 0.24) * translucency * (0.34 + 0.66 * tip_rim);
-	vec3 blossom_backlight = final_col * vec3(0.56, 0.46, 0.36) * translucency;
+	vec3 leaf_backlight = clamped_col * vec3(0.84, 0.96, 0.24) * translucency * (0.34 + 0.66 * tip_rim);
+	vec3 blossom_backlight = clamped_col * vec3(0.56, 0.46, 0.36) * translucency;
 	BACKLIGHT = leaf_backlight * is_leaf + blossom_backlight * is_blossom;
 }

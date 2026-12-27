@@ -57,7 +57,7 @@ use godot::classes::text_server::AutowrapMode;
 use godot::classes::texture_rect::{ExpandMode, StretchMode};
 use godot::classes::{
     Button, CanvasLayer, ColorRect, Control, ImageTexture, Label, Line2D, Material, Node, Panel,
-    Polygon2D, RenderingServer, ResourceLoader, Shader, ShaderMaterial, StyleBox, StyleBoxFlat,
+    Polygon2D, ResourceLoader, Shader, ShaderMaterial, StyleBox, StyleBoxFlat,
     Texture2D, TextureRect,
 };
 use godot::global::{HorizontalAlignment, VerticalAlignment};
@@ -1415,9 +1415,7 @@ pub fn find_next_map_landmark(current: LandmarkId, dx: i8, dy: i8) -> LandmarkId
 }
 
 fn create_storybook_map_material(loader: &mut ResourceLoader) -> Option<Gd<ShaderMaterial>> {
-    if RenderingServer::singleton()
-        .get_rendering_device()
-        .is_some()
+    if crate::game::has_live_gpu_display()
         && let Some(shader) = loader
             .load(MINIMAP_STORYBOOK_SHADER_PATH)
             .and_then(|r| r.try_cast::<Shader>().ok())

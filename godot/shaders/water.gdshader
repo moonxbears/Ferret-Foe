@@ -153,14 +153,23 @@ vec3 eval_waves(vec2 p, float p_fw, float t, bool river_flow, bool small_pool, v
 	return vec3(h, grad.x, grad.y);
 }
 
-// Reconstruct view-space scene position from reverse-Z depth_tex; returns false for far-plane sky.
+// Reconstruct view-space scene position across Forward+/Mobile (reverse-Z [0,1]) and
+// Compatibility/GLES3 (forward-Z [-1,1]); returns false for far-plane sky.
 bool reconstruct_scene_view_pos(vec2 uv, mat4 inv_proj, out vec3 out_view_pos) {
 	float raw_depth = texture(depth_tex, uv).r;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	if (raw_depth >= 0.999999) {
+		out_view_pos = vec3(0.0, 0.0, -1000.0);
+		return false;
+	}
+	vec4 upos = inv_proj * vec4(uv * 2.0 - 1.0, raw_depth * 2.0 - 1.0, 1.0);
+#else
 	if (raw_depth <= 1e-6) {
 		out_view_pos = vec3(0.0, 0.0, -1000.0);
 		return false;
 	}
 	vec4 upos = inv_proj * vec4(uv * 2.0 - 1.0, raw_depth, 1.0);
+#endif
 	if (abs(upos.w) <= 1e-6) {
 		out_view_pos = vec3(0.0, 0.0, -1000.0);
 		return false;

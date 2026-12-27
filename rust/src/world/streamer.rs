@@ -529,6 +529,7 @@ pub struct WorldStreamer {
     multimesh_prewarm_entries: Vec<MultiMeshPrewarmEntry>,
     tile_shadow_cull_dist_m: f32,
     dressing_visual_cull_dist_m: f32,
+    terrain_shadows_enabled: bool,
     last_cull_focus_xz: [f32; 2],
     landmarks: HashMap<LandmarkId, MountedLandmark>,
     active_count: usize,
@@ -707,6 +708,7 @@ impl WorldStreamer {
             multimesh_prewarm_entries,
             tile_shadow_cull_dist_m: TILE_SHADOW_CULL_DIST_M,
             dressing_visual_cull_dist_m: DRESSING_VISUAL_CULL_DIST_M,
+            terrain_shadows_enabled: true,
             last_cull_focus_xz: [f32::NAN, f32::NAN],
             landmarks,
             active_count: 0,
@@ -1031,6 +1033,26 @@ impl WorldStreamer {
         self.building_streamer.shutdown();
     }
 
+    /// Enables or disables directional shadow casting on static `TerrainMesh` tiles.
+    /// Mobile profiles disable terrain self-shadowing to eliminate 2-split shadow acne striping
+    /// and skip a redundant terrain shadow pass.
+    pub fn set_terrain_shadow_casting(&mut self, enabled: bool) {
+        if self.terrain_shadows_enabled == enabled {
+            return;
+        }
+        self.terrain_shadows_enabled = enabled;
+        self.last_cull_focus_xz = [f32::NAN, f32::NAN];
+        if !enabled {
+            for tile in &mut self.terrain_tiles {
+                tile.casts_shadow = false;
+                if tile.mesh.is_instance_valid() {
+                    tile.mesh
+                        .set_cast_shadows_setting(ShadowCastingSetting::OFF);
+                }
+            }
+        }
+    }
+
     /// Updates runtime shadow and dressing visibility cull radii (clamped to finite `>= 20.0 m`).
     /// Invalidates the cached focus position when either radius changes by more than `0.5 m` so
     /// the next [`Self::update`] immediately refreshes culling.
@@ -1075,8 +1097,8 @@ impl WorldStreamer {
 
         let shadow_r_sq = self.tile_shadow_cull_dist_m * self.tile_shadow_cull_dist_m;
         for tile in &mut self.terrain_tiles {
-            let want_shadow =
-                tile_edge_dist_sq_m(fx, fz, tile.center_xz[0], tile.center_xz[1]) <= shadow_r_sq;
+            let want_shadow = self.terrain_shadows_enabled
+                && tile_edge_dist_sq_m(fx, fz, tile.center_xz[0], tile.center_xz[1]) <= shadow_r_sq;
             if tile.casts_shadow != want_shadow {
                 tile.casts_shadow = want_shadow;
                 if tile.mesh.is_instance_valid() {

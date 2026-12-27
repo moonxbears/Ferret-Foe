@@ -1222,8 +1222,9 @@ impl INode3D for FrizzyFoeGame {
         };
 
         let bstats = streamer.building_stream_stats();
+        let renderer_name = RenderingServer::singleton().get_current_rendering_method();
         godot_print!(
-            "Frizzy Foe ready! Chunks={} Landmarks={} Bldgs={}/{} Floors={}/{} Cache={} Lights={} Props={} Npcs={} Traffic={} WorldPeds={} GpuTelemetry={} PrewarmActive={} MobileOs={} Quality={:?}",
+            "Frizzy Foe ready! Chunks={} Landmarks={} Bldgs={}/{} Floors={}/{} Cache={} Lights={} Props={} Npcs={} Traffic={} WorldPeds={} GpuTelemetry={} PrewarmActive={} MobileOs={} Quality={:?} Renderer={}",
             streamer.loaded_chunk_count(),
             streamer.loaded_landmark_count(),
             bstats.loaded_buildings,
@@ -1239,7 +1240,8 @@ impl INode3D for FrizzyFoeGame {
             perf_collector.has_rendering_device(),
             !prewarm_done,
             input.platform_caps().is_mobile_os,
-            initial_quality_tier
+            initial_quality_tier,
+            renderer_name
         );
 
         self.state = Some(Box::new(GameState {
@@ -1731,6 +1733,14 @@ impl INode3D for FrizzyFoeGame {
         } else {
             st.ferret.live_velocity().length()
         };
+        if !st.camera.is_underwater && !st.streamer.is_pos_in_cave_or_interior(fpos) {
+            let cam_xz = st.camera.camera_pos();
+            let sample_xz = if cam_xz.is_finite() { cam_xz } else { fpos };
+            st.camera
+                .set_dry_terrain_floor_y(Some(st.map.height(sample_xz.x, sample_xz.z)));
+        } else {
+            st.camera.set_dry_terrain_floor_y(None);
+        }
         st.camera
             .step_visual_pose(dt_secs as f32, fpos, visual_cam_speed_mps);
         let active_cam_ref = active_cam_opt

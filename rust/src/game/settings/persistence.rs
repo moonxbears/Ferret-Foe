@@ -10,7 +10,7 @@ use crate::game::settings::model::{
 };
 use godot::classes::display_server::{VSyncMode, WindowMode};
 use godot::classes::file_access::ModeFlags;
-use godot::classes::{AudioServer, DisplayServer, FileAccess, Node, Os, RenderingServer};
+use godot::classes::{AudioServer, DisplayServer, FileAccess, Node, Os};
 use godot::obj::{Gd, Singleton as _};
 use godot::prelude::GString;
 use std::fmt::Write as _;
@@ -290,10 +290,7 @@ pub fn apply_display_settings_to_server(settings: &GameSettings) {
         return;
     }
     let mut display = DisplayServer::singleton();
-    if display.get_name() == GString::from("headless") {
-        return;
-    }
-    if RenderingServer::singleton().get_rendering_device().is_none() {
+    if !crate::game::has_live_gpu_display() {
         return;
     }
     let mode = match settings.window_mode {

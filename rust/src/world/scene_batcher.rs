@@ -20,10 +20,10 @@ use godot::classes::multi_mesh::TransformFormat;
 use godot::classes::{
     AnimatableBody3D, ArrayMesh, BaseMaterial3D, CharacterBody3D, CollisionObject3D,
     CollisionShape3D, Light3D, Material, Mesh, MeshInstance3D, MultiMesh, MultiMeshInstance3D,
-    Node, Node3D, PrimitiveMesh, ReflectionProbe, RigidBody3D, ShaderMaterial,
+    Node, Node3D, PrimitiveMesh, ReflectionProbe, RenderingServer, RigidBody3D, ShaderMaterial,
 };
 use godot::meta::ToGodot;
-use godot::obj::{EngineEnum, Gd, NewAlloc, NewGd};
+use godot::obj::{EngineEnum, Gd, NewAlloc, NewGd, Singleton};
 use std::collections::{HashMap, HashSet};
 
 /// Tightened visibility range cap (meters) for tiny outdoor catalog clutter meshes.
@@ -1898,7 +1898,70 @@ pub fn optimize_and_batch_island_world(
     // 5. Split large 400 × 400 m WorldDressing Pines/Oaks tiles into 2×2 shadow quadrants.
     summary.dressing_quadrants_created = split_dressing_tree_tiles_into_quadrants(island_world);
 
+    // 6. Work around Godot 4.8 GLES3 MultiMesh vertex-color aliasing when use_custom_data && !use_colors.
+    if RenderingServer::singleton()
+        .get_current_rendering_method()
+        .to_string()
+        .eq_ignore_ascii_case("gl_compatibility")
+    {
+        sanitize_gles3_custom_data_multimeshes(island_world);
+    }
+
     summary
+}
+
+/// Repacks a 16-float `TRANSFORM_3D + use_custom_data` MultiMesh buffer down to a pure 12-float
+/// `TRANSFORM_3D` buffer (workaround for Godot 4.8 GLES3 `use_custom_data && !use_colors`
+/// vertex-color aliasing). Returns `None` if `instance_count == 0` or length != `instance_count * 16`.
+fn strip_multimesh_custom_data_stride(old_buf: &[f32], instance_count: usize) -> Option<Vec<f32>> {
+    if instance_count == 0 || old_buf.len() != instance_count * 16 {
+        return None;
+    }
+    let mut out = Vec::with_capacity(instance_count * 12);
+    for i in 0..instance_count {
+        let base = i * 16;
+        out.extend_from_slice(&old_buf[base..base + 12]);
+    }
+    Some(out)
+}
+
+/// Replaces `TRANSFORM_3D` MultiMeshes under `root` that enable `use_custom_data` without
+/// `use_colors` with pure 12-float transform-only MultiMeshes on GLES3 (`gl_compatibility`).
+fn sanitize_gles3_custom_data_multimeshes(root: &Gd<Node>) -> usize {
+    let mut fixed = 0usize;
+    let mut stack: Vec<Gd<Node>> = vec![root.clone()];
+    while let Some(cur) = stack.pop() {
+        if let Ok(mut mmi) = cur.clone().try_cast::<MultiMeshInstance3D>()
+            && let Some(mm) = mmi.get_multimesh()
+            && mm.is_using_custom_data()
+            && !mm.is_using_colors()
+            && mm.get_transform_format() == TransformFormat::TRANSFORM_3D
+            && mm.get_instance_count() > 0
+            && let Some(mesh) = mm.get_mesh()
+        {
+            let count = mm.get_instance_count() as usize;
+            let old_buf = mm.get_buffer();
+            if let Some(new_vec) = strip_multimesh_custom_data_stride(old_buf.as_slice(), count) {
+                let mut new_mm = MultiMesh::new_gd();
+                new_mm.set_transform_format(TransformFormat::TRANSFORM_3D);
+                new_mm.set_use_colors(false);
+                new_mm.set_use_custom_data(false);
+                new_mm.set_mesh(&mesh);
+                new_mm.set_instance_count(count as i32);
+                new_mm.set_buffer(&PackedFloat32Array::from(new_vec.as_slice()));
+                new_mm.set_custom_aabb(mm.get_custom_aabb());
+                mmi.set_multimesh(&new_mm);
+                fixed += 1;
+            }
+        }
+        let child_count = cur.get_child_count();
+        for i in 0..child_count {
+            if let Some(child) = cur.get_child(i) {
+                stack.push(child);
+            }
+        }
+    }
+    fixed
 }
 
 /// Lightweight, allocation-free optimization for a freshly mounted interior floor
@@ -2154,5 +2217,28 @@ mod tests {
 
         buf.shift_positions([5.0, 1.0, -2.0]);
         assert!((buf.positions[0][0] - 5.0).abs() < 1e-5);
+    }
+
+    #[test]
+    fn strip_multimesh_custom_data_stride_repacks_16_to_12_and_guards_mismatch() {
+        let mut raw = Vec::with_capacity(32);
+        for inst in 0..2 {
+            for k in 0..12 {
+                raw.push((inst * 100 + k) as f32);
+            }
+            // Trailing 4 custom_data floats to drop.
+            raw.extend_from_slice(&[999.0, 998.0, 997.0, 0.5]);
+        }
+        let stripped = strip_multimesh_custom_data_stride(&raw, 2).expect("valid 2x16 buffer");
+        assert_eq!(stripped.len(), 24);
+        assert_eq!(&stripped[0..12], &(0..12).map(|k| k as f32).collect::<Vec<_>>()[..]);
+        assert_eq!(
+            &stripped[12..24],
+            &(100..112).map(|k| k as f32).collect::<Vec<_>>()[..]
+        );
+        // Reject zero instances and mismatched buffer lengths cleanly.
+        assert!(strip_multimesh_custom_data_stride(&[], 0).is_none());
+        assert!(strip_multimesh_custom_data_stride(&raw, 3).is_none());
+        assert!(strip_multimesh_custom_data_stride(&raw[..24], 2).is_none());
     }
 }

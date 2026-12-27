@@ -12,8 +12,8 @@ use godot::classes::light_3d::Param as LightParam;
 use godot::classes::reflection_probe::UpdateMode as ProbeUpdateMode;
 use godot::classes::viewport::Msaa;
 use godot::classes::{
-    DirectionalLight3D, MeshInstance3D, Node, Node3D, OmniLight3D, ReflectionProbe,
-    RenderingServer, ResourceLoader, Shader, ShaderMaterial,
+    DirectionalLight3D, DisplayServer, MeshInstance3D, Node, Node3D, OmniLight3D,
+    ReflectionProbe, RenderingServer, ResourceLoader, Shader, ShaderMaterial,
 };
 use godot::global::godot_warn;
 use godot::meta::ToGodot;
@@ -24,6 +24,15 @@ const SUN_LIGHT_NODE_NAME: &str = "SunLight";
 const TERRAIN_SHADER_DESKTOP_PATH: &str = "res://shaders/terrain.gdshader";
 const TERRAIN_SHADER_MOBILE_PATH: &str = "res://shaders/terrain_mobile.gdshader";
 const TERRAIN_MAT_FALLBACK_PATH: &str = "res://assets/world/materials/terrain.res";
+
+/// Returns `true` when running with a live rendering display server (Forward+, Mobile/Vulkan/Metal,
+/// or Compatibility/GLES3) and `false` only under `--headless`.
+pub fn has_live_gpu_display() -> bool {
+    !DisplayServer::singleton()
+        .get_name()
+        .to_string()
+        .eq_ignore_ascii_case("headless")
+}
 
 /// Pure-Rust per-tier rendering and density tuning profile.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -43,6 +52,13 @@ pub struct GraphicsQualityProfile {
     pub sun_splits: u8,
     /// Blend cascaded shadow splits smoothly.
     pub sun_blend_splits: bool,
+    /// `DirectionalLight3D.shadow_bias` tuned for cascade count.
+    pub sun_shadow_bias: f32,
+    /// `DirectionalLight3D.shadow_normal_bias` tuned for cascade count.
+    pub sun_shadow_normal_bias: f32,
+    /// Allow `IslandTerrain/Tile_*/TerrainMesh` to cast directional shadows (`false` on mobile to
+    /// eliminate 2-split self-shadow acne striping and save a full terrain shadow pass).
+    pub terrain_casts_shadows: bool,
     /// Per-ring grass visible-instance ratios `[near, mid, far]`.
     pub grass_ring_ratios: [f32; 3],
     /// Number of plush fur shells chained via `Material.next_pass` (`1..=5`).
@@ -79,6 +95,9 @@ impl GraphicsQualityProfile {
                 sun_max_distance_m: 150.0,
                 sun_splits: 4,
                 sun_blend_splits: true,
+                sun_shadow_bias: 0.04,
+                sun_shadow_normal_bias: 1.2,
+                terrain_casts_shadows: true,
                 grass_ring_ratios: [1.0, 1.0, 1.0],
                 fur_shell_count: 5,
                 mesh_lod_threshold: 1.0,
@@ -100,6 +119,9 @@ impl GraphicsQualityProfile {
                 sun_max_distance_m: 85.0,
                 sun_splits: 2,
                 sun_blend_splits: false,
+                sun_shadow_bias: 0.08,
+                sun_shadow_normal_bias: 2.0,
+                terrain_casts_shadows: false,
                 grass_ring_ratios: [0.45, 0.30, 0.0],
                 fur_shell_count: 2,
                 mesh_lod_threshold: 2.5,
@@ -120,6 +142,9 @@ impl GraphicsQualityProfile {
                 sun_max_distance_m: 55.0,
                 sun_splits: 2,
                 sun_blend_splits: false,
+                sun_shadow_bias: 0.10,
+                sun_shadow_normal_bias: 2.4,
+                terrain_casts_shadows: false,
                 grass_ring_ratios: [0.25, 0.0, 0.0],
                 fur_shell_count: 1,
                 mesh_lod_threshold: 4.0,
@@ -136,8 +161,9 @@ impl GraphicsQualityProfile {
 }
 
 /// Applies `profile` to global shaders, the shared terrain `ShaderMaterial`, grass density,
-/// streamer cull radii, camera far clip, and (when a live GPU `RenderingDevice` is active)
-/// viewport MSAA/scale/LOD threshold, sun shadow cascades, and distant lights/reflection probes.
+/// streamer cull radii, terrain shadow casting, camera far clip, and (when a live GPU display
+/// server is active, including Forward+, Mobile, and Compatibility/GLES3) viewport MSAA/scale/LOD
+/// threshold, sun shadow cascades & biases, and distant lights/reflection probes.
 ///
 /// Note: Call only on boot or when the user changes quality settings — never every frame.
 pub fn apply_graphics_quality_profile(
@@ -156,13 +182,14 @@ pub fn apply_graphics_quality_profile(
     swap_terrain_shader(&root_node, profile.use_mobile_terrain_shader);
 
     grass.apply_quality_ratios(profile.grass_ring_ratios);
+    streamer.set_terrain_shadow_casting(profile.terrain_casts_shadows);
     streamer.set_cull_distances(
         profile.tile_shadow_cull_dist_m,
         profile.dressing_visual_cull_dist_m,
     );
     camera.set_far_clip_m(profile.camera_far_m);
 
-    if rs.get_rendering_device().is_none() {
+    if !has_live_gpu_display() {
         return;
     }
 
@@ -183,6 +210,8 @@ pub fn apply_graphics_quality_profile(
             ShadowMode::PARALLEL_2_SPLITS
         });
         sun.set_param(LightParam::SHADOW_MAX_DISTANCE, profile.sun_max_distance_m);
+        sun.set_param(LightParam::SHADOW_BIAS, profile.sun_shadow_bias);
+        sun.set_param(LightParam::SHADOW_NORMAL_BIAS, profile.sun_shadow_normal_bias);
         sun.set_blend_splits(profile.sun_blend_splits);
     }
 
@@ -309,6 +338,17 @@ mod tests {
         assert_eq!(high.grass_ring_ratios, [1.0, 1.0, 1.0]);
         assert!(!high.cull_distant_probes_lights);
         assert!(high.msaa_2x);
+        assert_eq!(high.sun_shadow_bias, 0.04);
+        assert_eq!(high.sun_shadow_normal_bias, 1.2);
+        assert!(high.terrain_casts_shadows);
+
+        // Mobile tiers downscale monotonically.
+        assert!(med.use_mobile_terrain_shader && low.use_mobile_terrain_shader);
+        assert!(!med.terrain_casts_shadows && !low.terrain_casts_shadows);
+        assert!(high.sun_shadow_bias < med.sun_shadow_bias);
+        assert!(med.sun_shadow_bias < low.sun_shadow_bias);
+        assert!(high.sun_shadow_normal_bias < med.sun_shadow_normal_bias);
+        assert!(med.sun_shadow_normal_bias < low.sun_shadow_normal_bias);
 
         // Mobile tiers downscale monotonically.
         assert!(med.use_mobile_terrain_shader && low.use_mobile_terrain_shader);

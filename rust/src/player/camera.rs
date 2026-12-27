@@ -16,6 +16,8 @@ const ZOOM_PRESETS_M: [f32; 3] = [4.2, 6.2, 10.5];
 const STICK_LOOK_YAW_RATE_RAD_S: f32 = 2.6;
 const STICK_LOOK_PITCH_RATE_RAD_S: f32 = 1.9;
 const WALL_CLEARANCE_M: f32 = 0.35;
+const CAMERA_FLOOR_CLEARANCE_M: f32 = 0.42;
+const FLOOR_HIT_NORMAL_MIN_Y: f32 = 0.45;
 const MIN_HIT_DIST_M: f32 = 0.8;
 const CLOSE_WALL_MIN_HIT_M: f32 = 0.05;
 const CLOSE_WALL_CLEARANCE_M: f32 = 0.12;
@@ -62,6 +64,8 @@ pub struct OrbitCamera {
     pub is_underwater: bool,
     current_distance_m: f32,
     ray_target_arm_m: f32,
+    ray_floor_min_y: Option<f32>,
+    dry_terrain_floor_y: Option<f32>,
     current_fov_deg: f32,
     last_written_fov_deg: f32,
     user_fov_offset_deg: f32,
@@ -112,6 +116,8 @@ impl OrbitCamera {
             is_underwater: false,
             current_distance_m: DEFAULT_ARM_DISTANCE_M,
             ray_target_arm_m: DEFAULT_ARM_DISTANCE_M,
+            ray_floor_min_y: None,
+            dry_terrain_floor_y: None,
             current_fov_deg: BASE_FOV_DEG,
             last_written_fov_deg: BASE_FOV_DEG,
             user_fov_offset_deg: 0.0,
@@ -167,6 +173,15 @@ impl OrbitCamera {
     /// Toggle underwater camera pitch bounds (wider upward look for Snell's window) and softer FOV.
     pub fn set_underwater(&mut self, submerged: bool) {
         self.is_underwater = submerged;
+    }
+
+    /// Supply the outdoor dry-land terrain elevation underneath the camera so low-pitch orbits
+    /// cannot dip the `Camera3D` near plane beneath terrain meshes (`None` disables the floor
+    /// clamp, e.g. inside caves/interiors or underwater).
+    pub fn set_dry_terrain_floor_y(&mut self, ground_y_m: Option<f32>) {
+        self.dry_terrain_floor_y = ground_y_m
+            .filter(|y| y.is_finite())
+            .map(|y| y + CAMERA_FLOOR_CLEARANCE_M);
     }
 
     /// Return current world-space camera position.
@@ -496,6 +511,7 @@ impl OrbitCamera {
         }
 
         let mut target_arm_m = full_arm_len;
+        let mut ray_floor_min_y = None;
         if let Some(mut space) = world_host
             .get_world_3d()
             .and_then(|w| w.get_direct_space_state())
@@ -509,9 +525,17 @@ impl OrbitCamera {
             {
                 let d = (hp - ray_origin).length();
                 target_arm_m = resolve_spring_arm_hit_m(d, full_arm_len);
+                if let Some(hit_normal) = hit.get("normal")
+                    && let Ok(hn) = hit_normal.try_to::<Vector3>()
+                    && is_finite_vec3(hn)
+                    && hn.y >= FLOOR_HIT_NORMAL_MIN_Y
+                {
+                    ray_floor_min_y = Some(hp.y + CAMERA_FLOOR_CLEARANCE_M);
+                }
             }
         }
         self.ray_target_arm_m = target_arm_m;
+        self.ray_floor_min_y = ray_floor_min_y;
     }
 
     /// Step visual orbit follow, director blending, dynamic FOV, FOV punch, and trauma shake.
@@ -710,6 +734,15 @@ impl OrbitCamera {
             self.shake = (self.shake - dt_safe * SHAKE_DECAY_PER_SEC).max(0.0);
         }
 
+        if dir_out.cam_pos_override.is_none() {
+            cam_pos.y = apply_ground_clearance_y(
+                cam_pos.y,
+                self.ray_floor_min_y,
+                self.dry_terrain_floor_y,
+                self.is_underwater,
+            );
+        }
+
         if !is_finite_vec3(cam_pos) || !is_finite_vec3(look_target) {
             return;
         }
@@ -732,6 +765,30 @@ impl OrbitCamera {
         self.update_collision_ray(dt, target_pos, world_host, excluded_rid);
         self.step_visual_pose(dt, target_pos, speed_mps);
     }
+}
+
+/// Pure-Rust floor clamp keeping dry outdoor cameras safely above the `0.12 m` near plane.
+fn apply_ground_clearance_y(
+    cam_y: f32,
+    ray_floor_min_y: Option<f32>,
+    terrain_floor_min_y: Option<f32>,
+    is_underwater: bool,
+) -> f32 {
+    if is_underwater || !cam_y.is_finite() {
+        return cam_y;
+    }
+    let mut min_y = cam_y;
+    if let Some(ry) = ray_floor_min_y
+        && ry.is_finite()
+    {
+        min_y = min_y.max(ry);
+    }
+    if let Some(ty) = terrain_floor_min_y
+        && ty.is_finite()
+    {
+        min_y = min_y.max(ty);
+    }
+    min_y
 }
 
 /// Pure-Rust spring-arm wall pull-in distance: preserves `WALL_CLEARANCE_M` (`0.35 m`) in open
@@ -898,5 +955,20 @@ mod tests {
         // Degenerate origin-touching hit (<= 0.05 m) or non-finite falls back safely.
         assert!((resolve_spring_arm_hit_m(0.01, 6.2) - 6.2).abs() < 1e-5);
         assert!((resolve_spring_arm_hit_m(f32::NAN, 6.2) - 6.2).abs() < 1e-5);
+    }
+
+    #[test]
+    fn ground_clearance_floor_clamps_dry_land_and_bypasses_underwater_or_none() {
+        // Raises low dry-land camera to highest finite floor bound.
+        assert!((apply_ground_clearance_y(9.8, Some(10.1), Some(10.4), false) - 10.4).abs() < 1e-5);
+        assert!((apply_ground_clearance_y(9.8, Some(10.6), Some(10.4), false) - 10.6).abs() < 1e-5);
+        // Does not alter cameras already above floor clearance.
+        assert!((apply_ground_clearance_y(12.0, Some(10.1), Some(10.4), false) - 12.0).abs() < 1e-5);
+        // Bypasses underwater and None bounds (caves/interiors).
+        assert!((apply_ground_clearance_y(2.0, Some(10.1), Some(10.4), true) - 2.0).abs() < 1e-5);
+        assert!((apply_ground_clearance_y(2.0, None, None, false) - 2.0).abs() < 1e-5);
+        // Ignores non-finite bounds and preserves non-finite cam_y cleanly.
+        assert!((apply_ground_clearance_y(5.0, Some(f32::NAN), Some(f32::INFINITY), false) - 5.0).abs() < 1e-5);
+        assert!(apply_ground_clearance_y(f32::NAN, Some(10.0), Some(10.0), false).is_nan());
     }
 }

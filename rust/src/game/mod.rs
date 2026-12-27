@@ -43,7 +43,9 @@ pub use audio::{AudioBank, SfxKind};
 pub use controls_menu::{ControlsMenu, ControlsMenuAction};
 pub use elevator_ui::{ElevatorFloorPicker, ElevatorPickerAction};
 pub use gear_actions::AbilityWorldVfx;
-pub use graphics_quality::{GraphicsQualityProfile, apply_graphics_quality_profile};
+pub use graphics_quality::{
+    GraphicsQualityProfile, apply_graphics_quality_profile, has_live_gpu_display,
+};
 pub use hud::{HUD_MAX_REMOTE_FRIENDS, HudController, HudRemoteFriend};
 pub use manager::ChaosManager;
 pub use menus::{
