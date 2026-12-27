@@ -7,8 +7,12 @@
 //! (`res://scenes/world/interiors/`) and bespoke hero landmark room interiors (`builders/*.rs`).
 
 use crate::world::baker::ensure_asset_dir;
+use crate::world::buildings::elevator::{
+    ElevatorMaterial, FloorElevatorPlan, build_floor_elevator,
+    elevator_cutout_exclusion_in_tier_space, elevator_exclusion_box_in_tier_space,
+};
 use crate::world::buildings::stairwell::{
-    FloorStairwellPlan, StairBox, StairMaterial, build_floor_stairwell,
+    FloorStairwellPlan, StairMaterial, build_floor_stairwell,
     stairwell_cutout_exclusion_in_tier_space, stairwell_exclusion_box_in_tier_space,
 };
 use crate::world::buildings::{BusinessBuildingStyle, MultiFloorBuildingSpec};
@@ -37,7 +41,6 @@ use godot::classes::{
 };
 use godot::prelude::*;
 use std::collections::HashMap;
-use std::hash::{Hash, Hasher};
 
 pub use crate::world::catalog::{FLOOR_SCENES_DIR_RES, INTERIOR_MESHES_DIR_RES};
 
@@ -168,18 +171,39 @@ pub const fn uv_scale_for_stair_material(mat: StairMaterial) -> f32 {
     }
 }
 
+/// Map a Godot-free `ElevatorMaterial` token to its canonical `MaterialKey` palette slot.
+pub const fn elevator_material_key(mat: ElevatorMaterial) -> MaterialKey {
+    match mat {
+        ElevatorMaterial::ShaftConcrete => MaterialKey::CreamWall,
+        ElevatorMaterial::ShaftMarble => MaterialKey::MarbleTile,
+        ElevatorMaterial::ShaftDarkStone => MaterialKey::StoneDark,
+        ElevatorMaterial::ShaftBrass => MaterialKey::BrassTrim,
+        ElevatorMaterial::ShaftGlow => MaterialKey::WarmLampGlow,
+    }
+}
+
+/// Choose the canonical UV repeat scale in meters for an elevator hoistway material.
+pub const fn uv_scale_for_elevator_material(mat: ElevatorMaterial) -> f32 {
+    match mat {
+        ElevatorMaterial::ShaftConcrete => 2.2,
+        ElevatorMaterial::ShaftMarble | ElevatorMaterial::ShaftDarkStone => 1.8,
+        ElevatorMaterial::ShaftBrass | ElevatorMaterial::ShaftGlow => 1.0,
+    }
+}
+
 /// Batch ONLY pure interior architecture (`partitions`, `floor_patches`, and `arch_trim`) into a
 /// deterministic multi-surface `CatalogMeshBatch` (zero furniture, decor, or lighting fixtures).
 pub fn batch_interior_meshes(plan: &InteriorPlan) -> CatalogMeshBatch {
-    batch_interior_meshes_offset(plan, [0.0, 0.0], None)
+    batch_interior_meshes_offset(plan, [0.0, 0.0], None, None)
 }
 
 /// Batch pure interior architecture shifted horizontally by `offset_xz` plus optional stairwell
-/// slabs/stairs (already in building-local XZ) into one multi-surface `CatalogMeshBatch`.
+/// slabs/stairs and elevator hoistway walls/trim (already in building-local XZ) into one batch.
 pub fn batch_interior_meshes_offset(
     plan: &InteriorPlan,
     offset_xz: [f32; 2],
     stairwell: Option<&FloorStairwellPlan>,
+    elevator: Option<&FloorElevatorPlan>,
 ) -> CatalogMeshBatch {
     let mut batch = CatalogMeshBatch::new();
     let [ox, oz] = offset_xz;
@@ -250,49 +274,60 @@ pub fn batch_interior_meshes_offset(
         }
     }
 
+    if let Some(el) = elevator {
+        for piece in &el.parts {
+            let key = elevator_material_key(piece.material);
+            let tile_m = uv_scale_for_elevator_material(piece.material);
+            let buf = batch.standard(key);
+            push_oriented_tiled_box(buf, piece.pos, piece.size, piece.rot_yxz_rad, tile_m, false);
+        }
+    }
+
     batch
 }
 
-fn append_stair_collider(body: &mut Gd<StaticBody3D>, piece: &StairBox) {
-    if !piece.collidable {
+fn append_box_collider(
+    body: &mut Gd<StaticBody3D>,
+    name: &str,
+    pos: [f32; 3],
+    size: [f32; 3],
+    rot_yxz_rad: [f32; 3],
+    collidable: bool,
+) {
+    if !collidable {
         return;
     }
-    if piece.size[0] < MIN_COLLIDER_EXTENT_M
-        || piece.size[1] < MIN_COLLIDER_EXTENT_M
-        || piece.size[2] < MIN_COLLIDER_EXTENT_M
+    if size[0] < MIN_COLLIDER_EXTENT_M
+        || size[1] < MIN_COLLIDER_EXTENT_M
+        || size[2] < MIN_COLLIDER_EXTENT_M
     {
         return;
     }
     let mut shape = BoxShape3D::new_gd();
-    shape.set_size(Vector3::new(piece.size[0], piece.size[1], piece.size[2]));
+    shape.set_size(Vector3::new(size[0], size[1], size[2]));
     let mut cs = CollisionShape3D::new_alloc();
-    cs.set_name(&piece.name);
-    cs.set_position(Vector3::new(piece.pos[0], piece.pos[1], piece.pos[2]));
-    if piece.rot_yxz_rad[0].abs() > 1e-4
-        || piece.rot_yxz_rad[1].abs() > 1e-4
-        || piece.rot_yxz_rad[2].abs() > 1e-4
-    {
-        cs.set_rotation(Vector3::new(
-            piece.rot_yxz_rad[0],
-            piece.rot_yxz_rad[1],
-            piece.rot_yxz_rad[2],
-        ));
+    cs.set_name(name);
+    cs.set_position(Vector3::new(pos[0], pos[1], pos[2]));
+    if rot_yxz_rad[0].abs() > 1e-4 || rot_yxz_rad[1].abs() > 1e-4 || rot_yxz_rad[2].abs() > 1e-4 {
+        cs.set_rotation(Vector3::new(rot_yxz_rad[0], rot_yxz_rad[1], rot_yxz_rad[2]));
     }
     cs.set_shape(&shape);
     body.add_child(&cs);
 }
 
 fn append_compound_collision(arch_root: &mut Gd<Node3D>, plan: &InteriorPlan) {
-    append_compound_collision_offset(arch_root, plan, [0.0, 0.0], None);
+    append_compound_collision_offset(arch_root, plan, [0.0, 0.0], None, None);
 }
 
 /// Attach `InteriorCollision` (`StaticBody3D`) holding ONLY pure architectural partition wall
-/// (`WallCol_*`) and stairwell (`StairCol_*`) colliders — never furniture colliders (`FurnCol_*`).
+/// (`WallCol_*`), stairwell (`StairCol_*`), and elevator hoistway (`ElevCol_*`) colliders —
+/// never furniture colliders (`FurnCol_*`).
 fn append_compound_collision_offset(
     arch_root: &mut Gd<Node3D>,
     plan: &InteriorPlan,
     offset_xz: [f32; 2],
     stairwell: Option<&FloorStairwellPlan>,
+    elevator: Option<&FloorElevatorPlan>,
 ) {
     let mut body = StaticBody3D::new_alloc();
     body.set_name("InteriorCollision");
@@ -302,7 +337,30 @@ fn append_compound_collision_offset(
     if let Some(sw) = stairwell {
         for piece in sw.slab_panels.iter().chain(sw.stair_parts.iter()) {
             if piece.collidable {
-                append_stair_collider(&mut body, piece);
+                append_box_collider(
+                    &mut body,
+                    &piece.name,
+                    piece.pos,
+                    piece.size,
+                    piece.rot_yxz_rad,
+                    true,
+                );
+                idx += 1;
+            }
+        }
+    }
+
+    if let Some(el) = elevator {
+        for piece in &el.parts {
+            if piece.collidable {
+                append_box_collider(
+                    &mut body,
+                    &piece.name,
+                    piece.pos,
+                    piece.size,
+                    piece.rot_yxz_rad,
+                    true,
+                );
                 idx += 1;
             }
         }
@@ -614,13 +672,27 @@ pub fn attach_landmark_room_interior(
     Ok(plan)
 }
 
-/// Deterministic 64-bit seed derived from a building slug and floor tag.
+/// Deterministic 64-bit FNV-1a seed derived from a building slug and floor tag.
+/// Uses explicit fixed constants so seeds stay identical across Rust compiler versions.
 fn floor_seed(slug: &str, floor_index: usize, variant_slot: usize) -> u64 {
-    let mut hasher = std::collections::hash_map::DefaultHasher::new();
-    slug.hash(&mut hasher);
-    floor_index.hash(&mut hasher);
-    variant_slot.hash(&mut hasher);
-    hasher.finish() ^ 0xF0E5_F100_0000_0001
+    const FNV_OFFSET_BASIS: u64 = 0xcbf2_9ce4_8422_2325;
+    const FNV_PRIME: u64 = 0x0100_0000_01b3;
+    let mut hash = FNV_OFFSET_BASIS;
+    for &byte in slug.as_bytes() {
+        hash ^= u64::from(byte);
+        hash = hash.wrapping_mul(FNV_PRIME);
+    }
+    hash ^= 0xff;
+    hash = hash.wrapping_mul(FNV_PRIME);
+    for byte in (floor_index as u64).to_le_bytes() {
+        hash ^= u64::from(byte);
+        hash = hash.wrapping_mul(FNV_PRIME);
+    }
+    for byte in (variant_slot as u64).to_le_bytes() {
+        hash ^= u64::from(byte);
+        hash = hash.wrapping_mul(FNV_PRIME);
+    }
+    hash ^ 0xF0E5_F100_0000_0001
 }
 
 /// Choose the canonical interior archetype for a given business style, floor index, and total floor count.
@@ -733,7 +805,11 @@ pub fn attach_building_streaming_metadata(
     }
 }
 
-/// Attach canonical streaming metadata and `"InteriorMount"` derived directly from `spec`.
+/// Attach canonical streaming and elevator shaft metadata plus `"InteriorMount"` from `spec`.
+///
+/// Additive elevator metadata keys:
+/// `"elevator_shaft_center_xz"` (`Vector2`), `"elevator_shaft_size_xz"` (`Vector2`),
+/// `"elevator_door_facing_yaw_rad"` (`f32`, `0.0` = facing `+Z`).
 pub fn attach_multi_floor_streaming_metadata(
     parent: &mut Gd<Node3D>,
     spec: &MultiFloorBuildingSpec,
@@ -749,12 +825,25 @@ pub fn attach_multi_floor_streaming_metadata(
         spec.footprint_radius_m(),
         spec.allow_interior_lights,
     );
+    let elev = spec.elevator_core;
+    parent.set_meta(
+        "elevator_shaft_center_xz",
+        &Vector2::new(elev.center_x_m, elev.center_z_m).to_variant(),
+    );
+    parent.set_meta(
+        "elevator_shaft_size_xz",
+        &Vector2::new(elev.width_m, elev.depth_m).to_variant(),
+    );
+    parent.set_meta(
+        "elevator_door_facing_yaw_rad",
+        &elev.door_facing_yaw_rad.to_variant(),
+    );
 }
 
 /// Bake a single standalone loadable floor `.tscn` scene under
 /// `res://scenes/world/interiors/<slug>_floor_<tag>.tscn` separating:
 /// - `Architecture`: 1 compressed multi-surface `ArchMesh` (`res://assets/world/meshes/interiors/{root_name}_arch.res`)
-///   + `InteriorCollision` (`WallCol_*` and `StairCol_*` only, zero `FurnCol_*`),
+///   + `InteriorCollision` (`WallCol_*`, `StairCol_*`, and `ElevCol_*` only, zero `FurnCol_*`),
 /// - `Objects`: every `plan.placements` item instantiated individually via `catalog.instantiate`,
 /// - direct floor-root lighting (`InteriorProbe`, `InteriorFillLight`, optional `DoorwayGlowLight`)
 ///   for `BuildingInteriorStreamer`.
@@ -771,11 +860,40 @@ pub fn bake_standalone_floor_scene(
     mats: &MaterialPalette,
     catalog: &CatalogLibrary,
 ) -> Result<String, String> {
+    bake_standalone_floor_scene_impl(
+        slug,
+        tag,
+        spec,
+        offset_xz,
+        stairwell,
+        None,
+        vis_range_end_m,
+        add_lighting,
+        include_doorway_glow,
+        mats,
+        catalog,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn bake_standalone_floor_scene_impl(
+    slug: &str,
+    tag: &str,
+    spec: &InteriorSpec,
+    offset_xz: [f32; 2],
+    stairwell: Option<&FloorStairwellPlan>,
+    elevator: Option<&FloorElevatorPlan>,
+    vis_range_end_m: f32,
+    add_lighting: bool,
+    include_doorway_glow: bool,
+    mats: &MaterialPalette,
+    catalog: &CatalogLibrary,
+) -> Result<String, String> {
     ensure_asset_dir(INTERIOR_MESHES_DIR_RES)?;
     ensure_asset_dir(FLOOR_SCENES_DIR_RES)?;
 
     let plan = generate_interior(spec);
-    let arch_batch = batch_interior_meshes_offset(&plan, offset_xz, stairwell);
+    let arch_batch = batch_interior_meshes_offset(&plan, offset_xz, stairwell, elevator);
     let root_name = format!("{slug}_floor_{tag}");
     let arch_res_path = format!("{INTERIOR_MESHES_DIR_RES}/{root_name}_arch.res");
     let saved_arch_mesh = save_multi_surface_mesh(&arch_batch, &arch_res_path, mats)?;
@@ -785,7 +903,7 @@ pub fn bake_standalone_floor_scene(
     let mut arch = Node3D::new_alloc();
     arch.set_name("Architecture");
     attach_arch_mesh_node(&mut arch, &saved_arch_mesh, vis_range_end_m);
-    append_compound_collision_offset(&mut arch, &plan, offset_xz, stairwell);
+    append_compound_collision_offset(&mut arch, &plan, offset_xz, stairwell, elevator);
     root.add_child(&arch);
 
     let mut objects = Node3D::new_alloc();
@@ -901,7 +1019,9 @@ pub fn bake_building_floor_scenes(
         };
 
         let stair_ex = stairwell_exclusion_box_in_tier_space(spec, f);
+        let elev_ex = elevator_exclusion_box_in_tier_space(spec, f);
         let cutout_ex = stairwell_cutout_exclusion_in_tier_space(spec, f);
+        let elev_cutout_ex = elevator_cutout_exclusion_in_tier_space(spec, f);
         let interior_spec = InteriorSpec::new(
             archetype,
             tier.width_m,
@@ -913,16 +1033,18 @@ pub fn bake_building_floor_scenes(
             f == 0,
             floor_seed(&spec.slug, f, variant_slot),
         )
-        .with_exclusions(vec![stair_ex])
-        .with_floor_cutouts(vec![cutout_ex]);
+        .with_exclusions(vec![stair_ex, elev_ex])
+        .with_floor_cutouts(vec![cutout_ex, elev_cutout_ex]);
 
         let stair_plan = build_floor_stairwell(spec, f);
-        let path = bake_standalone_floor_scene(
+        let elev_plan = build_floor_elevator(spec, f);
+        let path = bake_standalone_floor_scene_impl(
             &spec.slug,
             &tag,
             &interior_spec,
             [tier.offset_x_m, tier.offset_z_m],
             Some(&stair_plan),
+            Some(&elev_plan),
             DISTRICT_INTERIOR_VIS_RANGE_M,
             spec.allow_interior_lights,
             f == 0,

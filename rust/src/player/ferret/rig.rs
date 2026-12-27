@@ -38,6 +38,8 @@ pub const FERRET_EYE_SHADER_PATH: &str = "res://shaders/ferret_eye.gdshader";
 const FUR_SHELL_COUNT: usize = 5;
 const FUR_SHELL_LENGTH_M: f32 = 0.020;
 const FUR_FX_EPSILON: f32 = 1.0e-3;
+const POSE_DELTA_EPS: f32 = 1.0e-5;
+const FACE_POSE_EPS: f32 = 1.0e-4;
 
 const EYE_OUTWARD_YAW_RAD: f32 = 0.16;
 const BROW_OUTWARD_YAW_RAD: f32 = 0.18;
@@ -184,6 +186,7 @@ struct FurFxMaterials {
     base: Gd<ShaderMaterial>,
     shells: [Gd<ShaderMaterial>; FUR_SHELL_COUNT],
     eyelid: Gd<ShaderMaterial>,
+    active_shell_count: usize,
 }
 
 /// Live articulated 26-bone Godot ferret rig with expressive facial controls, per-rig fur FX
@@ -205,6 +208,9 @@ pub struct FerretRig {
     fur_fx_mats: Option<FurFxMaterials>,
     fur_wetness: f32,
     fur_shake_amp: f32,
+    bone_pos_nonrest: [bool; BONE_COUNT],
+    bone_scale_nonunit: [bool; BONE_COUNT],
+    last_face_pose: Option<FerretFacePose>,
 }
 
 impl FerretRig {
@@ -367,9 +373,42 @@ impl FerretRig {
             fur_fx_mats,
             fur_wetness: 0.0,
             fur_shake_amp: 0.0,
+            bone_pos_nonrest: [true; BONE_COUNT],
+            bone_scale_nonunit: [true; BONE_COUNT],
+            last_face_pose: None,
         };
         rig.apply_pose(&FerretPose::rest());
         rig
+    }
+
+    /// Adjust active plush fur shell passes (`1..=5`) to trade shell overdraw on mobile GPUs.
+    pub fn set_fur_shell_count(&mut self, count: usize) {
+        let clamped = count.clamp(1, FUR_SHELL_COUNT);
+        let Some(mats) = &mut self.fur_fx_mats else {
+            return;
+        };
+        if mats.active_shell_count == clamped {
+            return;
+        }
+        mats.active_shell_count = clamped;
+        let count_var = (clamped as i32).to_variant();
+        let shell_clones: [Gd<ShaderMaterial>; FUR_SHELL_COUNT] =
+            std::array::from_fn(|i| mats.shells[i].clone());
+        for (i, shell) in mats.shells.iter_mut().enumerate() {
+            if i < clamped {
+                shell.set_shader_parameter("shell_count", &count_var);
+                if i + 1 < clamped {
+                    let next: Gd<Material> = shell_clones[i + 1].clone().upcast();
+                    shell.set_next_pass(&next);
+                } else {
+                    shell.set_next_pass(Gd::<Material>::null_arg());
+                }
+            } else {
+                shell.set_next_pass(Gd::<Material>::null_arg());
+            }
+        }
+        let first_shell: Gd<Material> = mats.shells[0].clone().upcast();
+        mats.base.set_next_pass(&first_shell);
     }
 
     /// Update per-rig wet-fur darkening/clumping and helical shake-off flutter across base fur,
@@ -415,14 +454,26 @@ impl FerretRig {
             let q = pose.rot[i];
             let s = pose.scale[i];
 
-            self.skeleton.set_bone_pose_position(
-                i as i32,
-                Vector3::new(rest[0] + dp[0], rest[1] + dp[1], rest[2] + dp[2]),
-            );
+            let pos_nonrest = dp[0].abs() > POSE_DELTA_EPS
+                || dp[1].abs() > POSE_DELTA_EPS
+                || dp[2].abs() > POSE_DELTA_EPS;
+            if pos_nonrest || self.bone_pos_nonrest[i] {
+                self.skeleton.set_bone_pose_position(
+                    i as i32,
+                    Vector3::new(rest[0] + dp[0], rest[1] + dp[1], rest[2] + dp[2]),
+                );
+                self.bone_pos_nonrest[i] = pos_nonrest;
+            }
             self.skeleton
                 .set_bone_pose_rotation(i as i32, Quaternion::new(q.x, q.y, q.z, q.w));
-            self.skeleton
-                .set_bone_pose_scale(i as i32, Vector3::new(s[0], s[1], s[2]));
+            let scale_nonunit = (s[0] - 1.0).abs() > POSE_DELTA_EPS
+                || (s[1] - 1.0).abs() > POSE_DELTA_EPS
+                || (s[2] - 1.0).abs() > POSE_DELTA_EPS;
+            if scale_nonunit || self.bone_scale_nonunit[i] {
+                self.skeleton
+                    .set_bone_pose_scale(i as i32, Vector3::new(s[0], s[1], s[2]));
+                self.bone_scale_nonunit[i] = scale_nonunit;
+            }
         }
 
         self.apply_face_pose(&pose.face);
@@ -430,6 +481,14 @@ impl FerretRig {
 
     /// Apply only the facial expression parameters (eyelids, brows, iris scale, gaze, whiskers, smile).
     pub fn apply_face_pose(&mut self, face: &FerretFacePose) {
+        if self
+            .last_face_pose
+            .as_ref()
+            .is_some_and(|prev| face_poses_approx_eq(prev, face))
+        {
+            return;
+        }
+        self.last_face_pose = Some(*face);
         // Calibrated to the visible front aperture of the nestled eye (`-0.78 rad` = wide open tucked
         // into upper mask rim, `-0.16` = mischievous glare, `0.0` = sleepy half-lid, `+0.18` = tight shut).
         let upper_rot_x = lerp(-0.78, 0.18, face.upper_lid_close.clamp(0.0, 1.0));
@@ -573,6 +632,22 @@ fn sanitize_unit(v: f32) -> f32 {
 #[inline]
 fn finite_or(v: f32, fallback: f32) -> f32 {
     if v.is_finite() { v } else { fallback }
+}
+
+/// Pure-Rust approximate equality check for [`FerretFacePose`] used to skip unchanged facial FFI writes.
+fn face_poses_approx_eq(a: &FerretFacePose, b: &FerretFacePose) -> bool {
+    (a.upper_lid_close - b.upper_lid_close).abs() <= FACE_POSE_EPS
+        && (a.lower_lid_raise - b.lower_lid_raise).abs() <= FACE_POSE_EPS
+        && (a.lid_anger_tilt - b.lid_anger_tilt).abs() <= FACE_POSE_EPS
+        && (a.brow_lift - b.brow_lift).abs() <= FACE_POSE_EPS
+        && (a.brow_furrow - b.brow_furrow).abs() <= FACE_POSE_EPS
+        && (a.iris_scale - b.iris_scale).abs() <= FACE_POSE_EPS
+        && (a.eye_look_rad[0] - b.eye_look_rad[0]).abs() <= FACE_POSE_EPS
+        && (a.eye_look_rad[1] - b.eye_look_rad[1]).abs() <= FACE_POSE_EPS
+        && (a.jaw_open - b.jaw_open).abs() <= FACE_POSE_EPS
+        && (a.tongue_blep - b.tongue_blep).abs() <= FACE_POSE_EPS
+        && (a.whisker_twitch_rad - b.whisker_twitch_rad).abs() <= FACE_POSE_EPS
+        && (a.smile_seam_weight - b.smile_seam_weight).abs() <= FACE_POSE_EPS
 }
 
 #[inline]
@@ -894,6 +969,7 @@ fn build_fur_material_set(
             base: base_sm.clone(),
             shells,
             eyelid: eyelid_sm.clone(),
+            active_shell_count: FUR_SHELL_COUNT,
         }
     });
 
@@ -1153,5 +1229,19 @@ mod tests {
         for q in pose.rot {
             assert!(q.x.is_finite() && q.y.is_finite() && q.z.is_finite() && q.w.is_finite());
         }
+    }
+
+    #[test]
+    fn face_pose_dirty_check_detects_single_channel_changes() {
+        let base = FerretPose::rest().face;
+        assert!(face_poses_approx_eq(&base, &base));
+
+        let mut blinked = base;
+        blinked.upper_lid_close += 0.05;
+        assert!(!face_poses_approx_eq(&base, &blinked));
+
+        let mut twitched = base;
+        twitched.whisker_twitch_rad += 0.01;
+        assert!(!face_poses_approx_eq(&base, &twitched));
     }
 }

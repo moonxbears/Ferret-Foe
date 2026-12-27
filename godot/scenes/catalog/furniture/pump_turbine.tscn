@@ -9,19 +9,19 @@ size = Vector3(1.46, 0.34, 0.96)
 height = 1.2
 radius = 0.34
 
-[node name="PumpTurbine" type="StaticBody3D" unique_id=426161474]
+[node name="PumpTurbine" type="StaticBody3D" unique_id=1339972519]
 metadata/_edit_group_ = true
 metadata/catalog_id = "pump_turbine"
 metadata/catalog_category = "furniture"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1994884581]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=261260622]
 visibility_range_end = 95.0
 mesh = ExtResource("1_d16h1")
 
-[node name="PlinthCol" type="CollisionShape3D" parent="." unique_id=1442163119]
+[node name="PlinthCol" type="CollisionShape3D" parent="." unique_id=1669581622]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 0)
 shape = SubResource("BoxShape3D_d16h1")
 
-[node name="DrumCol" type="CollisionShape3D" parent="." unique_id=810789216]
+[node name="DrumCol" type="CollisionShape3D" parent="." unique_id=1800590831]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.28, 0.94000006, 0)
 shape = SubResource("CylinderShape3D_eyyef")

@@ -10,16 +10,22 @@
 
 use crate::physics::tuning::COLLISION_LAYER_VEHICLES;
 use crate::world::materials::{MaterialKey, MaterialPalette};
+use crate::world::mesh_batch::MeshBuffer;
 use crate::world::mesh_cache::MeshCache;
+use godot::builtin::{
+    PackedColorArray, PackedFloat32Array, PackedInt32Array, PackedVector2Array, PackedVector3Array,
+    VarArray, Variant,
+};
 use godot::classes::geometry_instance_3d::ShadowCastingSetting;
+use godot::classes::mesh::{ArrayType, PrimitiveType};
 use godot::classes::{
-    AnimatableBody3D, CollisionShape3D, Material, MeshInstance3D, Node3D, ResourceLoader, Shader,
-    ShaderMaterial, SphereShape3D,
+    AnimatableBody3D, ArrayMesh, CollisionShape3D, Material, MeshInstance3D, Node3D,
+    ResourceLoader, Shader, ShaderMaterial, SphereShape3D,
 };
 use godot::global::godot_error;
 use godot::obj::{NewAlloc, NewGd};
 use godot::prelude::*;
-use std::f32::consts::TAU;
+use std::f32::consts::{FRAC_PI_4, TAU};
 
 /// Maximum pre-allocated Polite Cleaning Bots across the island (`<= 8` Dome + `2` Museum).
 pub const MAX_CLEANING_BOTS: usize = 10;
@@ -53,6 +59,14 @@ const CLEANING_BOT_PANIC_DURATION_SECS: f32 = 4.2;
 
 /// Canonical path to the glossy emissive shader reused for the bot chime beacon.
 const VEHICLE_EMISSIVE_SHADER_PATH: &str = "res://shaders/vehicle_emissive.gdshader";
+
+/// Calm chime beacon sRGB vertex colors (RGB tint + alpha emission drive for `vehicle_emissive.gdshader`).
+const BEACON_CALM_BOT_SRGBA: [f32; 4] = [0.16, 0.72, 0.68, 0.95];
+const BEACON_CALM_TOP_SRGBA: [f32; 4] = [0.45, 0.98, 0.88, 1.35];
+
+/// Panic beacon sRGB vertex colors during Beat 3 Great Vent Dump.
+const BEACON_PANIC_BOT_SRGBA: [f32; 4] = [0.92, 0.24, 0.16, 1.15];
+const BEACON_PANIC_TOP_SRGBA: [f32; 4] = [1.0, 0.74, 0.22, 1.65];
 
 /// Procedural animation state for a Polite Cleaning Bot.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
@@ -109,7 +123,7 @@ impl CleaningBotSim {
             tilt_pitch_rad: 0.0,
             tilt_roll_rad: 0.0,
             yaw_rad: 0.0,
-            phase_rad: (slot_idx as f32) * 0.785_398_2,
+            phase_rad: (slot_idx as f32) * FRAC_PI_4,
             orbit_angle_rad: (slot_idx as f32) * 0.628_318_55,
             orbit_radius_m: 0.0,
             clip: CleaningBotClip::PatrolHover,
@@ -345,6 +359,8 @@ struct CleaningBotNode {
     body: Gd<AnimatableBody3D>,
     collider: Gd<CollisionShape3D>,
     visual: Gd<Node3D>,
+    beacon: Gd<MeshInstance3D>,
+    beacon_is_panic: bool,
     party_hat: Gd<MeshInstance3D>,
 }
 
@@ -352,6 +368,8 @@ struct CleaningBotNode {
 pub struct CleaningBotPool {
     root: Gd<Node3D>,
     nodes: Vec<CleaningBotNode>,
+    beacon_calm_mesh: Gd<ArrayMesh>,
+    beacon_panic_mesh: Gd<ArrayMesh>,
     sim: CleaningBotPoolSim,
     mounted: bool,
 }
@@ -364,6 +382,8 @@ impl CleaningBotPool {
         parent.add_child(&root);
 
         let beacon_mat = load_beacon_material(mats);
+        let beacon_calm_mesh = build_beacon_mesh(BEACON_CALM_BOT_SRGBA, BEACON_CALM_TOP_SRGBA);
+        let beacon_panic_mesh = build_beacon_mesh(BEACON_PANIC_BOT_SRGBA, BEACON_PANIC_TOP_SRGBA);
         let dome_mat = mats.material(MaterialKey::PastelMint);
         let bumper_mat = mats.material(MaterialKey::CreamWall);
         let hat_mat = mats.material(MaterialKey::VelvetRed);
@@ -421,12 +441,12 @@ impl CleaningBotPool {
                     Vector3::new(0.09, 0.34, 0.09),
                 );
             }
-            add_bot_mesh(
+            let beacon = add_bot_mesh(
                 &mut visual,
                 "Beacon",
                 Vector3::new(0.0, 0.56, 0.0),
                 Vector3::ZERO,
-                &mc.sphere_12x6,
+                &beacon_calm_mesh,
                 &beacon_mat,
                 Vector3::new(0.18, 0.14, 0.18),
             );
@@ -446,6 +466,8 @@ impl CleaningBotPool {
                 body,
                 collider,
                 visual,
+                beacon,
+                beacon_is_panic: false,
                 party_hat,
             });
         }
@@ -453,6 +475,8 @@ impl CleaningBotPool {
         Self {
             root,
             nodes,
+            beacon_calm_mesh,
+            beacon_panic_mesh,
             sim: CleaningBotPoolSim::new(),
             mounted: true,
         }
@@ -508,6 +532,16 @@ impl CleaningBotPool {
                     .set_position(Vector3::new(0.0, bot.hover_offset_y_m, 0.0));
                 node.visual
                     .set_rotation(Vector3::new(bot.tilt_pitch_rad, 0.0, bot.tilt_roll_rad));
+            }
+            let want_panic_beacon = bot.clip == CleaningBotClip::VentDumpPanicSpin;
+            if want_panic_beacon != node.beacon_is_panic && node.beacon.is_instance_valid() {
+                let mesh = if want_panic_beacon {
+                    &self.beacon_panic_mesh
+                } else {
+                    &self.beacon_calm_mesh
+                };
+                node.beacon.set_mesh(mesh);
+                node.beacon_is_panic = want_panic_beacon;
             }
         }
 
@@ -567,6 +601,67 @@ fn load_beacon_material(mats: &MaterialPalette) -> Gd<Material> {
     mats.material(MaterialKey::HoardGlow).clone().upcast()
 }
 
+fn build_beacon_mesh(color_bot_srgba: [f32; 4], color_top_srgba: [f32; 4]) -> Gd<ArrayMesh> {
+    let mut buf = MeshBuffer::new();
+    buf.push_sphere_colored(
+        [0.0; 3],
+        0.5,
+        1.0,
+        12,
+        6,
+        Some(color_bot_srgba),
+        Some(color_top_srgba),
+    );
+    let verts: Vec<Vector3> = buf
+        .positions
+        .iter()
+        .map(|p| Vector3::new(p[0], p[1], p[2]))
+        .collect();
+    let norms: Vec<Vector3> = buf
+        .normals
+        .iter()
+        .map(|n| Vector3::new(n[0], n[1], n[2]))
+        .collect();
+    let uvs: Vec<Vector2> = buf.uvs.iter().map(|u| Vector2::new(u[0], u[1])).collect();
+    let tangents = buf.compute_tangents();
+    // Convert perceptual sRGB RGB to linear for `vehicle_emissive.gdshader` while preserving alpha drive.
+    let cols: Vec<Color> = buf
+        .colors
+        .iter()
+        .map(|c| Color::from_rgba(c[0], c[1], c[2], c[3]).srgb_to_linear())
+        .collect();
+
+    let mut arrays = VarArray::new();
+    arrays.resize(ArrayType::MAX.ord() as usize, &Variant::nil());
+    arrays.set(
+        ArrayType::VERTEX.ord() as usize,
+        &PackedVector3Array::from(verts.as_slice()).to_variant(),
+    );
+    arrays.set(
+        ArrayType::NORMAL.ord() as usize,
+        &PackedVector3Array::from(norms.as_slice()).to_variant(),
+    );
+    arrays.set(
+        ArrayType::TANGENT.ord() as usize,
+        &PackedFloat32Array::from(tangents.as_slice()).to_variant(),
+    );
+    arrays.set(
+        ArrayType::TEX_UV.ord() as usize,
+        &PackedVector2Array::from(uvs.as_slice()).to_variant(),
+    );
+    arrays.set(
+        ArrayType::COLOR.ord() as usize,
+        &PackedColorArray::from(cols.as_slice()).to_variant(),
+    );
+    arrays.set(
+        ArrayType::INDEX.ord() as usize,
+        &PackedInt32Array::from(buf.indices.as_slice()).to_variant(),
+    );
+    let mut mesh = ArrayMesh::new_gd();
+    mesh.add_surface_from_arrays(PrimitiveType::TRIANGLES, &arrays);
+    mesh
+}
+
 fn add_bot_mesh(
     parent: &mut Gd<Node3D>,
     name: &str,
@@ -575,7 +670,7 @@ fn add_bot_mesh(
     mesh: &Gd<godot::classes::ArrayMesh>,
     mat: &Gd<Material>,
     scale: Vector3,
-) {
+) -> Gd<MeshInstance3D> {
     let mut mi = MeshInstance3D::new_alloc();
     mi.set_name(name);
     mi.set_mesh(mesh);
@@ -585,6 +680,7 @@ fn add_bot_mesh(
     mi.set_scale(scale);
     mi.set_cast_shadows_setting(ShadowCastingSetting::OFF);
     parent.add_child(&mi);
+    mi
 }
 
 #[cfg(test)]

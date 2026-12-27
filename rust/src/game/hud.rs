@@ -25,18 +25,21 @@ use crate::game::ui_theme::{
     ATLAS_BORDER_RGB, ATLAS_BOUNDARY_RGB, ATLAS_CREAM_RGB, ATLAS_HIGHWAY_CASING_RGB,
     ATLAS_HIGHWAY_FILL_RGB, ATLAS_INK_RGB, ATLAS_MUTED_INK_RGB, ATLAS_PARCHMENT_RGB,
     ATLAS_RAIL_RGB, ATLAS_RIVER_BANK_RGB, ATLAS_RIVER_FILL_RGB, ATLAS_ROAD_CASING_RGB,
-    ATLAS_ROAD_FILL_RGB, BORDER_HAIRLINE_PX, BORDER_STANDARD_PX, CARD_INNER_RGB, COCOA_MUTED_RGB,
-    CREAM_BASE_RGB, CYAN_RGB, CommonButtonStyles, DANGER_RGB, EMERALD_BG_RGB, EMERALD_RGB,
-    ESPRESSO_INK_RGB, FONT_BADGE_PX, FONT_BODY_PX, FONT_CAPTION_PX, FONT_COMBO_PX, FONT_SMALL_PX,
-    FONT_SUBHEAD_PX, FONT_TINY_PX, FONT_TITLE_LG_PX, FONT_TITLE_MD_PX, FONT_TITLE_SM_PX,
-    GOLD_BG_RGB, GOLD_BRIGHT_RGB, GOLD_RGB, HUD_TRAY_ALPHA, LIME_INK_RGB, MODAL_DIM_ALPHA,
-    MODAL_DIM_RGB, PALETTE_BERRY, PALETTE_COMBO, PALETTE_CREAM, PALETTE_CREAM_HOVER, PALETTE_GOLD,
-    PALETTE_GOLD_CARD, PALETTE_LIME, PALETTE_ORANGE, PALETTE_PURPLE, PALETTE_TEAL, PURPLE_INK_RGB,
-    RADIUS_BADGE_PX, VIOLET_RGB, WARM_OUTLINE_RGB, WARM_SHADOW_RGB, add_modal_header_ribbon,
-    apply_button_styles, clear_ui_theme_cache, make_atlas_label, make_bold_label, make_box_style,
-    make_bright_label, make_cartouche_style, make_cream_label, make_disabled_style,
-    make_focus_style, make_mini_badge_style, make_modal_board_style, make_outline_focus_style,
-    make_outline_style, make_styled_panel, make_tray_style, rgb, rgb_hex, rgba,
+    ATLAS_ROAD_FILL_RGB, BORDER_HAIRLINE_PX, BORDER_STANDARD_PX, CARAMEL_BORDER_RGB,
+    CARD_INNER_RGB, COCOA_MUTED_RGB, CREAM_BASE_RGB, CYAN_RGB, CommonButtonStyles, DANGER_RGB,
+    EMERALD_BG_RGB, EMERALD_RGB, ESPRESSO_INK_RGB, FONT_BADGE_PX, FONT_BODY_PX, FONT_CAPTION_PX,
+    FONT_COMBO_PX, FONT_SMALL_PX, FONT_SUBHEAD_PX, FONT_TINY_PX, FONT_TITLE_LG_PX,
+    FONT_TITLE_MD_PX, FONT_TITLE_SM_PX, GOLD_BG_RGB, GOLD_BRIGHT_RGB, GOLD_RGB, HUD_TRAY_ALPHA,
+    LIME_INK_RGB, MODAL_DIM_ALPHA, MODAL_DIM_RGB, PALETTE_BERRY, PALETTE_COMBO, PALETTE_CREAM,
+    PALETTE_CREAM_HOVER, PALETTE_GOLD, PALETTE_GOLD_CARD, PALETTE_LIME, PALETTE_ORANGE,
+    PALETTE_PURPLE, PALETTE_TEAL, PURPLE_INK_RGB, RADIUS_BADGE_PX, UiAnchor, VIOLET_RGB,
+    WARM_OUTLINE_RGB, WARM_SHADOW_RGB, add_modal_header_ribbon, apply_button_styles,
+    attach_button_icon, clear_button_icon, clear_ui_theme_cache, make_anchor_root,
+    make_atlas_label, make_bold_label, make_box_style, make_bright_label, make_cartouche_style,
+    make_cream_label, make_disabled_style, make_focus_style, make_mini_badge_style,
+    make_modal_board_style, make_outline_focus_style, make_outline_style, make_styled_panel,
+    make_tray_style, make_value_bar_fill, rgb, rgb_hex, rgba, set_anchored_rect,
+    set_value_bar_fill, sync_button_icon_margins,
 };
 #[cfg(test)]
 use crate::game::ui_theme::{BASE_VIEWPORT_H_PX, BASE_VIEWPORT_W_PX};
@@ -54,8 +57,8 @@ use godot::classes::text_server::AutowrapMode;
 use godot::classes::texture_rect::{ExpandMode, StretchMode};
 use godot::classes::{
     Button, CanvasLayer, ColorRect, Control, ImageTexture, Label, Line2D, Material, Node, Panel,
-    Polygon2D, RenderingServer, ResourceLoader, Shader, ShaderMaterial, StyleBox, Texture2D,
-    TextureRect,
+    Polygon2D, RenderingServer, ResourceLoader, Shader, ShaderMaterial, StyleBox, StyleBoxFlat,
+    Texture2D, TextureRect,
 };
 use godot::global::{HorizontalAlignment, VerticalAlignment};
 use godot::prelude::*;
@@ -99,6 +102,12 @@ const COLLECT_PILL_W_PX: f32 = 60.0;
 const COLLECT_PILL_H_PX: f32 = 24.0;
 const COLLECT_PILL_GAP_PX: f32 = 6.0;
 
+pub(crate) const MP_BADGE_RECT_PX: [f32; 4] = [1076.0, 164.0, 1268.0, 190.0];
+/// Maximum number of remote friends pinned simultaneously on minimap & Master Map.
+pub const HUD_MAX_REMOTE_FRIENDS: usize = 7;
+const MINI_FRIEND_PIN_PX: f32 = 9.0;
+const MAP_FRIEND_PIN_PX: f32 = 16.0;
+
 #[cfg(test)]
 pub(crate) const ABILITY_CLUSTER_RECT_PX: [f32; 4] = [12.0, 594.0, 184.0, 708.0];
 const ABILITY_BTN_DIAM_PX: f32 = 46.0;
@@ -127,13 +136,31 @@ pub(crate) const GEAR_STATUS_RECT_PX: [f32; 4] = [972.0, 612.0, 1268.0, 636.0];
 
 // Conditional floating top-center / lower-center banners (hidden when idle).
 pub(crate) const EVENT_BANNER_RECT_PX: [f32; 4] = [430.0, 10.0, 850.0, 56.0];
-const TOAST_X_PX: f32 = 450.0;
-const TOAST_W_PX: f32 = 380.0;
+const EVENT_BAR_TRACK_W_PX: f32 = 364.0;
+const EVENT_BAR_H_PX: f32 = 6.0;
+const TOAST_X_PX: f32 = 430.0;
+const TOAST_W_PX: f32 = 420.0;
 const TOAST_H_PX: f32 = 46.0;
+const TOAST_ICON_PX: f32 = 28.0;
+const TOAST_ICON_GAP_PX: f32 = 10.0;
+const TOAST_SIDE_PAD_PX: f32 = 14.0;
+const TOAST_MAX_TEXT_W_PX: f32 =
+    TOAST_W_PX - 2.0 * TOAST_SIDE_PAD_PX - TOAST_ICON_PX - TOAST_ICON_GAP_PX;
 const TOAST_IDLE_Y_PX: f32 = 10.0;
 const TOAST_BELOW_EVENT_Y_PX: f32 = 62.0;
 pub(crate) const PROMPT_PANEL_RECT_PX: [f32; 4] = [516.0, 666.0, 764.0, 696.0];
 pub(crate) const PA_SUBTITLE_RECT_PX: [f32; 4] = [290.0, 604.0, 920.0, 658.0];
+pub(crate) const CONTROLS_HINT_RECT_PX: [f32; 4] = [198.0, 697.0, 922.0, 717.0];
+const CONTROLS_HINT_CENTER_X_PX: f32 = (CONTROLS_HINT_RECT_PX[0] + CONTROLS_HINT_RECT_PX[2]) * 0.5;
+const CONTROLS_HINT_MAX_W_PX: f32 = CONTROLS_HINT_RECT_PX[2] - CONTROLS_HINT_RECT_PX[0];
+const CONTROLS_HINT_MIN_W_PX: f32 = 180.0;
+const CONTROLS_HINT_PAD_LEFT_PX: f32 = 10.0;
+const CONTROLS_HINT_PAD_RIGHT_PX: f32 = 12.0;
+const CONTROLS_HINT_ICON_PX: f32 = 14.0;
+const CONTROLS_HINT_ICON_GAP_PX: f32 = 6.0;
+const CONTROLS_HINT_TEXT_CUSHION_PX: f32 = 6.0;
+const CONTROLS_HINT_DEFAULT_TEXT: &str =
+    "WASD Move | [Space] Jump | [E] Bite | [F] Attack | [V] Ability | [K] Controls";
 
 const EVENT_URGENT_THRESHOLD_SECS: f32 = 10.0;
 const EVENT_MODE_HIDDEN: u8 = 0;
@@ -179,11 +206,13 @@ fn is_screen_fx_active(
     speed_lines: f32,
     flash_strength: f32,
     ripple_progress: f32,
+    story_celebration: bool,
 ) -> bool {
     time_mode != 0
         || speed_lines > SCREEN_FX_ACTIVE_EPSILON
         || flash_strength > SCREEN_FX_ACTIVE_EPSILON
         || ripple_progress > SCREEN_FX_ACTIVE_EPSILON
+        || story_celebration
 }
 const MAP_CHALLENGE_MARKER_PX: f32 = 8.0;
 const MAP_RACE_MARKER_PX: f32 = 9.0;
@@ -202,6 +231,15 @@ const MAP_VIEW_H_PX: f32 = 592.0;
 const MAP_PIN_W_PX: f32 = 22.0;
 const MAP_PIN_H_PX: f32 = 18.0;
 const MAP_PIN_MARKER_H_PX: f32 = 26.0;
+const MAP_PIN_CHECK_ICON_PX: f32 = 11.0;
+const MAP_PIN_CHECK_LEFT_PAD_PX: f32 = 2.5;
+const MAP_HINT_BAND_LEFT_PX: f32 = 420.0;
+const MAP_HINT_BAND_RIGHT_PX: f32 = 956.0;
+const MAP_HINT_ICON_PX: f32 = 18.0;
+const MAP_HINT_ICON_GAP_PX: f32 = 6.0;
+const MAP_HINT_MAX_TEXT_W_PX: f32 =
+    MAP_HINT_BAND_RIGHT_PX - MAP_HINT_BAND_LEFT_PX - MAP_HINT_ICON_PX - MAP_HINT_ICON_GAP_PX;
+const MAP_HINT_DEFAULT_TEXT: &str = "Click pin / Arrows + Enter to Fast-Travel  •  M / Esc Close";
 const MAP_ANCHOR_DOT_PX: f32 = 4.5;
 const MAP_LEADER_THICK_PX: f32 = 1.4;
 const MAP_LEADER_MIN_LEN_PX: f32 = 4.0;
@@ -220,7 +258,10 @@ const COMPASS_BOUNDS_PX: [f32; 4] = [46.0, 52.0, 128.0, 144.0];
 
 const SCALE_BAR_RECT_PX: [f32; 4] = [42.0, 574.0, 294.0, 626.0];
 const SCALE_BAR_INNER_W_PX: f32 = 224.0;
-const LEGEND_RECT_PX: [f32; 4] = [922.0, 444.0, 1100.0, 628.0];
+const LEGEND_RECT_PX: [f32; 4] = [860.0, 470.0, 1100.0, 630.0];
+const LEGEND_DIV_X_PX: f32 = 134.0;
+const LEGEND_LEFT_TEXT_X_PX: f32 = 30.0;
+const LEGEND_LEFT_DIV_GAP_PX: f32 = 7.0;
 
 const GEAR_DOCK_ICONS: [StickerIcon; GEAR_SLOT_COUNT] = [
     StickerIcon::GearRedSoloCup,
@@ -325,6 +366,41 @@ pub enum MapNavAction {
     Close,
 }
 
+/// Remote multiplayer friend marker displayed in the top-right HUD minimap and `[M]` Master Map.
+#[derive(Debug, Clone, PartialEq)]
+pub struct HudRemoteFriend {
+    pub id: u16,
+    pub pos: Vector3,
+    pub color_rgb: [f32; 3],
+    pub name: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct MpBadgeDirtyKey {
+    active: bool,
+    is_host: bool,
+    player_count: usize,
+    max_players: usize,
+    ping_ms: u16,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct MpFriendPinState {
+    visible: bool,
+    uv_q: (i32, i32),
+    color_q: (u8, u8, u8),
+}
+
+impl Default for MpFriendPinState {
+    fn default() -> Self {
+        Self {
+            visible: false,
+            uv_q: (i32::MIN, i32::MIN),
+            color_q: (0, 0, 0),
+        }
+    }
+}
+
 /// Contextual Pack 2 / Pack 3 active wearable gizmo badge shown in the compact HUD status pill.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Pack2HudHint {
@@ -413,6 +489,7 @@ struct PopupPillNodes {
     panel: Gd<Panel>,
     icon: Gd<TextureRect>,
     label: Gd<Label>,
+    last_seq: Option<u64>,
     last_points: Option<u32>,
     last_icon: Option<StickerIcon>,
     pop_in_secs: f32,
@@ -441,11 +518,15 @@ struct MasterMapWidgets {
     close_button: Gd<Button>,
     player_pin: Gd<TextureRect>,
     hint_label: Gd<Label>,
+    hint_icon: Gd<TextureRect>,
     buttons: Vec<(LandmarkId, Gd<Button>)>,
     pin_normal_style: Gd<StyleBox>,
     pin_discovered_style: Gd<StyleBox>,
     pin_hoarded_style: Gd<StyleBox>,
     pin_selected_style: Gd<StyleBox>,
+    pin_hover_style: Gd<StyleBox>,
+    pin_focus_style: Gd<StyleBox>,
+    pin_pressed_style: Gd<StyleBox>,
     challenge_markers: Vec<Gd<Panel>>,
     race_markers: Vec<Gd<Panel>>,
     challenge_open_style: Gd<StyleBox>,
@@ -456,12 +537,20 @@ struct MasterMapWidgets {
     secret_cave_style: Gd<StyleBox>,
     secret_area_style: Gd<StyleBox>,
     secrets_legend_label: Gd<Label>,
+    friend_buttons: [Gd<Button>; HUD_MAX_REMOTE_FRIENDS],
+    friend_styles: [Gd<StyleBoxFlat>; HUD_MAX_REMOTE_FRIENDS],
 }
 
 pub struct HudController {
     pub layer: Gd<CanvasLayer>,
+    screen_fx_root: Gd<Control>,
     hud_chrome_root: Gd<Control>,
+    bottom_left_root: Gd<Control>,
+    bottom_right_root: Gd<Control>,
     gameplay_hud_visible: bool,
+    touch_controls_visible: bool,
+    prewarm_active: bool,
+    prewarm_map_rect: Option<Gd<TextureRect>>,
     time_tint_rect: Gd<ColorRect>,
     screen_fx_mat: Gd<ShaderMaterial>,
     last_screen_fx_visible: bool,
@@ -470,6 +559,7 @@ pub struct HudController {
     last_fx_flash: f32,
     last_fx_flash_rgb: [f32; 3],
     last_fx_ripple: f32,
+    story_celebration_active: bool,
     time_border_panel: Gd<Panel>,
     time_slow_border_style: Gd<StyleBox>,
     time_frozen_border_style: Gd<StyleBox>,
@@ -493,6 +583,21 @@ pub struct HudController {
     trophies_label: Gd<Label>,
     rings_label: Gd<Label>,
     dens_label: Gd<Label>,
+    // Multiplayer badge & friend pin pools (minimap + Master Map)
+    mp_badge_panel: Gd<Panel>,
+    mp_badge_icon: Gd<TextureRect>,
+    mp_badge_label: Gd<Label>,
+    mp_host_tex: Option<Gd<ImageTexture>>,
+    mp_client_tex: Option<Gd<ImageTexture>>,
+    last_mp_badge_key: MpBadgeDirtyKey,
+    mini_friend_pins: [Gd<Panel>; HUD_MAX_REMOTE_FRIENDS],
+    mini_friend_styles: [Gd<StyleBoxFlat>; HUD_MAX_REMOTE_FRIENDS],
+    map_friend_buttons: [Gd<Button>; HUD_MAX_REMOTE_FRIENDS],
+    map_friend_styles: [Gd<StyleBoxFlat>; HUD_MAX_REMOTE_FRIENDS],
+    map_friend_ids: [u16; HUD_MAX_REMOTE_FRIENDS],
+    map_friend_names: [String; HUD_MAX_REMOTE_FRIENDS],
+    last_mp_friend_states: [MpFriendPinState; HUD_MAX_REMOTE_FRIENDS],
+    mp_badge_buf: String,
     // Bottom-left staggered ability cluster
     ability_buttons: [AbilityButtonNodes; 5],
     // Bottom-right 7-slot gadget dock + floating sparkles + conditional status pill
@@ -508,24 +613,41 @@ pub struct HudController {
     active_ability_max_cooldown_secs: f32,
     sparkle_phase_secs: f32,
     gear_status_panel: Gd<Panel>,
+    gear_status_icon: Gd<TextureRect>,
     gear_status_label: Gd<Label>,
+    gear_status_textures: [Option<Gd<ImageTexture>>; 3],
+    last_gear_status_icon_kind: u8,
     gear_status_cream_style: Gd<StyleBox>,
     gear_status_slow_style: Gd<StyleBox>,
     gear_status_frozen_style: Gd<StyleBox>,
     last_gear_status_mode: u8,
     // Conditional banners / toast / prompt
     event_panel: Gd<Panel>,
+    event_icon: Gd<TextureRect>,
+    event_challenge_tex: Option<Gd<ImageTexture>>,
+    event_race_tex: Option<Gd<ImageTexture>>,
+    event_bar_fill: Gd<ColorRect>,
     event_title: Gd<Label>,
     event_timer: Gd<Label>,
     event_sub: Gd<Label>,
+    cancel_hint_icon: Gd<TextureRect>,
     cancel_hint_label: Gd<Label>,
+    last_cancel_hint_visible: bool,
     event_challenge_style: Gd<StyleBox>,
     event_race_style: Gd<StyleBox>,
     toast_panel: Gd<Panel>,
+    toast_icon: Gd<TextureRect>,
+    toast_textures: [Option<Gd<ImageTexture>>; 8],
+    last_toast_icon: Option<StickerIcon>,
     toast_title: Gd<Label>,
     toast_sub: Gd<Label>,
     prompt_panel: Gd<Panel>,
     prompt_label: Gd<Label>,
+    controls_hint_panel: Gd<Panel>,
+    controls_hint_icon: Gd<TextureRect>,
+    controls_hint_label: Gd<Label>,
+    device_icons: [Option<Gd<ImageTexture>>; 3],
+    last_controls_device: Option<InputDeviceKind>,
     pa_subtitle_panel: Gd<Panel>,
     pa_subtitle_label: Gd<Label>,
     pa_style_polite: Gd<StyleBox>,
@@ -537,11 +659,15 @@ pub struct HudController {
     map_close_button: Gd<Button>,
     map_player_pin: Gd<TextureRect>,
     map_hint_label: Gd<Label>,
+    map_hint_icon: Gd<TextureRect>,
     map_buttons: Vec<(LandmarkId, Gd<Button>)>,
     map_pin_normal_style: Gd<StyleBox>,
     map_pin_discovered_style: Gd<StyleBox>,
     map_pin_hoarded_style: Gd<StyleBox>,
     map_pin_selected_style: Gd<StyleBox>,
+    map_pin_hover_style: Gd<StyleBox>,
+    map_pin_focus_style: Gd<StyleBox>,
+    map_pin_pressed_style: Gd<StyleBox>,
     selected_landmark: LandmarkId,
     last_styled_selected_landmark: Option<LandmarkId>,
     last_nearest_landmark: LandmarkId,
@@ -607,6 +733,7 @@ pub struct HudController {
     gear_status_buf: String,
     keycap_buf: String,
     map_hint_buf: String,
+    controls_hint_buf: String,
     prompt_buf: String,
     pa_subtitle_buf: String,
     pin_buf: String,
@@ -678,6 +805,97 @@ fn popup_icon_slot(icon: StickerIcon) -> usize {
         StickerIcon::Trophy => 4,
         _ => 5,
     }
+}
+
+/// ASCII case-insensitive substring check with zero heap allocations.
+fn contains_ascii_ci(haystack: &str, needle: &str) -> bool {
+    let hb = haystack.as_bytes();
+    let nb = needle.as_bytes();
+    if nb.is_empty() {
+        return true;
+    }
+    if nb.len() > hb.len() {
+        return false;
+    }
+    hb.windows(nb.len())
+        .any(|w| w.eq_ignore_ascii_case(nb))
+}
+
+/// Selects a contextual sticker icon for a zone banner or achievement/discovery toast title.
+fn classify_toast_icon(title: &str) -> StickerIcon {
+    if contains_ascii_ci(title, "HOARD")
+        || contains_ascii_ci(title, "STASHED")
+        || contains_ascii_ci(title, " DEN")
+    {
+        StickerIcon::HoardDen
+    } else if contains_ascii_ci(title, "HERO CHAOS ZONE")
+        || contains_ascii_ci(title, "ZONE:")
+        || contains_ascii_ci(title, "DISTRICT")
+    {
+        StickerIcon::PawMapPin
+    } else if contains_ascii_ci(title, "SECRET")
+        || contains_ascii_ci(title, "CAVE")
+        || contains_ascii_ci(title, "HIDDEN")
+    {
+        StickerIcon::Magnifier
+    } else if contains_ascii_ci(title, "RACE") || contains_ascii_ci(title, "GRAND PRIX") {
+        StickerIcon::CheckeredFlag
+    } else if contains_ascii_ci(title, "CHALLENGE") {
+        StickerIcon::Target
+    } else if contains_ascii_ci(title, "TROPHY")
+        || contains_ascii_ci(title, "MEDAL")
+        || contains_ascii_ci(title, "QUEST COMPLETE")
+        || contains_ascii_ci(title, "GOLD")
+    {
+        StickerIcon::Trophy
+    } else if contains_ascii_ci(title, "RING") || contains_ascii_ci(title, "STUNT") {
+        StickerIcon::StuntRing
+    } else {
+        StickerIcon::PopupStar
+    }
+}
+
+fn toast_icon_slot(icon: StickerIcon) -> usize {
+    match icon {
+        StickerIcon::PawMapPin => 0,
+        StickerIcon::HoardDen => 1,
+        StickerIcon::Magnifier => 2,
+        StickerIcon::CheckeredFlag => 3,
+        StickerIcon::Target => 4,
+        StickerIcon::Trophy => 5,
+        StickerIcon::StuntRing => 6,
+        _ => 7,
+    }
+}
+
+#[inline]
+const fn gear_status_icon_kind(time_tint_mode: u8, active_splatiens: u8, has_cooldown: bool) -> u8 {
+    if time_tint_mode == TIME_TINT_FROZEN || time_tint_mode == TIME_TINT_SLOW {
+        1 // Stopwatch
+    } else if active_splatiens > 0 {
+        2 // BombDetonate
+    } else if has_cooldown {
+        1 // Stopwatch
+    } else {
+        0 // Sparkle
+    }
+}
+
+#[inline]
+const fn device_icon_slot(device: InputDeviceKind) -> usize {
+    match device {
+        InputDeviceKind::KeyboardMouse => 0,
+        InputDeviceKind::Gamepad => 1,
+        InputDeviceKind::Touch => 2,
+    }
+}
+
+#[inline]
+fn compute_event_remaining_ratio(remaining_secs: f32, total_secs: f32) -> f32 {
+    if !remaining_secs.is_finite() || !total_secs.is_finite() || total_secs <= 0.0 {
+        return 0.0;
+    }
+    (remaining_secs / total_secs).clamp(0.0, 1.0)
 }
 
 fn add_circle_outline(
@@ -943,18 +1161,50 @@ fn build_legend_card(map_card: &mut Gd<Panel>) -> Gd<Label> {
         ),
     );
 
+    let div_x = LEGEND_DIV_X_PX;
+    let left_lbl_w = div_x - LEGEND_LEFT_TEXT_X_PX - LEGEND_LEFT_DIV_GAP_PX;
+    let right_x = div_x + 7.0;
+    let right_w = w - right_x - 6.0;
+
+    let hdr_pin = make_sticker_icon_rect(
+        StickerIcon::PawMapPin,
+        Vector2::new(14.0, 2.5),
+        Vector2::new(13.0, 14.0),
+    );
+    card.add_child(&hdr_pin);
+
     let mut hdr = make_atlas_label("ISLAND ZONES", FONT_BADGE_PX, ink);
-    hdr.set_position(Vector2::new(6.0, 3.0));
-    hdr.set_size(Vector2::new(w - 12.0, 14.0));
-    hdr.set_horizontal_alignment(HorizontalAlignment::CENTER);
+    hdr.set_position(Vector2::new(LEGEND_LEFT_TEXT_X_PX, 3.0));
+    hdr.set_size(Vector2::new(left_lbl_w, 14.0));
+    hdr.set_horizontal_alignment(HorizontalAlignment::LEFT);
     card.add_child(&hdr);
+
+    let sym_icon = make_sticker_icon_rect(
+        StickerIcon::CompassGo,
+        Vector2::new(right_x, 3.0),
+        Vector2::new(13.0, 13.0),
+    );
+    card.add_child(&sym_icon);
+
+    let mut sym_hdr = make_atlas_label("SYMBOLS", FONT_BADGE_PX, ink);
+    sym_hdr.set_position(Vector2::new(right_x + 16.0, 3.0));
+    sym_hdr.set_size(Vector2::new(right_w - 16.0, 14.0));
+    sym_hdr.set_horizontal_alignment(HorizontalAlignment::LEFT);
+    card.add_child(&sym_hdr);
 
     let mut rule = ColorRect::new_alloc();
     rule.set_mouse_filter(MouseFilter::IGNORE);
     rule.set_color(rgba(ATLAS_BORDER_RGB, 0.55));
-    rule.set_position(Vector2::new(10.0, 19.0));
-    rule.set_size(Vector2::new(w - 20.0, 1.5));
+    rule.set_position(Vector2::new(8.0, 19.0));
+    rule.set_size(Vector2::new(w - 16.0, 1.5));
     card.add_child(&rule);
+
+    let mut vdiv = ColorRect::new_alloc();
+    vdiv.set_mouse_filter(MouseFilter::IGNORE);
+    vdiv.set_color(rgba(ATLAS_BORDER_RGB, 0.40));
+    vdiv.set_position(Vector2::new(div_x, 23.0));
+    vdiv.set_size(Vector2::new(1.0, h - 31.0));
+    card.add_child(&vdiv);
 
     let mut ry = 23.0_f32;
     for (district, label) in [
@@ -969,22 +1219,22 @@ fn build_legend_card(map_card: &mut Gd<Panel>) -> Gd<Label> {
         let mut sw = ColorRect::new_alloc();
         sw.set_mouse_filter(MouseFilter::IGNORE);
         sw.set_color(border);
-        sw.set_position(Vector2::new(9.0, ry + 1.0));
-        sw.set_size(Vector2::new(22.0, 8.5));
+        sw.set_position(Vector2::new(8.0, ry + 1.0));
+        sw.set_size(Vector2::new(18.0, 8.0));
         card.add_child(&sw);
 
         let mut fill = ColorRect::new_alloc();
         fill.set_mouse_filter(MouseFilter::IGNORE);
         fill.set_color(rgb(atlas_district_color(district)));
-        fill.set_position(Vector2::new(10.0, ry + 2.0));
-        fill.set_size(Vector2::new(20.0, 6.5));
+        fill.set_position(Vector2::new(9.0, ry + 2.0));
+        fill.set_size(Vector2::new(16.0, 6.0));
         card.add_child(&fill);
 
         let mut lbl = make_cream_label(label, 9, ink, false);
-        lbl.set_position(Vector2::new(36.0, ry - 1.5));
-        lbl.set_size(Vector2::new(w - 42.0, 13.0));
+        lbl.set_position(Vector2::new(LEGEND_LEFT_TEXT_X_PX, ry - 1.5));
+        lbl.set_size(Vector2::new(left_lbl_w, 12.0));
         card.add_child(&lbl);
-        ry += 11.4;
+        ry += 10.7;
     }
 
     for (glyph_kind, label) in [
@@ -994,26 +1244,55 @@ fn build_legend_card(map_card: &mut Gd<Panel>) -> Gd<Label> {
         (3_u8, "District Boundary"),
         (4_u8, "River"),
     ] {
-        add_legend_line_glyph(&mut card, 9.0, ry + 0.5, glyph_kind);
+        add_legend_line_glyph(&mut card, 6.0, ry + 0.5, glyph_kind);
         let mut lbl = make_cream_label(label, 9, ink, false);
-        lbl.set_position(Vector2::new(36.0, ry - 1.5));
-        lbl.set_size(Vector2::new(w - 42.0, 13.0));
+        lbl.set_position(Vector2::new(LEGEND_LEFT_TEXT_X_PX, ry - 1.5));
+        lbl.set_size(Vector2::new(left_lbl_w, 12.0));
         card.add_child(&lbl);
-        ry += 11.4;
+        ry += 10.7;
     }
 
-    let mut rule2 = ColorRect::new_alloc();
-    rule2.set_mouse_filter(MouseFilter::IGNORE);
-    rule2.set_color(rgba(ATLAS_BORDER_RGB, 0.45));
-    rule2.set_position(Vector2::new(10.0, ry + 1.0));
-    rule2.set_size(Vector2::new(w - 20.0, 1.0));
-    card.add_child(&rule2);
+    // Right column: spacious single-column sticker icon key covering all map & collectible symbols.
+    let symbols: [(StickerIcon, &str); 6] = [
+        (StickerIcon::Trophy, "Trophy"),
+        (StickerIcon::StuntRing, "Stunt Ring"),
+        (StickerIcon::HoardDen, "Hoard Den"),
+        (StickerIcon::Target, "Challenge"),
+        (StickerIcon::CheckeredFlag, "Race"),
+        (StickerIcon::PawMapPin, "Player Pin"),
+    ];
+    let mut sy = 24.5_f32;
+    for (icon, label) in symbols {
+        let ic = make_sticker_icon_rect(icon, Vector2::new(right_x, sy), Vector2::new(14.0, 14.0));
+        card.add_child(&ic);
+        let mut lbl = make_cream_label(label, 9, ink, false);
+        lbl.set_position(Vector2::new(right_x + 18.0, sy + 0.5));
+        lbl.set_size(Vector2::new(right_w - 18.0, 13.0));
+        lbl.set_vertical_alignment(VerticalAlignment::CENTER);
+        card.add_child(&lbl);
+        sy += 17.0;
+    }
+
+    let mut rule3 = ColorRect::new_alloc();
+    rule3.set_mouse_filter(MouseFilter::IGNORE);
+    rule3.set_color(rgba(ATLAS_BORDER_RGB, 0.45));
+    rule3.set_position(Vector2::new(right_x, sy + 2.5));
+    rule3.set_size(Vector2::new(right_w, 1.0));
+    card.add_child(&rule3);
+
+    let secrets_icon = make_sticker_icon_rect(
+        StickerIcon::Magnifier,
+        Vector2::new(right_x, sy + 7.5),
+        Vector2::new(14.0, 14.0),
+    );
+    card.add_child(&secrets_icon);
 
     let mut secrets_legend_label =
         make_atlas_label("Secrets: 0/12", FONT_BADGE_PX, rgb(PURPLE_INK_RGB));
-    secrets_legend_label.set_position(Vector2::new(8.0, ry + 4.0));
-    secrets_legend_label.set_size(Vector2::new(w - 16.0, 14.0));
-    secrets_legend_label.set_horizontal_alignment(HorizontalAlignment::CENTER);
+    secrets_legend_label.set_position(Vector2::new(right_x + 17.0, sy + 7.5));
+    secrets_legend_label.set_size(Vector2::new(right_w - 17.0, 14.0));
+    secrets_legend_label.set_horizontal_alignment(HorizontalAlignment::LEFT);
+    secrets_legend_label.set_vertical_alignment(VerticalAlignment::CENTER);
     card.add_child(&secrets_legend_label);
 
     map_card.add_child(&card);
@@ -1135,7 +1414,7 @@ pub fn find_next_map_landmark(current: LandmarkId, dx: i8, dy: i8) -> LandmarkId
     best_id
 }
 
-fn apply_storybook_map_shader(rect: &mut Gd<TextureRect>, loader: &mut ResourceLoader) {
+fn create_storybook_map_material(loader: &mut ResourceLoader) -> Option<Gd<ShaderMaterial>> {
     if RenderingServer::singleton()
         .get_rendering_device()
         .is_some()
@@ -1145,11 +1424,15 @@ fn apply_storybook_map_shader(rect: &mut Gd<TextureRect>, loader: &mut ResourceL
     {
         let mut mat = ShaderMaterial::new_gd();
         mat.set_shader(&shader);
-        rect.set_material(&mat);
+        return Some(mat);
     }
+    None
 }
 
-fn build_master_map_overlay(map_tex: &Gd<Texture2D>) -> MasterMapWidgets {
+fn build_master_map_overlay(
+    map_tex: &Gd<Texture2D>,
+    storybook_mat: Option<&Gd<ShaderMaterial>>,
+) -> MasterMapWidgets {
     let mut map_overlay = Control::new_alloc();
     map_overlay.set_name("MasterMapOverlay");
     map_overlay.set_anchors_preset(LayoutPreset::FULL_RECT);
@@ -1161,8 +1444,16 @@ fn build_master_map_overlay(map_tex: &Gd<Texture2D>) -> MasterMapWidgets {
     map_overlay.add_child(&dim);
 
     let mut map_card = Panel::new_alloc();
-    map_card.set_position(Vector2::new(MAP_CARD_X_PX, MAP_CARD_Y_PX));
-    map_card.set_size(Vector2::new(MAP_CARD_W_PX, MAP_CARD_H_PX));
+    set_anchored_rect(
+        &mut map_card,
+        [
+            MAP_CARD_X_PX,
+            MAP_CARD_Y_PX,
+            MAP_CARD_X_PX + MAP_CARD_W_PX,
+            MAP_CARD_Y_PX + MAP_CARD_H_PX,
+        ],
+        UiAnchor::Center,
+    );
     let card_style = make_modal_board_style();
     map_card.add_theme_stylebox_override("panel", &card_style);
 
@@ -1185,14 +1476,24 @@ fn build_master_map_overlay(map_tex: &Gd<Texture2D>) -> MasterMapWidgets {
     map_card.add_child(&title);
 
     let mut hint = make_cream_label(
-        "Click pin / Arrows + Enter to Fast-Travel  •  M / Esc Close",
+        MAP_HINT_DEFAULT_TEXT,
         FONT_SMALL_PX,
         rgb(COCOA_MUTED_RGB),
         false,
     );
-    hint.set_position(Vector2::new(420.0, 15.0));
-    hint.set_size(Vector2::new(556.0, 20.0));
-    hint.set_horizontal_alignment(HorizontalAlignment::RIGHT);
+    let init_hint_text_w = measure_label_text_width_px(&hint, MAP_HINT_DEFAULT_TEXT, FONT_SMALL_PX);
+    let (hint_icon_x, hint_lbl_x, hint_lbl_w) = compute_map_hint_layout(init_hint_text_w);
+    let hint_icon = make_sticker_icon_rect(
+        StickerIcon::CompassGo,
+        Vector2::new(hint_icon_x, 14.0),
+        Vector2::new(MAP_HINT_ICON_PX, MAP_HINT_ICON_PX),
+    );
+    map_card.add_child(&hint_icon);
+
+    hint.set_position(Vector2::new(hint_lbl_x, 13.0));
+    hint.set_size(Vector2::new(hint_lbl_w, 20.0));
+    hint.set_horizontal_alignment(HorizontalAlignment::LEFT);
+    hint.set_vertical_alignment(VerticalAlignment::CENTER);
     map_card.add_child(&hint);
 
     let close_styles = CommonButtonStyles::new(2.0);
@@ -1211,8 +1512,9 @@ fn build_master_map_overlay(map_tex: &Gd<Texture2D>) -> MasterMapWidgets {
         Color::WHITE,
         true,
     );
-    close_button.set_position(Vector2::new(MAP_CARD_W_PX - 150.0, 9.0));
-    close_button.set_size(Vector2::new(118.0, 27.0));
+    attach_button_icon(&mut close_button, StickerIcon::CancelCross, 15.0, 8.0);
+    close_button.set_position(Vector2::new(MAP_CARD_W_PX - 172.0, 9.0));
+    close_button.set_size(Vector2::new(140.0, 27.0));
     map_card.add_child(&close_button);
 
     // Translucent milky-white frame with crisp edge around the 1076×592 storybook map viewport.
@@ -1238,8 +1540,9 @@ fn build_master_map_overlay(map_tex: &Gd<Texture2D>) -> MasterMapWidgets {
     tex_rect.set_expand_mode(ExpandMode::IGNORE_SIZE);
     tex_rect.set_position(Vector2::ZERO);
     tex_rect.set_size(Vector2::new(MAP_VIEW_W_PX, MAP_VIEW_H_PX));
-    let mut loader = ResourceLoader::singleton();
-    apply_storybook_map_shader(&mut tex_rect, &mut loader);
+    if let Some(mat) = storybook_mat {
+        tex_rect.set_material(mat);
+    }
     map_clip.add_child(&tex_rect);
     map_card.add_child(&map_clip);
 
@@ -1494,17 +1797,65 @@ fn build_master_map_overlay(map_tex: &Gd<Texture2D>) -> MasterMapWidgets {
     );
     map_card.add_child(&map_player_pin);
 
+    let friend_styles: [Gd<StyleBoxFlat>; HUD_MAX_REMOTE_FRIENDS] = std::array::from_fn(|_| {
+        make_box_style(
+            rgb(CYAN_RGB),
+            Color::WHITE,
+            BORDER_STANDARD_PX,
+            (MAP_FRIEND_PIN_PX * 0.5) as i32,
+            0.0,
+        )
+    });
+    let friend_hover_style: Gd<StyleBox> = make_box_style(
+        rgb(GOLD_BRIGHT_RGB),
+        rgb(WARM_OUTLINE_RGB),
+        BORDER_STANDARD_PX,
+        (MAP_FRIEND_PIN_PX * 0.5) as i32,
+        0.0,
+    )
+    .upcast();
+    let friend_focus_style: Gd<StyleBox> =
+        make_outline_focus_style(rgb(GOLD_BRIGHT_RGB), (MAP_FRIEND_PIN_PX * 0.5) as i32, 0.0)
+            .upcast();
+    let friend_buttons: [Gd<Button>; HUD_MAX_REMOTE_FRIENDS] = std::array::from_fn(|i| {
+        let mut btn = Button::new_alloc();
+        btn.set_name(&format!("MapFriendPin{i}"));
+        btn.set_text("");
+        btn.set_focus_mode(FocusMode::NONE);
+        btn.set_custom_minimum_size(Vector2::ZERO);
+        btn.set_size(Vector2::new(MAP_FRIEND_PIN_PX, MAP_FRIEND_PIN_PX));
+        btn.set_visible(false);
+        let normal_sb: Gd<StyleBox> = friend_styles[i].clone().upcast();
+        apply_button_styles(
+            &mut btn,
+            &normal_sb,
+            &friend_hover_style,
+            &friend_focus_style,
+            &secret_pressed_style,
+            &pin_disabled,
+            Color::WHITE,
+            rgb(ESPRESSO_INK_RGB),
+            false,
+        );
+        map_card.add_child(&btn);
+        btn
+    });
+
     map_overlay.add_child(&map_card);
     MasterMapWidgets {
         overlay: map_overlay,
         close_button,
         player_pin: map_player_pin,
         hint_label: hint,
+        hint_icon,
         buttons: map_buttons,
         pin_normal_style: pin_normal,
         pin_discovered_style: pin_discovered,
         pin_hoarded_style: pin_hoarded,
         pin_selected_style: pin_selected,
+        pin_hover_style: pin_hover,
+        pin_focus_style: pin_focus,
+        pin_pressed_style: pin_pressed,
         challenge_markers,
         race_markers,
         challenge_open_style,
@@ -1515,6 +1866,8 @@ fn build_master_map_overlay(map_tex: &Gd<Texture2D>) -> MasterMapWidgets {
         secret_cave_style,
         secret_area_style,
         secrets_legend_label,
+        friend_buttons,
+        friend_styles,
     }
 }
 
@@ -1657,9 +2010,18 @@ impl HudController {
 
         let mut layer = CanvasLayer::new_alloc();
         layer.set_name("HudLayer");
+        layer.set_physics_interpolation_mode(godot::classes::node::PhysicsInterpolationMode::OFF);
         parent.add_child(&layer);
 
         // === Fullscreen shader-driven screen FX overlay (`screen_fx.gdshader`) & temporal border ===
+        // Parented to `screen_fx_root` so menus hide screen FX cleanly while startup prewarm can
+        // still compile `screen_fx.gdshader` even when booting straight to the Main Menu.
+        let mut screen_fx_root = Control::new_alloc();
+        screen_fx_root.set_name("HudScreenFxRoot");
+        screen_fx_root.set_anchors_preset(LayoutPreset::FULL_RECT);
+        screen_fx_root.set_mouse_filter(MouseFilter::IGNORE);
+        layer.add_child(&screen_fx_root);
+
         let screen_fx_mat = vfx_shaders.screen_fx.clone();
         let mut time_tint_rect = ColorRect::new_alloc();
         time_tint_rect.set_name("TimeDilationTint");
@@ -1668,7 +2030,7 @@ impl HudController {
         time_tint_rect.set_color(Color::WHITE);
         time_tint_rect.set_material(&screen_fx_mat.clone().upcast::<Material>());
         time_tint_rect.set_visible(false);
-        layer.add_child(&time_tint_rect);
+        screen_fx_root.add_child(&time_tint_rect);
 
         let time_slow_border_style: Gd<StyleBox> =
             make_outline_style(rgba(CYAN_RGB, 0.44), 4, 0).upcast();
@@ -1680,7 +2042,7 @@ impl HudController {
         time_border_panel.set_mouse_filter(MouseFilter::IGNORE);
         time_border_panel.add_theme_stylebox_override("panel", &time_slow_border_style);
         time_border_panel.set_visible(false);
-        layer.add_child(&time_border_panel);
+        screen_fx_root.add_child(&time_border_panel);
 
         // Container for all 4-corner gameplay HUD widgets & banners so modals hide them cleanly.
         let mut hud_chrome_root = Control::new_alloc();
@@ -1688,6 +2050,33 @@ impl HudController {
         hud_chrome_root.set_anchors_preset(LayoutPreset::FULL_RECT);
         hud_chrome_root.set_mouse_filter(MouseFilter::IGNORE);
         layer.add_child(&hud_chrome_root);
+
+        let mut top_right_root = make_anchor_root("HudTopRight", UiAnchor::TopRight);
+        hud_chrome_root.add_child(&top_right_root);
+        let mut bottom_left_root = make_anchor_root("HudBottomLeft", UiAnchor::BottomLeft);
+        hud_chrome_root.add_child(&bottom_left_root);
+        let mut bottom_right_root = make_anchor_root("HudBottomRight", UiAnchor::BottomRight);
+        hud_chrome_root.add_child(&bottom_right_root);
+        let mut top_center_root = make_anchor_root("HudTopCenter", UiAnchor::TopCenter);
+        hud_chrome_root.add_child(&top_center_root);
+        let mut bottom_center_root = make_anchor_root("HudBottomCenter", UiAnchor::BottomCenter);
+        hud_chrome_root.add_child(&bottom_center_root);
+
+        let storybook_map_mat = create_storybook_map_material(&mut loader);
+        let prewarm_map_rect = storybook_map_mat.as_ref().map(|mat| {
+            let mut r = TextureRect::new_alloc();
+            r.set_name("HudMinimapShaderPrewarm");
+            r.set_mouse_filter(MouseFilter::IGNORE);
+            r.set_texture(&map_tex);
+            r.set_expand_mode(ExpandMode::IGNORE_SIZE);
+            r.set_position(Vector2::ZERO);
+            r.set_size(Vector2::new(2.0, 2.0));
+            r.set_modulate(Color::from_rgba(1.0, 1.0, 1.0, 0.01));
+            r.set_material(mat);
+            r.set_visible(false);
+            layer.add_child(&r);
+            r
+        });
 
         // === TOP-LEFT: Golden Chaos Pill overlapping Tangerine Flame Combo Pill + Cream Popups ===
         // Add `combo_pill` before `chaos_pill` so the golden pill overlaps the left edge of the tangerine pill.
@@ -1804,6 +2193,7 @@ impl HudController {
                 panel,
                 icon,
                 label,
+                last_seq: None,
                 last_points: None,
                 last_icon: None,
                 pop_in_secs: POPUP_POP_DURATION_SECS,
@@ -1835,7 +2225,9 @@ impl HudController {
         mini_tex.set_expand_mode(ExpandMode::IGNORE_SIZE);
         mini_tex.set_position(Vector2::ZERO);
         mini_tex.set_size(Vector2::new(MINI_MAP_W_PX, MINI_MAP_H_PX));
-        apply_storybook_map_shader(&mut mini_tex, &mut loader);
+        if let Some(mat) = storybook_map_mat.as_ref() {
+            mini_tex.set_material(mat);
+        }
         mini_clip.add_child(&mini_tex);
 
         let mut sheen = TextureRect::new_alloc();
@@ -1854,13 +2246,33 @@ impl HudController {
         mini_frame.add_child(&mini_clip);
 
         let mini_pin_base_pos = Vector2::new(MINI_MAP_INSET_PX, MINI_MAP_INSET_PX);
+        let mini_friend_styles: [Gd<StyleBoxFlat>; HUD_MAX_REMOTE_FRIENDS] =
+            std::array::from_fn(|_| {
+                make_box_style(
+                    rgb(CYAN_RGB),
+                    Color::WHITE,
+                    BORDER_HAIRLINE_PX,
+                    (MINI_FRIEND_PIN_PX * 0.5).ceil() as i32,
+                    0.0,
+                )
+            });
+        let mini_friend_pins: [Gd<Panel>; HUD_MAX_REMOTE_FRIENDS] = std::array::from_fn(|i| {
+            let mut pin = Panel::new_alloc();
+            pin.set_name(&format!("MiniFriendPin{i}"));
+            pin.set_mouse_filter(MouseFilter::IGNORE);
+            pin.set_size(Vector2::new(MINI_FRIEND_PIN_PX, MINI_FRIEND_PIN_PX));
+            pin.set_visible(false);
+            pin.add_theme_stylebox_override("panel", &mini_friend_styles[i]);
+            mini_frame.add_child(&pin);
+            pin
+        });
         let mini_player_pin = make_sticker_icon_rect(
             StickerIcon::PawMapPin,
             mini_pin_base_pos,
             Vector2::new(MINI_PIN_W_PX, MINI_PIN_H_PX),
         );
         mini_frame.add_child(&mini_player_pin);
-        hud_chrome_root.add_child(&mini_frame);
+        top_right_root.add_child(&mini_frame);
 
         let collect_pill_style = make_puffy_stylebox(
             PALETTE_CREAM,
@@ -1893,16 +2305,54 @@ impl HudController {
                 lbl
             };
         let trophies_label =
-            make_collect_pill(&mut hud_chrome_root, 0, StickerIcon::Trophy, "0/30");
+            make_collect_pill(&mut top_right_root, 0, StickerIcon::Trophy, "0/30");
         let rings_label =
-            make_collect_pill(&mut hud_chrome_root, 1, StickerIcon::StuntRing, "0/24");
-        let dens_label = make_collect_pill(&mut hud_chrome_root, 2, StickerIcon::HoardDen, "0/33");
+            make_collect_pill(&mut top_right_root, 1, StickerIcon::StuntRing, "0/24");
+        let dens_label = make_collect_pill(&mut top_right_root, 2, StickerIcon::HoardDen, "0/33");
+
+        let mp_w = MP_BADGE_RECT_PX[2] - MP_BADGE_RECT_PX[0];
+        let mp_h = MP_BADGE_RECT_PX[3] - MP_BADGE_RECT_PX[1];
+        let mp_badge_style = make_puffy_stylebox(
+            PALETTE_PURPLE,
+            PuffyShape::ExactBox {
+                w: mp_w as u32,
+                h: mp_h as u32,
+                pad: 6,
+                radius: 13,
+            },
+            0.0,
+        );
+        let mp_host_tex = make_sticker_texture(StickerIcon::MenuMultiplayer);
+        let mp_client_tex = make_sticker_texture(StickerIcon::MenuSignal);
+        let mut mp_badge_panel = make_styled_panel(
+            Vector2::new(MP_BADGE_RECT_PX[0], MP_BADGE_RECT_PX[1]),
+            Vector2::new(mp_w, mp_h),
+            &mp_badge_style,
+        );
+        mp_badge_panel.set_name("HudMultiplayerBadge");
+        mp_badge_panel.set_visible(false);
+        let mut mp_badge_icon = make_sticker_icon_rect(
+            StickerIcon::MenuMultiplayer,
+            Vector2::new(8.0, (mp_h - 16.0) * 0.5),
+            Vector2::new(16.0, 16.0),
+        );
+        if let Some(tex) = &mp_host_tex {
+            mp_badge_icon.set_texture(tex);
+        }
+        mp_badge_panel.add_child(&mp_badge_icon);
+        let mut mp_badge_label = make_bright_label("", FONT_CAPTION_PX, Color::WHITE);
+        mp_badge_label.set_position(Vector2::new(26.0, 0.0));
+        mp_badge_label.set_size(Vector2::new(mp_w - 34.0, mp_h));
+        mp_badge_label.set_horizontal_alignment(HorizontalAlignment::CENTER);
+        mp_badge_label.set_vertical_alignment(VerticalAlignment::CENTER);
+        mp_badge_panel.add_child(&mp_badge_label);
+        top_right_root.add_child(&mp_badge_panel);
 
         // === BOTTOM-LEFT: Staggered 2-over-3 Glossy Circular Ability Buttons ===
         let keycap_style = make_mini_badge_style(PALETTE_CREAM);
         let ability_buttons = [
             build_ability_button(
-                &mut hud_chrome_root,
+                &mut bottom_left_root,
                 ABILITY_BTN_COORDS_PX[0].0,
                 ABILITY_BTN_COORDS_PX[0].1,
                 PALETTE_LIME,
@@ -1912,7 +2362,7 @@ impl HudController {
                 &keycap_style,
             ),
             build_ability_button(
-                &mut hud_chrome_root,
+                &mut bottom_left_root,
                 ABILITY_BTN_COORDS_PX[1].0,
                 ABILITY_BTN_COORDS_PX[1].1,
                 PALETTE_TEAL,
@@ -1922,7 +2372,7 @@ impl HudController {
                 &keycap_style,
             ),
             build_ability_button(
-                &mut hud_chrome_root,
+                &mut bottom_left_root,
                 ABILITY_BTN_COORDS_PX[2].0,
                 ABILITY_BTN_COORDS_PX[2].1,
                 PALETTE_ORANGE,
@@ -1932,7 +2382,7 @@ impl HudController {
                 &keycap_style,
             ),
             build_ability_button(
-                &mut hud_chrome_root,
+                &mut bottom_left_root,
                 ABILITY_BTN_COORDS_PX[3].0,
                 ABILITY_BTN_COORDS_PX[3].1,
                 PALETTE_BERRY,
@@ -1942,7 +2392,7 @@ impl HudController {
                 &keycap_style,
             ),
             build_ability_button(
-                &mut hud_chrome_root,
+                &mut bottom_left_root,
                 ABILITY_BTN_COORDS_PX[4].0,
                 ABILITY_BTN_COORDS_PX[4].1,
                 PALETTE_PURPLE,
@@ -1960,7 +2410,7 @@ impl HudController {
             Vector2::new(tray_w, GEAR_TRAY_H_PX),
             &make_tray_style(14, HUD_TRAY_ALPHA),
         );
-        hud_chrome_root.add_child(&dock_tray);
+        bottom_right_root.add_child(&dock_tray);
 
         let gear_slot_idle_style: Gd<StyleBox> = make_box_style(
             rgba([0.96, 0.95, 0.93], 0.56),
@@ -2013,7 +2463,7 @@ impl HudController {
             );
             equipped_pip.set_visible(false);
             frame.add_child(&equipped_pip);
-            hud_chrome_root.add_child(&frame);
+            bottom_right_root.add_child(&frame);
 
             let bx = sx + (GEAR_SLOT_SIZE_PX - GEAR_BADGE_W_PX) * 0.5;
             let mut badge_panel = make_styled_panel(
@@ -2028,7 +2478,7 @@ impl HudController {
             badge_label.set_horizontal_alignment(HorizontalAlignment::CENTER);
             badge_label.set_vertical_alignment(VerticalAlignment::CENTER);
             badge_panel.add_child(&badge_label);
-            hud_chrome_root.add_child(&badge_panel);
+            bottom_right_root.add_child(&badge_panel);
 
             GearDockSlotNodes {
                 frame,
@@ -2052,7 +2502,7 @@ impl HudController {
             if let Some(tex) = &sparkle_tex {
                 sp.set_texture(tex);
             }
-            hud_chrome_root.add_child(&sp);
+            bottom_right_root.add_child(&sp);
             sp
         });
 
@@ -2068,19 +2518,31 @@ impl HudController {
         let gear_status_cream_style = make_puffy_stylebox(PALETTE_CREAM_HOVER, gs_shape, 0.0);
         let gear_status_slow_style = make_puffy_stylebox(PALETTE_TEAL, gs_shape, 0.0);
         let gear_status_frozen_style = make_puffy_stylebox(PALETTE_PURPLE, gs_shape, 0.0);
+        let gear_status_textures = [
+            make_sticker_texture(StickerIcon::Sparkle),
+            make_sticker_texture(StickerIcon::Stopwatch),
+            make_sticker_texture(StickerIcon::BombDetonate),
+        ];
         let mut gear_status_panel = make_styled_panel(
             Vector2::new(GEAR_STATUS_RECT_PX[0], GEAR_STATUS_RECT_PX[1]),
             Vector2::new(gs_w, gs_h),
             &gear_status_cream_style,
         );
         gear_status_panel.set_visible(false);
+        let gear_status_icon = make_sticker_icon_rect(
+            StickerIcon::Sparkle,
+            Vector2::new(9.0, (gs_h - 15.0) * 0.5),
+            Vector2::new(15.0, 15.0),
+        );
+        gear_status_panel.add_child(&gear_status_icon);
         let mut gear_status_label = make_bold_label("", FONT_CAPTION_PX, rgb(ESPRESSO_INK_RGB));
-        gear_status_label.set_position(Vector2::new(8.0, 0.0));
-        gear_status_label.set_size(Vector2::new(gs_w - 16.0, gs_h));
+        gear_status_label.set_position(Vector2::new(28.0, 0.0));
+        gear_status_label.set_size(Vector2::new(gs_w - 36.0, gs_h));
         gear_status_label.set_horizontal_alignment(HorizontalAlignment::CENTER);
         gear_status_label.set_vertical_alignment(VerticalAlignment::CENTER);
+        gear_status_label.set_clip_text(true);
         gear_status_panel.add_child(&gear_status_label);
-        hud_chrome_root.add_child(&gear_status_panel);
+        bottom_right_root.add_child(&gear_status_panel);
 
         // === Conditional Top-Center Active Event Banner (hidden when idle) ===
         let event_w = EVENT_BANNER_RECT_PX[2] - EVENT_BANNER_RECT_PX[0];
@@ -2093,6 +2555,8 @@ impl HudController {
         };
         let event_challenge_style = make_puffy_stylebox(PALETTE_GOLD, event_shape, 0.0);
         let event_race_style = make_puffy_stylebox(PALETTE_LIME, event_shape, 0.0);
+        let event_challenge_tex = make_sticker_texture(StickerIcon::Target);
+        let event_race_tex = make_sticker_texture(StickerIcon::CheckeredFlag);
         let mut event_panel = make_styled_panel(
             Vector2::new(EVENT_BANNER_RECT_PX[0], EVENT_BANNER_RECT_PX[1]),
             Vector2::new(event_w, event_h),
@@ -2100,30 +2564,74 @@ impl HudController {
         );
         event_panel.set_visible(false);
 
+        let mut event_icon = make_sticker_icon_rect(
+            StickerIcon::Target,
+            Vector2::new(12.0, 8.0),
+            Vector2::new(28.0, 28.0),
+        );
+        if let Some(tex) = &event_challenge_tex {
+            event_icon.set_texture(tex);
+        }
+        event_panel.add_child(&event_icon);
+
         let mut event_title = make_bright_label("", FONT_SUBHEAD_PX, Color::WHITE);
-        event_title.set_position(Vector2::new(12.0, 4.0));
-        event_title.set_size(Vector2::new(event_w - 102.0, 20.0));
+        event_title.set_position(Vector2::new(44.0, 3.0));
+        event_title.set_size(Vector2::new(event_w - 150.0, 18.0));
+        event_title.set_clip_text(true);
         event_panel.add_child(&event_title);
 
+        let stopwatch_icon = make_sticker_icon_rect(
+            StickerIcon::Stopwatch,
+            Vector2::new(event_w - 104.0, 4.0),
+            Vector2::new(16.0, 16.0),
+        );
+        event_panel.add_child(&stopwatch_icon);
+
         let mut event_timer = make_bright_label("0.0s", FONT_TITLE_SM_PX, Color::WHITE);
-        event_timer.set_position(Vector2::new(event_w - 92.0, 4.0));
-        event_timer.set_size(Vector2::new(80.0, 20.0));
+        event_timer.set_position(Vector2::new(event_w - 86.0, 2.0));
+        event_timer.set_size(Vector2::new(74.0, 18.0));
         event_timer.set_horizontal_alignment(HorizontalAlignment::RIGHT);
         event_panel.add_child(&event_timer);
 
         let mut event_sub = make_bright_label("", FONT_CAPTION_PX, Color::WHITE);
-        event_sub.set_position(Vector2::new(12.0, 24.0));
-        event_sub.set_size(Vector2::new(event_w - 98.0, 18.0));
+        event_sub.set_position(Vector2::new(44.0, 20.0));
+        event_sub.set_size(Vector2::new(event_w - 142.0, 15.0));
+        event_sub.set_clip_text(true);
         event_panel.add_child(&event_sub);
 
+        let cancel_hint_icon = make_sticker_icon_rect(
+            StickerIcon::CancelCross,
+            Vector2::new(event_w - 94.0, 21.0),
+            Vector2::new(13.0, 13.0),
+        );
+        event_panel.add_child(&cancel_hint_icon);
+
         let mut cancel_hint_label = make_bright_label("X Cancel", FONT_BADGE_PX, Color::WHITE);
-        cancel_hint_label.set_position(Vector2::new(event_w - 86.0, 25.0));
-        cancel_hint_label.set_size(Vector2::new(74.0, 16.0));
+        cancel_hint_label.set_position(Vector2::new(event_w - 79.0, 20.0));
+        cancel_hint_label.set_size(Vector2::new(67.0, 15.0));
         cancel_hint_label.set_horizontal_alignment(HorizontalAlignment::RIGHT);
         event_panel.add_child(&cancel_hint_label);
-        hud_chrome_root.add_child(&event_panel);
 
-        // === Conditional Celebration Toast (hidden when idle) ===
+        let (event_bar_track, event_bar_fill) = make_value_bar_fill(
+            Vector2::new(44.0, 36.5),
+            Vector2::new(EVENT_BAR_TRACK_W_PX, EVENT_BAR_H_PX),
+            1.0,
+            rgb(GOLD_BRIGHT_RGB),
+        );
+        event_panel.add_child(&event_bar_track);
+        top_center_root.add_child(&event_panel);
+
+        // === Conditional Celebration / Zone Discovery Toast (hidden when idle) ===
+        let toast_textures = [
+            make_sticker_texture(StickerIcon::PawMapPin),
+            make_sticker_texture(StickerIcon::HoardDen),
+            make_sticker_texture(StickerIcon::Magnifier),
+            make_sticker_texture(StickerIcon::CheckeredFlag),
+            make_sticker_texture(StickerIcon::Target),
+            make_sticker_texture(StickerIcon::Trophy),
+            make_sticker_texture(StickerIcon::StuntRing),
+            make_sticker_texture(StickerIcon::PopupStar),
+        ];
         let toast_style = make_puffy_stylebox(
             PALETTE_GOLD_CARD,
             PuffyShape::ExactBox {
@@ -2141,17 +2649,30 @@ impl HudController {
         );
         toast_panel.set_pivot_offset(Vector2::new(TOAST_W_PX * 0.5, TOAST_H_PX * 0.5));
         toast_panel.set_visible(false);
+        let (init_toast_icon_x, init_toast_lbl_x, init_toast_lbl_w) =
+            compute_toast_content_layout(0.0, 0.0);
+        let mut toast_icon = make_sticker_icon_rect(
+            StickerIcon::PopupStar,
+            Vector2::new(init_toast_icon_x, (TOAST_H_PX - TOAST_ICON_PX) * 0.5),
+            Vector2::new(TOAST_ICON_PX, TOAST_ICON_PX),
+        );
+        if let Some(tex) = &toast_textures[toast_icon_slot(StickerIcon::PopupStar)] {
+            toast_icon.set_texture(tex);
+        }
+        toast_panel.add_child(&toast_icon);
         let mut toast_title = make_bold_label("", FONT_SUBHEAD_PX, rgb(ESPRESSO_INK_RGB));
-        toast_title.set_position(Vector2::new(12.0, 4.0));
-        toast_title.set_size(Vector2::new(TOAST_W_PX - 24.0, 20.0));
+        toast_title.set_position(Vector2::new(init_toast_lbl_x, 4.0));
+        toast_title.set_size(Vector2::new(init_toast_lbl_w, 20.0));
         toast_title.set_horizontal_alignment(HorizontalAlignment::CENTER);
+        toast_title.set_clip_text(true);
         toast_panel.add_child(&toast_title);
         let mut toast_sub = make_cream_label("", FONT_SMALL_PX, rgb(COCOA_MUTED_RGB), false);
-        toast_sub.set_position(Vector2::new(12.0, 23.0));
-        toast_sub.set_size(Vector2::new(TOAST_W_PX - 24.0, 18.0));
+        toast_sub.set_position(Vector2::new(init_toast_lbl_x, 23.0));
+        toast_sub.set_size(Vector2::new(init_toast_lbl_w, 18.0));
         toast_sub.set_horizontal_alignment(HorizontalAlignment::CENTER);
+        toast_sub.set_clip_text(true);
         toast_panel.add_child(&toast_sub);
-        hud_chrome_root.add_child(&toast_panel);
+        top_center_root.add_child(&toast_panel);
 
         // === Conditional Interact Prompt Pill (hidden when idle) ===
         let prompt_w = PROMPT_PANEL_RECT_PX[2] - PROMPT_PANEL_RECT_PX[0];
@@ -2173,13 +2694,76 @@ impl HudController {
         );
         prompt_panel.set_pivot_offset(Vector2::new(prompt_w * 0.5, prompt_h * 0.5));
         prompt_panel.set_visible(false);
+        let prompt_icon = make_sticker_icon_rect(
+            StickerIcon::KeycapPrompt,
+            Vector2::new(10.0, (prompt_h - 20.0) * 0.5),
+            Vector2::new(20.0, 20.0),
+        );
+        prompt_panel.add_child(&prompt_icon);
         let mut prompt_label = make_bold_label("[E] Interact", FONT_BODY_PX, rgb(ESPRESSO_INK_RGB));
-        prompt_label.set_position(Vector2::new(10.0, 0.0));
-        prompt_label.set_size(Vector2::new(prompt_w - 20.0, prompt_h));
+        prompt_label.set_position(Vector2::new(34.0, 0.0));
+        prompt_label.set_size(Vector2::new(prompt_w - 44.0, prompt_h));
         prompt_label.set_horizontal_alignment(HorizontalAlignment::CENTER);
         prompt_label.set_vertical_alignment(VerticalAlignment::CENTER);
+        prompt_label.set_clip_text(true);
         prompt_panel.add_child(&prompt_label);
-        hud_chrome_root.add_child(&prompt_panel);
+        bottom_center_root.add_child(&prompt_panel);
+
+        // === Sleek Bottom-Center Dynamic Controls Hint Strip (KBM / Gamepad live badges) ===
+        let hint_h = CONTROLS_HINT_RECT_PX[3] - CONTROLS_HINT_RECT_PX[1];
+        let mut controls_hint_label = make_bold_label(
+            CONTROLS_HINT_DEFAULT_TEXT,
+            FONT_TINY_PX,
+            rgb(ESPRESSO_INK_RGB),
+        );
+        controls_hint_label.set_name("ControlsHintLabel");
+        let init_controls_text_w = measure_label_text_width_px(
+            &controls_hint_label,
+            CONTROLS_HINT_DEFAULT_TEXT,
+            FONT_TINY_PX,
+        );
+        let (init_hint_x, init_hint_w, init_hint_lbl_x, init_hint_lbl_w) =
+            compute_controls_hint_layout(init_controls_text_w);
+        let mut hint_pill_style = make_box_style(
+            rgba(CREAM_BASE_RGB, 0.90),
+            rgba(CARAMEL_BORDER_RGB, 0.85),
+            BORDER_HAIRLINE_PX,
+            10,
+            0.0,
+        );
+        hint_pill_style.set_shadow_color(rgba(WARM_SHADOW_RGB, 0.20));
+        hint_pill_style.set_shadow_size(3);
+        hint_pill_style.set_shadow_offset(Vector2::new(0.0, 1.0));
+        let mut controls_hint_panel = make_styled_panel(
+            Vector2::new(init_hint_x, CONTROLS_HINT_RECT_PX[1]),
+            Vector2::new(init_hint_w, hint_h),
+            &hint_pill_style.upcast(),
+        );
+        controls_hint_panel.set_name("ControlsHintStrip");
+        let device_icons = [
+            make_sticker_texture(StickerIcon::KeyboardMouse),
+            make_sticker_texture(StickerIcon::Gamepad),
+            make_sticker_texture(StickerIcon::KeycapPrompt),
+        ];
+        let mut controls_hint_icon = make_sticker_icon_rect(
+            StickerIcon::KeyboardMouse,
+            Vector2::new(
+                CONTROLS_HINT_PAD_LEFT_PX,
+                (hint_h - CONTROLS_HINT_ICON_PX) * 0.5,
+            ),
+            Vector2::new(CONTROLS_HINT_ICON_PX, CONTROLS_HINT_ICON_PX),
+        );
+        if let Some(tex) = &device_icons[device_icon_slot(InputDeviceKind::KeyboardMouse)] {
+            controls_hint_icon.set_texture(tex);
+        }
+        controls_hint_panel.add_child(&controls_hint_icon);
+        controls_hint_label.set_position(Vector2::new(init_hint_lbl_x, 0.0));
+        controls_hint_label.set_size(Vector2::new(init_hint_lbl_w, hint_h));
+        controls_hint_label.set_horizontal_alignment(HorizontalAlignment::LEFT);
+        controls_hint_label.set_vertical_alignment(VerticalAlignment::CENTER);
+        controls_hint_label.set_clip_text(true);
+        controls_hint_panel.add_child(&controls_hint_label);
+        bottom_center_root.add_child(&controls_hint_panel);
 
         // === Conditional PA Loudspeaker Subtitle Pill (hidden when empty or suppressed) ===
         let pa_w = PA_SUBTITLE_RECT_PX[2] - PA_SUBTITLE_RECT_PX[0];
@@ -2195,26 +2779,38 @@ impl HudController {
         );
         pa_subtitle_panel.set_name("PaSubtitlePill");
         pa_subtitle_panel.set_visible(false);
+        let pa_icon = make_sticker_icon_rect(
+            StickerIcon::Megaphone,
+            Vector2::new(14.0, (pa_h - 30.0) * 0.5),
+            Vector2::new(30.0, 30.0),
+        );
+        pa_subtitle_panel.add_child(&pa_icon);
         let mut pa_subtitle_label =
             make_bold_label("", FONT_SMALL_PX, Color::from_rgba(1.0, 1.0, 1.0, 1.0));
         pa_subtitle_label.set_modulate(rgb(pa_tone_colors(PaToneProfile::Polite).text_rgb));
-        pa_subtitle_label.set_position(Vector2::new(14.0, 4.0));
-        pa_subtitle_label.set_size(Vector2::new(pa_w - 28.0, pa_h - 8.0));
+        pa_subtitle_label.set_position(Vector2::new(50.0, 4.0));
+        pa_subtitle_label.set_size(Vector2::new(pa_w - 64.0, pa_h - 8.0));
         pa_subtitle_label.set_horizontal_alignment(HorizontalAlignment::CENTER);
         pa_subtitle_label.set_vertical_alignment(VerticalAlignment::CENTER);
         pa_subtitle_label.set_autowrap_mode(AutowrapMode::WORD_SMART);
         pa_subtitle_panel.add_child(&pa_subtitle_label);
-        hud_chrome_root.add_child(&pa_subtitle_panel);
+        bottom_center_root.add_child(&pa_subtitle_panel);
 
         // === Fullscreen Storybook Master Map Overlay ([M]) ===
-        let map_widgets = build_master_map_overlay(&map_tex);
+        let map_widgets = build_master_map_overlay(&map_tex, storybook_map_mat.as_ref());
         layer.add_child(&map_widgets.overlay);
 
         let initial_landmark = LANDMARKS[0].id;
         Ok(Self {
             layer,
+            screen_fx_root,
             hud_chrome_root,
+            bottom_left_root,
+            bottom_right_root,
             gameplay_hud_visible: true,
+            touch_controls_visible: false,
+            prewarm_active: false,
+            prewarm_map_rect,
             time_tint_rect,
             screen_fx_mat,
             last_screen_fx_visible: false,
@@ -2223,6 +2819,7 @@ impl HudController {
             last_fx_flash: 0.0,
             last_fx_flash_rgb: SCREEN_FX_DEFAULT_FLASH_RGB,
             last_fx_ripple: 0.0,
+            story_celebration_active: false,
             time_border_panel,
             time_slow_border_style,
             time_frozen_border_style,
@@ -2244,6 +2841,26 @@ impl HudController {
             trophies_label,
             rings_label,
             dens_label,
+            mp_badge_panel,
+            mp_badge_icon,
+            mp_badge_label,
+            mp_host_tex,
+            mp_client_tex,
+            last_mp_badge_key: MpBadgeDirtyKey {
+                active: false,
+                is_host: false,
+                player_count: 0,
+                max_players: 0,
+                ping_ms: 0,
+            },
+            mini_friend_pins,
+            mini_friend_styles,
+            map_friend_buttons: map_widgets.friend_buttons,
+            map_friend_styles: map_widgets.friend_styles,
+            map_friend_ids: [0; HUD_MAX_REMOTE_FRIENDS],
+            map_friend_names: std::array::from_fn(|_| String::new()),
+            last_mp_friend_states: [MpFriendPinState::default(); HUD_MAX_REMOTE_FRIENDS],
+            mp_badge_buf: String::with_capacity(48),
             ability_buttons,
             gear_slots,
             gear_slot_idle_style,
@@ -2257,23 +2874,40 @@ impl HudController {
             active_ability_max_cooldown_secs: 0.0,
             sparkle_phase_secs: 0.0,
             gear_status_panel,
+            gear_status_icon,
             gear_status_label,
+            gear_status_textures,
+            last_gear_status_icon_kind: 0,
             gear_status_cream_style,
             gear_status_slow_style,
             gear_status_frozen_style,
             last_gear_status_mode: 0,
             event_panel,
+            event_icon,
+            event_challenge_tex,
+            event_race_tex,
+            event_bar_fill,
             event_title,
             event_timer,
             event_sub,
+            cancel_hint_icon,
             cancel_hint_label,
+            last_cancel_hint_visible: true,
             event_challenge_style,
             event_race_style,
             toast_panel,
+            toast_icon,
+            toast_textures,
+            last_toast_icon: Some(StickerIcon::PopupStar),
             toast_title,
             toast_sub,
             prompt_panel,
             prompt_label,
+            controls_hint_panel,
+            controls_hint_icon,
+            controls_hint_label,
+            device_icons,
+            last_controls_device: Some(InputDeviceKind::KeyboardMouse),
             pa_subtitle_panel,
             pa_subtitle_label,
             pa_style_polite,
@@ -2284,11 +2918,15 @@ impl HudController {
             map_close_button: map_widgets.close_button,
             map_player_pin: map_widgets.player_pin,
             map_hint_label: map_widgets.hint_label,
+            map_hint_icon: map_widgets.hint_icon,
             map_buttons: map_widgets.buttons,
             map_pin_normal_style: map_widgets.pin_normal_style,
             map_pin_discovered_style: map_widgets.pin_discovered_style,
             map_pin_hoarded_style: map_widgets.pin_hoarded_style,
             map_pin_selected_style: map_widgets.pin_selected_style,
+            map_pin_hover_style: map_widgets.pin_hover_style,
+            map_pin_focus_style: map_widgets.pin_focus_style,
+            map_pin_pressed_style: map_widgets.pin_pressed_style,
             selected_landmark: initial_landmark,
             last_styled_selected_landmark: None,
             last_nearest_landmark: initial_landmark,
@@ -2352,6 +2990,7 @@ impl HudController {
             gear_status_buf: String::with_capacity(128),
             keycap_buf: String::with_capacity(24),
             map_hint_buf: String::with_capacity(128),
+            controls_hint_buf: String::with_capacity(128),
             prompt_buf: String::with_capacity(96),
             pa_subtitle_buf: String::with_capacity(256),
             pin_buf: String::with_capacity(48),
@@ -2374,6 +3013,61 @@ impl HudController {
             && self.map_player_pin.is_instance_valid()
             && self.map_close_button.is_instance_valid()
             && self.map_hint_label.is_instance_valid()
+            && self.map_hint_icon.is_instance_valid()
+    }
+
+    /// Returns whether the 4-corner gameplay HUD chrome is currently visible.
+    #[inline]
+    pub const fn is_gameplay_hud_visible(&self) -> bool {
+        self.gameplay_hud_visible
+    }
+
+    /// Returns whether desktop bottom HUD chrome (ability domes, gear dock, hint bar) is shown.
+    #[inline]
+    pub const fn is_desktop_bottom_hud_visible(&self) -> bool {
+        self.gameplay_hud_visible && !self.touch_controls_visible
+    }
+
+    /// Current bottom-center controls hint text (for debug / headless inspection).
+    #[inline]
+    pub fn controls_hint_text(&self) -> &str {
+        &self.controls_hint_buf
+    }
+
+    /// Current Master Map header hint text (for debug / headless inspection).
+    #[inline]
+    pub fn map_hint_text(&self) -> &str {
+        &self.map_hint_buf
+    }
+
+    /// Current contextual interaction prompt text, or `""` when hidden.
+    #[inline]
+    pub fn prompt_text(&self) -> &str {
+        if self.last_prompt_visible {
+            &self.prompt_buf
+        } else {
+            ""
+        }
+    }
+
+    /// Hides the desktop bottom-left ability keycap cluster, bottom-right 7-slot gear dock,
+    /// and bottom-center controls hint strip while mobile on-screen touch controls are visible
+    /// so they never sit behind the virtual thumbstick or right-thumb action arc.
+    pub fn set_touch_controls_visible(&mut self, visible: bool) {
+        if self.touch_controls_visible == visible {
+            return;
+        }
+        self.touch_controls_visible = visible;
+        let show_desktop_bottom = !visible;
+        if self.bottom_left_root.is_instance_valid() {
+            self.bottom_left_root.set_visible(show_desktop_bottom);
+        }
+        if self.bottom_right_root.is_instance_valid() {
+            self.bottom_right_root.set_visible(show_desktop_bottom);
+        }
+        if self.controls_hint_panel.is_instance_valid() {
+            self.controls_hint_panel.set_visible(show_desktop_bottom);
+        }
     }
 
     pub fn set_gameplay_hud_visible(&mut self, visible: bool) {
@@ -2385,6 +3079,111 @@ impl HudController {
             self.gameplay_hud_visible = visible;
             self.hud_chrome_root.set_visible(visible);
         }
+        if self.screen_fx_root.is_instance_valid() {
+            self.screen_fx_root
+                .set_visible(self.gameplay_hud_visible || self.prewarm_active);
+        }
+    }
+
+    /// Enables or disables startup shader prewarming for `screen_fx.gdshader` and
+    /// `ui_minimap_storybook.gdshader` (including when booting straight into Main Menu).
+    pub fn set_prewarm_active(&mut self, active: bool) {
+        if self.prewarm_active == active {
+            return;
+        }
+        self.prewarm_active = active;
+        if self.screen_fx_root.is_instance_valid() {
+            self.screen_fx_root
+                .set_visible(self.gameplay_hud_visible || active);
+        }
+        if active {
+            if self.screen_fx_mat.is_instance_valid() && self.time_tint_rect.is_instance_valid() {
+                self.screen_fx_mat
+                    .set_shader_parameter("time_mode", &0_i32.to_variant());
+                self.screen_fx_mat
+                    .set_shader_parameter("speed_lines", &0.0_f32.to_variant());
+                self.screen_fx_mat
+                    .set_shader_parameter("flash_strength", &0.0_f32.to_variant());
+                self.screen_fx_mat
+                    .set_shader_parameter("ripple_progress", &0.0_f32.to_variant());
+                self.time_tint_rect.set_visible(true);
+            }
+            if let Some(rect) = self.prewarm_map_rect.as_mut()
+                && rect.is_instance_valid()
+            {
+                rect.set_visible(true);
+            }
+        } else {
+            if self.time_tint_rect.is_instance_valid() && !self.last_screen_fx_visible {
+                self.time_tint_rect.set_visible(false);
+            }
+            if let Some(mut rect) = self.prewarm_map_rect.take()
+                && rect.is_instance_valid()
+            {
+                rect.set_visible(false);
+                if let Some(mut parent) = rect.get_parent() {
+                    parent.remove_child(&rect);
+                }
+                rect.queue_free();
+            }
+        }
+    }
+
+    /// Immediately clears transient banners, PA subtitles, popup pills, and screen FX on Load/New Game.
+    pub fn reset_transient_fx(&mut self) {
+        self.set_pa_subtitle_with_tone("", None);
+        self.time_tint_mode = TIME_TINT_NONE;
+        self.last_applied_time_tint_mode = TIME_TINT_NONE;
+        self.world_time_scale_pct = 100;
+        self.time_queued_hits = 0;
+        self.active_splatien_count = 0;
+        self.active_ability_cooldown_tenths = 0;
+        self.pack2_gizmo_hint = Pack2HudHint::None;
+        self.pack4_gizmo_hint = PACK4_HINT_NONE;
+        if self.time_border_panel.is_instance_valid() {
+            self.time_border_panel.set_visible(false);
+        }
+        self.set_screen_fx(0.0, 0.0, SCREEN_FX_DEFAULT_FLASH_RGB, 0.0, 0.0);
+        if self.toast_panel.is_instance_valid() {
+            self.toast_panel.set_visible(false);
+        }
+        self.last_toast_visible = false;
+        self.toast_pop_secs = TOAST_POP_DURATION_SECS;
+        if self.prompt_panel.is_instance_valid() {
+            self.prompt_panel.set_visible(false);
+        }
+        self.last_prompt_visible = false;
+        self.prompt_pop_secs = PROMPT_POP_DURATION_SECS;
+        for node in &mut self.popup_pills {
+            if node.panel.is_instance_valid() {
+                node.panel.set_visible(false);
+                node.panel.set_scale(Vector2::ONE);
+            }
+            node.last_seq = None;
+            node.last_points = None;
+            node.last_icon = None;
+            node.pop_in_secs = POPUP_POP_DURATION_SECS;
+        }
+        self.last_score = None;
+        self.last_combo_mult = None;
+        self.last_collectibles = None;
+        self.last_gear_key = None;
+        self.force_dirty = true;
+    }
+
+    /// Explicitly frees `HudLayer` and clears shared UI art/theme caches on teardown (`0` orphans).
+    pub fn shutdown(&mut self) {
+        self.set_prewarm_active(false);
+        self.gameplay_hud_visible = false;
+        self.map_visible = false;
+        if self.layer.is_instance_valid() {
+            if let Some(mut parent) = self.layer.get_parent() {
+                parent.remove_child(&self.layer);
+            }
+            self.layer.queue_free();
+        }
+        clear_ui_art_cache();
+        clear_ui_theme_cache();
     }
 
     /// Updates the PA loudspeaker subtitle pill with the default [`PaToneProfile::Polite`] style.
@@ -2529,16 +3328,160 @@ impl HudController {
             }
             if Some(*id) == prev {
                 btn.add_theme_stylebox_override("normal", &prev_style);
+                sync_button_icon_margins(btn);
                 btn.add_theme_color_override("font_color", rgb(ESPRESSO_INK_RGB));
                 btn.add_theme_constant_override("outline_size", 0);
             } else if *id == self.selected_landmark {
                 btn.add_theme_stylebox_override("normal", &self.map_pin_selected_style);
+                sync_button_icon_margins(btn);
                 btn.add_theme_color_override("font_color", rgb(ESPRESSO_INK_RGB));
                 btn.add_theme_constant_override("outline_size", 0);
-                if btn.is_inside_tree() {
+                if btn.is_inside_tree()
+                    && btn.is_visible_in_tree()
+                    && btn.get_focus_mode() != FocusMode::NONE
+                {
                     btn.grab_focus();
                 }
             }
+        }
+    }
+
+    /// Updates the top-right multiplayer badge and minimap / Master Map friend pins (dirty-checked).
+    pub fn set_multiplayer_status(
+        &mut self,
+        active: bool,
+        is_host: bool,
+        player_count: usize,
+        max_players: usize,
+        ping_ms: u16,
+        friends: &[HudRemoteFriend],
+    ) {
+        let badge_key = MpBadgeDirtyKey {
+            active,
+            is_host,
+            player_count,
+            max_players,
+            ping_ms,
+        };
+        if self.last_mp_badge_key != badge_key
+            && self.mp_badge_panel.is_instance_valid()
+            && self.mp_badge_label.is_instance_valid()
+        {
+            let icon_needs_update =
+                !self.last_mp_badge_key.active || self.last_mp_badge_key.is_host != is_host;
+            self.last_mp_badge_key = badge_key;
+            self.mp_badge_panel.set_visible(active);
+            if active {
+                if icon_needs_update && self.mp_badge_icon.is_instance_valid() {
+                    let tex_opt = if is_host {
+                        &self.mp_host_tex
+                    } else {
+                        &self.mp_client_tex
+                    };
+                    if let Some(tex) = tex_opt {
+                        self.mp_badge_icon.set_texture(tex);
+                    }
+                }
+                format_mp_badge_text(
+                    &mut self.mp_badge_buf,
+                    is_host,
+                    player_count,
+                    max_players,
+                    ping_ms,
+                );
+                self.mp_badge_label.set_text(&self.mp_badge_buf);
+            }
+        }
+
+        let visible_count = if active {
+            friends.len().min(HUD_MAX_REMOTE_FRIENDS)
+        } else {
+            0
+        };
+        for i in 0..HUD_MAX_REMOTE_FRIENDS {
+            if i >= visible_count {
+                self.map_friend_ids[i] = 0;
+                if self.last_mp_friend_states[i].visible {
+                    self.last_mp_friend_states[i].visible = false;
+                    if self.mini_friend_pins[i].is_instance_valid() {
+                        self.mini_friend_pins[i].set_visible(false);
+                    }
+                    if self.map_friend_buttons[i].is_instance_valid() {
+                        self.map_friend_buttons[i].set_visible(false);
+                    }
+                }
+                continue;
+            }
+            let friend = &friends[i];
+            let Some((u, v)) = finite_world_xz_to_uv(friend.pos.x, friend.pos.z) else {
+                self.map_friend_ids[i] = 0;
+                if self.last_mp_friend_states[i].visible {
+                    self.last_mp_friend_states[i].visible = false;
+                    if self.mini_friend_pins[i].is_instance_valid() {
+                        self.mini_friend_pins[i].set_visible(false);
+                    }
+                    if self.map_friend_buttons[i].is_instance_valid() {
+                        self.map_friend_buttons[i].set_visible(false);
+                    }
+                }
+                continue;
+            };
+            self.map_friend_ids[i] = friend.id;
+            let uv_q = (
+                (u * MAP_VIEW_W_PX * PIN_QUANT_SCALE).round() as i32,
+                (v * MAP_VIEW_H_PX * PIN_QUANT_SCALE).round() as i32,
+            );
+            let to_u8 = |c: f32| (c.clamp(0.0, 1.0) * 255.0).round() as u8;
+            let color_q = (
+                to_u8(friend.color_rgb[0]),
+                to_u8(friend.color_rgb[1]),
+                to_u8(friend.color_rgb[2]),
+            );
+            let prev = self.last_mp_friend_states[i];
+            if !prev.visible || prev.color_q != color_q {
+                let col = Color::from_rgb(
+                    friend.color_rgb[0].clamp(0.0, 1.0),
+                    friend.color_rgb[1].clamp(0.0, 1.0),
+                    friend.color_rgb[2].clamp(0.0, 1.0),
+                );
+                self.mini_friend_styles[i].set_bg_color(col);
+                self.map_friend_styles[i].set_bg_color(col);
+            }
+            if !prev.visible || prev.uv_q != uv_q {
+                if self.mini_friend_pins[i].is_instance_valid() {
+                    self.mini_friend_pins[i].set_position(Vector2::new(
+                        MINI_MAP_INSET_PX + u * MINI_MAP_W_PX - MINI_FRIEND_PIN_PX * 0.5,
+                        MINI_MAP_INSET_PX + v * MINI_MAP_H_PX - MINI_FRIEND_PIN_PX * 0.5,
+                    ));
+                }
+                if self.map_friend_buttons[i].is_instance_valid() {
+                    let (mx, my) = world_xz_to_map_px(friend.pos.x, friend.pos.z);
+                    self.map_friend_buttons[i].set_position(Vector2::new(
+                        mx - MAP_FRIEND_PIN_PX * 0.5,
+                        my - MAP_FRIEND_PIN_PX * 0.5,
+                    ));
+                }
+            }
+            if self.map_friend_names[i] != friend.name {
+                self.map_friend_names[i].clear();
+                self.map_friend_names[i].push_str(&friend.name);
+                if self.map_friend_buttons[i].is_instance_valid() {
+                    self.map_friend_buttons[i].set_tooltip_text(&self.map_friend_names[i]);
+                }
+            }
+            if !prev.visible {
+                if self.mini_friend_pins[i].is_instance_valid() {
+                    self.mini_friend_pins[i].set_visible(true);
+                }
+                if self.map_friend_buttons[i].is_instance_valid() {
+                    self.map_friend_buttons[i].set_visible(true);
+                }
+            }
+            self.last_mp_friend_states[i] = MpFriendPinState {
+                visible: true,
+                uv_q,
+                color_q,
+            };
         }
     }
 
@@ -2584,6 +3527,12 @@ impl HudController {
         }
     }
 
+    /// Keeps `screen_fx.gdshader` visible and advancing `fx_time` during celebratory post-game
+    /// sparkles even when no transient speed/flash/time effect is active.
+    pub fn set_story_celebration_active(&mut self, active: bool) {
+        self.story_celebration_active = active;
+    }
+
     /// Drives the full-screen `screen_fx.gdshader` HUD overlay (Bullet Time / Time Freeze
     /// vignettes, radial anime speed lines, impact edge flashes, and temporal shockwave ripples).
     ///
@@ -2611,9 +3560,15 @@ impl HudController {
             0.0
         };
 
-        let any_active = is_screen_fx_active(time_mode_i32, safe_speed, safe_flash, safe_ripple);
+        let any_active = is_screen_fx_active(
+            time_mode_i32,
+            safe_speed,
+            safe_flash,
+            safe_ripple,
+            self.story_celebration_active,
+        );
         if !any_active {
-            if self.last_screen_fx_visible {
+            if self.last_screen_fx_visible || (!self.prewarm_active && self.time_tint_rect.is_visible()) {
                 self.screen_fx_mat
                     .set_shader_parameter("time_mode", &0_i32.to_variant());
                 self.screen_fx_mat
@@ -2622,7 +3577,9 @@ impl HudController {
                     .set_shader_parameter("flash_strength", &0.0_f32.to_variant());
                 self.screen_fx_mat
                     .set_shader_parameter("ripple_progress", &0.0_f32.to_variant());
-                self.time_tint_rect.set_visible(false);
+                if !self.prewarm_active {
+                    self.time_tint_rect.set_visible(false);
+                }
                 self.last_screen_fx_visible = false;
                 self.last_fx_time_mode = 0;
                 self.last_fx_speed_lines = 0.0;
@@ -2715,6 +3672,27 @@ impl HudController {
             self.water_depth_tenths = depth_tenths;
             self.force_dirty = true;
         }
+    }
+
+    /// Returns the `PlayerId` of a clicked friend pin on the Master Map so callers can route
+    /// warping through the canonical `mp_warp_to_peer` path.
+    pub fn poll_map_friend_click(&self) -> Option<u16> {
+        if !self.map_visible || !self.is_map_valid() {
+            return None;
+        }
+        for (idx, btn) in self.map_friend_buttons.iter().enumerate() {
+            if btn.is_instance_valid()
+                && self
+                    .last_mp_friend_states
+                    .get(idx)
+                    .is_some_and(|st| st.visible)
+                && btn.is_pressed()
+                && self.map_friend_ids[idx] != 0
+            {
+                return Some(self.map_friend_ids[idx]);
+            }
+        }
+        None
     }
 
     pub fn poll_map_click(&self) -> Option<MapNavAction> {
@@ -2980,6 +3958,25 @@ impl HudController {
             self.last_input_display_rev = Some(input_rev);
             self.refresh_ability_keycaps(input_profile, active_device, controller_family);
 
+            format_controls_hint_strip(
+                &mut self.controls_hint_buf,
+                input_profile,
+                active_device,
+                controller_family,
+            );
+            if self.controls_hint_label.is_instance_valid() {
+                self.controls_hint_label.set_text(&self.controls_hint_buf);
+                self.relayout_controls_hint();
+            }
+            if self.last_controls_device != Some(active_device)
+                && self.controls_hint_icon.is_instance_valid()
+            {
+                self.last_controls_device = Some(active_device);
+                if let Some(tex) = &self.device_icons[device_icon_slot(active_device)] {
+                    self.controls_hint_icon.set_texture(tex);
+                }
+            }
+
             format_cancel_hint(
                 &mut self.cancel_hint_buf,
                 input_profile,
@@ -2987,6 +3984,13 @@ impl HudController {
                 controller_family,
             );
             self.cancel_hint_label.set_text(&self.cancel_hint_buf);
+            let show_cancel_icon = !self.cancel_hint_buf.is_empty();
+            if self.last_cancel_hint_visible != show_cancel_icon
+                && self.cancel_hint_icon.is_instance_valid()
+            {
+                self.last_cancel_hint_visible = show_cancel_icon;
+                self.cancel_hint_icon.set_visible(show_cancel_icon);
+            }
 
             if self.is_map_valid() {
                 format_map_hint(
@@ -2996,11 +4000,36 @@ impl HudController {
                     controller_family,
                 );
                 self.map_hint_label.set_text(&self.map_hint_buf);
-                let close_txt = match active_device {
-                    InputDeviceKind::Gamepad => "Close [B]",
-                    InputDeviceKind::KeyboardMouse => "Close [M]/[Esc]",
-                };
-                self.map_close_button.set_text(close_txt);
+                self.relayout_map_hint();
+                self.keycap_buf.clear();
+                match active_device {
+                    InputDeviceKind::Gamepad => {
+                        write_fmt(
+                            &mut self.keycap_buf,
+                            format_args!("Close [{}]", controller_family.ui_cancel_label()),
+                        );
+                    }
+                    InputDeviceKind::KeyboardMouse => {
+                        self.keycap_buf.push_str("Close ");
+                        input_profile.write_action_badge(
+                            GameAction::ToggleMap,
+                            active_device,
+                            controller_family,
+                            &mut self.keycap_buf,
+                        );
+                        self.keycap_buf.push('/');
+                        input_profile.write_action_badge(
+                            GameAction::PauseBack,
+                            active_device,
+                            controller_family,
+                            &mut self.keycap_buf,
+                        );
+                    }
+                    InputDeviceKind::Touch => {
+                        self.keycap_buf.push_str("Close");
+                    }
+                }
+                self.map_close_button.set_text(&self.keycap_buf);
             }
         }
 
@@ -3043,7 +4072,8 @@ impl HudController {
             if slot_idx < feed_len {
                 let entry = &chaos.stunt_feed[feed_len - 1 - slot_idx];
                 let icon = classify_stunt_popup_icon(&entry.label);
-                let mut changed = false;
+                let mut changed = node.last_seq != Some(entry.seq);
+                node.last_seq = Some(entry.seq);
                 if node.last_icon != Some(icon) {
                     node.last_icon = Some(icon);
                     changed = true;
@@ -3068,6 +4098,7 @@ impl HudController {
                 }
             } else if node.panel.is_visible() {
                 node.panel.set_visible(false);
+                node.last_seq = None;
                 node.last_points = None;
                 node.last_icon = None;
                 node.pop_in_secs = POPUP_POP_DURATION_SECS;
@@ -3114,15 +4145,28 @@ impl HudController {
                     .set_scale(Vector2::splat(pop_in_scale(0.0, TOAST_POP_DURATION_SECS)));
                 self.toast_panel.set_visible(true);
             }
+            let mut toast_text_changed = false;
             if self.toast_title_buf != t.title {
                 self.toast_title_buf.clear();
                 self.toast_title_buf.push_str(&t.title);
                 self.toast_title.set_text(&self.toast_title_buf);
+                toast_text_changed = true;
+                let icon = classify_toast_icon(&self.toast_title_buf);
+                if self.last_toast_icon != Some(icon) && self.toast_icon.is_instance_valid() {
+                    self.last_toast_icon = Some(icon);
+                    if let Some(tex) = &self.toast_textures[toast_icon_slot(icon)] {
+                        self.toast_icon.set_texture(tex);
+                    }
+                }
             }
             if self.toast_sub_buf != t.subtitle {
                 self.toast_sub_buf.clear();
                 self.toast_sub_buf.push_str(&t.subtitle);
                 self.toast_sub.set_text(&self.toast_sub_buf);
+                toast_text_changed = true;
+            }
+            if toast_text_changed {
+                self.relayout_toast_content();
             }
         } else if self.last_toast_visible {
             self.last_toast_visible = false;
@@ -3168,6 +4212,7 @@ impl HudController {
                         self.last_fx_speed_lines,
                         self.last_fx_flash,
                         self.last_fx_ripple,
+                        self.story_celebration_active,
                     );
                     if !still_active && self.last_screen_fx_visible {
                         self.time_tint_rect.set_visible(false);
@@ -3271,12 +4316,9 @@ impl HudController {
                     self.last_map_pin_states[idx] = state;
                     let s = id.spec();
                     self.pin_buf.clear();
-                    let prefix = match state {
-                        PIN_STATE_HOARDED => "★ ",
-                        PIN_STATE_DISCOVERED => "✓ ",
-                        _ => "",
-                    };
-                    self.pin_buf.push_str(prefix);
+                    if state == PIN_STATE_HOARDED {
+                        self.pin_buf.push_str("★ ");
+                    }
                     self.pin_buf.push_str(s.short_name);
                     btn.set_text(&self.pin_buf);
                     if *id != self.selected_landmark {
@@ -3287,9 +4329,85 @@ impl HudController {
                         };
                         btn.add_theme_stylebox_override("normal", style);
                     }
+                    if state == PIN_STATE_DISCOVERED {
+                        attach_button_icon(
+                            btn,
+                            StickerIcon::CheckBadge,
+                            MAP_PIN_CHECK_ICON_PX,
+                            MAP_PIN_CHECK_LEFT_PAD_PX,
+                        );
+                    } else {
+                        clear_button_icon(btn);
+                        btn.add_theme_stylebox_override("hover", &self.map_pin_hover_style);
+                        btn.add_theme_stylebox_override("focus", &self.map_pin_focus_style);
+                        btn.add_theme_stylebox_override("pressed", &self.map_pin_pressed_style);
+                    }
                 }
             }
         }
+    }
+
+    fn relayout_controls_hint(&mut self) {
+        if !self.controls_hint_panel.is_instance_valid()
+            || !self.controls_hint_label.is_instance_valid()
+        {
+            return;
+        }
+        let text_w = measure_label_text_width_px(
+            &self.controls_hint_label,
+            &self.controls_hint_buf,
+            FONT_TINY_PX,
+        );
+        let (panel_x, panel_w, label_x, label_w) = compute_controls_hint_layout(text_w);
+        let hint_h = CONTROLS_HINT_RECT_PX[3] - CONTROLS_HINT_RECT_PX[1];
+        self.controls_hint_panel
+            .set_position(Vector2::new(panel_x, CONTROLS_HINT_RECT_PX[1]));
+        self.controls_hint_panel
+            .set_size(Vector2::new(panel_w, hint_h));
+        self.controls_hint_label
+            .set_position(Vector2::new(label_x, 0.0));
+        self.controls_hint_label
+            .set_size(Vector2::new(label_w, hint_h));
+    }
+
+    fn relayout_toast_content(&mut self) {
+        if !self.toast_icon.is_instance_valid()
+            || !self.toast_title.is_instance_valid()
+            || !self.toast_sub.is_instance_valid()
+        {
+            return;
+        }
+        let title_w = measure_label_text_width_px(
+            &self.toast_title,
+            &self.toast_title_buf,
+            FONT_SUBHEAD_PX,
+        );
+        let sub_w =
+            measure_label_text_width_px(&self.toast_sub, &self.toast_sub_buf, FONT_SMALL_PX);
+        let (icon_x, label_x, label_w) = compute_toast_content_layout(title_w, sub_w);
+        self.toast_icon
+            .set_position(Vector2::new(icon_x, (TOAST_H_PX - TOAST_ICON_PX) * 0.5));
+        self.toast_title.set_position(Vector2::new(label_x, 4.0));
+        self.toast_title.set_size(Vector2::new(label_w, 20.0));
+        self.toast_sub.set_position(Vector2::new(label_x, 23.0));
+        self.toast_sub.set_size(Vector2::new(label_w, 18.0));
+    }
+
+    fn relayout_map_hint(&mut self) {
+        if !self.map_hint_label.is_instance_valid() || !self.map_hint_icon.is_instance_valid() {
+            return;
+        }
+        let text_w = measure_label_text_width_px(
+            &self.map_hint_label,
+            &self.map_hint_buf,
+            FONT_SMALL_PX,
+        );
+        let (icon_x, label_x, label_w) = compute_map_hint_layout(text_w);
+        self.map_hint_icon
+            .set_position(Vector2::new(icon_x, 14.0));
+        self.map_hint_label
+            .set_position(Vector2::new(label_x, 13.0));
+        self.map_hint_label.set_size(Vector2::new(label_w, 20.0));
     }
 
     fn refresh_ability_keycaps(
@@ -3465,6 +4583,19 @@ impl HudController {
                 self.gear_status_label
                     .add_theme_color_override("font_color", text_col);
             }
+            let icon_kind = gear_status_icon_kind(
+                self.time_tint_mode,
+                self.active_splatien_count,
+                self.active_ability_cooldown_tenths > 0,
+            );
+            if self.last_gear_status_icon_kind != icon_kind
+                && self.gear_status_icon.is_instance_valid()
+            {
+                self.last_gear_status_icon_kind = icon_kind;
+                if let Some(tex) = &self.gear_status_textures[icon_kind as usize] {
+                    self.gear_status_icon.set_texture(tex);
+                }
+            }
             self.gear_status_label.set_text(&self.gear_status_buf);
             self.gear_status_panel.set_visible(true);
         } else if self.gear_status_panel.is_visible() {
@@ -3490,6 +4621,11 @@ impl HudController {
                 self.last_event_mode = EVENT_MODE_CHALLENGE;
                 self.event_panel
                     .add_theme_stylebox_override("panel", &self.event_challenge_style);
+                if self.event_icon.is_instance_valid()
+                    && let Some(tex) = &self.event_challenge_tex
+                {
+                    self.event_icon.set_texture(tex);
+                }
                 self.event_panel.set_visible(true);
                 self.toast_panel
                     .set_position(Vector2::new(TOAST_X_PX, TOAST_BELOW_EVENT_Y_PX));
@@ -3518,6 +4654,21 @@ impl HudController {
                     format_args!("{}.{}s", remaining_tenths / 10, remaining_tenths % 10),
                 );
                 self.event_timer.set_text(&self.event_timer_buf);
+
+                if self.event_bar_fill.is_instance_valid() {
+                    let ratio = compute_event_remaining_ratio(safe_rem, ch.duration_secs);
+                    let bar_col = if urgent {
+                        rgb(DANGER_RGB)
+                    } else {
+                        rgb(EMERALD_RGB)
+                    };
+                    set_value_bar_fill(
+                        &mut self.event_bar_fill,
+                        EVENT_BAR_TRACK_W_PX,
+                        ratio,
+                        bar_col,
+                    );
+                }
 
                 self.event_sub_buf.clear();
                 write_challenge_progress(&mut self.event_sub_buf, ch.goal, ch.progress, ch.target);
@@ -3551,6 +4702,11 @@ impl HudController {
                 self.last_event_mode = EVENT_MODE_RACE;
                 self.event_panel
                     .add_theme_stylebox_override("panel", &self.event_race_style);
+                if self.event_icon.is_instance_valid()
+                    && let Some(tex) = &self.event_race_tex
+                {
+                    self.event_icon.set_texture(tex);
+                }
                 self.event_panel.set_visible(true);
                 self.toast_panel
                     .set_position(Vector2::new(TOAST_X_PX, TOAST_BELOW_EVENT_Y_PX));
@@ -3579,6 +4735,21 @@ impl HudController {
                     format_args!("{}.{}s", remaining_tenths / 10, remaining_tenths % 10),
                 );
                 self.event_timer.set_text(&self.event_timer_buf);
+
+                if self.event_bar_fill.is_instance_valid() {
+                    let ratio = compute_event_remaining_ratio(safe_rem, race.time_limit_secs);
+                    let bar_col = if urgent {
+                        rgb(DANGER_RGB)
+                    } else {
+                        rgb(GOLD_BRIGHT_RGB)
+                    };
+                    set_value_bar_fill(
+                        &mut self.event_bar_fill,
+                        EVENT_BAR_TRACK_W_PX,
+                        ratio,
+                        bar_col,
+                    );
+                }
 
                 self.event_sub_buf.clear();
                 write_fmt(
@@ -3700,6 +4871,25 @@ impl Drop for HudController {
     }
 }
 
+/// Formats the top-right multiplayer badge pill into `buf` without heap allocations.
+fn format_mp_badge_text(
+    buf: &mut String,
+    is_host: bool,
+    player_count: usize,
+    max_players: usize,
+    ping_ms: u16,
+) {
+    buf.clear();
+    if is_host {
+        write_fmt(buf, format_args!("HOST • {player_count}/{max_players}"));
+    } else {
+        write_fmt(
+            buf,
+            format_args!("CO-OP • {player_count}/{max_players} • {ping_ms}ms"),
+        );
+    }
+}
+
 /// Formats a compact bare keycap label (strips surrounding `[` and `]`) for ability badge pills.
 fn format_keycap_badge(
     buf: &mut String,
@@ -3713,6 +4903,124 @@ fn format_keycap_badge(
     if buf.starts_with('[') && buf.ends_with(']') && buf.len() >= 2 {
         buf.pop();
         buf.remove(0);
+    }
+}
+
+/// Measures rendered single-line text width via the label's active theme font, falling back to a
+/// conservative character-width estimate when no font is available (e.g., pre-tree construction).
+fn measure_label_text_width_px(label: &Gd<Label>, text: &str, font_size: i32) -> f32 {
+    if text.is_empty() {
+        return 0.0;
+    }
+    if label.is_instance_valid()
+        && let Some(font) = label.get_theme_font("font")
+    {
+        let w = font
+            .get_string_size_ex(text)
+            .font_size(font_size)
+            .done()
+            .x;
+        if w.is_finite() && w > 0.0 {
+            return w;
+        }
+    }
+    text.chars().count() as f32 * (font_size as f32 * 0.58)
+}
+
+/// Computes `(panel_x, panel_w, label_x, label_w)` so the bottom-center controls hint pill hugs
+/// its icon and text snugly while staying centered on `CONTROLS_HINT_CENTER_X_PX` and clamped
+/// within `CONTROLS_HINT_RECT_PX`.
+fn compute_controls_hint_layout(text_w_px: f32) -> (f32, f32, f32, f32) {
+    let chrome_w = CONTROLS_HINT_PAD_LEFT_PX
+        + CONTROLS_HINT_ICON_PX
+        + CONTROLS_HINT_ICON_GAP_PX
+        + CONTROLS_HINT_PAD_RIGHT_PX;
+    let safe_text_w = if text_w_px.is_finite() {
+        text_w_px.max(0.0)
+    } else {
+        0.0
+    };
+    let panel_w = (chrome_w + safe_text_w + CONTROLS_HINT_TEXT_CUSHION_PX)
+        .clamp(CONTROLS_HINT_MIN_W_PX, CONTROLS_HINT_MAX_W_PX);
+    let panel_x = (CONTROLS_HINT_CENTER_X_PX - panel_w * 0.5)
+        .clamp(CONTROLS_HINT_RECT_PX[0], CONTROLS_HINT_RECT_PX[2] - panel_w);
+    let label_x = CONTROLS_HINT_PAD_LEFT_PX + CONTROLS_HINT_ICON_PX + CONTROLS_HINT_ICON_GAP_PX;
+    let label_w = (panel_w - label_x - CONTROLS_HINT_PAD_RIGHT_PX).max(0.0);
+    (panel_x, panel_w, label_x, label_w)
+}
+
+/// Computes `(icon_x, label_x, label_w)` so the toast sticker icon sits snugly left of the
+/// centered title/subtitle text block inside `TOAST_W_PX`.
+fn compute_toast_content_layout(title_w_px: f32, sub_w_px: f32) -> (f32, f32, f32) {
+    let safe_title_w = if title_w_px.is_finite() {
+        title_w_px.max(0.0)
+    } else {
+        0.0
+    };
+    let safe_sub_w = if sub_w_px.is_finite() {
+        sub_w_px.max(0.0)
+    } else {
+        0.0
+    };
+    let text_w = safe_title_w.max(safe_sub_w).min(TOAST_MAX_TEXT_W_PX);
+    let group_w = TOAST_ICON_PX + TOAST_ICON_GAP_PX + text_w;
+    let icon_x = ((TOAST_W_PX - group_w) * 0.5).max(TOAST_SIDE_PAD_PX);
+    let label_x = icon_x + TOAST_ICON_PX + TOAST_ICON_GAP_PX;
+    (icon_x, label_x, text_w)
+}
+
+/// Computes `(icon_x, label_x, label_w)` placing `CompassGo` snugly to the left of the Master Map
+/// header hint text, centered inside `[MAP_HINT_BAND_LEFT_PX, MAP_HINT_BAND_RIGHT_PX]`.
+fn compute_map_hint_layout(text_w_px: f32) -> (f32, f32, f32) {
+    let safe_text_w = if text_w_px.is_finite() {
+        text_w_px.max(0.0)
+    } else {
+        0.0
+    };
+    let label_w = safe_text_w.min(MAP_HINT_MAX_TEXT_W_PX);
+    let group_w = MAP_HINT_ICON_PX + MAP_HINT_ICON_GAP_PX + label_w;
+    let band_w = MAP_HINT_BAND_RIGHT_PX - MAP_HINT_BAND_LEFT_PX;
+    let icon_x = MAP_HINT_BAND_LEFT_PX + ((band_w - group_w) * 0.5).max(0.0);
+    let label_x = icon_x + MAP_HINT_ICON_PX + MAP_HINT_ICON_GAP_PX;
+    (icon_x, label_x, label_w)
+}
+
+/// Formats the compact bottom-center controls hint strip dynamically for KBM, Gamepad, or Touch.
+fn format_controls_hint_strip(
+    buf: &mut String,
+    profile: &InputProfile,
+    device: InputDeviceKind,
+    family: ControllerFamily,
+) {
+    buf.clear();
+    match device {
+        InputDeviceKind::Touch => {
+            buf.push_str("Touch Stick Move | Drag Right Look | Tap Actions");
+            return;
+        }
+        InputDeviceKind::KeyboardMouse => buf.push_str("WASD Move | "),
+        InputDeviceKind::Gamepad => {
+            buf.push_str(profile.move_stick_label());
+            buf.push_str(" | ");
+        }
+    }
+    profile.write_action_badge(GameAction::Jump, device, family, buf);
+    buf.push_str(" Jump | ");
+    profile.write_action_badge(GameAction::Interact, device, family, buf);
+    buf.push_str(" Bite | ");
+    profile.write_action_badge(GameAction::Attack, device, family, buf);
+    buf.push_str(" Attack | ");
+    profile.write_action_badge(GameAction::WearableAbility, device, family, buf);
+    buf.push_str(" Ability | ");
+    match device {
+        InputDeviceKind::Gamepad => {
+            profile.write_action_badge(GameAction::PauseMenu, device, family, buf);
+            buf.push_str(" Pause");
+        }
+        InputDeviceKind::KeyboardMouse | InputDeviceKind::Touch => {
+            profile.write_action_badge(GameAction::ToggleControls, device, family, buf);
+            buf.push_str(" Controls");
+        }
     }
 }
 
@@ -3742,11 +5050,14 @@ fn format_map_hint(
     buf.clear();
     match device {
         InputDeviceKind::Gamepad => {
-            buf.push_str("[D-Pad/Stick] Select  •  ");
-            profile.write_action_badge(GameAction::Jump, device, family, buf);
-            buf.push_str(" Fast-Travel  •  ");
-            profile.write_action_badge(GameAction::PauseBack, device, family, buf);
-            buf.push_str(" Close");
+            write_fmt(
+                buf,
+                format_args!(
+                    "[D-Pad/Stick] Select  •  [{}] Fast-Travel  •  [{}] Close",
+                    family.ui_confirm_label(),
+                    family.ui_cancel_label()
+                ),
+            );
         }
         InputDeviceKind::KeyboardMouse => {
             buf.push_str("Click pin / Arrows + Enter to Fast-Travel  •  ");
@@ -3754,6 +5065,9 @@ fn format_map_hint(
             buf.push('/');
             profile.write_action_badge(GameAction::PauseBack, device, family, buf);
             buf.push_str(" Close");
+        }
+        InputDeviceKind::Touch => {
+            buf.push_str("Tap any pin to Fast-Travel  •  Tap Close to return");
         }
     }
 }
@@ -4044,10 +5358,12 @@ mod tests {
             ("SCORE", SCORE_PANEL_RECT_PX),
             ("MINI", MINI_FRAME_RECT_PX),
             ("COLLECTIBLES", COLLECTIBLES_ROW_RECT_PX),
+            ("MP_BADGE", MP_BADGE_RECT_PX),
             ("ABILITY", ABILITY_CLUSTER_RECT_PX),
             ("GEAR_DOCK", GEAR_DOCK_RECT_PX),
             ("GEAR_STATUS", GEAR_STATUS_RECT_PX),
             ("PROMPT", PROMPT_PANEL_RECT_PX),
+            ("CONTROLS_HINT", CONTROLS_HINT_RECT_PX),
         ];
 
         let mut idle_boxes = Vec::from(shared);
@@ -4104,6 +5420,96 @@ mod tests {
             ControllerFamily::Xbox,
         );
         assert_eq!(buf, "E");
+
+        // Dynamic controls hint strip updates cleanly for KBM, default Gamepad, and swapped binds.
+        format_controls_hint_strip(
+            &mut buf,
+            &profile,
+            InputDeviceKind::KeyboardMouse,
+            ControllerFamily::Xbox,
+        );
+        assert!(buf.contains("WASD Move |") && buf.contains("[E] Bite") && buf.contains("Controls"));
+
+        format_controls_hint_strip(
+            &mut buf,
+            &profile,
+            InputDeviceKind::Gamepad,
+            ControllerFamily::Xbox,
+        );
+        for token in ["LS Move |", "[A] Jump", "[X] Bite", "[RB]", "[LT]", "[Menu] Pause"] {
+            assert!(buf.contains(token), "missing '{token}' in '{buf}'");
+        }
+
+        // Southpaw swaps movement stick badge to "RS Move", PlayStation/Nintendo glyphs resolve cleanly.
+        let mut southpaw = profile.clone();
+        southpaw.set_southpaw_sticks(true);
+        format_controls_hint_strip(
+            &mut buf,
+            &southpaw,
+            InputDeviceKind::Gamepad,
+            ControllerFamily::PlayStation,
+        );
+        for token in ["RS Move |", "[✕] Jump", "[□] Bite", "[R1]", "[Options] Pause"] {
+            assert!(buf.contains(token), "missing '{token}' in '{buf}'");
+        }
+
+        format_controls_hint_strip(
+            &mut buf,
+            &profile,
+            InputDeviceKind::Gamepad,
+            ControllerFamily::Nintendo,
+        );
+        for token in ["LS Move |", "[B] Jump", "[Y] Bite", "[R]", "[+] Pause"] {
+            assert!(buf.contains(token), "missing '{token}' in '{buf}'");
+        }
+
+        format_controls_hint_strip(
+            &mut buf,
+            &profile,
+            InputDeviceKind::Touch,
+            ControllerFamily::Xbox,
+        );
+        assert!(
+            buf.contains("Touch Stick") && !buf.contains("WASD") && !buf.contains("LS Move"),
+            "unexpected touch hint strip: '{buf}'"
+        );
+
+        format_map_hint(
+            &mut buf,
+            &profile,
+            InputDeviceKind::Gamepad,
+            ControllerFamily::PlayStation,
+        );
+        assert!(
+            buf.contains("[✕] Fast-Travel") && buf.contains("[○] Close"),
+            "unexpected PS map hint: '{buf}'"
+        );
+        format_map_hint(
+            &mut buf,
+            &profile,
+            InputDeviceKind::Gamepad,
+            ControllerFamily::Nintendo,
+        );
+        assert!(
+            buf.contains("[A] Fast-Travel") && buf.contains("[B] Close"),
+            "unexpected Nintendo map hint: '{buf}'"
+        );
+
+        let mut swapped = profile.clone();
+        swapped.rebind_gamepad(
+            GameAction::Interact,
+            crate::game::input::GamepadBinding::Button(crate::game::input::PadButton::South),
+        );
+        format_controls_hint_strip(
+            &mut buf,
+            &swapped,
+            InputDeviceKind::Gamepad,
+            ControllerFamily::Xbox,
+        );
+        assert!(
+            buf.contains("[A] Bite") && buf.contains("[X] Jump"),
+            "expected swapped gamepad badges, got '{buf}'"
+        );
 
         // Idle state hides compact status pill.
         assert!(!format_gear_status_pill(
@@ -4535,13 +5941,14 @@ mod tests {
         assert_eq!(time_tint_mode_to_shader_mode(TIME_TINT_FROZEN), 2);
         assert_eq!(time_tint_mode_to_shader_mode(99), 0);
 
-        assert!(!is_screen_fx_active(0, 0.0, 0.0, 0.0));
-        assert!(!is_screen_fx_active(0, 0.0008, 0.0005, 0.001));
-        assert!(is_screen_fx_active(1, 0.0, 0.0, 0.0));
-        assert!(is_screen_fx_active(2, 0.0, 0.0, 0.0));
-        assert!(is_screen_fx_active(0, 0.25, 0.0, 0.0));
-        assert!(is_screen_fx_active(0, 0.0, 0.15, 0.0));
-        assert!(is_screen_fx_active(0, 0.0, 0.0, 0.35));
+        assert!(!is_screen_fx_active(0, 0.0, 0.0, 0.0, false));
+        assert!(!is_screen_fx_active(0, 0.0008, 0.0005, 0.001, false));
+        assert!(is_screen_fx_active(1, 0.0, 0.0, 0.0, false));
+        assert!(is_screen_fx_active(2, 0.0, 0.0, 0.0, false));
+        assert!(is_screen_fx_active(0, 0.25, 0.0, 0.0, false));
+        assert!(is_screen_fx_active(0, 0.0, 0.15, 0.0, false));
+        assert!(is_screen_fx_active(0, 0.0, 0.0, 0.35, false));
+        assert!(is_screen_fx_active(0, 0.0, 0.0, 0.0, true));
 
         assert_eq!(clamp_screen_fx_unit(f32::NAN), 0.0);
         assert_eq!(clamp_screen_fx_unit(f32::INFINITY), 0.0);
@@ -4588,6 +5995,7 @@ mod tests {
             ("SCORE", SCORE_PANEL_RECT_PX),
             ("MINI", MINI_FRAME_RECT_PX),
             ("COLLECTIBLES", COLLECTIBLES_ROW_RECT_PX),
+            ("MP_BADGE", MP_BADGE_RECT_PX),
             ("ABILITY", ABILITY_CLUSTER_RECT_PX),
             ("GEAR_DOCK", GEAR_DOCK_RECT_PX),
             ("GEAR_STATUS", GEAR_STATUS_RECT_PX),
@@ -4782,5 +6190,128 @@ mod tests {
         assert_eq!(finite_world_xz_to_uv(0.0, f32::NEG_INFINITY), None);
         let (u, v) = finite_world_xz_to_uv(0.0, 0.0).expect("origin must be valid");
         assert!((u - 0.5).abs() < 1e-4 && (v - 0.5).abs() < 1e-4);
+    }
+
+    #[test]
+    fn mp_badge_rect_fits_viewport_and_does_not_overlap_top_right_hud() {
+        let r = MP_BADGE_RECT_PX;
+        assert!(
+            r[0] >= 0.0 && r[2] <= BASE_VIEWPORT_W_PX && r[1] >= 0.0 && r[3] <= BASE_VIEWPORT_H_PX
+        );
+        assert!(r[2] > r[0] && r[3] > r[1]);
+        for (name, other) in [
+            ("MINI", MINI_FRAME_RECT_PX),
+            ("COLLECTIBLES", COLLECTIBLES_ROW_RECT_PX),
+            ("GEAR_DOCK", GEAR_DOCK_RECT_PX),
+            ("GEAR_STATUS", GEAR_STATUS_RECT_PX),
+            ("EVENT_BANNER", EVENT_BANNER_RECT_PX),
+            ("SCORE", SCORE_PANEL_RECT_PX),
+        ] {
+            let overlaps = r[0] < other[2] && r[2] > other[0] && r[1] < other[3] && r[3] > other[1];
+            assert!(!overlaps, "MP_BADGE_RECT_PX ({r:?}) overlaps {name} ({other:?})");
+        }
+
+        let mut buf = String::with_capacity(48);
+        format_mp_badge_text(&mut buf, true, 3, 8, 0);
+        assert_eq!(buf, "HOST • 3/8");
+        format_mp_badge_text(&mut buf, false, 4, 8, 27);
+        assert_eq!(buf, "CO-OP • 4/8 • 27ms");
+    }
+
+    #[test]
+    fn hud_icon_classifiers_and_event_ratio_match_expected_states() {
+        assert_eq!(
+            classify_toast_icon("HERO CHAOS ZONE: Apple Orchard"),
+            StickerIcon::PawMapPin
+        );
+        assert_eq!(
+            classify_toast_icon("SECRET HOARD DEN UNLOCKED!"),
+            StickerIcon::HoardDen
+        );
+        assert_eq!(
+            classify_toast_icon("STASHED IN ORCHARD DEN!"),
+            StickerIcon::HoardDen
+        );
+        assert_eq!(
+            classify_toast_icon("HIDDEN CAVE DISCOVERED"),
+            StickerIcon::Magnifier
+        );
+        assert_eq!(
+            classify_toast_icon("QUEST COMPLETE: Pie Heist!"),
+            StickerIcon::Trophy
+        );
+        assert_eq!(
+            classify_toast_icon("RACE COMPLETE!"),
+            StickerIcon::CheckeredFlag
+        );
+        assert_eq!(
+            classify_toast_icon("CHALLENGE CLEARED"),
+            StickerIcon::Target
+        );
+        assert_eq!(
+            classify_toast_icon("STUNT RING CLEARED"),
+            StickerIcon::StuntRing
+        );
+        assert_eq!(
+            classify_toast_icon("FERRET MAYHEM BONUS"),
+            StickerIcon::PopupStar
+        );
+
+        assert_eq!(gear_status_icon_kind(TIME_TINT_NONE, 0, false), 0);
+        assert_eq!(gear_status_icon_kind(TIME_TINT_SLOW, 0, false), 1);
+        assert_eq!(gear_status_icon_kind(TIME_TINT_FROZEN, 0, false), 1);
+        assert_eq!(gear_status_icon_kind(TIME_TINT_NONE, 0, true), 1);
+        assert_eq!(gear_status_icon_kind(TIME_TINT_NONE, 3, false), 2);
+
+        assert_eq!(compute_event_remaining_ratio(15.0, 30.0), 0.5);
+        assert_eq!(compute_event_remaining_ratio(45.0, 30.0), 1.0);
+        assert_eq!(compute_event_remaining_ratio(-2.0, 30.0), 0.0);
+        assert_eq!(compute_event_remaining_ratio(5.0, 0.0), 0.0);
+        assert_eq!(compute_event_remaining_ratio(f32::NAN, 30.0), 0.0);
+    }
+
+    #[test]
+    fn polish_layout_helpers_keep_icons_snug_and_legend_breathing_room() {
+        // Controls hint pill hugs short & typical hints snugly and expands up to max rect budget.
+        let (px, pw, lx, lw) = compute_controls_hint_layout(350.0);
+        assert!(pw < 420.0, "expected snug controls hint pill, got {pw}");
+        assert!(px >= CONTROLS_HINT_RECT_PX[0] && px + pw <= CONTROLS_HINT_RECT_PX[2]);
+        assert!(((px + pw * 0.5) - CONTROLS_HINT_CENTER_X_PX).abs() < 0.5);
+        assert_eq!(
+            lx,
+            CONTROLS_HINT_PAD_LEFT_PX + CONTROLS_HINT_ICON_PX + CONTROLS_HINT_ICON_GAP_PX
+        );
+        assert!(lw >= 350.0);
+
+        let (wide_x, wide_w, _, wide_lw) = compute_controls_hint_layout(900.0);
+        assert_eq!(wide_w, CONTROLS_HINT_MAX_W_PX);
+        assert_eq!(wide_x, CONTROLS_HINT_RECT_PX[0]);
+        assert_eq!(wide_lw, CONTROLS_HINT_MAX_W_PX - lx - CONTROLS_HINT_PAD_RIGHT_PX);
+
+        // Toast icon sits snugly left of centered title/subtitle (never stranded at x = 12).
+        let (t_ix, t_lx, t_lw) = compute_toast_content_layout(140.0, 180.0);
+        assert_eq!(t_lw, 180.0);
+        assert_eq!(t_lx - (t_ix + TOAST_ICON_PX), TOAST_ICON_GAP_PX);
+        assert!(t_ix > 90.0, "short toast icon should move inward, got {t_ix}");
+        assert!(((t_ix + t_lx + t_lw) * 0.5 - TOAST_W_PX * 0.5).abs() < 0.5);
+
+        let (t_long_ix, _, t_long_lw) = compute_toast_content_layout(600.0, 200.0);
+        assert_eq!(t_long_ix, TOAST_SIDE_PAD_PX);
+        assert_eq!(t_long_lw, TOAST_MAX_TEXT_W_PX);
+
+        // Master Map hint places CompassGo immediately to the LEFT of the hint text.
+        let (m_ix, m_lx, m_lw) = compute_map_hint_layout(340.0);
+        assert!(m_ix < m_lx);
+        assert_eq!(m_lx - (m_ix + MAP_HINT_ICON_PX), MAP_HINT_ICON_GAP_PX);
+        assert!(m_ix >= MAP_HINT_BAND_LEFT_PX && m_lx + m_lw <= MAP_HINT_BAND_RIGHT_PX);
+
+        // Legend left column leaves 7 px breathing room before div_x (+4 px over prior 3 px)
+        // while keeping right column roomy and outer card clear of Clock Tower and Marina.
+        let left_lbl_end = LEGEND_DIV_X_PX - LEGEND_LEFT_DIV_GAP_PX;
+        assert!(LEGEND_DIV_X_PX - left_lbl_end >= 7.0);
+        assert!(left_lbl_end - LEGEND_LEFT_TEXT_X_PX >= 95.0);
+        let legend_w = LEGEND_RECT_PX[2] - LEGEND_RECT_PX[0];
+        let right_w = legend_w - (LEGEND_DIV_X_PX + 7.0) - 6.0;
+        assert!(right_w >= 92.0, "expected roomy legend right column, got {right_w}");
     }
 }

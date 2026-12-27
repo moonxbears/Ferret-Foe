@@ -5,15 +5,15 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_bjupo"]
 size = Vector3(0.86, 1.86, 0.76)
 
-[node name="RefrigeratorWhite" type="StaticBody3D" unique_id=1030513636]
+[node name="RefrigeratorWhite" type="StaticBody3D" unique_id=1434653842]
 metadata/_edit_group_ = true
 metadata/catalog_id = "refrigerator_white"
 metadata/catalog_category = "appliances"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1825009333]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1280320548]
 visibility_range_end = 95.0
 mesh = ExtResource("1_bjupo")
 
-[node name="BodyCol" type="CollisionShape3D" parent="." unique_id=512214950]
+[node name="BodyCol" type="CollisionShape3D" parent="." unique_id=1947012217]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.93, 0)
 shape = SubResource("BoxShape3D_bjupo")

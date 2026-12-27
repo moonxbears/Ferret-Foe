@@ -8,14 +8,15 @@
 use crate::game::story::ShinyKind;
 use crate::physics::godot_math::{is_finite_vec3, safe_orthonormalized};
 use crate::physics::time_freeze::{
+    DEFERRED_PROP_MAX_LINEAR_IMPULSE_NS, DEFERRED_PROP_MAX_TORQUE_IMPULSE_NMS,
     DeferredTimeStopQueue, TIME_SCALE_NORMAL, gravity_scale_for_time_dilation, sanitize_time_scale,
     scale_velocity_for_time_dilation,
 };
 use crate::physics::tuning::{
-    FIXED_PHYSICS_DT_SECS, GAG_LAUNCH_COOLDOWN_SECS, PROP_MAX_SPEED_MPS, PropMaterialKey,
-    PropPhysicsProfile, TETHER_ANGULAR_DAMP_FACTOR, TetherStep, clamp_vec3_len,
-    compute_gag_launch_vel, compute_prop_throw_spin, compute_prop_throw_vel, compute_radial_launch,
-    compute_spring_tether_vel, prop_physics_profile,
+    COLLISION_LAYER_PROPS, FIXED_PHYSICS_DT_SECS, GAG_LAUNCH_COOLDOWN_SECS, PROP_COLLISION_MASK,
+    PROP_MAX_SPEED_MPS, PropMaterialKey, PropPhysicsProfile, TETHER_ANGULAR_DAMP_FACTOR,
+    TetherStep, clamp_vec3_len, compute_gag_launch_vel, compute_prop_throw_spin,
+    compute_prop_throw_vel, compute_radial_launch, compute_spring_tether_vel, prop_physics_profile,
 };
 use crate::world::builders::{GagKind, GagTrigger, HoardDenInfo, PropKind, SpinTarget};
 use crate::world::landmarks::LandmarkId;
@@ -34,6 +35,9 @@ const HOARD_DELIVER_RADIUS_SQ_M: f32 = 2.2 * 2.2;
 const IMPACT_DV_THRESHOLD_MPS: f32 = 5.8;
 const IMPACT_INITIAL_COOLDOWN_SECS: f32 = 0.4;
 const IMPACT_REPEAT_COOLDOWN_SECS: f32 = 0.85;
+/// Duration (seconds) after a remote multiplayer impulse during which a prop suppresses local
+/// `ImpactEvent` scoring/rebroadcast so peers never ping-pong duplicate chaos points.
+pub const REMOTE_SCORE_SUPPRESS_SECS: f32 = 2.5;
 
 // Wearable ability physics constants (SI units).
 const ABILITY_EFF_MASS_MIN_KG: f32 = 0.6;
@@ -1482,6 +1486,76 @@ fn restore_prop_material_state(
     }
 }
 
+fn apply_prop_surface_override(
+    body: &mut Gd<RigidBody3D>,
+    rubber_bounce_active: bool,
+    icy_mat: &Gd<PhysicsMaterial>,
+) {
+    if !rubber_bounce_active {
+        body.set_physics_material_override(icy_mat);
+        body.set_linear_damp(CRYO_ICE_LINEAR_DAMP);
+        body.set_angular_damp(CRYO_ICE_ANGULAR_DAMP);
+    }
+}
+
+fn restore_prop_body_defaults(
+    p: &mut ChaosProp,
+    physics_materials: &HashMap<PropMaterialKey, Gd<PhysicsMaterial>>,
+    icy_mat: &Gd<PhysicsMaterial>,
+    bouncy_mat: &Gd<PhysicsMaterial>,
+) {
+    if !p.body.is_instance_valid() {
+        return;
+    }
+    p.pinned_by_mjolnir = false;
+    p.saved_freeze_lin_vel = Vector3::ZERO;
+    p.saved_freeze_ang_vel = Vector3::ZERO;
+    p.shrink_timer_secs = 0.0;
+    p.shrink_target_scale = 1.0;
+    p.current_shrink_scale = 1.0;
+    p.flatten_timer_secs = 0.0;
+    p.current_flatten_y_scale = 1.0;
+    p.cryo_timer_secs = 0.0;
+    p.slick_timer_secs = 0.0;
+    p.rubber_bounce_timer_secs = 0.0;
+    p.mass_scramble_timer_secs = 0.0;
+    p.balloon_count = 0;
+    p.balloon_timer_secs = 0.0;
+    p.poltergeist_timer_secs = 0.0;
+    p.suppress_score_secs = 0.0;
+    apply_prop_visual_scale(p);
+    p.body.set_mass(p.base_mass_kg);
+    p.body.set_gravity_scale(prop_gravity_scale(p.kind));
+    p.body.set_collision_layer(COLLISION_LAYER_PROPS);
+    p.body.set_collision_mask(PROP_COLLISION_MASK);
+    p.body.set_freeze_enabled(false);
+    p.body.set_linear_velocity(Vector3::ZERO);
+    p.body.set_angular_velocity(Vector3::ZERO);
+    restore_prop_material_state(
+        &mut p.body,
+        p.kind,
+        false,
+        false,
+        physics_materials,
+        icy_mat,
+        bouncy_mat,
+    );
+}
+
+/// Pure-Rust gate deciding whether a prop velocity delta should emit a local stunt `ImpactEvent`.
+#[inline]
+fn should_emit_prop_impact(
+    dv_mps: f32,
+    dv_threshold_mps: f32,
+    impact_cooldown_secs: f32,
+    suppress_score_secs: f32,
+) -> bool {
+    dv_mps.is_finite()
+        && dv_mps > dv_threshold_mps
+        && impact_cooldown_secs <= 0.0
+        && suppress_score_secs <= 0.0
+}
+
 fn find_prop_visual_node(body: &Gd<RigidBody3D>) -> (Option<Gd<Node3D>>, Vector3) {
     if let Some(vis) = body.try_get_node_as::<Node3D>("Visuals") {
         let base_scale = vis.get_scale();
@@ -1500,27 +1574,99 @@ fn find_prop_visual_node(body: &Gd<RigidBody3D>) -> (Option<Gd<Node3D>>, Vector3
     (None, Vector3::ONE)
 }
 
+/// Pure-Rust outcome of sanitizing and clamping a chaos-prop linear + angular impulse.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum ClampedPropImpulse {
+    /// Body stays under speed ceiling: apply this finite scaled linear impulse (`N·s`).
+    ApplyLinear([f32; 3]),
+    /// Predicted velocity exceeded ceiling or held non-finite values: set clamped velocity (`m/s`).
+    SetVelocity([f32; 3]),
+}
+
+/// Pure-Rust IEEE-754 NaN-safe linear + torque impulse sanitizer for chaos props.
+fn compute_clamped_prop_impulse_action(
+    cur_vel: [f32; 3],
+    lin_imp: [f32; 3],
+    torque_imp: [f32; 3],
+    mass_kg: f32,
+    time_scale: f32,
+) -> (ClampedPropImpulse, [f32; 3]) {
+    let safe_mass = if mass_kg.is_finite() {
+        mass_kg.max(0.1)
+    } else {
+        1.0
+    };
+    let safe_scale = sanitize_time_scale(time_scale);
+    let max_speed = PROP_MAX_SPEED_MPS * safe_scale;
+    let safe_lin = clamp_vec3_len(lin_imp, DEFERRED_PROP_MAX_LINEAR_IMPULSE_NS);
+    let scaled_imp = [
+        safe_lin[0] * safe_scale,
+        safe_lin[1] * safe_scale,
+        safe_lin[2] * safe_scale,
+    ];
+    let safe_torque = clamp_vec3_len(torque_imp, DEFERRED_PROP_MAX_TORQUE_IMPULSE_NMS);
+    let scaled_torque = [
+        safe_torque[0] * safe_scale,
+        safe_torque[1] * safe_scale,
+        safe_torque[2] * safe_scale,
+    ];
+
+    if !arr_is_finite(cur_vel) {
+        let fallback_vel = clamp_vec3_len(
+            [
+                scaled_imp[0] / safe_mass,
+                scaled_imp[1] / safe_mass,
+                scaled_imp[2] / safe_mass,
+            ],
+            max_speed,
+        );
+        return (ClampedPropImpulse::SetVelocity(fallback_vel), scaled_torque);
+    }
+
+    let predicted = [
+        cur_vel[0] + scaled_imp[0] / safe_mass,
+        cur_vel[1] + scaled_imp[1] / safe_mass,
+        cur_vel[2] + scaled_imp[2] / safe_mass,
+    ];
+    let pred_sq =
+        predicted[0] * predicted[0] + predicted[1] * predicted[1] + predicted[2] * predicted[2];
+    if !arr_is_finite(predicted) || !pred_sq.is_finite() || pred_sq > max_speed * max_speed {
+        let clamped = clamp_vec3_len(predicted, max_speed);
+        (ClampedPropImpulse::SetVelocity(clamped), scaled_torque)
+    } else {
+        (ClampedPropImpulse::ApplyLinear(scaled_imp), scaled_torque)
+    }
+}
+
 fn apply_clamped_prop_impulse(
     body: &mut Gd<RigidBody3D>,
     lin_imp: [f32; 3],
     torque_imp: [f32; 3],
     time_scale: f32,
 ) {
-    let mass = body.get_mass().max(0.1);
-    let safe_scale = sanitize_time_scale(time_scale);
+    let mass = body.get_mass();
+    let cur_vel = body.get_linear_velocity();
+    let (action, scaled_torque) = compute_clamped_prop_impulse_action(
+        vec3_to_arr(cur_vel),
+        lin_imp,
+        torque_imp,
+        mass,
+        time_scale,
+    );
     body.set_sleeping(false);
-    let imp = arr_to_vec3(lin_imp) * safe_scale;
-    let predicted = body.get_linear_velocity() + imp / mass;
-    let max_speed = PROP_MAX_SPEED_MPS * safe_scale;
-    if predicted.length_squared() > max_speed * max_speed {
-        body.set_linear_velocity(arr_to_vec3(clamp_vec3_len(
-            vec3_to_arr(predicted),
-            max_speed,
-        )));
-    } else {
-        body.apply_central_impulse(imp);
+    match action {
+        ClampedPropImpulse::ApplyLinear(imp) => {
+            if imp[0] != 0.0 || imp[1] != 0.0 || imp[2] != 0.0 {
+                body.apply_central_impulse(arr_to_vec3(imp));
+            }
+        }
+        ClampedPropImpulse::SetVelocity(vel) => {
+            body.set_linear_velocity(arr_to_vec3(vel));
+        }
     }
-    body.apply_torque_impulse(arr_to_vec3(torque_imp) * safe_scale);
+    if scaled_torque[0] != 0.0 || scaled_torque[1] != 0.0 || scaled_torque[2] != 0.0 {
+        body.apply_torque_impulse(arr_to_vec3(scaled_torque));
+    }
 }
 
 /// Outcome of dragging a grabbed chaos prop on the ferret's critically damped bite tether.
@@ -1574,6 +1720,27 @@ pub struct ChaosProp {
     pub balloon_timer_secs: f32,
     pub rubber_bounce_timer_secs: f32,
     pub slick_timer_secs: f32,
+    /// Remaining seconds during which remote-origin impulses suppress local chaos scoring.
+    pub suppress_score_secs: f32,
+    gag_check_settled: bool,
+}
+
+impl ChaosProp {
+    #[inline]
+    fn has_active_effects(&self) -> bool {
+        self.portal_cooldown_secs > 0.0
+            || self.cryo_timer_secs > 0.0
+            || self.slick_timer_secs > 0.0
+            || self.rubber_bounce_timer_secs > 0.0
+            || self.mass_scramble_timer_secs > 0.0
+            || self.balloon_timer_secs > 0.0
+            || self.poltergeist_timer_secs > 0.0
+            || self.shrink_timer_secs > 0.0
+            || self.flatten_timer_secs > 0.0
+            || self.suppress_score_secs > 0.0
+            || (self.current_shrink_scale - 1.0).abs() > 0.001
+            || (self.current_flatten_y_scale - 1.0).abs() > 0.001
+    }
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -1590,6 +1757,7 @@ pub struct ImpactEvent {
 pub struct PropWorld {
     pub props: Vec<ChaosProp>,
     pub gags: Vec<GagTrigger>,
+    launch_gags: Vec<GagTrigger>,
     pub hoard_dens: Vec<HoardDenInfo>,
     rid_to_index: HashMap<u64, usize>,
     active_grab: Cell<Option<(usize, u64)>>,
@@ -1619,6 +1787,7 @@ impl PropWorld {
         Self {
             props: Vec::new(),
             gags: Vec::new(),
+            launch_gags: Vec::new(),
             hoard_dens: Vec::new(),
             rid_to_index: HashMap::with_capacity(256),
             active_grab: Cell::new(None),
@@ -1629,6 +1798,24 @@ impl PropWorld {
             scratch_events: Vec::with_capacity(16),
             time_scale: TIME_SCALE_NORMAL,
             time_frozen: false,
+        }
+    }
+
+    /// Pre-filtered slice of launch-capable gags (`Trampoline`, `Geyser`, `PinballBumper`).
+    #[inline]
+    pub fn launch_gags(&self) -> &[GagTrigger] {
+        &self.launch_gags
+    }
+
+    fn rebuild_launch_gags(&mut self) {
+        self.launch_gags.clear();
+        for g in &self.gags {
+            if matches!(
+                g.kind,
+                GagKind::Trampoline | GagKind::Geyser | GagKind::PinballBumper
+            ) {
+                self.launch_gags.push(g.clone());
+            }
         }
     }
 
@@ -1851,6 +2038,9 @@ impl PropWorld {
                 entry.torque_impulse,
                 time_scale,
             );
+            if entry.from_remote {
+                p.suppress_score_secs = p.suppress_score_secs.max(REMOTE_SCORE_SUPPRESS_SECS);
+            }
             p.impact_cooldown = p.impact_cooldown.min(0.10);
             released += 1;
         }
@@ -1881,6 +2071,8 @@ impl PropWorld {
             let profile = prop_physics_profile(handle.kind);
             let mat = self.material_for_profile(profile);
             apply_prop_physics_profile(&mut handle.body, profile, &mat);
+            handle.body.set_collision_layer(COLLISION_LAYER_PROPS);
+            handle.body.set_collision_mask(PROP_COLLISION_MASK);
             handle.body.set_gravity_scale(gravity_scale_for_time_dilation(
                 prop_gravity_scale(handle.kind),
                 self.time_scale,
@@ -1901,6 +2093,8 @@ impl PropWorld {
                 handle.body.set_freeze_enabled(true);
                 handle.body.set_linear_velocity(Vector3::ZERO);
                 handle.body.set_angular_velocity(Vector3::ZERO);
+            } else {
+                handle.body.set_freeze_enabled(false);
             }
             let push_idx = self.props.len();
             self.props.push(ChaosProp {
@@ -1936,10 +2130,24 @@ impl PropWorld {
                 balloon_timer_secs: 0.0,
                 rubber_bounce_timer_secs: 0.0,
                 slick_timer_secs: 0.0,
+                suppress_score_secs: 0.0,
+                gag_check_settled: false,
             });
             self.rid_to_index.insert(rid_id, push_idx);
         }
+        let added_launch_gag = gags.iter().any(|g| {
+            matches!(
+                g.kind,
+                GagKind::Trampoline | GagKind::Geyser | GagKind::PinballBumper
+            )
+        });
         self.gags.extend(gags);
+        if added_launch_gag {
+            self.rebuild_launch_gags();
+            for p in &mut self.props {
+                p.gag_check_settled = false;
+            }
+        }
         self.hoard_dens.push(hoard_den);
         self.spinners
             .extend(spinners.into_iter().map(|sp| (landmark, sp)));
@@ -1956,11 +2164,21 @@ impl PropWorld {
         Some(p.body.get_rid())
     }
 
-    /// Release handles for a deactivated landmark without freeing scene-owned `RigidBody3D` nodes.
+    /// Release handles for a deactivated landmark after restoring scene-owned `RigidBody3D` defaults
+    /// so re-entering the landmark never inherits frozen, shrunk, scrambled, or pinned state.
     pub fn detach_landmark(&mut self, id: LandmarkId) {
+        let physics_materials = &self.physics_materials;
+        let icy_mat = &self.icy_physics_material;
+        let bouncy_mat = &self.bouncy_physics_material;
+        for p in &mut self.props {
+            if p.landmark == id {
+                restore_prop_body_defaults(p, physics_materials, icy_mat, bouncy_mat);
+            }
+        }
         self.props.retain(|p| p.landmark != id);
         self.rebuild_rid_index();
         self.gags.retain(|g| g.landmark != id);
+        self.rebuild_launch_gags();
         self.hoard_dens.retain(|h| h.landmark != id);
         self.spinners
             .retain(|(lm, sp)| *lm != id && sp.node.is_instance_valid());
@@ -1986,6 +2204,10 @@ impl PropWorld {
 
         let dv_threshold = IMPACT_DV_THRESHOLD_MPS * self.time_scale.max(0.25);
         let time_scale = self.time_scale;
+        let max_awake_lin = PROP_MAX_SPEED_MPS * time_scale.max(0.05);
+        let max_awake_lin_sq = max_awake_lin * max_awake_lin;
+        let max_awake_ang = PROP_MAX_ANGULAR_SPEED_RAD_S * time_scale.max(0.05);
+        let max_awake_ang_sq = max_awake_ang * max_awake_ang;
         let physics_materials = &self.physics_materials;
         let icy_mat = &self.icy_physics_material;
         let bouncy_mat = &self.bouncy_physics_material;
@@ -1993,9 +2215,12 @@ impl PropWorld {
             if !p.body.is_instance_valid() || !p.body.is_inside_tree() {
                 continue;
             }
-            if world_dt > 0.0 {
+            if world_dt > 0.0 && p.has_active_effects() {
                 if p.portal_cooldown_secs > 0.0 {
                     p.portal_cooldown_secs = (p.portal_cooldown_secs - world_dt).max(0.0);
+                }
+                if p.suppress_score_secs > 0.0 {
+                    p.suppress_score_secs = (p.suppress_score_secs - world_dt).max(0.0);
                 }
 
                 let mut mat_expired = false;
@@ -2111,12 +2336,26 @@ impl PropWorld {
             if self.time_frozen || p.pinned_by_mjolnir || p.body.is_sleeping() {
                 continue;
             }
+            p.gag_check_settled = false;
             p.impact_cooldown = (p.impact_cooldown - world_dt).max(0.0);
-            let vel = p.body.get_linear_velocity();
+            let mut vel = p.body.get_linear_velocity();
+            let v_sq = vel.x * vel.x + vel.y * vel.y + vel.z * vel.z;
+            if !vel.is_finite() || !v_sq.is_finite() || v_sq > max_awake_lin_sq {
+                vel = arr_to_vec3(clamp_vec3_len(vec3_to_arr(vel), max_awake_lin));
+                p.body.set_linear_velocity(vel);
+            }
+            let ang = p.body.get_angular_velocity();
+            let a_sq = ang.x * ang.x + ang.y * ang.y + ang.z * ang.z;
+            if !ang.is_finite() || !a_sq.is_finite() || a_sq > max_awake_ang_sq {
+                p.body.set_angular_velocity(arr_to_vec3(clamp_vec3_len(
+                    vec3_to_arr(ang),
+                    max_awake_ang,
+                )));
+            }
             let dv = (vel - p.last_vel).length();
             p.last_vel = vel;
 
-            if dv > dv_threshold && p.impact_cooldown <= 0.0 {
+            if should_emit_prop_impact(dv, dv_threshold, p.impact_cooldown, p.suppress_score_secs) {
                 p.impact_cooldown = IMPACT_REPEAT_COOLDOWN_SECS;
                 self.scratch_events.push(ImpactEvent {
                     landmark: p.landmark,
@@ -2175,7 +2414,7 @@ impl PropWorld {
 
     /// Apply a radial blast/tackle impulse with offset-derived natural tumble torque and speed clamp.
     pub fn apply_radial_impulse(&mut self, center: Vector3, radius: f32, power: f32) -> usize {
-        self.apply_radial_impulse_inner(center, radius, power, None)
+        self.apply_radial_impulse_inner(center, radius, power, None, false)
     }
 
     /// Freeze-aware radial blast impulse: queues into `queue` when Time Stop is active, otherwise
@@ -2187,7 +2426,20 @@ impl PropWorld {
         power: f32,
         queue: &mut DeferredTimeStopQueue,
     ) -> usize {
-        self.apply_radial_impulse_inner(center, radius, power, Some(queue))
+        self.apply_radial_impulse_inner(center, radius, power, Some(queue), false)
+    }
+
+    /// Freeze-aware remote multiplayer radial impulse: queues into `queue` when frozen (tagged
+    /// `from_remote`) and suppresses local `ImpactEvent` scoring/rebroadcast so peers never
+    /// ping-pong duplicate chaos points.
+    pub fn apply_radial_impulse_from_remote_with_freeze(
+        &mut self,
+        center: Vector3,
+        radius: f32,
+        power: f32,
+        queue: Option<&mut DeferredTimeStopQueue>,
+    ) -> usize {
+        self.apply_radial_impulse_inner(center, radius, power, queue, true)
     }
 
     fn apply_radial_impulse_inner(
@@ -2196,6 +2448,7 @@ impl PropWorld {
         radius: f32,
         power: f32,
         mut queue: Option<&mut DeferredTimeStopQueue>,
+        from_remote: bool,
     ) -> usize {
         let center_arr = vec3_to_arr(center);
         let frozen = self.time_frozen;
@@ -2214,10 +2467,25 @@ impl PropWorld {
             };
             if frozen {
                 if let Some(q) = queue.as_deref_mut() {
-                    q.record_prop_impulse(p.rid_id, launch.linear_impulse, launch.torque_impulse);
+                    if from_remote {
+                        q.record_remote_prop_impulse(
+                            p.rid_id,
+                            launch.linear_impulse,
+                            launch.torque_impulse,
+                        );
+                    } else {
+                        q.record_prop_impulse(
+                            p.rid_id,
+                            launch.linear_impulse,
+                            launch.torque_impulse,
+                        );
+                    }
                     hit += 1;
                 }
                 continue;
+            }
+            if from_remote {
+                p.suppress_score_secs = p.suppress_score_secs.max(REMOTE_SCORE_SUPPRESS_SECS);
             }
             apply_clamped_prop_impulse(
                 &mut p.body,
@@ -2670,6 +2938,13 @@ impl PropWorld {
     }
 
     fn pull_grabbed_prop_at_index(&mut self, idx: usize, anchor: Vector3) -> PropTetherResult {
+        if self.time_frozen {
+            return self
+                .props
+                .get(idx)
+                .filter(|p| !p.pinned_by_mjolnir && p.body.is_instance_valid() && p.body.is_inside_tree())
+                .map_or(PropTetherResult::Snapped, |_| PropTetherResult::Held);
+        }
         let Some(p) = self.props.get_mut(idx) else {
             return PropTetherResult::Snapped;
         };
@@ -2827,21 +3102,13 @@ impl PropWorld {
         true
     }
 
-    /// Launch nearby awake props entering a `Trampoline`, `Geyser`, or `PinballBumper` with cooldown.
+    /// Launch nearby awake (or unsettled) props entering a `Trampoline`, `Geyser`, or `PinballBumper`.
     pub fn step_gag_launches(&mut self) -> u32 {
-        if self.time_frozen {
-            return 0;
-        }
-        let has_launch_gag = self.gags.iter().any(|g| {
-            matches!(
-                g.kind,
-                GagKind::Trampoline | GagKind::Geyser | GagKind::PinballBumper
-            )
-        });
-        if !has_launch_gag {
+        if self.time_frozen || self.launch_gags.is_empty() {
             return 0;
         }
         let t_scale = self.time_scale;
+        let launch_gags = &self.launch_gags;
         let mut launched = 0_u32;
         for p in &mut self.props {
             if p.gag_cooldown > 0.0 {
@@ -2851,9 +3118,17 @@ impl PropWorld {
             if p.pinned_by_mjolnir || !p.body.is_instance_valid() || !p.body.is_inside_tree() {
                 continue;
             }
+            let sleeping = p.body.is_sleeping();
+            if sleeping && p.gag_check_settled {
+                continue;
+            }
             let pos = p.body.get_global_position();
+            if !is_finite_vec3(pos) {
+                continue;
+            }
             let pos_arr = vec3_to_arr(pos);
-            for g in &self.gags {
+            let mut hit_any = false;
+            for g in launch_gags {
                 let r_sq = g.radius * g.radius;
                 if (pos - g.pos).length_squared() > r_sq {
                     continue;
@@ -2881,8 +3156,13 @@ impl PropWorld {
                         .apply_torque_impulse(arr_to_vec3(spin.torque_impulse) * t_scale);
                 }
                 p.gag_cooldown = GAG_LAUNCH_COOLDOWN_SECS;
+                p.gag_check_settled = false;
+                hit_any = true;
                 launched += 1;
                 break;
+            }
+            if !hit_any {
+                p.gag_check_settled = sleeping;
             }
         }
         launched
@@ -2925,9 +3205,11 @@ impl PropWorld {
                 continue;
             }
             p.cryo_timer_secs = p.cryo_timer_secs.max(duration_secs);
-            p.body.set_physics_material_override(icy_mat);
-            p.body.set_linear_damp(CRYO_ICE_LINEAR_DAMP);
-            p.body.set_angular_damp(CRYO_ICE_ANGULAR_DAMP);
+            apply_prop_surface_override(
+                &mut p.body,
+                p.rubber_bounce_timer_secs > 0.0,
+                icy_mat,
+            );
             if slide_power > 0.0 {
                 let mass = p.body.get_mass().max(0.1);
                 if let Some((imp_arr, torque_arr)) = compute_cone_prop_impulse(
@@ -3456,7 +3738,8 @@ impl PropWorld {
         if !frozen {
             p.body.set_sleeping(false);
             let cur_vel = p.body.get_linear_velocity();
-            let angle = (rid_id as f32) * 1.618_034;
+            let golden_ratio = 0.5 * (1.0 + 5.0_f32.sqrt());
+            let angle = (rid_id as f32) * golden_ratio;
             let bounce_vel = clamp_vec3_len(
                 [
                     cur_vel.x + angle.cos() * RUBBER_BOUNCE_IMPULSE_HORIZ_MPS * time_scale,
@@ -3518,11 +3801,11 @@ impl PropWorld {
                 continue;
             };
             p.slick_timer_secs = p.slick_timer_secs.max(duration_secs);
-            if p.rubber_bounce_timer_secs <= 0.0 {
-                p.body.set_physics_material_override(icy_mat);
-                p.body.set_linear_damp(CRYO_ICE_LINEAR_DAMP);
-                p.body.set_angular_damp(CRYO_ICE_ANGULAR_DAMP);
-            }
+            apply_prop_surface_override(
+                &mut p.body,
+                p.rubber_bounce_timer_secs > 0.0,
+                icy_mat,
+            );
             if !frozen && power > 0.0 {
                 apply_clamped_prop_impulse(&mut p.body, lin_imp, torque_imp, time_scale);
                 p.impact_cooldown = p.impact_cooldown.min(0.15);
@@ -4194,5 +4477,81 @@ mod tests {
         assert_eq!(index.get(&300), None);
         assert_eq!(index.get(&400), Some(&1));
         assert_eq!(resolve_tracked_grab_index(active_grab, 2, &index, rids.len()), None);
+    }
+
+    #[test]
+    fn clamped_prop_impulse_sanitizes_nan_clamps_runaway_and_caps_torque() {
+        // NaN linear/torque impulses sanitize cleanly to zero impulses with zero NaN leakage.
+        let (nan_lin, nan_torq) = compute_clamped_prop_impulse_action(
+            [0.0; 3],
+            [f32::NAN, 10.0, 0.0],
+            [f32::INFINITY, 0.0, 0.0],
+            1.5,
+            1.0,
+        );
+        assert_eq!(nan_lin, ClampedPropImpulse::ApplyLinear([0.0; 3]));
+        assert_eq!(nan_torq, [0.0; 3]);
+
+        // Extreme impulse on a light prop overrides to clamped PROP_MAX_SPEED_MPS instead of exploding.
+        let (extreme_lin, extreme_torq) = compute_clamped_prop_impulse_action(
+            [0.0; 3],
+            [500.0, 0.0, 0.0],
+            [0.0, 500.0, 0.0],
+            0.25,
+            1.0,
+        );
+        match extreme_lin {
+            ClampedPropImpulse::SetVelocity(vel) => {
+                assert!((arr_dot(vel, vel).sqrt() - PROP_MAX_SPEED_MPS).abs() < 1e-3);
+            }
+            ClampedPropImpulse::ApplyLinear(imp) => {
+                panic!("overspeed impulse must clamp velocity, got ApplyLinear({imp:?})");
+            }
+        }
+        let torq_mag = arr_dot(extreme_torq, extreme_torq).sqrt();
+        assert!(torq_mag <= DEFERRED_PROP_MAX_TORQUE_IMPULSE_NMS + 1e-3);
+
+        // Moderate impulse applies directly as impulse without forcing a velocity override.
+        let (mod_lin, mod_torq) = compute_clamped_prop_impulse_action(
+            [1.0, 0.0, 0.0],
+            [3.0, 2.0, 0.0],
+            [0.0, 1.5, 0.0],
+            2.0,
+            1.0,
+        );
+        match mod_lin {
+            ClampedPropImpulse::ApplyLinear(imp) => {
+                assert!((imp[0] - 3.0).abs() < 1e-5 && (imp[1] - 2.0).abs() < 1e-5);
+            }
+            ClampedPropImpulse::SetVelocity(v) => {
+                panic!("moderate impulse should pass through, got SetVelocity({v:?})");
+            }
+        }
+        assert!((mod_torq[1] - 1.5).abs() < 1e-5);
+
+        // Non-finite current velocity recovers cleanly via SetVelocity without NaN propagation.
+        let (bad_cur, _) = compute_clamped_prop_impulse_action(
+            [f32::NAN, 0.0, 0.0],
+            [4.0, 0.0, 0.0],
+            [0.0; 3],
+            1.0,
+            1.0,
+        );
+        match bad_cur {
+            ClampedPropImpulse::SetVelocity(v) => {
+                assert!(arr_is_finite(v) && (v[0] - 4.0).abs() < 1e-4);
+            }
+            ClampedPropImpulse::ApplyLinear(imp) => {
+                panic!("non-finite current velocity must reset velocity, got ApplyLinear({imp:?})");
+            }
+        }
+    }
+
+    #[test]
+    fn should_emit_prop_impact_suppresses_remote_impulses() {
+        assert!(should_emit_prop_impact(8.5, 5.8, 0.0, 0.0));
+        assert!(!should_emit_prop_impact(8.5, 5.8, 0.0, 1.2));
+        assert!(!should_emit_prop_impact(8.5, 5.8, 0.25, 0.0));
+        assert!(!should_emit_prop_impact(f32::NAN, 5.8, 0.0, 0.0));
     }
 }

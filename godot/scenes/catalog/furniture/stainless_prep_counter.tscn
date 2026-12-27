@@ -5,15 +5,15 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_c2k71"]
 size = Vector3(0.7, 0.82, 0.68)
 
-[node name="StainlessPrepCounter" type="StaticBody3D" unique_id=1073784730]
+[node name="StainlessPrepCounter" type="StaticBody3D" unique_id=1338506158]
 metadata/_edit_group_ = true
 metadata/catalog_id = "stainless_prep_counter"
 metadata/catalog_category = "furniture"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=842031300]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1907839249]
 visibility_range_end = 95.0
 mesh = ExtResource("1_c2k71")
 
-[node name="BaseCol" type="CollisionShape3D" parent="." unique_id=676852522]
+[node name="BaseCol" type="CollisionShape3D" parent="." unique_id=1961477592]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.49, 0)
 shape = SubResource("BoxShape3D_c2k71")

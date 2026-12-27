@@ -1,19 +1,28 @@
-//! Thin Godot GDExtension bridge for input polling, device auto-detection, live rebind
-//! capture, UI navigation repeat, and controller rumble.
+//! Thin Godot GDExtension bridge for input polling, mobile/touch & Bluetooth hotplug
+//! device switching, live rebind capture, UI navigation repeat, and controller rumble.
 
 use crate::game::input::actions::{
     BindingSlot, ControllerFamily, GameAction, GamepadBinding, InputDeviceKind, KeyCode,
-    KeyMouseBinding, MouseBtn, PadAxis, PadButton, detect_controller_family,
+    KeyMouseBinding, MouseBtn, PadAxis, PadButton,
 };
 use crate::game::input::bindings::{InputProfile, NavRepeater, RebindResult, shape_stick_2d};
 use crate::game::input::persistence::{load_profile_from_user_dir, save_profile_to_user_dir};
+use crate::game::input::touch_input::TouchFrameInput;
+use crate::game::input::touch_policy::{
+    ConnectionTransition, DeviceSessionState, InputNotice, MAX_TRACKED_CONTROLLERS,
+    PlatformInputCaps, TouchControlsMode,
+};
 use godot::classes::{
-    Input, InputEvent, InputEventJoypadButton, InputEventJoypadMotion, InputEventKey,
-    InputEventMouseButton, InputEventMouseMotion,
+    DisplayServer, Input, InputEvent, InputEventJoypadButton, InputEventJoypadMotion,
+    InputEventKey, InputEventMouseButton, InputEventMouseMotion, InputEventScreenDrag,
+    InputEventScreenTouch, Os,
 };
 use godot::global::{JoyAxis, JoyButton, Key, MouseButton};
 use godot::obj::Singleton;
 use godot::prelude::{Gd, godot_warn};
+
+/// Hold duration required to trigger `GamepadBinding::HoldButton` actions (prevents accidental clicks).
+pub const GAMEPAD_HOLD_BINDING_SECS: f32 = 0.55;
 
 const CAPTURE_DEBOUNCE_SECS: f32 = 0.18;
 const CAPTURE_AXIS_THRESHOLD: f32 = 0.65;
@@ -22,6 +31,8 @@ const STICK_MOVE_CURVE_EXP: f32 = 1.25;
 const STICK_LOOK_CURVE_EXP: f32 = 1.55;
 const NAV_AXIS_THRESHOLD: f32 = 0.5;
 const MOUSE_MOTION_DEVICE_SWITCH_PX: f32 = 2.0;
+/// Godot's `InputEvent::DEVICE_ID_EMULATION` (`-1`): synthetic mouse events generated from touch.
+const EMULATED_DEVICE_ID: i32 = -1;
 
 const GEAR_HOTKEY_COUNT: usize = 7;
 const GEAR_HOTKEYS: [Key; GEAR_HOTKEY_COUNT] = [
@@ -55,6 +66,10 @@ pub struct FrameInputSnapshot {
     pub move_z: f32,
     pub look_x: f32,
     pub look_y: f32,
+    /// Consumed touch-drag camera look delta in screen pixels for this tick.
+    pub touch_look_dx_px: f32,
+    /// Consumed touch-drag camera look delta in screen pixels for this tick.
+    pub touch_look_dy_px: f32,
     pub throttle_boost: f32,
     held_mask: u32,
     pressed_mask: u32,
@@ -86,19 +101,20 @@ pub enum CaptureOutcome {
     ConsumedWhileCapturing,
 }
 
-/// Canonical runtime owner for bindings, active device detection, capture mode, and polling.
+/// Canonical runtime owner for bindings, active device detection, mobile touch policy,
+/// Bluetooth hotplug tracking, capture mode, and fixed-tick polling.
 pub struct InputManager {
     pub profile: InputProfile,
-    active_device: InputDeviceKind,
-    detected_family: ControllerFamily,
-    connected_controller_name: String,
-    active_joy_device: Option<i32>,
-    joy_device_from_hardware: bool,
+    session: DeviceSessionState,
+    touch_input: TouchFrameInput,
     device_scan_timer_secs: f32,
-    device_revision: u64,
     prev_held_mask: u32,
+    last_pad_held_mask: u32,
+    last_kbm_touch_held_mask: u32,
+    suppressed_mask: u32,
     prev_ui_held_mask: u8,
     prev_gear_held: [bool; GEAR_HOTKEY_COUNT],
+    gamepad_hold_secs: [f32; GameAction::COUNT],
     pending_wheel_up: bool,
     pending_wheel_down: bool,
     nav_repeater: NavRepeater,
@@ -113,6 +129,18 @@ const UI_BIT_TAB_NEXT: u8 = 1 << 3;
 const UI_BIT_SECONDARY: u8 = 1 << 4;
 const UI_BIT_TERTIARY: u8 = 1 << 5;
 
+fn detect_platform_caps() -> PlatformInputCaps {
+    let os = Os::singleton();
+    let is_mobile_os =
+        os.has_feature("mobile") || os.has_feature("android") || os.has_feature("ios");
+    let has_touchscreen =
+        is_mobile_os || DisplayServer::singleton().is_touchscreen_available();
+    PlatformInputCaps {
+        is_mobile_os,
+        has_touchscreen,
+    }
+}
+
 impl InputManager {
     /// Construct an `InputManager` by loading persisted settings from `user://controls_config.cfg`.
     pub fn new_loading_config() -> Self {
@@ -120,59 +148,123 @@ impl InputManager {
         for w in warnings {
             godot_warn!("controls_config: {w}");
         }
+        let caps = detect_platform_caps();
+        let mode = profile.settings.touch_controls_mode;
         let mut mgr = Self {
             profile,
-            active_device: InputDeviceKind::KeyboardMouse,
-            detected_family: ControllerFamily::Xbox,
-            connected_controller_name: String::new(),
-            active_joy_device: None,
-            joy_device_from_hardware: false,
+            session: DeviceSessionState::new(caps, mode),
+            touch_input: TouchFrameInput::ZERO,
             device_scan_timer_secs: 0.0,
-            device_revision: 1,
             prev_held_mask: 0,
+            last_pad_held_mask: 0,
+            last_kbm_touch_held_mask: 0,
+            suppressed_mask: 0,
             prev_ui_held_mask: 0,
             prev_gear_held: [false; GEAR_HOTKEY_COUNT],
+            gamepad_hold_secs: [0.0; GameAction::COUNT],
             pending_wheel_up: false,
             pending_wheel_down: false,
             nav_repeater: NavRepeater::new(),
             capture_target: None,
             capture_debounce_secs: 0.0,
         };
-        mgr.refresh_connected_controller();
+        mgr.refresh_connected_controller(false);
         mgr
     }
 
     #[inline]
     pub const fn active_device(&self) -> InputDeviceKind {
-        self.active_device
+        self.session.active_device()
+    }
+
+    #[inline]
+    pub const fn platform_caps(&self) -> PlatformInputCaps {
+        self.session.platform_caps()
+    }
+
+    #[inline]
+    pub const fn touch_controls_mode(&self) -> TouchControlsMode {
+        self.profile.settings.touch_controls_mode
+    }
+
+    /// Update the user's `TouchControlsMode` (`Auto` / `AlwaysOn` / `Off`) and re-evaluate device visibility.
+    pub fn set_touch_controls_mode(&mut self, mode: TouchControlsMode) {
+        if self.profile.settings.touch_controls_mode == mode {
+            return;
+        }
+        self.profile.settings.touch_controls_mode = mode;
+        self.profile.bump_revision();
+        let transition = self.session.on_touch_controls_mode_changed(mode);
+        self.apply_transition(transition);
+    }
+
+    /// True when on-screen gameplay touch controls should currently be shown (modal-independent).
+    #[inline]
+    pub fn should_show_touch_controls(&self) -> bool {
+        self.session
+            .should_show_touch_controls(self.profile.settings.touch_controls_mode)
     }
 
     #[inline]
     pub const fn resolved_family(&self) -> ControllerFamily {
-        self.profile.settings.glyph_style.resolve(self.detected_family)
+        self.profile
+            .settings
+            .glyph_style
+            .resolve(self.session.detected_family())
     }
 
     #[inline]
     pub fn connected_controller_name(&self) -> &str {
-        &self.connected_controller_name
+        self.session.connected_controller_name()
     }
 
     #[inline]
-    pub const fn has_connected_controller(&self) -> bool {
-        self.active_joy_device.is_some()
+    pub fn connected_controller_count(&self) -> usize {
+        self.session.connected_controller_count()
     }
 
-    /// Monotonic counter bumped whenever bindings, glyph style, or active device changes.
+    #[inline]
+    pub fn has_connected_controller(&self) -> bool {
+        self.session.has_connected_controller()
+    }
+
+    /// Drain the latest one-shot controller connect/disconnect status notice (for HUD toast).
+    #[inline]
+    pub fn take_pending_notice(&mut self) -> Option<InputNotice> {
+        self.session.take_pending_notice()
+    }
+
+    /// Monotonic counter bumped whenever bindings, glyph style, touch mode, or active device changes.
     #[inline]
     pub const fn display_revision(&self) -> u64 {
-        self.profile.revision.wrapping_add(self.device_revision)
+        self.profile
+            .revision
+            .wrapping_add(self.session.device_revision())
     }
 
     /// Zero-allocation badge append into `out` using the current device and glyph family.
     #[inline]
     pub fn write_badge(&self, action: GameAction, out: &mut String) {
         self.profile
-            .write_action_badge(action, self.active_device, self.resolved_family(), out);
+            .write_action_badge(action, self.active_device(), self.resolved_family(), out);
+    }
+
+    /// Compact movement stick label (`"RS Move"` when Southpaw, else `"LS Move"`).
+    #[inline]
+    pub const fn move_stick_label(&self) -> &'static str {
+        self.profile.move_stick_label()
+    }
+
+    /// Compact camera look stick label (`"LS Look"` when Southpaw, else `"RS Look"`).
+    #[inline]
+    pub const fn look_stick_label(&self) -> &'static str {
+        self.profile.look_stick_label()
+    }
+
+    /// Normalized `[0.0, 1.0]` hold progress for `GamepadBinding::HoldButton` actions.
+    #[inline]
+    pub fn hold_progress(&self, action: GameAction) -> f32 {
+        (self.gamepad_hold_secs[action.index()] / GAMEPAD_HOLD_BINDING_SECS).clamp(0.0, 1.0)
     }
 
     #[inline]
@@ -201,8 +293,137 @@ impl InputManager {
         self.capture_debounce_secs = 0.0;
     }
 
+    /// Suppress all currently held actions and gear hotkeys `[1]-[7]` until their physical
+    /// buttons/keys are released. Call when closing a modal so cancel/confirm/hotkeys never bleed
+    /// into gameplay on the first resumed tick.
+    pub fn suppress_currently_held_actions(&mut self) {
+        self.suppressed_mask |= self.prev_held_mask;
+        self.sync_gear_hotkeys_held();
+    }
+
+    /// Synchronize `prev_gear_held` against live keyboard state without emitting rising edges.
+    /// Call every tick while a modal is open so holding `1..=7` across modal close cannot fire
+    /// a phantom toggle edge.
+    pub fn sync_gear_hotkeys_held(&mut self) {
+        let input = Input::singleton();
+        for (i, key) in GEAR_HOTKEYS.iter().enumerate() {
+            self.prev_gear_held[i] = input.is_key_pressed(*key);
+        }
+    }
+
+    /// Clear all transient held/pressed/wheel/touch/capture state (e.g., on window focus-out)
+    /// so zero inputs remain stuck or emit phantom edges on refocus.
+    pub fn clear_transient_inputs(&mut self) {
+        self.touch_input.clear();
+        self.pending_wheel_up = false;
+        self.pending_wheel_down = false;
+        self.gamepad_hold_secs.fill(0.0);
+        self.prev_held_mask = 0;
+        self.last_pad_held_mask = 0;
+        self.last_kbm_touch_held_mask = 0;
+        self.suppressed_mask = 0;
+        self.prev_ui_held_mask = 0;
+        self.prev_gear_held.fill(false);
+        self.nav_repeater.reset();
+        self.cancel_capture();
+    }
+
+    /// Feed updated virtual touch controls state into `InputManager`. Continuous fields replace
+    /// previous continuous state while one-shot pulses and look deltas accumulate until `step_physics`.
+    pub fn set_touch_input(&mut self, input: TouchFrameInput) {
+        if input.active {
+            self.notify_touch_activity();
+        }
+        if self.should_show_touch_controls() {
+            self.touch_input.apply_frame(input);
+        } else {
+            self.touch_input.clear();
+        }
+    }
+
+    /// Accumulate touch-drag look delta in pixels until consumed by the next `step_physics`.
+    pub fn accumulate_touch_look(&mut self, dx_px: f32, dy_px: f32) {
+        self.notify_touch_activity();
+        if self.should_show_touch_controls() {
+            self.touch_input.add_look_delta(dx_px, dy_px);
+        }
+    }
+
+    /// Latch a one-shot touch action pulse so fast taps between `60 Hz` ticks are never missed.
+    pub fn trigger_touch_action_pulse(&mut self, action: GameAction) {
+        self.notify_touch_activity();
+        if self.should_show_touch_controls() {
+            self.touch_input.trigger_pulse(action);
+        }
+    }
+
+    /// Immediately zero all continuous and transient touch inputs (call when hiding touch overlay).
+    pub fn clear_touch_input(&mut self) {
+        self.touch_input.clear();
+    }
+
+    /// Notify `InputManager` of real screen touch activity (switches main input to `Touch`
+    /// unless disabled or superseded by a connected controller in `Auto` mode).
+    pub fn notify_touch_activity(&mut self) {
+        self.session
+            .notify_touch_activity(self.profile.settings.touch_controls_mode);
+    }
+
+    /// Immediate Bluetooth/USB controller connect/disconnect callback (wire to Godot's
+    /// `Input::joy_connection_changed` signal for zero-latency mobile touch switching).
+    pub fn on_joy_connection_changed(&mut self, device_id: i32, connected: bool) {
+        let mode = self.profile.settings.touch_controls_mode;
+        let transition = if connected {
+            let name = Input::singleton().get_joy_name(device_id).to_string();
+            self.session
+                .on_controller_connected(device_id, &name, false, mode, true)
+        } else {
+            self.session
+                .on_controller_disconnected(device_id, mode, true)
+        };
+        self.apply_transition(transition);
+    }
+
+    /// Headless/debug hook: override mobile OS and touchscreen detection and re-evaluate active device.
+    pub fn debug_set_platform_caps(&mut self, is_mobile_os: bool, has_touchscreen: bool) {
+        let caps = PlatformInputCaps {
+            is_mobile_os,
+            has_touchscreen: has_touchscreen || is_mobile_os,
+        };
+        let transition = self
+            .session
+            .set_platform_caps(caps, self.profile.settings.touch_controls_mode);
+        self.apply_transition(transition);
+    }
+
+    /// Headless/debug hook: simulate a Bluetooth/USB controller connecting or disconnecting.
+    pub fn debug_simulate_controller_connection(
+        &mut self,
+        device_id: i32,
+        connected: bool,
+        name: &str,
+    ) {
+        let mode = self.profile.settings.touch_controls_mode;
+        let transition = if connected {
+            self.session
+                .on_controller_connected(device_id, name, true, mode, true)
+        } else {
+            self.session
+                .on_controller_disconnected(device_id, mode, true)
+        };
+        self.apply_transition(transition);
+    }
+
+    /// Headless/debug hook: clear all simulated controllers cleanly during test teardown.
+    pub fn debug_clear_simulated_controllers(&mut self) {
+        let transition = self
+            .session
+            .clear_simulated_controllers(self.profile.settings.touch_controls_mode);
+        self.apply_transition(transition);
+    }
+
     /// Feed Godot `InputEvent`s here for device auto-switching, transient wheel latching,
-    /// and live key/button/axis rebind capture.
+    /// emulated-touch-mouse filtering, and live key/button/axis rebind capture.
     pub fn handle_event(&mut self, event: &Gd<InputEvent>) -> Option<CaptureOutcome> {
         if let Ok(ke) = event.clone().try_cast::<InputEventKey>() {
             return self.handle_key_event(&ke);
@@ -211,9 +432,11 @@ impl InputManager {
             return self.handle_mouse_button_event(&mb);
         }
         if let Ok(mm) = event.clone().try_cast::<InputEventMouseMotion>() {
-            let rel = mm.get_relative();
-            if rel.x.abs() + rel.y.abs() >= MOUSE_MOTION_DEVICE_SWITCH_PX {
-                self.set_active_device(InputDeviceKind::KeyboardMouse);
+            if mm.get_device() != EMULATED_DEVICE_ID {
+                let rel = mm.get_relative();
+                if rel.x.abs() + rel.y.abs() >= MOUSE_MOTION_DEVICE_SWITCH_PX {
+                    self.session.notify_kbm_activity();
+                }
             }
             return self.capture_target.map(|_| CaptureOutcome::ConsumedWhileCapturing);
         }
@@ -223,6 +446,16 @@ impl InputManager {
         if let Ok(jm) = event.clone().try_cast::<InputEventJoypadMotion>() {
             return self.handle_joy_motion_event(&jm);
         }
+        if let Ok(st) = event.clone().try_cast::<InputEventScreenTouch>() {
+            if st.is_pressed() {
+                self.notify_touch_activity();
+            }
+            return self.capture_target.map(|_| CaptureOutcome::ConsumedWhileCapturing);
+        }
+        if event.clone().try_cast::<InputEventScreenDrag>().is_ok() {
+            self.notify_touch_activity();
+            return self.capture_target.map(|_| CaptureOutcome::ConsumedWhileCapturing);
+        }
         None
     }
 
@@ -230,7 +463,7 @@ impl InputManager {
         if !ke.is_pressed() || ke.is_echo() {
             return self.capture_target.map(|_| CaptureOutcome::ConsumedWhileCapturing);
         }
-        self.set_active_device(InputDeviceKind::KeyboardMouse);
+        self.session.notify_kbm_activity();
         let code = ke.get_keycode();
 
         let (action, slot) = self.capture_target?;
@@ -256,7 +489,11 @@ impl InputManager {
         if !mb.is_pressed() {
             return self.capture_target.map(|_| CaptureOutcome::ConsumedWhileCapturing);
         }
-        self.set_active_device(InputDeviceKind::KeyboardMouse);
+        // Ignore Godot's touch-emulated mouse events so mobile taps never flip active_device to KBM.
+        if mb.get_device() == EMULATED_DEVICE_ID {
+            return self.capture_target.map(|_| CaptureOutcome::ConsumedWhileCapturing);
+        }
+        self.session.notify_kbm_activity();
         let btn = mb.get_button_index();
 
         if let Some((action, slot)) = self.capture_target {
@@ -284,8 +521,8 @@ impl InputManager {
             return self.capture_target.map(|_| CaptureOutcome::ConsumedWhileCapturing);
         }
         let dev = jb.get_device();
-        self.note_joy_device(dev, false);
-        self.set_active_device(InputDeviceKind::Gamepad);
+        let name = Input::singleton().get_joy_name(dev).to_string();
+        self.session.notify_gamepad_activity(dev, &name);
 
         let (action, slot) = self.capture_target?;
         if self.capture_debounce_secs > 0.0 || slot != BindingSlot::Gamepad {
@@ -305,9 +542,13 @@ impl InputManager {
             return self.capture_target.map(|_| CaptureOutcome::ConsumedWhileCapturing);
         }
         let dev = jm.get_device();
-        self.note_joy_device(dev, false);
-        if value.abs() >= CAPTURE_AXIS_THRESHOLD {
-            self.set_active_device(InputDeviceKind::Gamepad);
+        if value.abs() >= CAPTURE_AXIS_THRESHOLD || self.session.active_joy_device() != Some(dev) {
+            let name = Input::singleton().get_joy_name(dev).to_string();
+            if value.abs() >= CAPTURE_AXIS_THRESHOLD {
+                self.session.notify_gamepad_activity(dev, &name);
+            } else if self.session.active_joy_device().is_none() {
+                self.session.notify_gamepad_activity(dev, &name);
+            }
         }
 
         let (action, slot) = self.capture_target?;
@@ -335,7 +576,7 @@ impl InputManager {
         Some(CaptureOutcome::Captured(result))
     }
 
-    /// Poll all bound keyboard, mouse, and gamepad inputs on the fixed `60 Hz` step.
+    /// Poll all bound keyboard, mouse, gamepad, and virtual touch inputs on the fixed `60 Hz` step.
     /// Zero steady-state heap allocations.
     pub fn step_physics(&mut self, dt: f32) -> FrameInputSnapshot {
         let dt_safe = if dt.is_finite() { dt.max(0.0) } else { 0.0 };
@@ -345,7 +586,7 @@ impl InputManager {
         self.device_scan_timer_secs -= dt_safe;
         if self.device_scan_timer_secs <= 0.0 {
             self.device_scan_timer_secs = DEVICE_SCAN_INTERVAL_SECS;
-            self.refresh_connected_controller();
+            self.refresh_connected_controller(true);
         }
 
         let input = Input::singleton();
@@ -354,14 +595,33 @@ impl InputManager {
         self.pending_wheel_up = false;
         self.pending_wheel_down = false;
 
-        let mut held_mask = 0u32;
-        let joy_dev = self.active_joy_device;
+        let touch_enabled = self.should_show_touch_controls();
+        let (touch_mx, touch_mz, touch_boost, touch_held_mask, touch_look_dx_px, touch_look_dy_px) =
+            if touch_enabled {
+                let held = self.touch_input.effective_held_mask();
+                let mx = self.touch_input.move_x;
+                let mz = self.touch_input.move_z;
+                let boost = self.touch_input.throttle_boost;
+                let (dx, dy, _pulses) = self.touch_input.drain_transients();
+                (mx, mz, boost, held, dx, dy)
+            } else {
+                self.touch_input.clear();
+                (0.0, 0.0, 0.0, 0u32, 0.0, 0.0)
+            };
+
+        let mut raw_held_mask = touch_held_mask;
+        let mut kbm_touch_mask = touch_held_mask;
+        let mut pad_held_mask = 0u32;
+        let joy_dev = self.session.active_joy_device();
+        let family = self.resolved_family();
         let trig_thresh = self.profile.settings.trigger_threshold;
 
         for action in GameAction::ALL {
-            let b = &self.profile.bindings[action.index()];
-            let mut active = false;
-            if let Some(km) = b.kbm_primary
+            let idx = action.index();
+            let b = &self.profile.bindings[idx];
+            let mut active = (raw_held_mask & (1u32 << idx)) != 0;
+            if !active
+                && let Some(km) = b.kbm_primary
                 && is_kbm_pressed(&input, km, wheel_up, wheel_down)
             {
                 active = true;
@@ -372,28 +632,64 @@ impl InputManager {
             {
                 active = true;
             }
-            if !active
-                && let (Some(dev), Some(pad)) = (joy_dev, b.gamepad)
-                && is_gamepad_pressed(&input, dev, pad, trig_thresh)
-            {
-                active = true;
-            }
+
+            let effective_pad = self.profile.effective_gamepad_binding(action, family);
+            let pad_active = match (joy_dev, effective_pad) {
+                (Some(dev), Some(GamepadBinding::HoldButton(btn))) => {
+                    if input.is_joy_button_pressed(dev, pad_button_to_godot(btn)) {
+                        self.gamepad_hold_secs[idx] = (self.gamepad_hold_secs[idx] + dt_safe)
+                            .min(GAMEPAD_HOLD_BINDING_SECS * 2.0);
+                        self.gamepad_hold_secs[idx] >= GAMEPAD_HOLD_BINDING_SECS
+                    } else {
+                        self.gamepad_hold_secs[idx] = 0.0;
+                        false
+                    }
+                }
+                (Some(dev), Some(pad)) => {
+                    self.gamepad_hold_secs[idx] = 0.0;
+                    // Analog movement sticks are shaped directly below (respecting southpaw),
+                    // so stick axes must not leak into digital move bits.
+                    if action.is_axis_action() && pad.is_stick_axis() {
+                        false
+                    } else {
+                        is_gamepad_pressed(&input, dev, pad, trig_thresh)
+                    }
+                }
+                _ => {
+                    self.gamepad_hold_secs[idx] = 0.0;
+                    false
+                }
+            };
+
+            let bit = 1u32 << idx;
             if active {
-                held_mask |= 1u32 << action.index();
+                kbm_touch_mask |= bit;
+            }
+            if pad_active {
+                pad_held_mask |= bit;
+            }
+            if active || pad_active {
+                raw_held_mask |= bit;
             }
         }
+        self.last_kbm_touch_held_mask = kbm_touch_mask;
+        self.last_pad_held_mask = pad_held_mask;
+
+        // Release suppression bits once their physical inputs are released.
+        self.suppressed_mask &= raw_held_mask;
+        let held_mask = raw_held_mask & !self.suppressed_mask;
 
         let pressed_mask = held_mask & !self.prev_held_mask;
         let released_mask = !held_mask & self.prev_held_mask;
         self.prev_held_mask = held_mask;
 
-        // Movement: digital actions merged with shaped analog stick (respects southpaw).
+        // Movement: shaped analog stick -> virtual touch stick -> digital keys/buttons.
         let dig_x = bit_f32(held_mask, GameAction::MoveRight) - bit_f32(held_mask, GameAction::MoveLeft);
         let dig_z = bit_f32(held_mask, GameAction::MoveBackward) - bit_f32(held_mask, GameAction::MoveForward);
 
         let (mut stick_mx, mut stick_mz) = (0.0f32, 0.0f32);
         let (mut look_x, mut look_y) = (0.0f32, 0.0f32);
-        let mut throttle_boost = 0.0f32;
+        let mut throttle_boost = touch_boost;
 
         if let Some(dev) = joy_dev {
             let settings = &self.profile.settings;
@@ -425,18 +721,22 @@ impl InputManager {
             {
                 let v = input.get_joy_axis(dev, pad_axis_to_godot(axis));
                 if v.is_finite() {
-                    throttle_boost = v.clamp(0.0, 1.0);
+                    throttle_boost = throttle_boost.max(v.clamp(0.0, 1.0));
                 }
             }
         }
 
         let move_x = if stick_mx.abs() > 0.0 {
             stick_mx
+        } else if touch_mx.abs() > 0.0 {
+            touch_mx
         } else {
             dig_x
         };
         let move_z = if stick_mz.abs() > 0.0 {
             stick_mz
+        } else if touch_mz.abs() > 0.0 {
+            touch_mz
         } else {
             dig_z
         };
@@ -449,7 +749,9 @@ impl InputManager {
             move_z: move_z.clamp(-1.0, 1.0),
             look_x,
             look_y,
-            throttle_boost,
+            touch_look_dx_px,
+            touch_look_dy_px,
+            throttle_boost: throttle_boost.clamp(0.0, 1.0),
             held_mask,
             pressed_mask,
             released_mask,
@@ -469,9 +771,12 @@ impl InputManager {
     }
 
     /// Compute discrete menu navigation pulses with initial delay and auto-repeat.
-    pub fn poll_ui_nav(&mut self, dt: f32, _snap: &FrameInputSnapshot) -> UiNavState {
+    /// Respects resolved `ControllerFamily` (Nintendo A/B swap) and `southpaw_sticks`.
+    pub fn poll_ui_nav(&mut self, dt: f32, snap: &FrameInputSnapshot) -> UiNavState {
         let input = Input::singleton();
-        let joy_dev = self.active_joy_device;
+        let joy_dev = self.session.active_joy_device();
+        let family = self.resolved_family();
+        let southpaw = self.profile.settings.southpaw_sticks;
 
         let mut raw_x: i8 = 0;
         let mut raw_y: i8 = 0;
@@ -501,16 +806,21 @@ impl InputManager {
             if input.is_joy_button_pressed(dev, JoyButton::DPAD_DOWN) {
                 raw_y += 1;
             }
-            let lx = input.get_joy_axis(dev, JoyAxis::LEFT_X);
-            let ly = input.get_joy_axis(dev, JoyAxis::LEFT_Y);
-            if lx < -NAV_AXIS_THRESHOLD {
+            let (nav_ax_x, nav_ax_y) = if southpaw {
+                (JoyAxis::RIGHT_X, JoyAxis::RIGHT_Y)
+            } else {
+                (JoyAxis::LEFT_X, JoyAxis::LEFT_Y)
+            };
+            let nx = input.get_joy_axis(dev, nav_ax_x);
+            let ny = input.get_joy_axis(dev, nav_ax_y);
+            if nx < -NAV_AXIS_THRESHOLD {
                 raw_x -= 1;
-            } else if lx > NAV_AXIS_THRESHOLD {
+            } else if nx > NAV_AXIS_THRESHOLD {
                 raw_x += 1;
             }
-            if ly < -NAV_AXIS_THRESHOLD {
+            if ny < -NAV_AXIS_THRESHOLD {
                 raw_y -= 1;
-            } else if ly > NAV_AXIS_THRESHOLD {
+            } else if ny > NAV_AXIS_THRESHOLD {
                 raw_y += 1;
             }
         }
@@ -518,14 +828,19 @@ impl InputManager {
         let (move_x, move_y) = self.nav_repeater.update(raw_x, raw_y, dt);
 
         let mut ui_held = 0u8;
-        let pad_confirm = joy_dev.is_some_and(|d| input.is_joy_button_pressed(d, JoyButton::A));
-        let pad_cancel = joy_dev.is_some_and(|d| input.is_joy_button_pressed(d, JoyButton::B));
-        let pad_tab_prev =
-            joy_dev.is_some_and(|d| input.is_joy_button_pressed(d, JoyButton::LEFT_SHOULDER));
-        let pad_tab_next =
-            joy_dev.is_some_and(|d| input.is_joy_button_pressed(d, JoyButton::RIGHT_SHOULDER));
-        let pad_secondary = joy_dev.is_some_and(|d| input.is_joy_button_pressed(d, JoyButton::X));
-        let pad_tertiary = joy_dev.is_some_and(|d| input.is_joy_button_pressed(d, JoyButton::Y));
+        let confirm_btn = pad_button_to_godot(family.ui_confirm_button());
+        let cancel_btn = pad_button_to_godot(family.ui_cancel_button());
+        let tab_prev_btn = pad_button_to_godot(family.ui_tab_prev_button());
+        let tab_next_btn = pad_button_to_godot(family.ui_tab_next_button());
+        let secondary_btn = pad_button_to_godot(family.ui_secondary_button());
+        let tertiary_btn = pad_button_to_godot(family.ui_tertiary_button());
+
+        let pad_confirm = joy_dev.is_some_and(|d| input.is_joy_button_pressed(d, confirm_btn));
+        let pad_cancel = joy_dev.is_some_and(|d| input.is_joy_button_pressed(d, cancel_btn));
+        let pad_tab_prev = joy_dev.is_some_and(|d| input.is_joy_button_pressed(d, tab_prev_btn));
+        let pad_tab_next = joy_dev.is_some_and(|d| input.is_joy_button_pressed(d, tab_next_btn));
+        let pad_secondary = joy_dev.is_some_and(|d| input.is_joy_button_pressed(d, secondary_btn));
+        let pad_tertiary = joy_dev.is_some_and(|d| input.is_joy_button_pressed(d, tertiary_btn));
 
         if input.is_key_pressed(Key::ENTER)
             || input.is_key_pressed(Key::KP_ENTER)
@@ -534,7 +849,13 @@ impl InputManager {
         {
             ui_held |= UI_BIT_CONFIRM;
         }
-        if input.is_key_pressed(Key::ESCAPE) || input.is_key_pressed(Key::BACKSPACE) || pad_cancel {
+        let kbm_pause_back =
+            self.active_device() == InputDeviceKind::KeyboardMouse && snap.held(GameAction::PauseBack);
+        if input.is_key_pressed(Key::ESCAPE)
+            || input.is_key_pressed(Key::BACKSPACE)
+            || kbm_pause_back
+            || pad_cancel
+        {
             ui_held |= UI_BIT_CANCEL;
         }
         if input.is_key_pressed(Key::Q) || input.is_key_pressed(Key::BRACKETLEFT) || pad_tab_prev {
@@ -553,11 +874,21 @@ impl InputManager {
         let ui_pressed = ui_held & !self.prev_ui_held_mask;
         self.prev_ui_held_mask = ui_held;
 
+        let scroll_axis = if southpaw {
+            JoyAxis::LEFT_Y
+        } else {
+            JoyAxis::RIGHT_Y
+        };
+        let scroll_dz = if southpaw {
+            self.profile.settings.left_deadzone
+        } else {
+            self.profile.settings.right_deadzone
+        };
         let scroll_y = joy_dev
             .map(|d| {
-                let ry = input.get_joy_axis(d, JoyAxis::RIGHT_Y);
-                if ry.abs() > self.profile.settings.right_deadzone {
-                    ry
+                let sy = input.get_joy_axis(d, scroll_axis);
+                if sy.is_finite() && sy.abs() > scroll_dz {
+                    sy
                 } else {
                     0.0
                 }
@@ -582,7 +913,7 @@ impl InputManager {
         if !self.profile.settings.rumble_enabled {
             return;
         }
-        let Some(dev) = self.active_joy_device else {
+        let Some(dev) = self.session.active_joy_device() else {
             return;
         };
         let strength = self.profile.settings.rumble_strength.clamp(0.0, 1.0);
@@ -614,55 +945,54 @@ impl InputManager {
 
     pub fn reload_config(&mut self) -> Vec<String> {
         let (profile, warnings) = load_profile_from_user_dir();
+        let mode = profile.settings.touch_controls_mode;
         self.profile = profile;
-        self.device_revision = self.device_revision.wrapping_add(1);
+        let transition = self.session.on_touch_controls_mode_changed(mode);
+        self.apply_transition(transition);
+        self.session.bump_revision();
         warnings
     }
 
-    fn set_active_device(&mut self, kind: InputDeviceKind) {
-        if self.active_device != kind {
-            self.active_device = kind;
-            self.device_revision = self.device_revision.wrapping_add(1);
+    fn apply_transition(&mut self, transition: ConnectionTransition) {
+        if transition.clear_gamepad_state {
+            let pad_only_bits = self.last_pad_held_mask & !self.last_kbm_touch_held_mask;
+            self.prev_held_mask &= !pad_only_bits;
+            self.suppressed_mask &= !pad_only_bits;
+            self.last_pad_held_mask = 0;
+            self.gamepad_hold_secs.fill(0.0);
+            self.nav_repeater.reset();
+            if matches!(self.capture_target, Some((_, BindingSlot::Gamepad))) {
+                self.cancel_capture();
+            }
+        }
+        if transition.clear_touch_state {
+            self.touch_input.clear();
         }
     }
 
-    fn note_joy_device(&mut self, device: i32, from_hardware: bool) {
-        if from_hardware {
-            self.joy_device_from_hardware = true;
-        }
-        if self.active_joy_device != Some(device) {
-            self.active_joy_device = Some(device);
-            self.joy_device_from_hardware = from_hardware;
-            let name = Input::singleton().get_joy_name(device).to_string();
-            self.detected_family = detect_controller_family(&name);
-            self.connected_controller_name = name;
-            self.device_revision = self.device_revision.wrapping_add(1);
-        }
-    }
-
-    fn refresh_connected_controller(&mut self) {
+    fn refresh_connected_controller(&mut self, emit_notice: bool) {
         let input = Input::singleton();
         let pads = input.get_connected_joypads();
+        let mode = self.profile.settings.touch_controls_mode;
+
+        // Zero-allocation fast path when no real hardware joypads are connected.
         if pads.is_empty() {
-            if self.active_joy_device.is_some() && self.joy_device_from_hardware {
-                self.active_joy_device = None;
-                self.joy_device_from_hardware = false;
-                self.connected_controller_name.clear();
-                self.detected_family = ControllerFamily::Xbox;
-                self.device_revision = self.device_revision.wrapping_add(1);
-            }
+            let transition = self.session.reconcile_hardware_pads(&[], mode, emit_notice);
+            self.apply_transition(transition);
             return;
         }
-        let first_dev = pads.get(0).unwrap_or(0) as i32;
-        let current_valid = self
-            .active_joy_device
-            .is_some_and(|cur| (0..pads.len()).any(|i| pads.get(i).unwrap_or(-1) as i32 == cur));
-        let chosen = if current_valid {
-            self.active_joy_device.unwrap_or(first_dev)
-        } else {
-            first_dev
-        };
-        self.note_joy_device(chosen, true);
+
+        let count = pads.len().min(MAX_TRACKED_CONTROLLERS);
+        let mut live = Vec::with_capacity(count);
+        for i in 0..count {
+            if let Some(id) = pads.get(i) {
+                let dev = id as i32;
+                let name = input.get_joy_name(dev).to_string();
+                live.push((dev, name));
+            }
+        }
+        let transition = self.session.reconcile_hardware_pads(&live, mode, emit_notice);
+        self.apply_transition(transition);
     }
 }
 
@@ -691,7 +1021,9 @@ fn is_gamepad_pressed(
     trigger_threshold: f32,
 ) -> bool {
     match binding {
-        GamepadBinding::Button(btn) => input.is_joy_button_pressed(device, pad_button_to_godot(btn)),
+        GamepadBinding::Button(btn) | GamepadBinding::HoldButton(btn) => {
+            input.is_joy_button_pressed(device, pad_button_to_godot(btn))
+        }
         GamepadBinding::AxisPos(axis) => {
             let v = input.get_joy_axis(device, pad_axis_to_godot(axis));
             let thresh = if axis.is_trigger() {

@@ -18,9 +18,10 @@ pub use rig::{FerretRig, FerretSharedAssets};
 pub use skeleton::{FerretBone, FerretFacePose, FerretPose};
 pub use studio::{FERRET_STUDIO_FOV_DEG, FerretStudioRig};
 
-use crate::physics::godot_math::{clamp_finite_vec3, is_finite_vec3};
+use crate::physics::godot_math::{clamp_finite_vec3, is_finite_vec3, safe_orthonormalized};
 use crate::physics::tuning::{
-    COLLISION_LAYER_VEHICLES, COLLISION_LAYER_WORLD, NPC_RAGDOLL_BODY_COUNT,
+    COLLISION_LAYER_PROPS, COLLISION_LAYER_VEHICLES, COLLISION_LAYER_WORLD,
+    NPC_RAGDOLL_BODY_COUNT, PROP_COLLISION_MASK,
 };
 use crate::player::ferret::physics::{
     BASE_GRAVITY_MPS2, CROUCH_SPEED_MPS, GAG_JETPACK_REFILL, HorizStepInput,
@@ -45,9 +46,11 @@ use godot::classes::character_body_3d::PlatformOnLeave;
 use godot::classes::generic6_dof_joint_3d::Param as JointParam;
 use godot::classes::geometry_instance_3d::ShadowCastingSetting;
 use godot::classes::multi_mesh::TransformFormat;
+use godot::classes::node::PhysicsInterpolationMode;
 use godot::classes::{
     CapsuleShape3D, CharacterBody3D, CollisionShape3D, Generic6DofJoint3D, MultiMesh,
-    MultiMeshInstance3D, Node, Node3D, PhysicsMaterial, RigidBody3D, Shape3D, SphereShape3D,
+    MultiMeshInstance3D, Node, Node3D, PhysicsMaterial, PhysicsRayQueryParameters3D, RigidBody3D,
+    Shape3D, SphereShape3D,
 };
 use godot::prelude::*;
 
@@ -59,6 +62,9 @@ const PARTICLE_STREAK_SPEED_GAIN: f32 = 0.24;
 const PARTICLE_STREAK_MAX_ELONGATION: f32 = 3.4;
 const STANDING_HEIGHT_M: f32 = 0.86;
 const CROUCH_HEIGHT_M: f32 = 0.48;
+const CROUCH_HEADROOM_RAY_START_Y_M: f32 = 0.30;
+const CROUCH_HEADROOM_MARGIN_M: f32 = 0.04;
+const CROUCH_CEILING_MAX_NORMAL_Y: f32 = -0.25;
 const FLOOR_MAX_ANGLE_DEG: f32 = 52.0;
 const FLOOR_SNAP_LENGTH_M: f32 = 0.45;
 const YAW_TURN_RATE_PER_SEC: f32 = 12.0;
@@ -204,7 +210,12 @@ pub struct FerretAgent {
     prev_vert_vel: f32,
     pending_startle: bool,
     last_visual_scale: f32,
+    prev_pose: FerretPose,
+    curr_pose: FerretPose,
+    has_prev_pose: bool,
+    prev_anim_time: f32,
     mag_cling_floor_raised: bool,
+    phase_shift_mask_dropped: bool,
     recall_history: [Vector3; RECALL_HISTORY_CAP],
     recall_head: usize,
     recall_len: usize,
@@ -213,6 +224,8 @@ pub struct FerretAgent {
     hamster_rebound_cooldown_secs: f32,
     ragdoll_shapes: [Gd<Shape3D>; 5],
     ragdoll_phys_mat: Gd<PhysicsMaterial>,
+    headroom_ray_query: Gd<PhysicsRayQueryParameters3D>,
+    _headroom_exclude_arr: Array<Rid>,
 }
 
 fn make_sphere_shape(radius: f32) -> Gd<Shape3D> {
@@ -239,6 +252,7 @@ impl FerretAgent {
         body.set_floor_snap_length(FLOOR_SNAP_LENGTH_M);
         body.set_floor_stop_on_slope_enabled(true);
         body.set_up_direction(Vector3::UP);
+        body.set_collision_mask(PROP_COLLISION_MASK);
         body.set_platform_on_leave(PlatformOnLeave::DO_NOTHING);
         body.set_platform_floor_layers(COLLISION_LAYER_WORLD | COLLISION_LAYER_VEHICLES);
 
@@ -258,6 +272,12 @@ impl FerretAgent {
         let gear_visuals = GearVisualSet::attach_to_rig(&mut rig, mats, mesh_cache);
 
         parent.add_child(&body);
+        let _ = body.get_global_transform_interpolated();
+        body.reset_physics_interpolation();
+        rig.root.set_as_top_level(true);
+        rig.root
+            .set_physics_interpolation_mode(PhysicsInterpolationMode::OFF);
+        rig.root.set_global_transform(body.get_global_transform());
 
         // Single pooled 256-cap MultiMeshInstance3D for all ferret bursts (zero alloc/free churn).
         let mut particle_mm = MultiMesh::new_gd();
@@ -276,6 +296,7 @@ impl FerretAgent {
             Vector3::new(-2500.0, -200.0, -1500.0),
             Vector3::new(5000.0, 1200.0, 3000.0),
         ));
+        particle_mm_node.set_physics_interpolation_mode(PhysicsInterpolationMode::OFF);
         parent.add_child(&particle_mm_node);
 
         let ragdoll_shapes = [
@@ -288,6 +309,13 @@ impl FerretAgent {
         let mut ragdoll_phys_mat = PhysicsMaterial::new_gd();
         ragdoll_phys_mat.set_bounce(RAGDOLL_BOUNCE);
         ragdoll_phys_mat.set_friction(RAGDOLL_FRICTION);
+
+        let mut headroom_exclude_arr = Array::new();
+        headroom_exclude_arr.push(body.get_rid());
+        let mut headroom_ray_query = PhysicsRayQueryParameters3D::new_gd();
+        headroom_ray_query.set_collision_mask(COLLISION_LAYER_WORLD);
+        headroom_ray_query.set_hit_from_inside(false);
+        headroom_ray_query.set_exclude(&headroom_exclude_arr);
 
         let mut agent = Self {
             body,
@@ -344,7 +372,12 @@ impl FerretAgent {
             prev_vert_vel: 0.0,
             pending_startle: false,
             last_visual_scale: 1.0,
+            prev_pose: FerretPose::rest(),
+            curr_pose: FerretPose::rest(),
+            has_prev_pose: false,
+            prev_anim_time: 0.0,
             mag_cling_floor_raised: false,
+            phase_shift_mask_dropped: false,
             recall_history: [spawn_pos; RECALL_HISTORY_CAP],
             recall_head: 1 % RECALL_HISTORY_CAP,
             recall_len: 1,
@@ -353,6 +386,8 @@ impl FerretAgent {
             hamster_rebound_cooldown_secs: 0.0,
             ragdoll_shapes,
             ragdoll_phys_mat,
+            headroom_ray_query,
+            _headroom_exclude_arr: headroom_exclude_arr,
         };
         agent.refresh_gear_visuals();
         agent
@@ -362,6 +397,45 @@ impl FerretAgent {
         self.gear_visuals.sync_visibility(&self.gear);
         let bounce = compute_bouncy_ragdoll_bounce(RAGDOLL_BOUNCE, self.gear.has_bouncy_ragdoll());
         self.ragdoll_phys_mat.set_bounce(bounce);
+    }
+
+    /// Clear sustained active-ability state for any wearable no longer present in `equipped`,
+    /// restoring floor-angle and phase-shift prop collision mask overrides cleanly.
+    /// Returns `true` if world time-stop or time-slow was cancelled (callers must unfreeze
+    /// props/NPCs and reset world time scale).
+    pub fn clear_ability_state_for_unequipped(&mut self, equipped: crate::player::gear::GearMask) -> bool {
+        let cancelled_time_control = self.ability_state.clear_for_unequipped(equipped);
+        self.active_ability_speed_mult = 1.0;
+        if self.ability_state.mag_cling_secs <= 0.0 && self.mag_cling_floor_raised {
+            if self.body.is_instance_valid() {
+                self.body.set_floor_max_angle(FLOOR_MAX_ANGLE_DEG.to_radians());
+            }
+            self.mag_cling_floor_raised = false;
+        }
+        if self.ability_state.phase_shift_secs <= 0.0 {
+            self.restore_phase_shift_mask();
+        }
+        cancelled_time_control
+    }
+
+    fn restore_phase_shift_mask(&mut self) {
+        if self.phase_shift_mask_dropped {
+            if self.body.is_instance_valid() {
+                self.body.set_collision_mask(PROP_COLLISION_MASK);
+            }
+            self.phase_shift_mask_dropped = false;
+        }
+    }
+
+    fn reset_crouch_capsule(&mut self) {
+        if self.is_crouching {
+            self.is_crouching = false;
+            self.cap_shape.set_height(STANDING_HEIGHT_M);
+            if self.col_shape.is_instance_valid() {
+                self.col_shape
+                    .set_position(Vector3::new(0.0, STANDING_HEIGHT_M * 0.52, 0.0));
+            }
+        }
     }
 
     /// Returns `true` when standing (`CharacterBody3D`) and currently grounded on a floor.
@@ -430,6 +504,129 @@ impl FerretAgent {
             }
         }
         Vector3::ZERO
+    }
+
+    /// Render-interpolated world position for camera, HUD, and visual systems in `process()`.
+    pub fn visual_pos(&mut self) -> Vector3 {
+        if let Some(r) = &mut self.ragdoll {
+            if r.pelvis.is_instance_valid() && r.pelvis.is_inside_tree() {
+                let p = r.pelvis.get_global_transform_interpolated().origin;
+                if is_finite_vec3(p) {
+                    return p;
+                }
+            }
+        } else if self.body.is_instance_valid() && self.body.is_inside_tree() {
+            let p = self.body.get_global_transform_interpolated().origin;
+            if is_finite_vec3(p) {
+                return p;
+            }
+        }
+        self.pos()
+    }
+
+    fn sync_rig_to_body_transform(&mut self, xf: Transform3D, scale: f32) {
+        if !self.rig.root.is_instance_valid() || !is_finite_vec3(xf.origin) {
+            return;
+        }
+        let safe_scale = if scale.is_finite() {
+            scale.clamp(0.35, 3.2)
+        } else {
+            1.0
+        };
+        let ortho = safe_orthonormalized(xf.basis);
+        let basis = if (safe_scale - 1.0).abs() > 1.0e-4 {
+            ortho.scaled(Vector3::splat(safe_scale))
+        } else {
+            ortho
+        };
+        self.rig
+            .root
+            .set_global_transform(Transform3D::new(basis, xf.origin));
+        self.last_visual_scale = safe_scale;
+    }
+
+    /// Upward raycast checking whether static overhead geometry (low vent/ceiling) prevents
+    /// expanding from the crouch capsule back to standing height.
+    fn is_headroom_blocked(&mut self, pos: Vector3) -> bool {
+        if !is_finite_vec3(pos)
+            || !self.body.is_instance_valid()
+            || !self.body.is_inside_tree()
+        {
+            return false;
+        }
+        let Some(mut space) = self
+            .body
+            .get_world_3d()
+            .and_then(|w| w.get_direct_space_state())
+        else {
+            return false;
+        };
+        let from = pos + Vector3::new(0.0, CROUCH_HEADROOM_RAY_START_Y_M, 0.0);
+        let to = pos + Vector3::new(0.0, STANDING_HEIGHT_M + CROUCH_HEADROOM_MARGIN_M, 0.0);
+        self.headroom_ray_query.set_from(from);
+        self.headroom_ray_query.set_to(to);
+        let hit = space.intersect_ray(&self.headroom_ray_query);
+        if hit.is_empty() {
+            return false;
+        }
+        hit.get("normal")
+            .and_then(|n| n.try_to::<Vector3>().ok())
+            .is_some_and(|n| is_finite_vec3(n) && n.y < CROUCH_CEILING_MAX_NORMAL_Y)
+    }
+
+    /// Sync the uninterpolated `FerretRig` and blended skeleton pose to Godot's render fraction.
+    pub fn update_visual_interpolation(&mut self, interp_frac: f32) {
+        let alpha = if interp_frac.is_finite() {
+            interp_frac.clamp(0.0, 1.0)
+        } else {
+            1.0
+        };
+        if let Some(r) = &mut self.ragdoll {
+            if r.pelvis.is_instance_valid()
+                && r.pelvis.is_inside_tree()
+                && r.chest.is_instance_valid()
+                && r.chest.is_inside_tree()
+                && r.head.is_instance_valid()
+                && r.head.is_inside_tree()
+                && r.tail1.is_instance_valid()
+                && r.tail1.is_inside_tree()
+                && r.tail2.is_instance_valid()
+                && r.tail2.is_inside_tree()
+            {
+                let pel_xf = r.pelvis.get_global_transform_interpolated();
+                let speed = r.pelvis.get_linear_velocity().length();
+                let anim_t = self.prev_anim_time + (self.anim_time - self.prev_anim_time) * alpha;
+                self.rig.apply_ragdoll_transforms(
+                    pel_xf,
+                    r.chest.get_global_transform_interpolated(),
+                    r.head.get_global_transform_interpolated(),
+                    r.tail1.get_global_transform_interpolated(),
+                    r.tail2.get_global_transform_interpolated(),
+                    speed,
+                    anim_t,
+                    self.beat6_determined,
+                );
+                self.last_visual_scale = 1.0;
+            }
+            return;
+        }
+        if !self.body.is_instance_valid() || !self.body.is_inside_tree() {
+            return;
+        }
+        let body_xf = self.body.get_global_transform_interpolated();
+        let visual_scale = if self.mounted_vehicle_idx.is_some() {
+            1.0
+        } else {
+            self.ability_state.ferret_visual_scale().clamp(0.35, 3.2)
+        };
+        self.sync_rig_to_body_transform(body_xf, visual_scale);
+        if self.has_prev_pose {
+            let mut blended = self.prev_pose.clone();
+            blended.blend_toward(&self.curr_pose, alpha);
+            self.rig.apply_pose(&blended);
+        } else {
+            self.rig.apply_pose(&self.curr_pose);
+        }
     }
 
     /// Current live linear velocity of the ferret (active ragdoll pelvis if flopped, else body velocity).
@@ -579,6 +776,7 @@ impl FerretAgent {
     /// or ragdolled and restoring upright local transforms on dismount.
     pub fn set_mounted_vehicle(&mut self, vehicle_idx: Option<usize>) {
         self.mounted_vehicle_idx = vehicle_idx;
+        self.has_prev_pose = false;
         if self.col_shape.is_instance_valid() {
             self.col_shape
                 .set_disabled(vehicle_idx.is_some() || self.ragdoll.is_some());
@@ -588,11 +786,13 @@ impl FerretAgent {
             self.yaw = safe_yaw;
             if self.body.is_instance_valid() {
                 self.body.set_rotation(Vector3::new(0.0, safe_yaw, 0.0));
+                if self.body.is_inside_tree() {
+                    let _ = self.body.get_global_transform_interpolated();
+                    self.body.reset_physics_interpolation();
+                    let xf = self.body.get_global_transform();
+                    self.sync_rig_to_body_transform(xf, 1.0);
+                }
             }
-            if self.rig.root.is_instance_valid() {
-                self.rig.root.set_transform(Transform3D::IDENTITY);
-            }
-            self.last_visual_scale = 1.0;
         }
     }
 
@@ -624,6 +824,10 @@ impl FerretAgent {
             let basis = Basis::from_euler(godot::builtin::EulerOrder::YXZ, safe_euler);
             self.body
                 .set_global_transform(Transform3D::new(basis, world_pos));
+            if !self.has_prev_pose {
+                let _ = self.body.get_global_transform_interpolated();
+                self.body.reset_physics_interpolation();
+            }
         }
         self.yaw = wrap_angle_rad(safe_euler.y);
         self.velocity = safe_vel;
@@ -645,11 +849,18 @@ impl FerretAgent {
             rig::apply_beat6_determined_face(&mut pose.face, self.anim_time);
             pose.set_euler(FerretBone::Jaw, [pose.face.jaw_open * 0.58, 0.0, 0.0]);
         }
-        self.rig.apply_pose(&pose);
+        if self.has_prev_pose {
+            self.prev_pose = self.curr_pose.clone();
+        } else {
+            self.prev_pose = pose.clone();
+            self.has_prev_pose = true;
+        }
+        self.curr_pose = pose;
+        self.rig.apply_pose(&self.curr_pose);
         self.rig.set_fur_fx(self.fur_wetness, 0.0);
-        if (1.0 - self.last_visual_scale).abs() > 1.0e-4 && self.rig.root.is_instance_valid() {
-            self.rig.root.set_scale(Vector3::ONE);
-            self.last_visual_scale = 1.0;
+        if self.body.is_instance_valid() && self.body.is_inside_tree() {
+            let xf = self.body.get_global_transform();
+            self.sync_rig_to_body_transform(xf, 1.0);
         }
     }
 
@@ -667,11 +878,13 @@ impl FerretAgent {
         self.grabbed_prop_idx = None;
         self.grabbed_prop_rid = None;
         self.detach_grabbed_npc();
+        self.reset_crouch_capsule();
         self.jump_state.reset();
         self.slide_state.reset();
         self.ability_state.clear_active_fields();
         self.active_ability_speed_mult = 1.0;
         self.deferred_prop_pushes.clear();
+        self.restore_phase_shift_mask();
         self.coyote_timer = 0.0;
         self.air_flipped = false;
         self.prev_crouch_held = false;
@@ -699,10 +912,13 @@ impl FerretAgent {
                 self.mag_cling_floor_raised = false;
             }
         }
-        if self.rig.root.is_instance_valid() {
-            self.rig.root.set_transform(Transform3D::IDENTITY);
+        self.has_prev_pose = false;
+        if self.body.is_instance_valid() && self.body.is_inside_tree() {
+            let _ = self.body.get_global_transform_interpolated();
+            self.body.reset_physics_interpolation();
+            let xf = self.body.get_global_transform();
+            self.sync_rig_to_body_transform(xf, 1.0);
         }
-        self.last_visual_scale = 1.0;
         self.recall_history[0] = pos;
         self.recall_head = 1 % RECALL_HISTORY_CAP;
         self.recall_len = 1;
@@ -866,7 +1082,11 @@ impl FerretAgent {
     }
 
     /// Enter live 5-body Jolt physics ragdoll, driving the canonical sculpted `FerretRig` directly.
-    pub fn enter_ragdoll(&mut self, kick_vel: Vector3) {
+    ///
+    /// Canonically clears any grabbed prop/NPC, resets crouch capsule height, restores phase-shift
+    /// prop collision mask, and unmounts any ridden vehicle — returning `Some(vehicle_idx)` when
+    /// dismounting so callers (`app.rs`) can clear vehicle rider tracking state.
+    pub fn enter_ragdoll(&mut self, kick_vel: Vector3) -> Option<usize> {
         if self.ragdoll.is_some()
             || self.ragdoll_cooldown > 0.0
             || !self.body.is_instance_valid()
@@ -874,12 +1094,13 @@ impl FerretAgent {
             || !self.parent_ref.is_instance_valid()
             || !self.parent_ref.is_inside_tree()
         {
-            return;
+            return None;
         }
         let body_pos = self.body.get_global_position();
         if !is_finite_vec3(body_pos) {
-            return;
+            return None;
         }
+        let unmounted_vehicle_idx = self.mounted_vehicle_idx.take();
         let origin = body_pos + Vector3::new(0.0, 0.42, 0.0);
         let safe_kick = if is_finite_vec3(kick_vel) {
             kick_vel
@@ -894,6 +1115,12 @@ impl FerretAgent {
         let raw_base = safe_vel + safe_kick;
         let base_vel = to_vec3(clamp_ragdoll_linear_vel([raw_base.x, raw_base.y, raw_base.z]));
         self.slide_state.reset();
+        self.reset_crouch_capsule();
+        self.restore_phase_shift_mask();
+        self.has_prev_pose = false;
+        self.prev_anim_time = self.anim_time;
+        self.grabbed_prop_idx = None;
+        self.grabbed_prop_rid = None;
         self.detach_grabbed_npc();
         if self.col_shape.is_instance_valid() {
             self.col_shape.set_disabled(true);
@@ -928,12 +1155,15 @@ impl FerretAgent {
             rb.set_physics_material_override(phys_mat);
             rb.set_linear_damp(RAGDOLL_LINEAR_DAMP);
             rb.set_angular_damp(RAGDOLL_ANGULAR_DAMP);
+            rb.set_collision_mask(PROP_COLLISION_MASK);
             rb.set_use_continuous_collision_detection(true);
             rb.set_transform(Transform3D::new(body_basis, pos));
             let mut cs = CollisionShape3D::new_alloc();
             cs.set_shape(shape);
             rb.add_child(&cs);
             parent.add_child(&rb);
+            let _ = rb.get_global_transform_interpolated();
+            rb.reset_physics_interpolation();
             rb
         };
 
@@ -1002,6 +1232,7 @@ impl FerretAgent {
             tail1,
             tail2,
         });
+        unmounted_vehicle_idx
     }
 
     /// Launch all 5 bodies of an active ferret ragdoll safely with clamped velocity and spin.
@@ -1104,10 +1335,13 @@ impl FerretAgent {
                 self.body.set_rotation(Vector3::new(0.0, safe_yaw, 0.0));
                 self.body.set_velocity(rec_vel);
             }
-            if self.rig.root.is_instance_valid() {
-                self.rig.root.set_transform(Transform3D::IDENTITY);
+            self.has_prev_pose = false;
+            if self.body.is_instance_valid() && self.body.is_inside_tree() {
+                let _ = self.body.get_global_transform_interpolated();
+                self.body.reset_physics_interpolation();
+                let xf = self.body.get_global_transform();
+                self.sync_rig_to_body_transform(xf, 1.0);
             }
-            self.last_visual_scale = 1.0;
             self.velocity = rec_vel;
             self.jump_state.reset();
             self.coyote_timer = 0.0;
@@ -1200,6 +1434,7 @@ impl FerretAgent {
             self.velocity = Vector3::ZERO;
         }
         self.deferred_prop_pushes.clear();
+        self.prev_anim_time = self.anim_time;
         self.anim_time += dt;
         self.ragdoll_cooldown = (self.ragdoll_cooldown - dt).max(0.0);
         self.attack_timer = (self.attack_timer - dt).max(0.0);
@@ -1225,6 +1460,18 @@ impl FerretAgent {
             };
             self.body.set_floor_max_angle(max_angle_deg.to_radians());
             self.mag_cling_floor_raised = mag_cling_active;
+        }
+        let phase_shift_mask_wanted =
+            self.ragdoll.is_none() && self.ability_state.phase_shift_secs > 0.0;
+        if phase_shift_mask_wanted != self.phase_shift_mask_dropped && self.body.is_instance_valid()
+        {
+            let mask = if phase_shift_mask_wanted {
+                PROP_COLLISION_MASK & !COLLISION_LAYER_PROPS
+            } else {
+                PROP_COLLISION_MASK
+            };
+            self.body.set_collision_mask(mask);
+            self.phase_shift_mask_dropped = phase_shift_mask_wanted;
         }
 
         if let Some(r) = &mut self.ragdoll {
@@ -1409,8 +1656,16 @@ impl FerretAgent {
         self.water_depth_m = water_out.submersion_depth_m;
         self.was_in_water = in_water;
 
-        // Vent crouch squeeze updates cached CapsuleShape3D handle (never shrink while diving underwater!).
-        let wants_crouch_capsule = crouch_held && !is_underwater;
+        // Vent crouch squeeze updates cached CapsuleShape3D handle (never shrink while diving
+        // underwater, and keep crouching while overhead static ceiling blocks standing headroom).
+        let mut wants_crouch_capsule = crouch_held && !is_underwater;
+        if self.is_crouching
+            && !wants_crouch_capsule
+            && !is_underwater
+            && self.is_headroom_blocked(pos)
+        {
+            wants_crouch_capsule = true;
+        }
         if self.is_crouching != wants_crouch_capsule {
             self.is_crouching = wants_crouch_capsule;
             let target_h = if self.is_crouching {
@@ -1559,7 +1814,7 @@ impl FerretAgent {
         if effective_move_input.length_squared() > 0.02 {
             let target_yaw = effective_move_input.x.atan2(effective_move_input.z);
             let diff = wrap_angle_rad(target_yaw - self.yaw);
-            self.yaw += diff * (1.0 - (-YAW_TURN_RATE_PER_SEC * dt).exp());
+            self.yaw = wrap_angle_rad(self.yaw + diff * (1.0 - (-YAW_TURN_RATE_PER_SEC * dt).exp()));
         }
         let turn_rate_rad_s = wrap_angle_rad(self.yaw - prev_yaw) / dt.max(0.001);
 
@@ -1657,7 +1912,7 @@ impl FerretAgent {
 
         let hspeed = (self.velocity.x * self.velocity.x + self.velocity.z * self.velocity.z).sqrt();
         if on_floor
-            && (self.slide_state.active || (has_skates && hspeed > 8.0))
+            && (self.slide_state.active || (has_skates && hspeed > 6.4))
             && ((self.anim_time * 16.0) as i32 % 3 == 0)
         {
             self.spawn_burst(
@@ -1675,6 +1930,18 @@ impl FerretAgent {
         self.body.move_and_slide();
         self.velocity = clamp_finite_vec3(self.body.get_velocity(), ABILITY_MAX_FERRET_SPEED_MPS);
         self.body.set_velocity(self.velocity);
+        // Zero phantom upward slope-climb velocity while grounded so `apply_floor_snap()`
+        // keeps the ferret glued over terrain crests without micro-hops.
+        if !in_water
+            && !events.jumped
+            && !events.air_flipped
+            && !jetpack_active
+            && self.body.is_on_floor()
+            && self.velocity.y > 0.0
+        {
+            self.velocity.y = 0.0;
+            self.body.set_velocity(self.velocity);
+        }
         if let Some(min_y) = water_out.clamped_min_y_m
             && min_y.is_finite()
         {
@@ -1934,7 +2201,14 @@ impl FerretAgent {
             rig::apply_beat6_determined_face(&mut pose.face, self.anim_time);
             pose.set_euler(FerretBone::Jaw, [pose.face.jaw_open * 0.58, 0.0, 0.0]);
         }
-        self.rig.apply_pose(&pose);
+        if self.has_prev_pose {
+            self.prev_pose = self.curr_pose.clone();
+        } else {
+            self.prev_pose = pose.clone();
+            self.has_prev_pose = true;
+        }
+        self.curr_pose = pose;
+        self.rig.apply_pose(&self.curr_pose);
         let shake_amp = self.animator.shake_amp();
         if in_water {
             self.fur_wetness = 1.0;
@@ -1963,10 +2237,9 @@ impl FerretAgent {
         } else {
             self.shake_droplet_timer = 0.0;
         }
-        if (visual_scale - self.last_visual_scale).abs() > 1.0e-4 && self.rig.root.is_instance_valid()
-        {
-            self.rig.root.set_scale(Vector3::splat(visual_scale));
-            self.last_visual_scale = visual_scale;
+        if self.body.is_instance_valid() && self.body.is_inside_tree() {
+            let xf = self.body.get_global_transform();
+            self.sync_rig_to_body_transform(xf, visual_scale);
         }
         self.record_recall_pos(post_pos);
 
@@ -2173,7 +2446,7 @@ fn compute_clamped_target_speed_mps(
         1.0
     };
     let ab_m = if ability_speed_mult.is_finite() {
-        ability_speed_mult.max(1.0)
+        ability_speed_mult.clamp(0.25, ABILITY_MAX_FERRET_SPEED_MPS)
     } else {
         1.0
     };
@@ -2213,15 +2486,17 @@ mod tests {
 
     #[test]
     fn target_speed_clamps_roomba_paws_stacking_to_ability_ceiling() {
-        // Sprint (19.0) * gear (1.35) * RoombaPaws (1.78) = 45.657 -> clamped to 34.0 m/s!
+        // Sprint (15.2) * gear (1.35) * RoombaPaws (1.78) = 36.526 -> clamped to 34.0 m/s!
         let stacked = compute_clamped_target_speed_mps(SPRINT_SPEED_MPS, 1.35, 1.78, 1.0);
         assert!(
             stacked <= ABILITY_MAX_FERRET_SPEED_MPS + 1.0e-5,
             "stacked target speed bypassed clamp: {stacked}"
         );
         assert!((stacked - ABILITY_MAX_FERRET_SPEED_MPS).abs() < 1.0e-5);
-        // Normal walk/sprint remain untouched.
+        // Normal walk/sprint remain untouched; legitimate < 1.0 ability slows are respected and floored at 0.25.
         assert!((compute_clamped_target_speed_mps(WALK_SPEED_MPS, 1.0, 1.0, 1.0) - WALK_SPEED_MPS).abs() < 1.0e-5);
+        assert!((compute_clamped_target_speed_mps(WALK_SPEED_MPS, 1.0, 0.5, 1.0) - (WALK_SPEED_MPS * 0.5)).abs() < 1.0e-5);
+        assert!((compute_clamped_target_speed_mps(WALK_SPEED_MPS, 1.0, 0.05, 1.0) - (WALK_SPEED_MPS * 0.25)).abs() < 1.0e-5);
         assert_eq!(compute_clamped_target_speed_mps(f32::NAN, 1.0, 1.0, 1.0), 0.0);
     }
 

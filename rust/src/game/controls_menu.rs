@@ -18,9 +18,11 @@ use crate::game::input::{
     GameAction, InputDeviceKind, InputManager, MAX_DEADZONE as DEADZONE_MAX,
     MAX_LOOK_SENSITIVITY as SENSITIVITY_MAX, MAX_RUMBLE_STRENGTH as RUMBLE_MAX,
     MIN_DEADZONE as DEADZONE_MIN, MIN_LOOK_SENSITIVITY as SENSITIVITY_MIN,
-    MIN_RUMBLE_STRENGTH as RUMBLE_MIN, UiNavState,
+    MIN_RUMBLE_STRENGTH as RUMBLE_MIN, TouchControlsMode, UiNavState,
 };
-use crate::game::ui_art::{PuffyShape, StickerIcon, make_puffy_stylebox, make_sticker_icon_rect};
+use crate::game::ui_art::{
+    PuffyShape, StickerIcon, make_puffy_stylebox, make_sticker_icon_rect, make_sticker_texture,
+};
 use crate::game::ui_theme::{
     BORDER_HAIRLINE_PX, BORDER_STANDARD_PX, CARD_INNER_RGB, CARD_WELL_RGB, CARAMEL_BORDER_RGB,
     COCOA_MUTED_RGB, CommonButtonStyles, CYAN_BG_RGB, CYAN_RGB, DANGER_RGB, EMERALD_BG_RGB,
@@ -29,18 +31,21 @@ use crate::game::ui_theme::{
     LIME_INK_RGB, MODAL_DIM_ALPHA, MODAL_DIM_RGB, ORANGE_INK_RGB, PALETTE_BERRY,
     PALETTE_CARD_IVORY, PALETTE_COMBO, PALETTE_CREAM, PALETTE_CREAM_HOVER, PALETTE_GOLD,
     PALETTE_GOLD_CARD, PALETTE_LIME, PALETTE_MINT_CARD, PALETTE_TEAL, RADIUS_BADGE_PX,
-    RADIUS_BTN_PX, RADIUS_CARD_PX, RADIUS_SLOT_PX, TEAL_INK_RGB, VIOLET_RGB, WARN_BG_RGB,
-    apply_tab_state, make_action_button, make_bold_label, make_box_style, make_focus_style,
-    make_label, make_modal_board_style, add_modal_header_ribbon, make_outline_focus_style,
-    make_recessed_well_style, rgb, rgba, set_control_rect, style_toybox_scrollbar,
+    RADIUS_BTN_PX, RADIUS_CARD_PX, RADIUS_SLOT_PX, TEAL_INK_RGB, UiAnchor, VIOLET_RGB, WARN_BG_RGB,
+    add_modal_header_ribbon, apply_tab_state, attach_button_icon, make_action_button,
+    make_bold_label, make_box_style, make_focus_style, make_icon_header_row, make_label,
+    make_modal_board_style, make_outline_focus_style, make_recessed_well_style, rgb, rgba,
+    set_anchored_rect, set_control_rect, style_toybox_scrollbar, sync_button_icon_margins,
 };
 #[cfg(test)]
 use crate::game::ui_theme::{BASE_VIEWPORT_H_PX, BASE_VIEWPORT_W_PX};
 use godot::builtin::Vector2;
-use godot::classes::control::{FocusMode, LayoutPreset, MouseFilter};
+use godot::classes::box_container::AlignmentMode;
+use godot::classes::control::{FocusMode, LayoutPreset, MouseFilter, SizeFlags};
 use godot::classes::scroll_container::ScrollMode;
 use godot::classes::{
-    Button, CanvasLayer, ColorRect, Control, Label, Panel, ScrollContainer, StyleBox, StyleBoxFlat,
+    Button, CanvasLayer, ColorRect, Control, HBoxContainer, Label, Panel, ScrollContainer,
+    StyleBox, StyleBoxFlat, TextureRect,
 };
 use godot::global::{HorizontalAlignment, VerticalAlignment};
 use godot::obj::NewAlloc as _;
@@ -60,7 +65,7 @@ const CONTENT_W_PX: f32 = CARD_W_PX - PAD_X_PX * 2.0; // 1072 px
 
 // Header chrome.
 const HEADER_TITLE_RECT_PX: [f32; 4] = [PAD_X_PX + 30.0, 14.0, 488.0, 46.0];
-const HEADER_DEVICE_PILL_RECT_PX: [f32; 4] = [500.0, 16.0, 916.0, 44.0];
+const HEADER_DEVICE_PILL_RECT_PX: [f32; 4] = [538.0, 16.0, 878.0, 44.0];
 const HEADER_CLOSE_RECT_PX: [f32; 4] = [928.0, 14.0, CARD_W_PX - PAD_X_PX, 46.0];
 
 // 4-tab bar.
@@ -80,9 +85,9 @@ const CONTENT_H_PX: f32 = CONTENT_BOTTOM_PX - CONTENT_Y_PX; // 460 px
 // Binding column header strip & scroll viewport (tabs 0, 1, 2).
 const COL_HDR_RECT_PX: [f32; 4] = [PAD_X_PX, CONTENT_Y_PX, CARD_W_PX - PAD_X_PX, 130.0];
 const COL_HDR_ACTION_RECT_PX: [f32; 4] = [18.0, 2.0, 488.0, 22.0];
-const COL_HDR_KBM_RECT_PX: [f32; 4] = [500.0, 2.0, 724.0, 22.0];
-const COL_HDR_PAD_RECT_PX: [f32; 4] = [736.0, 2.0, 960.0, 22.0];
-const COL_HDR_RESET_RECT_PX: [f32; 4] = [972.0, 2.0, 1038.0, 22.0];
+const COL_HDR_KBM_RECT_PX: [f32; 4] = [500.0, 2.0, 720.0, 22.0];
+const COL_HDR_PAD_RECT_PX: [f32; 4] = [732.0, 2.0, 950.0, 22.0];
+const COL_HDR_RESET_RECT_PX: [f32; 4] = [960.0, 2.0, 1038.0, 22.0];
 
 const BIND_SCROLL_RECT_PX: [f32; 4] = [PAD_X_PX, 134.0, CARD_W_PX - PAD_X_PX, CONTENT_BOTTOM_PX];
 const SCROLL_INNER_W_PX: f32 = 1046.0;
@@ -92,11 +97,12 @@ const BIND_ROW_PAD_BOTTOM_PX: f32 = 8.0;
 
 // Interior rects of each 1046x52 binding row.
 const ROW_ACCENT_RECT_PX: [f32; 4] = [4.0, 8.0, 8.0, 44.0];
-const ROW_NAME_RECT_PX: [f32; 4] = [18.0, 6.0, 488.0, 27.0];
-const ROW_DESC_RECT_PX: [f32; 4] = [18.0, 27.0, 488.0, 46.0];
-const ROW_KBM_BTN_RECT_PX: [f32; 4] = [500.0, 8.0, 724.0, 44.0];
-const ROW_PAD_BTN_RECT_PX: [f32; 4] = [736.0, 8.0, 960.0, 44.0];
-const ROW_RESET_BTN_RECT_PX: [f32; 4] = [972.0, 10.0, 1038.0, 42.0];
+const ROW_ICON_RECT_PX: [f32; 4] = [15.0, 12.0, 43.0, 40.0];
+const ROW_NAME_RECT_PX: [f32; 4] = [52.0, 6.0, 488.0, 27.0];
+const ROW_DESC_RECT_PX: [f32; 4] = [52.0, 27.0, 488.0, 46.0];
+const ROW_KBM_BTN_RECT_PX: [f32; 4] = [500.0, 8.0, 720.0, 44.0];
+const ROW_PAD_BTN_RECT_PX: [f32; 4] = [732.0, 8.0, 950.0, 44.0];
+const ROW_RESET_BTN_RECT_PX: [f32; 4] = [960.0, 10.0, 1038.0, 42.0];
 
 // Settings & Presets page layout (inside 1072x460, zero scrolling).
 const SETTINGS_PAGE_RECT_PX: [f32; 4] = [PAD_X_PX, CONTENT_Y_PX, CARD_W_PX - PAD_X_PX, CONTENT_BOTTOM_PX];
@@ -121,8 +127,8 @@ const SETTINGS_ROW_H_PX: f32 = 58.0;
 const SETTINGS_ROW_GAP_Y_PX: f32 = 10.0;
 
 // Interior rects of each 526x58 setting row.
-const SET_TITLE_RECT_PX: [f32; 4] = [14.0, 8.0, 294.0, 30.0];
-const SET_DESC_RECT_PX: [f32; 4] = [14.0, 30.0, 294.0, 48.0];
+const SET_TITLE_RECT_PX: [f32; 4] = [42.0, 8.0, 294.0, 30.0];
+const SET_DESC_RECT_PX: [f32; 4] = [42.0, 30.0, 294.0, 48.0];
 const SET_MINUS_RECT_PX: [f32; 4] = [308.0, 12.0, 352.0, 46.0];
 const SET_VALUE_RECT_PX: [f32; 4] = [358.0, 12.0, 462.0, 46.0];
 const SET_PLUS_RECT_PX: [f32; 4] = [468.0, 12.0, 512.0, 46.0];
@@ -131,7 +137,8 @@ const SET_CYCLE_RECT_PX: [f32; 4] = [308.0, 12.0, 512.0, 46.0];
 
 // Footer chrome.
 const DIVIDER_BOTTOM_RECT_PX: [f32; 4] = [PAD_X_PX, 574.0, CARD_W_PX - PAD_X_PX, 576.0];
-const FOOTER_TOAST_RECT_PX: [f32; 4] = [PAD_X_PX, 582.0, 888.0, 614.0];
+const FOOTER_TOAST_RECT_PX: [f32; 4] = [PAD_X_PX, 582.0, 692.0, 614.0];
+const FOOTER_PAUSE_MENU_RECT_PX: [f32; 4] = [704.0, 582.0, 888.0, 614.0];
 const FOOTER_RESET_ALL_RECT_PX: [f32; 4] = [900.0, 582.0, CARD_W_PX - PAD_X_PX, 614.0];
 const FOOTER_LEGEND_RECT_PX: [f32; 4] = [PAD_X_PX, 620.0, CARD_W_PX - PAD_X_PX, 640.0];
 
@@ -145,8 +152,8 @@ const STICK_SCROLL_SPEED_PX_PER_SEC: f32 = 420.0;
 const FIXED_SCROLL_DT_SECS: f32 = 1.0 / 60.0;
 
 // Focus indices on Settings & Presets tab:
-// 0..=3 presets, 4..=8 left column controls, 9..=12 right column toggles.
-const SETTINGS_FOCUS_COUNT: usize = 13;
+// 0..=3 presets, 4..=8 left column controls, 9..=13 right column controls (incl. Touch Controls).
+const SETTINGS_FOCUS_COUNT: usize = 14;
 const FOCUS_PRESET_END: usize = 3;
 const FOCUS_DEADZONE_LEFT: usize = 4;
 const FOCUS_DEADZONE_RIGHT: usize = 5;
@@ -157,6 +164,7 @@ const FOCUS_INVERT_Y: usize = 9;
 const FOCUS_INVERT_X: usize = 10;
 const FOCUS_SOUTHPAW: usize = 11;
 const FOCUS_RUMBLE_ENABLED: usize = 12;
+const FOCUS_TOUCH_CONTROLS: usize = 13;
 
 // Binding row columns.
 const COL_KBM: usize = 0;
@@ -173,6 +181,8 @@ const BIND_COL_COUNT: usize = 3;
 pub enum ControlsMenuAction {
     /// Close the Controls & Controller Remapping menu.
     Close,
+    /// Open the Escape / Pause Menu (Save, Load, Settings, Main Menu, Quit) for gamepad/click access.
+    OpenEscapeMenu,
     /// Begin listening for the next input event to rebind `action` in `slot`.
     BeginCapture(GameAction, BindingSlot),
     /// Unbind `action` in `slot` (refused by `InputProfile` for `PauseBack`).
@@ -222,6 +232,16 @@ impl ControlsTab {
     }
 
     #[inline]
+    const fn icon(self) -> StickerIcon {
+        match self {
+            Self::Gameplay => StickerIcon::MenuPlay,
+            Self::AbilitiesAndCam => StickerIcon::CameraLens,
+            Self::Menus => StickerIcon::Checklist,
+            Self::SettingsAndPresets => StickerIcon::MenuSettingsGear,
+        }
+    }
+
+    #[inline]
     const fn is_binding_tab(self) -> bool {
         !matches!(self, Self::SettingsAndPresets)
     }
@@ -245,6 +265,7 @@ struct DirtyKey {
     active_device: InputDeviceKind,
     resolved_family: ControllerFamily,
     has_controller: bool,
+    touch_mode: TouchControlsMode,
     status_dirty: bool,
 }
 
@@ -361,6 +382,37 @@ fn category_accent_rgb(cat: ActionCategory) -> [f32; 3] {
     }
 }
 
+/// Maps every canonical [`GameAction`] to a semantic toy-box [`StickerIcon`].
+#[inline]
+const fn action_sticker_icon(action: GameAction) -> StickerIcon {
+    match action {
+        GameAction::MoveForward => StickerIcon::ArrowUp,
+        GameAction::MoveBackward => StickerIcon::ArrowDown,
+        GameAction::MoveLeft => StickerIcon::ArrowLeft,
+        GameAction::MoveRight => StickerIcon::ArrowRight,
+        GameAction::Jump => StickerIcon::AbilityJump,
+        GameAction::Sprint => StickerIcon::SprintBolt,
+        GameAction::Crouch => StickerIcon::AbilityCrouch,
+        GameAction::Interact => StickerIcon::AbilityBite,
+        GameAction::Attack => StickerIcon::AbilityAttack,
+        GameAction::Dook => StickerIcon::DookNote,
+        GameAction::Ragdoll => StickerIcon::AbilityRagdoll,
+        GameAction::Respawn => StickerIcon::MenuRefresh,
+        GameAction::WearableAbility => StickerIcon::SlotHead,
+        GameAction::CycleAbility => StickerIcon::CycleArrows,
+        GameAction::DetonateSplatiens => StickerIcon::BombDetonate,
+        GameAction::CameraZoomIn | GameAction::CameraZoomOut => StickerIcon::CameraLens,
+        GameAction::CameraZoomCycle => StickerIcon::CycleArrows,
+        GameAction::CancelEvent => StickerIcon::CancelCross,
+        GameAction::NextLandmark | GameAction::ToggleMap => StickerIcon::PawMapPin,
+        GameAction::ToggleJournal => StickerIcon::Checklist,
+        GameAction::ToggleWardrobe => StickerIcon::SlotHead,
+        GameAction::ToggleControls => StickerIcon::Gamepad,
+        GameAction::PauseBack => StickerIcon::MenuBackArrow,
+        GameAction::PauseMenu => StickerIcon::MenuPause,
+    }
+}
+
 #[inline]
 fn poll_edge(is_down: bool, prev_down: &mut bool) -> bool {
     let fired = is_down && !*prev_down;
@@ -384,14 +436,14 @@ fn step_settings_focus(current: usize, move_x: i8, move_y: i8) -> usize {
     }
     if move_y < 0 {
         focus = match focus {
-            0..=FOCUS_PRESET_END => FOCUS_RUMBLE_ENABLED,
+            0..=FOCUS_PRESET_END => FOCUS_TOUCH_CONTROLS,
             FOCUS_DEADZONE_LEFT => 0,
             _ => focus - 1,
         };
     } else if move_y > 0 {
         focus = match focus {
             0..=FOCUS_PRESET_END => FOCUS_DEADZONE_LEFT,
-            FOCUS_RUMBLE_ENABLED => 0,
+            FOCUS_TOUCH_CONTROLS => 0,
             _ => focus + 1,
         };
     }
@@ -422,6 +474,7 @@ struct ControlsStyles {
     toggle_focused: Gd<StyleBox>,
     device_kbm: Gd<StyleBoxFlat>,
     device_pad: Gd<StyleBoxFlat>,
+    device_touch: Gd<StyleBoxFlat>,
     toast_idle: Gd<StyleBoxFlat>,
     toast_active: Gd<StyleBoxFlat>,
     danger_btn_normal: Gd<StyleBox>,
@@ -461,6 +514,13 @@ fn build_styles() -> ControlsStyles {
         device_pad: make_box_style(
             rgb(EMERALD_BG_RGB),
             rgb(EMERALD_RGB),
+            BORDER_STANDARD_PX,
+            RADIUS_SLOT_PX,
+            0.0,
+        ),
+        device_touch: make_box_style(
+            rgb(GOLD_BG_RGB),
+            rgb(GOLD_RGB),
             BORDER_STANDARD_PX,
             RADIUS_SLOT_PX,
             0.0,
@@ -535,7 +595,9 @@ struct SettingsPageNodes {
     invert_x: ToggleRowNodes,
     southpaw: ToggleRowNodes,
     rumble_enabled: ToggleRowNodes,
-    info_label: Gd<Label>,
+    touch_row_panel: Gd<Panel>,
+    touch_button: Gd<Button>,
+    prev_touch_pressed: bool,
 }
 
 // ---------------------------------------------------------------------------
@@ -546,6 +608,7 @@ struct SettingsPageNodes {
 pub struct ControlsMenu {
     root: Gd<Control>,
     device_pill: Gd<Panel>,
+    device_icon: Gd<TextureRect>,
     device_label: Gd<Label>,
     close_button: Gd<Button>,
     tab_buttons: [Gd<Button>; TAB_COUNT],
@@ -555,6 +618,7 @@ pub struct ControlsMenu {
     settings_page: SettingsPageNodes,
     toast_panel: Gd<Panel>,
     toast_label: Gd<Label>,
+    pause_menu_button: Gd<Button>,
     reset_all_button: Gd<Button>,
     legend_label: Gd<Label>,
     styles: ControlsStyles,
@@ -571,6 +635,7 @@ pub struct ControlsMenu {
     last_dirty: Option<DirtyKey>,
     prev_close_pressed: bool,
     prev_tab_pressed: [bool; TAB_COUNT],
+    prev_pause_menu_pressed: bool,
     prev_reset_all_pressed: bool,
     scratch_buf: String,
 }
@@ -594,13 +659,17 @@ impl ControlsMenu {
 
         let mut card = Panel::new_alloc();
         card.set_name("ControlsMenuCard");
-        set_control_rect(&mut card, [CARD_X_PX, CARD_Y_PX, CARD_X_PX + CARD_W_PX, CARD_Y_PX + CARD_H_PX]);
+        set_anchored_rect(
+            &mut card,
+            [CARD_X_PX, CARD_Y_PX, CARD_X_PX + CARD_W_PX, CARD_Y_PX + CARD_H_PX],
+            UiAnchor::Center,
+        );
         card.add_theme_stylebox_override("panel", &make_modal_board_style());
 
         add_modal_header_ribbon(&mut card, CARD_W_PX, 46.0);
 
         let title_icon = make_sticker_icon_rect(
-            StickerIcon::PopupStar,
+            StickerIcon::Gamepad,
             Vector2::new(PAD_X_PX, 18.0),
             Vector2::new(24.0, 24.0),
         );
@@ -618,24 +687,40 @@ impl ControlsMenu {
         let mut device_pill = Panel::new_alloc();
         set_control_rect(&mut device_pill, HEADER_DEVICE_PILL_RECT_PX);
         device_pill.set_mouse_filter(MouseFilter::IGNORE);
+        device_pill.set_clip_contents(true);
         device_pill.add_theme_stylebox_override("panel", &styles.device_kbm);
+        let mut device_row = HBoxContainer::new_alloc();
+        device_row.set_mouse_filter(MouseFilter::IGNORE);
+        device_row.set_alignment(AlignmentMode::CENTER);
+        device_row.add_theme_constant_override("separation", 6);
+        set_control_rect(
+            &mut device_row,
+            [
+                10.0,
+                0.0,
+                HEADER_DEVICE_PILL_RECT_PX[2] - HEADER_DEVICE_PILL_RECT_PX[0] - 10.0,
+                HEADER_DEVICE_PILL_RECT_PX[3] - HEADER_DEVICE_PILL_RECT_PX[1],
+            ],
+        );
+        let mut device_icon = make_sticker_icon_rect(
+            StickerIcon::KeyboardMouse,
+            Vector2::ZERO,
+            Vector2::new(20.0, 20.0),
+        );
+        device_icon.set_custom_minimum_size(Vector2::new(20.0, 20.0));
+        device_icon.set_v_size_flags(SizeFlags::SHRINK_CENTER);
+        device_row.add_child(&device_icon);
         let mut device_label = make_bold_label(
             "Keyboard & Mouse • Plug in controller anytime",
             FONT_SMALL_PX,
             rgb(TEAL_INK_RGB),
         );
-        set_control_rect(
-            &mut device_label,
-            [
-                8.0,
-                0.0,
-                HEADER_DEVICE_PILL_RECT_PX[2] - HEADER_DEVICE_PILL_RECT_PX[0] - 8.0,
-                HEADER_DEVICE_PILL_RECT_PX[3] - HEADER_DEVICE_PILL_RECT_PX[1],
-            ],
-        );
-        device_label.set_horizontal_alignment(HorizontalAlignment::CENTER);
+        device_label.set_horizontal_alignment(HorizontalAlignment::LEFT);
         device_label.set_vertical_alignment(VerticalAlignment::CENTER);
-        device_pill.add_child(&device_label);
+        device_label.set_v_size_flags(SizeFlags::SHRINK_CENTER);
+        device_label.set_clip_text(false);
+        device_row.add_child(&device_label);
+        device_pill.add_child(&device_row);
         card.add_child(&device_pill);
 
         let mut close_button = make_action_button(
@@ -651,6 +736,7 @@ impl ControlsMenu {
         );
         close_button.set_focus_mode(FocusMode::NONE);
         set_control_rect(&mut close_button, HEADER_CLOSE_RECT_PX);
+        let _ = attach_button_icon(&mut close_button, StickerIcon::MenuBackArrow, 18.0, 10.0);
         card.add_child(&close_button);
 
         let tab_buttons: [Gd<Button>; TAB_COUNT] = std::array::from_fn(|idx| {
@@ -668,6 +754,7 @@ impl ControlsMenu {
                 false,
             );
             apply_tab_state(&mut btn, &styles.common, active);
+            let _ = attach_button_icon(&mut btn, tab.icon(), 18.0, 12.0);
             set_control_rect(&mut btn, tab_rect_px(idx));
             card.add_child(&btn);
             btn
@@ -727,6 +814,23 @@ impl ControlsMenu {
         toast_panel.add_child(&toast_label);
         card.add_child(&toast_panel);
 
+        let mut pause_menu_button = make_action_button(
+            "Pause / Save Menu",
+            FONT_SMALL_PX,
+            &styles.common.tab_active,
+            &styles.common.tab_active_hover,
+            &styles.common.tab_focus,
+            &styles.common.action_pressed,
+            &styles.common.disabled_btn,
+            rgb(ESPRESSO_INK_RGB),
+            false,
+        );
+        pause_menu_button.set_name("ControlsPauseMenuBtn");
+        pause_menu_button.set_focus_mode(FocusMode::NONE);
+        set_control_rect(&mut pause_menu_button, FOOTER_PAUSE_MENU_RECT_PX);
+        let _ = attach_button_icon(&mut pause_menu_button, StickerIcon::MenuPause, 16.0, 10.0);
+        card.add_child(&pause_menu_button);
+
         let mut reset_all_button = make_action_button(
             "Reset All Defaults",
             FONT_BODY_PX,
@@ -740,6 +844,7 @@ impl ControlsMenu {
         );
         reset_all_button.set_focus_mode(FocusMode::NONE);
         set_control_rect(&mut reset_all_button, FOOTER_RESET_ALL_RECT_PX);
+        let _ = attach_button_icon(&mut reset_all_button, StickerIcon::MenuRefresh, 16.0, 10.0);
         card.add_child(&reset_all_button);
 
         let mut legend_label = make_label(
@@ -758,6 +863,7 @@ impl ControlsMenu {
         Self {
             root,
             device_pill,
+            device_icon,
             device_label,
             close_button,
             tab_buttons,
@@ -767,6 +873,7 @@ impl ControlsMenu {
             settings_page,
             toast_panel,
             toast_label,
+            pause_menu_button,
             reset_all_button,
             legend_label,
             styles,
@@ -783,6 +890,7 @@ impl ControlsMenu {
             last_dirty: None,
             prev_close_pressed: false,
             prev_tab_pressed: [false; TAB_COUNT],
+            prev_pause_menu_pressed: false,
             prev_reset_all_pressed: false,
             scratch_buf: String::with_capacity(128),
         }
@@ -792,6 +900,7 @@ impl ControlsMenu {
     fn is_valid(&self) -> bool {
         self.root.is_instance_valid()
             && self.close_button.is_instance_valid()
+            && self.pause_menu_button.is_instance_valid()
             && self.reset_all_button.is_instance_valid()
             && self.col_header.is_instance_valid()
             && self.settings_page.root.is_instance_valid()
@@ -821,6 +930,13 @@ impl ControlsMenu {
             self.focused_col = match input.active_device() {
                 InputDeviceKind::Gamepad => COL_PAD,
                 InputDeviceKind::KeyboardMouse => COL_KBM,
+                InputDeviceKind::Touch => {
+                    if input.has_connected_controller() {
+                        COL_PAD
+                    } else {
+                        COL_KBM
+                    }
+                }
             };
             self.last_dirty = None;
             self.status_dirty = true;
@@ -974,6 +1090,9 @@ impl ControlsMenu {
             return None;
         }
 
+        if nav.secondary {
+            return Some(ControlsMenuAction::OpenEscapeMenu);
+        }
         if nav.confirm && self.adjust_focused_setting(input, 1) {
             return Some(ControlsMenuAction::SettingsChanged);
         }
@@ -981,6 +1100,18 @@ impl ControlsMenu {
     }
 
     fn adjust_focused_setting(&mut self, input: &mut InputManager, dir: i8) -> bool {
+        if self.settings_focus == FOCUS_TOUCH_CONTROLS {
+            let next = input.touch_controls_mode().step(dir);
+            input.set_touch_controls_mode(next);
+            self.settings_rev = self.settings_rev.wrapping_add(1);
+            return true;
+        }
+        if self.settings_focus == FOCUS_SOUTHPAW {
+            let next = !input.profile.settings.southpaw_sticks;
+            input.profile.set_southpaw_sticks(next);
+            self.settings_rev = self.settings_rev.wrapping_add(1);
+            return true;
+        }
         let settings = &mut input.profile.settings;
         let sign = if dir < 0 { -1.0 } else { 1.0 };
         let changed = match self.settings_focus {
@@ -1040,10 +1171,6 @@ impl ControlsMenu {
                 settings.invert_look_x = !settings.invert_look_x;
                 true
             }
-            FOCUS_SOUTHPAW => {
-                settings.southpaw_sticks = !settings.southpaw_sticks;
-                true
-            }
             FOCUS_RUMBLE_ENABLED => {
                 settings.rumble_enabled = !settings.rumble_enabled;
                 true
@@ -1100,6 +1227,12 @@ impl ControlsMenu {
     fn poll_buttons(&mut self, input: &mut InputManager) -> Option<ControlsMenuAction> {
         if poll_edge(self.close_button.is_pressed(), &mut self.prev_close_pressed) {
             return Some(ControlsMenuAction::Close);
+        }
+        if poll_edge(
+            self.pause_menu_button.is_pressed(),
+            &mut self.prev_pause_menu_pressed,
+        ) {
+            return Some(ControlsMenuAction::OpenEscapeMenu);
         }
         if poll_edge(
             self.reset_all_button.is_pressed(),
@@ -1263,14 +1396,23 @@ impl ControlsMenu {
             settings.invert_look_x = !settings.invert_look_x;
             changed_focus = Some(FOCUS_INVERT_X);
         } else if poll_edge(sp.southpaw.button.is_pressed(), &mut sp.southpaw.prev_pressed) {
-            settings.southpaw_sticks = !settings.southpaw_sticks;
-            changed_focus = Some(FOCUS_SOUTHPAW);
+            let next = !settings.southpaw_sticks;
+            input.profile.set_southpaw_sticks(next);
+            self.settings_focus = FOCUS_SOUTHPAW;
+            self.settings_rev = self.settings_rev.wrapping_add(1);
+            return Some(ControlsMenuAction::SettingsChanged);
         } else if poll_edge(
             sp.rumble_enabled.button.is_pressed(),
             &mut sp.rumble_enabled.prev_pressed,
         ) {
             settings.rumble_enabled = !settings.rumble_enabled;
             changed_focus = Some(FOCUS_RUMBLE_ENABLED);
+        } else if poll_edge(sp.touch_button.is_pressed(), &mut sp.prev_touch_pressed) {
+            let next = input.touch_controls_mode().step(1);
+            input.set_touch_controls_mode(next);
+            self.settings_focus = FOCUS_TOUCH_CONTROLS;
+            self.settings_rev = self.settings_rev.wrapping_add(1);
+            return Some(ControlsMenuAction::SettingsChanged);
         }
 
         if let Some(focus) = changed_focus {
@@ -1285,6 +1427,7 @@ impl ControlsMenu {
     fn reset_button_edges(&mut self) {
         self.prev_close_pressed = false;
         self.prev_tab_pressed = [false; TAB_COUNT];
+        self.prev_pause_menu_pressed = false;
         self.prev_reset_all_pressed = false;
         for rows in &mut self.binding_rows {
             for row in rows {
@@ -1310,6 +1453,7 @@ impl ControlsMenu {
         sp.invert_x.prev_pressed = false;
         sp.southpaw.prev_pressed = false;
         sp.rumble_enabled.prev_pressed = false;
+        sp.prev_touch_pressed = false;
     }
 
     fn select_tab(&mut self, tab: ControlsTab) {
@@ -1350,6 +1494,7 @@ impl ControlsMenu {
             active_device: input.active_device(),
             resolved_family: input.resolved_family(),
             has_controller: input.has_connected_controller(),
+            touch_mode: input.touch_controls_mode(),
             status_dirty: self.status_dirty,
         }
     }
@@ -1374,15 +1519,28 @@ impl ControlsMenu {
 
     fn refresh_header(&mut self, input: &InputManager) {
         let connected = input.has_connected_controller();
+        let active_device = input.active_device();
         let family = input.resolved_family();
         self.device_pill.add_theme_stylebox_override(
             "panel",
             if connected {
                 &self.styles.device_pad
+            } else if active_device == InputDeviceKind::Touch {
+                &self.styles.device_touch
             } else {
                 &self.styles.device_kbm
             },
         );
+        let icon_kind = if connected {
+            StickerIcon::Gamepad
+        } else if active_device == InputDeviceKind::Touch {
+            StickerIcon::DisplayMonitor
+        } else {
+            StickerIcon::KeyboardMouse
+        };
+        if let Some(tex) = make_sticker_texture(icon_kind) {
+            self.device_icon.set_texture(&tex);
+        }
         self.scratch_buf.clear();
         if connected {
             let name = input.connected_controller_name();
@@ -1399,6 +1557,11 @@ impl ControlsMenu {
             }
             self.device_label
                 .add_theme_color_override("font_color", rgb(LIME_INK_RGB));
+        } else if active_device == InputDeviceKind::Touch {
+            self.scratch_buf
+                .push_str("Touch Controls • Pair Bluetooth controller anytime");
+            self.device_label
+                .add_theme_color_override("font_color", rgb(GOLD_INK_RGB));
         } else {
             self.scratch_buf
                 .push_str("Keyboard & Mouse • Plug in controller anytime");
@@ -1406,6 +1569,19 @@ impl ControlsMenu {
                 .add_theme_color_override("font_color", rgb(TEAL_INK_RGB));
         }
         self.device_label.set_text(&self.scratch_buf);
+
+        self.scratch_buf.clear();
+        match active_device {
+            InputDeviceKind::Gamepad => {
+                write_fmt(
+                    &mut self.scratch_buf,
+                    format_args!("[{}] Resume", family.ui_cancel_label()),
+                );
+            }
+            InputDeviceKind::KeyboardMouse => self.scratch_buf.push_str("[Esc] Resume"),
+            InputDeviceKind::Touch => self.scratch_buf.push_str("Resume"),
+        }
+        self.close_button.set_text(&self.scratch_buf);
     }
 
     fn refresh_footer(&mut self, input: &InputManager) {
@@ -1447,14 +1623,53 @@ impl ControlsMenu {
             );
         }
 
-        let legend = if !self.active_tab.is_binding_tab() {
-            "[LB/RB] Tabs • [D-Pad/Stick ↑↓] Select • [←→] Adjust • [A] Apply/Toggle • [B] Close"
-        } else if input.active_device() == InputDeviceKind::Gamepad {
-            "[LB/RB] Tabs • [D-Pad/Stick] Navigate • [A] Rebind • [Y] Unbind • [X] Reset • [B] Close"
-        } else {
-            "[LB/RB / Click] Tabs • [Arrows/Enter] Rebind • [Y] Unbind • [X] Reset • [Esc/B] Close"
-        };
-        self.legend_label.set_text(legend);
+        let device = input.active_device();
+        let fam = input.resolved_family();
+        self.scratch_buf.clear();
+        match (device, self.active_tab.is_binding_tab()) {
+            (InputDeviceKind::Touch, _) => {
+                self.scratch_buf
+                    .push_str("Tap tabs, bindings, or settings • Changes save automatically");
+            }
+            (InputDeviceKind::Gamepad, false) => {
+                write_fmt(
+                    &mut self.scratch_buf,
+                    format_args!(
+                        "[{}/{}] Tabs • [D-Pad ↑↓] Select • [←→] Adjust • [{}] Toggle • [{}] Pause/Save • [{}] Close",
+                        fam.ui_tab_prev_label(),
+                        fam.ui_tab_next_label(),
+                        fam.ui_confirm_label(),
+                        fam.ui_secondary_label(),
+                        fam.ui_cancel_label()
+                    ),
+                );
+            }
+            (InputDeviceKind::Gamepad, true) => {
+                write_fmt(
+                    &mut self.scratch_buf,
+                    format_args!(
+                        "[{}/{}] Tabs • [D-Pad/Stick] Move • [{}] Rebind • [{}] Unbind • [{}] Reset • [{}] Close",
+                        fam.ui_tab_prev_label(),
+                        fam.ui_tab_next_label(),
+                        fam.ui_confirm_label(),
+                        fam.ui_tertiary_label(),
+                        fam.ui_secondary_label(),
+                        fam.ui_cancel_label()
+                    ),
+                );
+            }
+            (InputDeviceKind::KeyboardMouse, false) => {
+                self.scratch_buf.push_str(
+                    "[Q/E / Click] Tabs • [↑/↓] Select • [←/→] Adjust • [Enter] Toggle • [Esc] Close",
+                );
+            }
+            (InputDeviceKind::KeyboardMouse, true) => {
+                self.scratch_buf.push_str(
+                    "[Q/E / Click] Tabs • [Arrows/Enter] Rebind • [R] Unbind • [X] Reset • [Esc] Close",
+                );
+            }
+        }
+        self.legend_label.set_text(&self.scratch_buf);
     }
 
     fn refresh_binding_tab(&mut self, tab_idx: usize, input: &InputManager) {
@@ -1525,6 +1740,7 @@ impl ControlsMenu {
                     &self.styles.mini_normal
                 },
             );
+            sync_button_icon_margins(&mut row.reset_button);
             row.reset_button.add_theme_color_override(
                 "font_color",
                 if reset_focused {
@@ -1679,20 +1895,39 @@ impl ControlsMenu {
             &self.styles,
         );
 
+        // Touch controls mode cycler (col 1, row 4).
+        let touch_mode = input.touch_controls_mode();
         self.scratch_buf.clear();
-        write_fmt(
-            &mut self.scratch_buf,
-            format_args!(
-                "Active Preset: {}  •  Detected: {}\nAll bindings & settings save to user://controls_config.cfg",
-                active_preset.display_name(),
-                if input.has_connected_controller() {
-                    family_label(input.resolved_family())
-                } else {
-                    "No controller"
-                }
-            ),
+        if touch_mode == TouchControlsMode::Auto {
+            let resolved_state = if input.should_show_touch_controls() {
+                "On"
+            } else {
+                "Off"
+            };
+            write_fmt(
+                &mut self.scratch_buf,
+                format_args!("Auto ({resolved_state})"),
+            );
+        } else {
+            self.scratch_buf.push_str(touch_mode.display_name());
+        }
+        sp.touch_button.set_text(&self.scratch_buf);
+        sp.touch_row_panel.add_theme_stylebox_override(
+            "panel",
+            if focus == FOCUS_TOUCH_CONTROLS {
+                &self.styles.row_focused
+            } else {
+                &self.styles.row_normal
+            },
         );
-        sp.info_label.set_text(&self.scratch_buf);
+        sp.touch_button.add_theme_stylebox_override(
+            "normal",
+            if focus == FOCUS_TOUCH_CONTROLS {
+                &self.styles.bind_focused
+            } else {
+                &self.styles.bind_normal
+            },
+        );
     }
 }
 
@@ -1749,18 +1984,53 @@ fn build_column_header() -> Gd<Panel> {
             0.0,
         ),
     );
-    let cols: [(&str, [f32; 4], HorizontalAlignment); 4] = [
-        ("ACTION", COL_HDR_ACTION_RECT_PX, HorizontalAlignment::LEFT),
-        ("KEYBOARD / MOUSE", COL_HDR_KBM_RECT_PX, HorizontalAlignment::CENTER),
-        ("CONTROLLER", COL_HDR_PAD_RECT_PX, HorizontalAlignment::CENTER),
-        ("RESET", COL_HDR_RESET_RECT_PX, HorizontalAlignment::CENTER),
+    let cols: [(Option<StickerIcon>, &str, [f32; 4], HorizontalAlignment); 4] = [
+        (None, "ACTION", COL_HDR_ACTION_RECT_PX, HorizontalAlignment::LEFT),
+        (
+            Some(StickerIcon::KeyboardMouse),
+            "KEYBOARD / MOUSE",
+            COL_HDR_KBM_RECT_PX,
+            HorizontalAlignment::CENTER,
+        ),
+        (
+            Some(StickerIcon::Gamepad),
+            "CONTROLLER",
+            COL_HDR_PAD_RECT_PX,
+            HorizontalAlignment::CENTER,
+        ),
+        (
+            Some(StickerIcon::MenuRefresh),
+            "RESET",
+            COL_HDR_RESET_RECT_PX,
+            HorizontalAlignment::CENTER,
+        ),
     ];
-    for (text, rect, align) in cols {
-        let mut lbl = make_bold_label(text, FONT_CAPTION_PX, rgb(ESPRESSO_INK_RGB));
-        set_control_rect(&mut lbl, rect);
-        lbl.set_horizontal_alignment(align);
-        lbl.set_vertical_alignment(VerticalAlignment::CENTER);
-        header.add_child(&lbl);
+    for (icon, text, rect, align) in cols {
+        if let Some(sticker) = icon {
+            let mut row = HBoxContainer::new_alloc();
+            row.set_mouse_filter(MouseFilter::IGNORE);
+            row.set_alignment(AlignmentMode::CENTER);
+            row.add_theme_constant_override("separation", 5);
+            set_control_rect(&mut row, rect);
+            let mut ic =
+                make_sticker_icon_rect(sticker, Vector2::ZERO, Vector2::new(14.0, 14.0));
+            ic.set_custom_minimum_size(Vector2::new(14.0, 14.0));
+            ic.set_v_size_flags(SizeFlags::SHRINK_CENTER);
+            row.add_child(&ic);
+            let mut lbl = make_bold_label(text, FONT_CAPTION_PX, rgb(ESPRESSO_INK_RGB));
+            lbl.set_horizontal_alignment(HorizontalAlignment::LEFT);
+            lbl.set_vertical_alignment(VerticalAlignment::CENTER);
+            lbl.set_v_size_flags(SizeFlags::SHRINK_CENTER);
+            lbl.set_clip_text(false);
+            row.add_child(&lbl);
+            header.add_child(&row);
+        } else {
+            let mut lbl = make_bold_label(text, FONT_CAPTION_PX, rgb(ESPRESSO_INK_RGB));
+            set_control_rect(&mut lbl, rect);
+            lbl.set_horizontal_alignment(align);
+            lbl.set_vertical_alignment(VerticalAlignment::CENTER);
+            header.add_child(&lbl);
+        }
     }
     header
 }
@@ -1795,6 +2065,16 @@ fn build_binding_tab(
         bar.set_color(rgb(accent));
         bar.set_mouse_filter(MouseFilter::IGNORE);
         card.add_child(&bar);
+
+        let action_icon = make_sticker_icon_rect(
+            action_sticker_icon(action),
+            Vector2::new(ROW_ICON_RECT_PX[0], ROW_ICON_RECT_PX[1]),
+            Vector2::new(
+                ROW_ICON_RECT_PX[2] - ROW_ICON_RECT_PX[0],
+                ROW_ICON_RECT_PX[3] - ROW_ICON_RECT_PX[1],
+            ),
+        );
+        card.add_child(&action_icon);
 
         let mut name_lbl = make_bold_label(action.display_name(), FONT_SUBHEAD_PX, rgb(ESPRESSO_INK_RGB));
         set_control_rect(&mut name_lbl, ROW_NAME_RECT_PX);
@@ -1849,6 +2129,7 @@ fn build_binding_tab(
         );
         reset_button.set_focus_mode(FocusMode::NONE);
         set_control_rect(&mut reset_button, ROW_RESET_BTN_RECT_PX);
+        let _ = attach_button_icon(&mut reset_button, StickerIcon::MenuRefresh, 14.0, 7.0);
         card.add_child(&reset_button);
 
         canvas.add_child(&card);
@@ -1872,6 +2153,7 @@ fn build_stepper_row(
     parent: &mut Gd<Control>,
     col: usize,
     row: usize,
+    icon: StickerIcon,
     title: &str,
     desc: &str,
     styles: &ControlsStyles,
@@ -1879,6 +2161,13 @@ fn build_stepper_row(
     let mut row_panel = Panel::new_alloc();
     set_control_rect(&mut row_panel, settings_row_rect_px(col, row));
     row_panel.add_theme_stylebox_override("panel", &styles.row_normal);
+
+    let row_icon = make_sticker_icon_rect(
+        icon,
+        Vector2::new(12.0, 18.0),
+        Vector2::new(22.0, 22.0),
+    );
+    row_panel.add_child(&row_icon);
 
     let mut title_lbl = make_bold_label(title, FONT_SUBHEAD_PX, rgb(ESPRESSO_INK_RGB));
     set_control_rect(&mut title_lbl, SET_TITLE_RECT_PX);
@@ -1963,6 +2252,7 @@ fn build_toggle_row(
     parent: &mut Gd<Control>,
     col: usize,
     row: usize,
+    icon: StickerIcon,
     title: &str,
     desc: &str,
     styles: &ControlsStyles,
@@ -1970,6 +2260,13 @@ fn build_toggle_row(
     let mut row_panel = Panel::new_alloc();
     set_control_rect(&mut row_panel, settings_row_rect_px(col, row));
     row_panel.add_theme_stylebox_override("panel", &styles.row_normal);
+
+    let row_icon = make_sticker_icon_rect(
+        icon,
+        Vector2::new(12.0, 18.0),
+        Vector2::new(22.0, 22.0),
+    );
+    row_panel.add_child(&row_icon);
 
     let mut title_lbl = make_bold_label(title, FONT_SUBHEAD_PX, rgb(ESPRESSO_INK_RGB));
     set_control_rect(&mut title_lbl, SET_TITLE_RECT_PX);
@@ -2009,8 +2306,18 @@ fn build_settings_page(styles: &ControlsStyles) -> SettingsPageNodes {
     set_control_rect(&mut root, SETTINGS_PAGE_RECT_PX);
     root.set_visible(false);
 
-    let mut presets_hdr = make_bold_label("CONTROLLER PRESETS", FONT_SUBHEAD_PX, rgb(GOLD_INK_RGB));
-    set_control_rect(&mut presets_hdr, PRESETS_HDR_RECT_PX);
+    let presets_hdr = make_icon_header_row(
+        Vector2::new(PRESETS_HDR_RECT_PX[0], PRESETS_HDR_RECT_PX[1]),
+        Vector2::new(
+            PRESETS_HDR_RECT_PX[2] - PRESETS_HDR_RECT_PX[0],
+            PRESETS_HDR_RECT_PX[3] - PRESETS_HDR_RECT_PX[1],
+        ),
+        StickerIcon::Gamepad,
+        18.0,
+        "CONTROLLER PRESETS",
+        FONT_SUBHEAD_PX,
+        rgb(GOLD_INK_RGB),
+    );
     root.add_child(&presets_hdr);
 
     let presets: [PresetCardNodes; PRESET_COUNT] = std::array::from_fn(|idx| {
@@ -2046,26 +2353,39 @@ fn build_settings_page(styles: &ControlsStyles) -> SettingsPageNodes {
         }
     });
 
-    let mut left_hdr = make_bold_label(
+    let left_hdr = make_icon_header_row(
+        Vector2::new(SETTINGS_LEFT_HDR_RECT_PX[0], SETTINGS_LEFT_HDR_RECT_PX[1]),
+        Vector2::new(
+            SETTINGS_LEFT_HDR_RECT_PX[2] - SETTINGS_LEFT_HDR_RECT_PX[0],
+            SETTINGS_LEFT_HDR_RECT_PX[3] - SETTINGS_LEFT_HDR_RECT_PX[1],
+        ),
+        StickerIcon::CameraLens,
+        18.0,
         "STICKS, SENSITIVITY & GLYPHS",
         FONT_SUBHEAD_PX,
         rgb(TEAL_INK_RGB),
     );
-    set_control_rect(&mut left_hdr, SETTINGS_LEFT_HDR_RECT_PX);
     root.add_child(&left_hdr);
 
-    let mut right_hdr = make_bold_label(
+    let right_hdr = make_icon_header_row(
+        Vector2::new(SETTINGS_RIGHT_HDR_RECT_PX[0], SETTINGS_RIGHT_HDR_RECT_PX[1]),
+        Vector2::new(
+            SETTINGS_RIGHT_HDR_RECT_PX[2] - SETTINGS_RIGHT_HDR_RECT_PX[0],
+            SETTINGS_RIGHT_HDR_RECT_PX[3] - SETTINGS_RIGHT_HDR_RECT_PX[1],
+        ),
+        StickerIcon::SoundSpeaker,
+        18.0,
         "CAMERA, STICKS & RUMBLE",
         FONT_SUBHEAD_PX,
         rgb(LIME_INK_RGB),
     );
-    set_control_rect(&mut right_hdr, SETTINGS_RIGHT_HDR_RECT_PX);
     root.add_child(&right_hdr);
 
     let deadzone_left = build_stepper_row(
         &mut root,
         0,
         0,
+        StickerIcon::Gamepad,
         "Left Stick Deadzone",
         "Ignore drift inside radial threshold",
         styles,
@@ -2074,6 +2394,7 @@ fn build_settings_page(styles: &ControlsStyles) -> SettingsPageNodes {
         &mut root,
         0,
         1,
+        StickerIcon::Gamepad,
         "Right Stick Deadzone",
         "Camera look stick radial deadzone",
         styles,
@@ -2082,6 +2403,7 @@ fn build_settings_page(styles: &ControlsStyles) -> SettingsPageNodes {
         &mut root,
         0,
         2,
+        StickerIcon::CameraLens,
         "Look Sensitivity",
         "Camera turn speed multiplier (0.3×–2.5×)",
         styles,
@@ -2090,6 +2412,7 @@ fn build_settings_page(styles: &ControlsStyles) -> SettingsPageNodes {
         &mut root,
         0,
         3,
+        StickerIcon::SoundSpeaker,
         "Rumble Strength",
         "Vibration intensity for impacts & blasts",
         styles,
@@ -2099,6 +2422,12 @@ fn build_settings_page(styles: &ControlsStyles) -> SettingsPageNodes {
     let mut glyph_row_panel = Panel::new_alloc();
     set_control_rect(&mut glyph_row_panel, settings_row_rect_px(0, 4));
     glyph_row_panel.add_theme_stylebox_override("panel", &styles.row_normal);
+    let glyph_icon = make_sticker_icon_rect(
+        StickerIcon::KeycapPrompt,
+        Vector2::new(12.0, 18.0),
+        Vector2::new(22.0, 22.0),
+    );
+    glyph_row_panel.add_child(&glyph_icon);
     let mut glyph_title = make_bold_label("Button Glyph Style", FONT_SUBHEAD_PX, rgb(ESPRESSO_INK_RGB));
     set_control_rect(&mut glyph_title, SET_TITLE_RECT_PX);
     glyph_title.set_vertical_alignment(VerticalAlignment::CENTER);
@@ -2131,6 +2460,7 @@ fn build_settings_page(styles: &ControlsStyles) -> SettingsPageNodes {
         &mut root,
         1,
         0,
+        StickerIcon::CameraLens,
         "Invert Look Y",
         "Flip vertical camera stick pitch",
         styles,
@@ -2139,6 +2469,7 @@ fn build_settings_page(styles: &ControlsStyles) -> SettingsPageNodes {
         &mut root,
         1,
         1,
+        StickerIcon::CameraLens,
         "Invert Look X",
         "Flip horizontal camera stick yaw",
         styles,
@@ -2147,6 +2478,7 @@ fn build_settings_page(styles: &ControlsStyles) -> SettingsPageNodes {
         &mut root,
         1,
         2,
+        StickerIcon::CycleArrows,
         "Southpaw Sticks",
         "Swap Move and Look thumbsticks",
         styles,
@@ -2155,34 +2487,50 @@ fn build_settings_page(styles: &ControlsStyles) -> SettingsPageNodes {
         &mut root,
         1,
         3,
+        StickerIcon::SoundSpeaker,
         "Rumble Enabled",
         "Controller vibration on jumps & slams",
         styles,
     );
 
-    // Info card (col 1, row 4).
-    let mut info_panel = Panel::new_alloc();
-    set_control_rect(&mut info_panel, settings_row_rect_px(1, 4));
-    info_panel.set_mouse_filter(MouseFilter::IGNORE);
-    info_panel.add_theme_stylebox_override(
-        "panel",
-        &make_box_style(
-            rgb(CYAN_BG_RGB),
-            rgb(CYAN_RGB),
-            BORDER_HAIRLINE_PX,
-            RADIUS_CARD_PX,
-            0.0,
-        ),
+    // Touch controls mode cycler row (col 1, row 4).
+    let mut touch_row_panel = Panel::new_alloc();
+    set_control_rect(&mut touch_row_panel, settings_row_rect_px(1, 4));
+    touch_row_panel.add_theme_stylebox_override("panel", &styles.row_normal);
+    let touch_icon = make_sticker_icon_rect(
+        StickerIcon::DisplayMonitor,
+        Vector2::new(12.0, 18.0),
+        Vector2::new(22.0, 22.0),
     );
-    let mut info_label = make_label(
-        "All bindings & settings save to user://controls_config.cfg",
-        FONT_SMALL_PX,
-        rgb(TEAL_INK_RGB),
+    touch_row_panel.add_child(&touch_icon);
+    let mut touch_title = make_bold_label("Touch Controls", FONT_SUBHEAD_PX, rgb(ESPRESSO_INK_RGB));
+    set_control_rect(&mut touch_title, SET_TITLE_RECT_PX);
+    touch_title.set_vertical_alignment(VerticalAlignment::CENTER);
+    touch_row_panel.add_child(&touch_title);
+    let mut touch_desc = make_label(
+        "On-screen mobile stick & buttons (Auto / On / Off)",
+        FONT_CAPTION_PX,
+        rgb(COCOA_MUTED_RGB),
     );
-    set_control_rect(&mut info_label, [14.0, 6.0, SETTINGS_COL_W_PX - 14.0, SETTINGS_ROW_H_PX - 6.0]);
-    info_label.set_vertical_alignment(VerticalAlignment::CENTER);
-    info_panel.add_child(&info_label);
-    root.add_child(&info_panel);
+    set_control_rect(&mut touch_desc, SET_DESC_RECT_PX);
+    touch_desc.set_vertical_alignment(VerticalAlignment::CENTER);
+    touch_row_panel.add_child(&touch_desc);
+    let mut touch_button = make_action_button(
+        "Auto",
+        FONT_SUBHEAD_PX,
+        &styles.bind_normal,
+        &styles.bind_hover,
+        &styles.bind_focused,
+        &styles.common.action_pressed,
+        &styles.common.disabled_btn,
+        rgb(ESPRESSO_INK_RGB),
+        false,
+    );
+    touch_button.set_name("TouchControlsModeBtn");
+    touch_button.set_focus_mode(FocusMode::NONE);
+    set_control_rect(&mut touch_button, SET_CYCLE_RECT_PX);
+    touch_row_panel.add_child(&touch_button);
+    root.add_child(&touch_row_panel);
 
     SettingsPageNodes {
         root,
@@ -2198,7 +2546,9 @@ fn build_settings_page(styles: &ControlsStyles) -> SettingsPageNodes {
         invert_x,
         southpaw,
         rumble_enabled,
-        info_label,
+        touch_row_panel,
+        touch_button,
+        prev_touch_pressed: false,
     }
 }
 
@@ -2246,7 +2596,7 @@ mod tests {
             BASE_VIEWPORT_H_PX,
         );
 
-        let chrome: [(&str, [f32; 4]); 14] = [
+        let chrome: [(&str, [f32; 4]); 15] = [
             ("title", HEADER_TITLE_RECT_PX),
             ("device_pill", HEADER_DEVICE_PILL_RECT_PX),
             ("close_btn", HEADER_CLOSE_RECT_PX),
@@ -2259,6 +2609,7 @@ mod tests {
             ("bind_scroll", BIND_SCROLL_RECT_PX),
             ("divider_bottom", DIVIDER_BOTTOM_RECT_PX),
             ("toast", FOOTER_TOAST_RECT_PX),
+            ("pause_menu", FOOTER_PAUSE_MENU_RECT_PX),
             ("reset_all", FOOTER_RESET_ALL_RECT_PX),
             ("legend", FOOTER_LEGEND_RECT_PX),
         ];
@@ -2267,8 +2618,9 @@ mod tests {
 
     #[test]
     fn binding_row_interior_and_settings_page_have_zero_overlap() {
-        let row_items: [(&str, [f32; 4]); 6] = [
+        let row_items: [(&str, [f32; 4]); 7] = [
             ("accent", ROW_ACCENT_RECT_PX),
+            ("icon", ROW_ICON_RECT_PX),
             ("name", ROW_NAME_RECT_PX),
             ("desc", ROW_DESC_RECT_PX),
             ("kbm_btn", ROW_KBM_BTN_RECT_PX),
@@ -2336,8 +2688,12 @@ mod tests {
         assert_eq!(step_settings_focus(3, 1, 0), 0);
         assert_eq!(step_settings_focus(1, 0, 1), FOCUS_DEADZONE_LEFT);
         assert_eq!(step_settings_focus(FOCUS_DEADZONE_LEFT, 0, -1), 0);
-        assert_eq!(step_settings_focus(FOCUS_RUMBLE_ENABLED, 0, 1), 0);
-        assert_eq!(step_settings_focus(2, 0, -1), FOCUS_RUMBLE_ENABLED);
+        assert_eq!(
+            step_settings_focus(FOCUS_RUMBLE_ENABLED, 0, 1),
+            FOCUS_TOUCH_CONTROLS
+        );
+        assert_eq!(step_settings_focus(FOCUS_TOUCH_CONTROLS, 0, 1), 0);
+        assert_eq!(step_settings_focus(2, 0, -1), FOCUS_TOUCH_CONTROLS);
 
         assert!((step_clamped_f32(0.05, -0.05, DEADZONE_MIN, DEADZONE_MAX) - 0.05).abs() < 1e-4);
         assert!((step_clamped_f32(0.45, 0.05, DEADZONE_MIN, DEADZONE_MAX) - 0.45).abs() < 1e-4);

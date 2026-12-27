@@ -10,7 +10,7 @@ bounce = 0.78
 [sub_resource type="SphereShape3D" id="SphereShape3D_x6632"]
 radius = 0.28
 
-[node name="Prop_SoccerBall" type="RigidBody3D" unique_id=964366895]
+[node name="Prop_SoccerBall" type="RigidBody3D" unique_id=159757087]
 mass = 0.7
 physics_material_override = SubResource("PhysicsMaterial_8hn22")
 gravity_scale = 0.62
@@ -19,12 +19,12 @@ angular_damp = 0.16
 metadata/prop_kind = "soccer_ball"
 metadata/_edit_group_ = true
 
-[node name="Collision" type="CollisionShape3D" parent="." unique_id=229954848]
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1524436938]
 shape = SubResource("SphereShape3D_x6632")
 
-[node name="Visuals" type="Node3D" parent="." unique_id=464473319]
+[node name="Visuals" type="Node3D" parent="." unique_id=681957940]
 
-[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=1367769294]
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=2091290353]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.28, 0)
 material_override = ExtResource("1_8hn22")
 cast_shadow = 0

@@ -582,6 +582,22 @@ impl MainHoardDenController {
         self.root.as_ref().is_some_and(Gd::is_instance_valid)
     }
 
+    /// Write current treehouse stage (`0..=4`) into a decoupled world-story sync snapshot.
+    pub fn export_sync_state(
+        &self,
+        out: &mut crate::world::story_overlay::WorldStorySyncSnapshot,
+    ) {
+        out.hoard_den_stage = self.current_stage;
+    }
+
+    /// Mirror Host-authoritative treehouse stage (`0..=4`) from a decoupled world-story sync snapshot.
+    pub fn apply_sync_state(
+        &mut self,
+        snap: &crate::world::story_overlay::WorldStorySyncSnapshot,
+    ) {
+        self.set_stage(snap.hoard_den_stage);
+    }
+
     /// Detach and release `MainHoardDen` and all dynamic stage children (`0` orphans).
     pub fn shutdown(&mut self) {
         self.lantern_halo = None;

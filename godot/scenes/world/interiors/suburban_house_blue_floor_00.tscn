@@ -56,356 +56,356 @@ size = Vector3(0.16, 3.9599998, 2.83)
 [sub_resource type="BoxShape3D" id="BoxShape3D_sq3u0"]
 size = Vector3(0.16, 1.15, 2.4500003)
 
-[node name="suburban_house_blue_floor_00" type="Node3D" unique_id=484858844]
+[node name="suburban_house_blue_floor_00" type="Node3D" unique_id=1377529370]
 
-[node name="Architecture" type="Node3D" parent="." unique_id=1840459308]
+[node name="Architecture" type="Node3D" parent="." unique_id=22935391]
 
-[node name="ArchMesh" type="MeshInstance3D" parent="Architecture" unique_id=75794758]
+[node name="ArchMesh" type="MeshInstance3D" parent="Architecture" unique_id=350985647]
 cast_shadow = 0
 visibility_range_end = 150.0
 mesh = ExtResource("1_kyo5j")
 
-[node name="InteriorCollision" type="StaticBody3D" parent="Architecture" unique_id=2019444171]
+[node name="InteriorCollision" type="StaticBody3D" parent="Architecture" unique_id=2060591222]
 
-[node name="WallCol_01" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=1267091791]
+[node name="WallCol_01" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=107082664]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09111261, 1.9799999, -0.98000014)
 shape = SubResource("BoxShape3D_ua652")
 
-[node name="WallCol_02" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=1622416066]
+[node name="WallCol_02" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=1137716768]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.0320563, 1.9799999, -0.98000014)
 shape = SubResource("BoxShape3D_lavqk")
 
-[node name="WallCol_03" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=2015270993]
+[node name="WallCol_03" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=1098427533]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1269438, 3.3049998, -0.98000014)
 shape = SubResource("BoxShape3D_dj3n3")
 
-[node name="WallCol_04" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=1258263040]
+[node name="WallCol_04" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=1472330853]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4161127, 3.3049998, -0.98000014)
 shape = SubResource("BoxShape3D_emrjm")
 
-[node name="WallCol_05" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=1752122603]
+[node name="WallCol_05" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=851398335]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18222505, 1.9799999, -2.4750001)
 shape = SubResource("BoxShape3D_ixrvw")
 
-[node name="WallCol_06" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=1510357281]
+[node name="WallCol_06" type="CollisionShape3D" parent="Architecture/InteriorCollision" unique_id=101719226]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18222505, 0.575, 0.32500002)
 shape = SubResource("BoxShape3D_sq3u0")
 
-[node name="Objects" type="Node3D" parent="." unique_id=322995809]
+[node name="Objects" type="Node3D" parent="." unique_id=272884248]
 
-[node name="SofaNavy_01" type="StaticBody3D" parent="Objects" unique_id=359693062 instance=ExtResource("2_u02pf")]
+[node name="SofaNavy_01" type="StaticBody3D" parent="Objects" unique_id=1345927187 instance=ExtResource("2_u02pf")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4, 0, 2.31)
 metadata/_edit_group_ = true
 metadata/catalog_id = "sofa_navy"
 metadata/catalog_category = "furniture"
 
-[node name="CoffeeTableWood_02" type="StaticBody3D" parent="Objects" unique_id=1174314769 instance=ExtResource("3_0ogn6")]
+[node name="CoffeeTableWood_02" type="StaticBody3D" parent="Objects" unique_id=21365591 instance=ExtResource("3_0ogn6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2338874, 0, 2.01)
 metadata/_edit_group_ = true
 metadata/catalog_id = "coffee_table_wood"
 metadata/catalog_category = "furniture"
 
-[node name="BookStack_03" type="Node3D" parent="Objects" unique_id=341091786 instance=ExtResource("4_pqv3x")]
+[node name="BookStack_03" type="Node3D" parent="Objects" unique_id=1342900597 instance=ExtResource("4_pqv3x")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4938874, 0.175, 2.03)
 metadata/_edit_group_ = true
 metadata/catalog_id = "book_stack"
 metadata/catalog_category = "decor"
 
-[node name="ServingTray_04" type="Node3D" parent="Objects" unique_id=645439891 instance=ExtResource("5_8lfow")]
+[node name="ServingTray_04" type="Node3D" parent="Objects" unique_id=830510950 instance=ExtResource("5_8lfow")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5138874, 0.46, 2.01)
 metadata/_edit_group_ = true
 metadata/catalog_id = "serving_tray"
 metadata/catalog_category = "decor"
 
-[node name="TvStandDark_05" type="StaticBody3D" parent="Objects" unique_id=2098420376 instance=ExtResource("6_tav7v")]
+[node name="TvStandDark_05" type="StaticBody3D" parent="Objects" unique_id=2057967981 instance=ExtResource("6_tav7v")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -2.2338874, 0, 3.4)
 metadata/_edit_group_ = true
 metadata/catalog_id = "tv_stand_dark"
 metadata/catalog_category = "furniture"
 
-[node name="FlatScreenTv_06" type="Node3D" parent="Objects" unique_id=1683165792 instance=ExtResource("7_p1w2i")]
+[node name="FlatScreenTv_06" type="Node3D" parent="Objects" unique_id=1882086744 instance=ExtResource("7_p1w2i")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -2.2338874, 0.58, 3.44)
 metadata/_edit_group_ = true
 metadata/catalog_id = "flat_screen_tv"
 metadata/catalog_category = "electronics"
 
-[node name="BookshelfSpeaker_07" type="Node3D" parent="Objects" unique_id=280089568 instance=ExtResource("8_t13g0")]
+[node name="BookshelfSpeaker_07" type="Node3D" parent="Objects" unique_id=118852007 instance=ExtResource("8_t13g0")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -1.5238874, 0.58, 3.38)
 metadata/_edit_group_ = true
 metadata/catalog_id = "bookshelf_speaker"
 metadata/catalog_category = "electronics"
 
-[node name="BookshelfSpeaker_08" type="Node3D" parent="Objects" unique_id=2071294871 instance=ExtResource("8_t13g0")]
+[node name="BookshelfSpeaker_08" type="Node3D" parent="Objects" unique_id=1186454531 instance=ExtResource("8_t13g0")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -2.9438875, 0.58, 3.38)
 metadata/_edit_group_ = true
 metadata/catalog_id = "bookshelf_speaker"
 metadata/catalog_category = "electronics"
 
-[node name="ArmchairFabric_09" type="StaticBody3D" parent="Objects" unique_id=1403360038 instance=ExtResource("9_ebn78")]
+[node name="ArmchairFabric_09" type="StaticBody3D" parent="Objects" unique_id=1647982170 instance=ExtResource("9_ebn78")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.537775, 0, -0.13000011)
 metadata/_edit_group_ = true
 metadata/catalog_id = "armchair_fabric"
 metadata/catalog_category = "furniture"
 
-[node name="FloorLamp_10" type="StaticBody3D" parent="Objects" unique_id=1344358077 instance=ExtResource("10_esl7i")]
+[node name="FloorLamp_10" type="StaticBody3D" parent="Objects" unique_id=885875398 instance=ExtResource("10_esl7i")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2000003, 0, 3.42)
 metadata/_edit_group_ = true
 metadata/catalog_id = "floor_lamp"
 metadata/catalog_category = "lighting"
 
-[node name="KitchenSinkCabinet_11" type="StaticBody3D" parent="Objects" unique_id=715876505 instance=ExtResource("11_wj6ci")]
+[node name="KitchenSinkCabinet_11" type="StaticBody3D" parent="Objects" unique_id=585017966 instance=ExtResource("11_wj6ci")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.13, 0, 0.73)
 metadata/_edit_group_ = true
 metadata/catalog_id = "kitchen_sink_cabinet"
 metadata/catalog_category = "furniture"
 
-[node name="KitchenBaseCabinet_12" type="StaticBody3D" parent="Objects" unique_id=1942693117 instance=ExtResource("12_a38m3")]
+[node name="KitchenBaseCabinet_12" type="StaticBody3D" parent="Objects" unique_id=1772708314 instance=ExtResource("12_a38m3")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.13, 0, 1.57)
 metadata/_edit_group_ = true
 metadata/catalog_id = "kitchen_base_cabinet"
 metadata/catalog_category = "furniture"
 
-[node name="KitchenStove_13" type="StaticBody3D" parent="Objects" unique_id=769278681 instance=ExtResource("13_0ucrq")]
+[node name="KitchenStove_13" type="StaticBody3D" parent="Objects" unique_id=1594428471 instance=ExtResource("13_0ucrq")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.13, 0, 2.28)
 metadata/_edit_group_ = true
 metadata/catalog_id = "kitchen_stove"
 metadata/catalog_category = "appliances"
 
-[node name="KitchenWallCabinet_14" type="Node3D" parent="Objects" unique_id=1030019992 instance=ExtResource("14_f6tm0")]
+[node name="KitchenWallCabinet_14" type="Node3D" parent="Objects" unique_id=203137912 instance=ExtResource("14_f6tm0")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.4700003, 1.54, 0.73)
 metadata/_edit_group_ = true
 metadata/catalog_id = "kitchen_wall_cabinet"
 metadata/catalog_category = "furniture"
 
-[node name="RangeHood_15" type="Node3D" parent="Objects" unique_id=1015956000 instance=ExtResource("15_antdh")]
+[node name="RangeHood_15" type="Node3D" parent="Objects" unique_id=264301922 instance=ExtResource("15_antdh")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.17, 1.56, 2.28)
 metadata/_edit_group_ = true
 metadata/catalog_id = "range_hood"
 metadata/catalog_category = "appliances"
 
-[node name="RefrigeratorStainless_16" type="StaticBody3D" parent="Objects" unique_id=1653722320 instance=ExtResource("16_21ryy")]
+[node name="RefrigeratorStainless_16" type="StaticBody3D" parent="Objects" unique_id=1137924627 instance=ExtResource("16_21ryy")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.1, 0, -0.3800001)
 metadata/_edit_group_ = true
 metadata/catalog_id = "refrigerator_stainless"
 metadata/catalog_category = "appliances"
 
-[node name="DiningTableSmall_17" type="StaticBody3D" parent="Objects" unique_id=1280320500 instance=ExtResource("17_flqbb")]
+[node name="DiningTableSmall_17" type="StaticBody3D" parent="Objects" unique_id=1152311630 instance=ExtResource("17_flqbb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0661128, 0, 1.8100001)
 metadata/_edit_group_ = true
 metadata/catalog_id = "dining_table_small"
 metadata/catalog_category = "furniture"
 
-[node name="CenterpieceBowl_18" type="Node3D" parent="Objects" unique_id=1170456371 instance=ExtResource("18_t01p3")]
+[node name="CenterpieceBowl_18" type="Node3D" parent="Objects" unique_id=1208953198 instance=ExtResource("18_t01p3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0661128, 0.775, 1.8100001)
 metadata/_edit_group_ = true
 metadata/catalog_id = "centerpiece_bowl"
 metadata/catalog_category = "decor"
 
-[node name="DiningChair_19" type="StaticBody3D" parent="Objects" unique_id=180943602 instance=ExtResource("19_ykqdc")]
+[node name="DiningChair_19" type="StaticBody3D" parent="Objects" unique_id=540697076 instance=ExtResource("19_ykqdc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0661128, 0, 1.19)
 metadata/_edit_group_ = true
 metadata/catalog_id = "dining_chair"
 metadata/catalog_category = "furniture"
 
-[node name="DiningChair_20" type="StaticBody3D" parent="Objects" unique_id=395142739 instance=ExtResource("19_ykqdc")]
+[node name="DiningChair_20" type="StaticBody3D" parent="Objects" unique_id=1187103839 instance=ExtResource("19_ykqdc")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 2.0661128, 0, 2.43)
 metadata/_edit_group_ = true
 metadata/catalog_id = "dining_chair"
 metadata/catalog_category = "furniture"
 
-[node name="AreaRug_21" type="Node3D" parent="Objects" unique_id=822800504 instance=ExtResource("20_5126p")]
+[node name="AreaRug_21" type="Node3D" parent="Objects" unique_id=64423219 instance=ExtResource("20_5126p")]
 transform = Transform3D(3.6, 0, 0, 0, 1, 0, 0, 0, 2.15, -2.3838875, 0.015, -2.5500002)
 metadata/_edit_group_ = true
 metadata/catalog_id = "area_rug"
 metadata/catalog_category = "decor"
 
-[node name="NightstandWood_22" type="StaticBody3D" parent="Objects" unique_id=599857932 instance=ExtResource("21_xpxvd")]
+[node name="NightstandWood_22" type="StaticBody3D" parent="Objects" unique_id=402224517 instance=ExtResource("21_xpxvd")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.2000003, 0, -1.5600002)
 metadata/_edit_group_ = true
 metadata/catalog_id = "nightstand_wood"
 metadata/catalog_category = "furniture"
 
-[node name="TableLamp_23" type="Node3D" parent="Objects" unique_id=755816254 instance=ExtResource("22_yvsy0")]
+[node name="TableLamp_23" type="Node3D" parent="Objects" unique_id=278945858 instance=ExtResource("22_yvsy0")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.26, 0.6, -1.4800001)
 metadata/_edit_group_ = true
 metadata/catalog_id = "table_lamp"
 metadata/catalog_category = "lighting"
 
-[node name="NightstandWood_24" type="StaticBody3D" parent="Objects" unique_id=237137976 instance=ExtResource("21_xpxvd")]
+[node name="NightstandWood_24" type="StaticBody3D" parent="Objects" unique_id=1121185028 instance=ExtResource("21_xpxvd")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.29777494, 0, -3.42)
 metadata/_edit_group_ = true
 metadata/catalog_id = "nightstand_wood"
 metadata/catalog_category = "furniture"
 
-[node name="TableLamp_25" type="Node3D" parent="Objects" unique_id=901275522 instance=ExtResource("22_yvsy0")]
+[node name="TableLamp_25" type="Node3D" parent="Objects" unique_id=133073146 instance=ExtResource("22_yvsy0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.37777495, 0.6, -3.48)
 metadata/_edit_group_ = true
 metadata/catalog_id = "table_lamp"
 metadata/catalog_category = "lighting"
 
-[node name="DresserWood_26" type="StaticBody3D" parent="Objects" unique_id=1400848999 instance=ExtResource("23_q4uqa")]
+[node name="DresserWood_26" type="StaticBody3D" parent="Objects" unique_id=2027052919 instance=ExtResource("23_q4uqa")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.19, 0, -2.5900002)
 metadata/_edit_group_ = true
 metadata/catalog_id = "dresser_wood"
 metadata/catalog_category = "furniture"
 
-[node name="WallMirror_27" type="Node3D" parent="Objects" unique_id=1496312018 instance=ExtResource("24_sltek")]
+[node name="WallMirror_27" type="Node3D" parent="Objects" unique_id=548316424 instance=ExtResource("24_sltek")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.4, 1.08, -2.5900002)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_mirror"
 metadata/catalog_category = "decor"
 
-[node name="Bathtub_28" type="StaticBody3D" parent="Objects" unique_id=2099517056 instance=ExtResource("25_2xvai")]
+[node name="Bathtub_28" type="StaticBody3D" parent="Objects" unique_id=1264812548 instance=ExtResource("25_2xvai")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4161127, 0, -3.38)
 metadata/_edit_group_ = true
 metadata/catalog_id = "bathtub"
 metadata/catalog_category = "furniture"
 
-[node name="BathroomVanity_29" type="StaticBody3D" parent="Objects" unique_id=1833854590 instance=ExtResource("26_0gxsq")]
+[node name="BathroomVanity_29" type="StaticBody3D" parent="Objects" unique_id=292479624 instance=ExtResource("26_0gxsq")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.17, 0, -2.24)
 metadata/_edit_group_ = true
 metadata/catalog_id = "bathroom_vanity"
 metadata/catalog_category = "furniture"
 
-[node name="WallMirror_30" type="Node3D" parent="Objects" unique_id=1227536045 instance=ExtResource("24_sltek")]
+[node name="WallMirror_30" type="Node3D" parent="Objects" unique_id=174460166 instance=ExtResource("24_sltek")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.39, 1.1, -2.24)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_mirror"
 metadata/catalog_category = "decor"
 
-[node name="VanityLightBar_31" type="Node3D" parent="Objects" unique_id=22123268 instance=ExtResource("27_gtdhv")]
+[node name="VanityLightBar_31" type="Node3D" parent="Objects" unique_id=1167265177 instance=ExtResource("27_gtdhv")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.38, 1.96, -2.24)
 metadata/_edit_group_ = true
 metadata/catalog_id = "vanity_light_bar"
 metadata/catalog_category = "lighting"
 
-[node name="Toilet_32" type="StaticBody3D" parent="Objects" unique_id=293206330 instance=ExtResource("28_65p6a")]
+[node name="Toilet_32" type="StaticBody3D" parent="Objects" unique_id=990289002 instance=ExtResource("28_65p6a")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.68222505, 0, -3.38)
 metadata/_edit_group_ = true
 metadata/catalog_id = "toilet"
 metadata/catalog_category = "furniture"
 
-[node name="TowelRack_33" type="StaticBody3D" parent="Objects" unique_id=920106699 instance=ExtResource("29_jr4a1")]
+[node name="TowelRack_33" type="StaticBody3D" parent="Objects" unique_id=1421832704 instance=ExtResource("29_jr4a1")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.46222505, 0, -1.6800001)
 metadata/_edit_group_ = true
 metadata/catalog_id = "towel_rack"
 metadata/catalog_category = "furniture"
 
-[node name="WindowCurtainsBlue_34" type="Node3D" parent="Objects" unique_id=1186818973 instance=ExtResource("30_c1mo1")]
+[node name="WindowCurtainsBlue_34" type="Node3D" parent="Objects" unique_id=1084267454 instance=ExtResource("30_c1mo1")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.622, 1.78, 2.21)
 metadata/_edit_group_ = true
 metadata/catalog_id = "window_curtains_blue"
 metadata/catalog_category = "decor"
 
-[node name="WallArtLandscape03_35" type="Node3D" parent="Objects" unique_id=422589859 instance=ExtResource("31_3nhrx")]
+[node name="WallArtLandscape03_35" type="Node3D" parent="Objects" unique_id=1591147538 instance=ExtResource("31_3nhrx")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1588876, 1.78, -3.872)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_art_landscape_03"
 metadata/catalog_category = "decor"
 
-[node name="WallSconceBrass_36" type="Node3D" parent="Objects" unique_id=522464405 instance=ExtResource("32_si7l7")]
+[node name="WallSconceBrass_36" type="Node3D" parent="Objects" unique_id=249347093 instance=ExtResource("32_si7l7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0088878, 1.86, -3.872)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallSconceBrass_37" type="Node3D" parent="Objects" unique_id=1016089510 instance=ExtResource("32_si7l7")]
+[node name="WallSconceBrass_37" type="Node3D" parent="Objects" unique_id=290915701 instance=ExtResource("32_si7l7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3088876, 1.86, -3.872)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallArtLandscape04_38" type="Node3D" parent="Objects" unique_id=111543978 instance=ExtResource("33_inli6")]
+[node name="WallArtLandscape04_38" type="Node3D" parent="Objects" unique_id=375613051 instance=ExtResource("33_inli6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3411126, 1.78, -3.872)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_art_landscape_04"
 metadata/catalog_category = "decor"
 
-[node name="WallSconceBrass_39" type="Node3D" parent="Objects" unique_id=1936396405 instance=ExtResource("32_si7l7")]
+[node name="WallSconceBrass_39" type="Node3D" parent="Objects" unique_id=1009659489 instance=ExtResource("32_si7l7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4911126, 1.86, -3.872)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallArtLandscape03_40" type="Node3D" parent="Objects" unique_id=1028890674 instance=ExtResource("31_3nhrx")]
+[node name="WallArtLandscape03_40" type="Node3D" parent="Objects" unique_id=1730027892 instance=ExtResource("31_3nhrx")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09111261, 1.78, -0.90000015)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_art_landscape_03"
 metadata/catalog_category = "decor"
 
-[node name="WallSconceBrass_41" type="Node3D" parent="Objects" unique_id=1481957842 instance=ExtResource("32_si7l7")]
+[node name="WallSconceBrass_41" type="Node3D" parent="Objects" unique_id=300580052 instance=ExtResource("32_si7l7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7288874, 1.86, -0.90000015)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallSconceBrass_42" type="Node3D" parent="Objects" unique_id=393080263 instance=ExtResource("32_si7l7")]
+[node name="WallSconceBrass_42" type="Node3D" parent="Objects" unique_id=1090388603 instance=ExtResource("32_si7l7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9111126, 1.86, -0.90000015)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallArtPortrait04_43" type="Node3D" parent="Objects" unique_id=236754986 instance=ExtResource("34_t3b7c")]
+[node name="WallArtPortrait04_43" type="Node3D" parent="Objects" unique_id=84005912 instance=ExtResource("34_t3b7c")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.0320563, 1.73, -0.90000015)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_art_portrait_04"
 metadata/catalog_category = "decor"
 
-[node name="WallSconceBrass_44" type="Node3D" parent="Objects" unique_id=1371604858 instance=ExtResource("32_si7l7")]
+[node name="WallSconceBrass_44" type="Node3D" parent="Objects" unique_id=1675008277 instance=ExtResource("32_si7l7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.0320563, 2.26, -0.90000015)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallArtLandscape02_45" type="Node3D" parent="Objects" unique_id=1228093083 instance=ExtResource("35_vdy5r")]
+[node name="WallArtLandscape02_45" type="Node3D" parent="Objects" unique_id=1519693558 instance=ExtResource("35_vdy5r")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.10222505, 1.78, -2.4750001)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_art_landscape_02"
 metadata/catalog_category = "decor"
 
-[node name="WallSconceBrass_46" type="Node3D" parent="Objects" unique_id=1339282171 instance=ExtResource("32_si7l7")]
+[node name="WallSconceBrass_46" type="Node3D" parent="Objects" unique_id=1026126999 instance=ExtResource("32_si7l7")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.10222505, 1.86, -3.3250003)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallSconceBrass_47" type="Node3D" parent="Objects" unique_id=1496966364 instance=ExtResource("32_si7l7")]
+[node name="WallSconceBrass_47" type="Node3D" parent="Objects" unique_id=267474842 instance=ExtResource("32_si7l7")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.10222505, 1.86, -1.6250001)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WelcomeMatRug_48" type="Node3D" parent="Objects" unique_id=715524568 instance=ExtResource("36_eupjr")]
+[node name="WelcomeMatRug_48" type="Node3D" parent="Objects" unique_id=204910528 instance=ExtResource("36_eupjr")]
 transform = Transform3D(1.885, 0, 0, 0, 1, 0, 0, 0, 0.86, 0, 0.015, 3.31)
 metadata/_edit_group_ = true
 metadata/catalog_id = "welcome_mat_rug"
 metadata/catalog_category = "decor"
 
-[node name="CeilingPendantBrass_49" type="Node3D" parent="Objects" unique_id=8076981 instance=ExtResource("37_kl7ox")]
+[node name="CeilingPendantBrass_49" type="Node3D" parent="Objects" unique_id=392376686 instance=ExtResource("37_kl7ox")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2338874, 3.9299998, 1.4599999)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_pendant_brass"
 metadata/catalog_category = "lighting"
 
-[node name="CeilingPendantBrass_50" type="Node3D" parent="Objects" unique_id=894979822 instance=ExtResource("37_kl7ox")]
+[node name="CeilingPendantBrass_50" type="Node3D" parent="Objects" unique_id=1452976699 instance=ExtResource("37_kl7ox")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4161124, 3.9299998, 1.4599999)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_pendant_brass"
 metadata/catalog_category = "lighting"
 
-[node name="CeilingPendantBrass_51" type="Node3D" parent="Objects" unique_id=1921976647 instance=ExtResource("37_kl7ox")]
+[node name="CeilingPendantBrass_51" type="Node3D" parent="Objects" unique_id=979747642 instance=ExtResource("37_kl7ox")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2338874, 3.9299998, -2.44)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_pendant_brass"
 metadata/catalog_category = "lighting"
 
-[node name="CeilingPendantBrass_52" type="Node3D" parent="Objects" unique_id=1183365953 instance=ExtResource("37_kl7ox")]
+[node name="CeilingPendantBrass_52" type="Node3D" parent="Objects" unique_id=187581827 instance=ExtResource("37_kl7ox")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4161124, 3.9299998, -2.44)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_pendant_brass"
 metadata/catalog_category = "lighting"
 
-[node name="InteriorProbe" type="ReflectionProbe" parent="." unique_id=717358775]
+[node name="InteriorProbe" type="ReflectionProbe" parent="." unique_id=944827764]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.178, 0)
 intensity = 0.84
 size = Vector3(9.900001, 4.7599998, 8.400001)
@@ -415,7 +415,7 @@ ambient_mode = 2
 ambient_color = Color(1, 0.8, 0.44, 1)
 ambient_color_energy = 0.42
 
-[node name="InteriorFillLight" type="OmniLight3D" parent="." unique_id=146280802]
+[node name="InteriorFillLight" type="OmniLight3D" parent="." unique_id=865328789]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2175999, 0)
 light_color = Color(1, 0.78, 0.42, 1)
 light_energy = 0.88
@@ -424,7 +424,7 @@ light_specular = 0.12
 omni_range = 9.405001
 omni_attenuation = 0.85
 
-[node name="DoorwayGlowLight" type="OmniLight3D" parent="." unique_id=2035927540]
+[node name="DoorwayGlowLight" type="OmniLight3D" parent="." unique_id=1381914758]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.016, 3.68)
 light_color = Color(1, 0.74, 0.3, 1)
 light_energy = 1.85

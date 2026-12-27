@@ -5,15 +5,15 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_phbs1"]
 size = Vector3(1.8, 1.65, 14)
 
-[node name="FarmHedgerow" type="StaticBody3D" unique_id=948676427]
+[node name="FarmHedgerow" type="StaticBody3D" unique_id=464116511]
 metadata/_edit_group_ = true
 metadata/catalog_id = "farm_hedgerow"
 metadata/catalog_category = "outdoor"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=41787799]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=437168240]
 visibility_range_end = 220.0
 mesh = ExtResource("1_phbs1")
 
-[node name="HedgeCol" type="CollisionShape3D" parent="." unique_id=34196967]
+[node name="HedgeCol" type="CollisionShape3D" parent="." unique_id=1600368612]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.825, 0)
 shape = SubResource("BoxShape3D_phbs1")

@@ -9,7 +9,7 @@ bounce = 0.22
 [sub_resource type="SphereShape3D" id="SphereShape3D_cyajb"]
 radius = 0.42
 
-[node name="Prop_GrillProp" type="RigidBody3D" unique_id=1801015724]
+[node name="Prop_GrillProp" type="RigidBody3D" unique_id=2028579612]
 mass = 7.0
 physics_material_override = SubResource("PhysicsMaterial_nqdlw")
 linear_damp = 0.14
@@ -17,12 +17,12 @@ angular_damp = 0.3
 metadata/prop_kind = "grill_prop"
 metadata/_edit_group_ = true
 
-[node name="Collision" type="CollisionShape3D" parent="." unique_id=679202190]
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1894518333]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 shape = SubResource("SphereShape3D_cyajb")
 
-[node name="Visuals" type="Node3D" parent="." unique_id=1518767063]
+[node name="Visuals" type="Node3D" parent="." unique_id=1655765035]
 
-[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=1627564756]
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=73611352]
 visibility_range_end = 85.0
 mesh = ExtResource("1_nqdlw")

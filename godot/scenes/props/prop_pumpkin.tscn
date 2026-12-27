@@ -10,7 +10,7 @@ bounce = 0.4
 [sub_resource type="SphereShape3D" id="SphereShape3D_v365d"]
 radius = 0.3
 
-[node name="Prop_Pumpkin" type="RigidBody3D" unique_id=857994583]
+[node name="Prop_Pumpkin" type="RigidBody3D" unique_id=1361668163]
 mass = 4.5
 physics_material_override = SubResource("PhysicsMaterial_1ttbe")
 linear_damp = 0.12
@@ -18,12 +18,12 @@ angular_damp = 0.2
 metadata/prop_kind = "pumpkin"
 metadata/_edit_group_ = true
 
-[node name="Collision" type="CollisionShape3D" parent="." unique_id=81785721]
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=37932702]
 shape = SubResource("SphereShape3D_v365d")
 
-[node name="Visuals" type="Node3D" parent="." unique_id=813672184]
+[node name="Visuals" type="Node3D" parent="." unique_id=982571009]
 
-[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=1312508618]
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=1304248789]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.29, 0)
 material_override = ExtResource("1_1ttbe")
 cast_shadow = 0

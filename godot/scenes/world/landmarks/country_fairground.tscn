@@ -221,306 +221,306 @@ bounce = 0.44
 friction = 0.54
 bounce = 0.24
 
-[node name="LM_CountryFairground" type="Node3D" unique_id=1877433918]
+[node name="LM_CountryFairground" type="Node3D" unique_id=1690709282]
 
-[node name="FairPavilion" type="Node3D" parent="." unique_id=1984384747]
+[node name="FairPavilion" type="Node3D" parent="." unique_id=1657162749]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -8.5)
 
-[node name="Floor" type="StaticBody3D" parent="FairPavilion" unique_id=1887542515]
+[node name="Floor" type="StaticBody3D" parent="FairPavilion" unique_id=554892473]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="FairPavilion/Floor" unique_id=1184808089]
+[node name="Mesh" type="MeshInstance3D" parent="FairPavilion/Floor" unique_id=304007449]
 material_override = ExtResource("1_nku6h")
 visibility_range_end = 130.0
 mesh = SubResource("BoxMesh_f7yes")
 
-[node name="Collision" type="CollisionShape3D" parent="FairPavilion/Floor" unique_id=1483390595]
+[node name="Collision" type="CollisionShape3D" parent="FairPavilion/Floor" unique_id=1277940263]
 shape = SubResource("BoxShape3D_31ibl")
 
-[node name="Roof" type="StaticBody3D" parent="FairPavilion" unique_id=919127225]
+[node name="Roof" type="StaticBody3D" parent="FairPavilion" unique_id=123902729]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.98, 0)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="FairPavilion/Roof" unique_id=26738384]
+[node name="Mesh" type="MeshInstance3D" parent="FairPavilion/Roof" unique_id=1305722171]
 material_override = ExtResource("2_uceby")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_imvqx")
 
-[node name="Collision" type="CollisionShape3D" parent="FairPavilion/Roof" unique_id=1552470904]
+[node name="Collision" type="CollisionShape3D" parent="FairPavilion/Roof" unique_id=618940327]
 shape = SubResource("BoxShape3D_jvivm")
 
-[node name="FrontWallLeft" type="StaticBody3D" parent="FairPavilion" unique_id=1960045275]
+[node name="FrontWallLeft" type="StaticBody3D" parent="FairPavilion" unique_id=376033182]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7, 2.4, 5.5)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="FairPavilion/FrontWallLeft" unique_id=737467819]
+[node name="Mesh" type="MeshInstance3D" parent="FairPavilion/FrontWallLeft" unique_id=1929226286]
 material_override = ExtResource("3_7okj5")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_7fq8t")
 
-[node name="Collision" type="CollisionShape3D" parent="FairPavilion/FrontWallLeft" unique_id=1724627904]
+[node name="Collision" type="CollisionShape3D" parent="FairPavilion/FrontWallLeft" unique_id=519033369]
 shape = SubResource("BoxShape3D_poh88")
 
-[node name="FrontWallRight" type="StaticBody3D" parent="FairPavilion" unique_id=1528142870]
+[node name="FrontWallRight" type="StaticBody3D" parent="FairPavilion" unique_id=202710109]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7, 2.4, 5.5)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="FairPavilion/FrontWallRight" unique_id=1722738417]
+[node name="Mesh" type="MeshInstance3D" parent="FairPavilion/FrontWallRight" unique_id=1042426001]
 material_override = ExtResource("3_7okj5")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_prxmp")
 
-[node name="Collision" type="CollisionShape3D" parent="FairPavilion/FrontWallRight" unique_id=92004382]
+[node name="Collision" type="CollisionShape3D" parent="FairPavilion/FrontWallRight" unique_id=1507262197]
 shape = SubResource("BoxShape3D_xaifs")
 
-[node name="FrontLintel" type="StaticBody3D" parent="FairPavilion" unique_id=1615552330]
+[node name="FrontLintel" type="StaticBody3D" parent="FairPavilion" unique_id=360870203]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1000004, 5.5)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="FairPavilion/FrontLintel" unique_id=771720933]
+[node name="Mesh" type="MeshInstance3D" parent="FairPavilion/FrontLintel" unique_id=1056771722]
 material_override = ExtResource("3_7okj5")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_naw3q")
 
-[node name="Collision" type="CollisionShape3D" parent="FairPavilion/FrontLintel" unique_id=1055022938]
+[node name="Collision" type="CollisionShape3D" parent="FairPavilion/FrontLintel" unique_id=85803559]
 shape = SubResource("BoxShape3D_7crtg")
 
-[node name="BackWall" type="StaticBody3D" parent="FairPavilion" unique_id=183389525]
+[node name="BackWall" type="StaticBody3D" parent="FairPavilion" unique_id=1286752168]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, -5.5)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="FairPavilion/BackWall" unique_id=1015545598]
+[node name="Mesh" type="MeshInstance3D" parent="FairPavilion/BackWall" unique_id=1832619111]
 material_override = ExtResource("3_7okj5")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_vntrp")
 
-[node name="Collision" type="CollisionShape3D" parent="FairPavilion/BackWall" unique_id=1417049340]
+[node name="Collision" type="CollisionShape3D" parent="FairPavilion/BackWall" unique_id=50154515]
 shape = SubResource("BoxShape3D_hmahs")
 
-[node name="LeftWallFront" type="StaticBody3D" parent="FairPavilion" unique_id=259423037]
+[node name="LeftWallFront" type="StaticBody3D" parent="FairPavilion" unique_id=1209277432]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 2.4, 3.0249999)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="FairPavilion/LeftWallFront" unique_id=1066775949]
+[node name="Mesh" type="MeshInstance3D" parent="FairPavilion/LeftWallFront" unique_id=1298456608]
 material_override = ExtResource("3_7okj5")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_jsau8")
 
-[node name="Collision" type="CollisionShape3D" parent="FairPavilion/LeftWallFront" unique_id=1498698377]
+[node name="Collision" type="CollisionShape3D" parent="FairPavilion/LeftWallFront" unique_id=908180220]
 shape = SubResource("BoxShape3D_dpfbs")
 
-[node name="LeftWallBack" type="StaticBody3D" parent="FairPavilion" unique_id=1358361491]
+[node name="LeftWallBack" type="StaticBody3D" parent="FairPavilion" unique_id=1180269197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 2.4, -3.0249999)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="FairPavilion/LeftWallBack" unique_id=395303840]
+[node name="Mesh" type="MeshInstance3D" parent="FairPavilion/LeftWallBack" unique_id=2080047100]
 material_override = ExtResource("3_7okj5")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_4wvk3")
 
-[node name="Collision" type="CollisionShape3D" parent="FairPavilion/LeftWallBack" unique_id=2089823744]
+[node name="Collision" type="CollisionShape3D" parent="FairPavilion/LeftWallBack" unique_id=959662825]
 shape = SubResource("BoxShape3D_kpo12")
 
-[node name="LeftVentLintel" type="StaticBody3D" parent="FairPavilion" unique_id=1793540536]
+[node name="LeftVentLintel" type="StaticBody3D" parent="FairPavilion" unique_id=1840324693]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 2.9250002, 0)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="FairPavilion/LeftVentLintel" unique_id=1984742412]
+[node name="Mesh" type="MeshInstance3D" parent="FairPavilion/LeftVentLintel" unique_id=1813588994]
 material_override = ExtResource("3_7okj5")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_qv5rh")
 
-[node name="Collision" type="CollisionShape3D" parent="FairPavilion/LeftVentLintel" unique_id=72845386]
+[node name="Collision" type="CollisionShape3D" parent="FairPavilion/LeftVentLintel" unique_id=1289813864]
 shape = SubResource("BoxShape3D_1atud")
 
-[node name="RightWall" type="StaticBody3D" parent="FairPavilion" unique_id=1320098320]
+[node name="RightWall" type="StaticBody3D" parent="FairPavilion" unique_id=192635098]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 2.4, 0)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="FairPavilion/RightWall" unique_id=218904677]
+[node name="Mesh" type="MeshInstance3D" parent="FairPavilion/RightWall" unique_id=863858190]
 material_override = ExtResource("3_7okj5")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_lka8j")
 
-[node name="Collision" type="CollisionShape3D" parent="FairPavilion/RightWall" unique_id=2063684325]
+[node name="Collision" type="CollisionShape3D" parent="FairPavilion/RightWall" unique_id=1925907662]
 shape = SubResource("BoxShape3D_fn12c")
 
-[node name="VentFrame" type="Node3D" parent="FairPavilion" unique_id=1736610665]
+[node name="VentFrame" type="Node3D" parent="FairPavilion" unique_id=1830156031]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 0)
 
-[node name="TopTrim" type="MeshInstance3D" parent="FairPavilion/VentFrame" unique_id=1605366170]
+[node name="TopTrim" type="MeshInstance3D" parent="FairPavilion/VentFrame" unique_id=1935571718]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1099999, 0)
 material_override = ExtResource("4_63rxy")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_2rscf")
 
-[node name="LeftTrim" type="MeshInstance3D" parent="FairPavilion/VentFrame" unique_id=720600390]
+[node name="LeftTrim" type="MeshInstance3D" parent="FairPavilion/VentFrame" unique_id=2136931961]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0.61)
 material_override = ExtResource("4_63rxy")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_k1ero")
 
-[node name="RightTrim" type="MeshInstance3D" parent="FairPavilion/VentFrame" unique_id=2087134744]
+[node name="RightTrim" type="MeshInstance3D" parent="FairPavilion/VentFrame" unique_id=785418675]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, -0.61)
 material_override = ExtResource("4_63rxy")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_7vf57")
 
-[node name="ShellTrim" type="Node3D" parent="FairPavilion" unique_id=129433144]
+[node name="ShellTrim" type="Node3D" parent="FairPavilion" unique_id=488387075]
 
-[node name="DoorJambLeft" type="MeshInstance3D" parent="FairPavilion/ShellTrim" unique_id=2028888250]
+[node name="DoorJambLeft" type="MeshInstance3D" parent="FairPavilion/ShellTrim" unique_id=172443427]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 1.7, 5.5)
 material_override = ExtResource("5_tgttb")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_umnh4")
 
-[node name="DoorJambRight" type="MeshInstance3D" parent="FairPavilion/ShellTrim" unique_id=761368358]
+[node name="DoorJambRight" type="MeshInstance3D" parent="FairPavilion/ShellTrim" unique_id=1442905273]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 1.7, 5.5)
 material_override = ExtResource("5_tgttb")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_8sdcm")
 
-[node name="DoorLintel" type="MeshInstance3D" parent="FairPavilion/ShellTrim" unique_id=466901796]
+[node name="DoorLintel" type="MeshInstance3D" parent="FairPavilion/ShellTrim" unique_id=2071318504]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.51, 5.5)
 material_override = ExtResource("5_tgttb")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_g4vym")
 
-[node name="DoorLintelCap" type="MeshInstance3D" parent="FairPavilion/ShellTrim" unique_id=190405283]
+[node name="DoorLintelCap" type="MeshInstance3D" parent="FairPavilion/ShellTrim" unique_id=946761605]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6650002, 5.5)
 material_override = ExtResource("5_tgttb")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_v56x7")
 
-[node name="ThresholdStepUpper" type="MeshInstance3D" parent="FairPavilion/ShellTrim" unique_id=1837575038]
+[node name="ThresholdStepUpper" type="MeshInstance3D" parent="FairPavilion/ShellTrim" unique_id=705770557]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 5.925)
 material_override = ExtResource("6_v56x7")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_6x0vs")
 
-[node name="ThresholdStepLower" type="MeshInstance3D" parent="FairPavilion/ShellTrim" unique_id=205877918]
+[node name="ThresholdStepLower" type="MeshInstance3D" parent="FairPavilion/ShellTrim" unique_id=203284790]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 6.395)
 material_override = ExtResource("6_v56x7")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_lbxfl")
 
-[node name="CornerPilaster_NW" type="MeshInstance3D" parent="FairPavilion/ShellTrim" unique_id=886781951]
+[node name="CornerPilaster_NW" type="MeshInstance3D" parent="FairPavilion/ShellTrim" unique_id=276778476]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.063, 2.4, -5.563)
 material_override = ExtResource("5_tgttb")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_y4gks")
 
-[node name="CornerPilaster_NE" type="MeshInstance3D" parent="FairPavilion/ShellTrim" unique_id=329053474]
+[node name="CornerPilaster_NE" type="MeshInstance3D" parent="FairPavilion/ShellTrim" unique_id=1792012645]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.063, 2.4, -5.563)
 material_override = ExtResource("5_tgttb")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_oyhng")
 
-[node name="CornerPilaster_SW" type="MeshInstance3D" parent="FairPavilion/ShellTrim" unique_id=336622177]
+[node name="CornerPilaster_SW" type="MeshInstance3D" parent="FairPavilion/ShellTrim" unique_id=1978602436]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.063, 2.4, 5.563)
 material_override = ExtResource("5_tgttb")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_2jfh8")
 
-[node name="CornerPilaster_SE" type="MeshInstance3D" parent="FairPavilion/ShellTrim" unique_id=106888898]
+[node name="CornerPilaster_SE" type="MeshInstance3D" parent="FairPavilion/ShellTrim" unique_id=661122539]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.063, 2.4, 5.563)
 material_override = ExtResource("5_tgttb")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_fw007")
 
-[node name="CorniceFront" type="MeshInstance3D" parent="FairPavilion/ShellTrim" unique_id=1148987725]
+[node name="CorniceFront" type="MeshInstance3D" parent="FairPavilion/ShellTrim" unique_id=1266583788]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.7076, 5.72)
 material_override = ExtResource("5_tgttb")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_lxmva")
 
-[node name="CorniceBack" type="MeshInstance3D" parent="FairPavilion/ShellTrim" unique_id=1042008800]
+[node name="CorniceBack" type="MeshInstance3D" parent="FairPavilion/ShellTrim" unique_id=390828318]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.7076, -5.72)
 material_override = ExtResource("5_tgttb")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_om58f")
 
-[node name="CorniceLeft" type="MeshInstance3D" parent="FairPavilion/ShellTrim" unique_id=770291172]
+[node name="CorniceLeft" type="MeshInstance3D" parent="FairPavilion/ShellTrim" unique_id=846000517]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.22, 4.7076, 0)
 material_override = ExtResource("5_tgttb")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_yb818")
 
-[node name="CorniceRight" type="MeshInstance3D" parent="FairPavilion/ShellTrim" unique_id=2126629502]
+[node name="CorniceRight" type="MeshInstance3D" parent="FairPavilion/ShellTrim" unique_id=1645301795]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.22, 4.7076, 0)
 material_override = ExtResource("5_tgttb")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_732bf")
 
-[node name="CorniceLipFront" type="MeshInstance3D" parent="FairPavilion/ShellTrim" unique_id=966455802]
+[node name="CorniceLipFront" type="MeshInstance3D" parent="FairPavilion/ShellTrim" unique_id=868254634]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5476003, 5.64)
 material_override = ExtResource("5_tgttb")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_3lexs")
 
-[node name="CorniceLipBack" type="MeshInstance3D" parent="FairPavilion/ShellTrim" unique_id=1004967542]
+[node name="CorniceLipBack" type="MeshInstance3D" parent="FairPavilion/ShellTrim" unique_id=1846111802]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5476003, -5.64)
 material_override = ExtResource("5_tgttb")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_51ucj")
 
-[node name="CorniceLipLeft" type="MeshInstance3D" parent="FairPavilion/ShellTrim" unique_id=282402436]
+[node name="CorniceLipLeft" type="MeshInstance3D" parent="FairPavilion/ShellTrim" unique_id=233571006]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.14, 4.5476003, 0)
 material_override = ExtResource("5_tgttb")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_ic1gt")
 
-[node name="CorniceLipRight" type="MeshInstance3D" parent="FairPavilion/ShellTrim" unique_id=641852289]
+[node name="CorniceLipRight" type="MeshInstance3D" parent="FairPavilion/ShellTrim" unique_id=1383902609]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.14, 4.5476003, 0)
 material_override = ExtResource("5_tgttb")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_sy3dj")
 
-[node name="Interior" type="Node3D" parent="FairPavilion" unique_id=315058213]
+[node name="Interior" type="Node3D" parent="FairPavilion" unique_id=1786357011]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0)
 
-[node name="ArchMesh" type="MeshInstance3D" parent="FairPavilion/Interior" unique_id=765555498]
+[node name="ArchMesh" type="MeshInstance3D" parent="FairPavilion/Interior" unique_id=2083407543]
 cast_shadow = 0
 visibility_range_end = 150.0
 mesh = ExtResource("7_f7yes")
 
-[node name="InteriorCollision" type="StaticBody3D" parent="FairPavilion/Interior" unique_id=1636780243]
+[node name="InteriorCollision" type="StaticBody3D" parent="FairPavilion/Interior" unique_id=290086129]
 
-[node name="WallCol_01" type="CollisionShape3D" parent="FairPavilion/Interior/InteriorCollision" unique_id=732328603]
+[node name="WallCol_01" type="CollisionShape3D" parent="FairPavilion/Interior/InteriorCollision" unique_id=852775204]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.924, 2.2800002, -1.95)
 shape = SubResource("BoxShape3D_fkdpx")
 
-[node name="WallCol_02" type="CollisionShape3D" parent="FairPavilion/Interior/InteriorCollision" unique_id=781920045]
+[node name="WallCol_02" type="CollisionShape3D" parent="FairPavilion/Interior/InteriorCollision" unique_id=414342654]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.924, 2.2800002, -1.95)
 shape = SubResource("BoxShape3D_epdip")
 
-[node name="WallCol_03" type="CollisionShape3D" parent="FairPavilion/Interior/InteriorCollision" unique_id=528437035]
+[node name="WallCol_03" type="CollisionShape3D" parent="FairPavilion/Interior/InteriorCollision" unique_id=930309931]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6050003, -1.95)
 shape = SubResource("BoxShape3D_ep26p")
 
-[node name="InteriorProbe" type="ReflectionProbe" parent="FairPavilion" unique_id=1019238545]
+[node name="InteriorProbe" type="ReflectionProbe" parent="FairPavilion" unique_id=2096424618]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7480004, 0)
 intensity = 0.78
 size = Vector3(13.900001, 5.3600006, 10.900001)
@@ -530,7 +530,7 @@ ambient_mode = 2
 ambient_color = Color(0.98, 0.95, 0.9, 1)
 ambient_color_energy = 0.32
 
-[node name="InteriorFillLight" type="OmniLight3D" parent="FairPavilion" unique_id=1642643960]
+[node name="InteriorFillLight" type="OmniLight3D" parent="FairPavilion" unique_id=1898264318]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7936003, 0)
 light_color = Color(1, 0.96, 0.9, 1)
 light_energy = 0.64
@@ -539,7 +539,7 @@ light_specular = 0.12
 omni_range = 13.205
 omni_attenuation = 0.85
 
-[node name="DoorwayGlowLight" type="OmniLight3D" parent="FairPavilion" unique_id=1881370923]
+[node name="DoorwayGlowLight" type="OmniLight3D" parent="FairPavilion" unique_id=1357410197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6880002, 4.9300003)
 light_color = Color(1, 0.74, 0.3, 1)
 light_energy = 1.85
@@ -549,368 +549,368 @@ distance_fade_begin = 55.0
 distance_fade_length = 18.0
 omni_range = 9.5
 
-[node name="FairPavilionObjects" type="Node3D" parent="." unique_id=74193365]
+[node name="FairPavilionObjects" type="Node3D" parent="." unique_id=991249977]
 
-[node name="CheckoutCounterYellow_01" type="StaticBody3D" parent="FairPavilionObjects" unique_id=450193073 instance=ExtResource("8_31ibl")]
+[node name="CheckoutCounterYellow_01" type="StaticBody3D" parent="FairPavilionObjects" unique_id=106215765 instance=ExtResource("8_31ibl")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -15.65, 0.24, -5.5)
 metadata/_edit_group_ = true
 metadata/catalog_id = "checkout_counter_yellow"
 metadata/catalog_category = "furniture"
 
-[node name="PosRegister_02" type="Node3D" parent="FairPavilionObjects" unique_id=105154669 instance=ExtResource("9_imvqx")]
+[node name="PosRegister_02" type="Node3D" parent="FairPavilionObjects" unique_id=1609718470 instance=ExtResource("9_imvqx")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -15.79, 1.18, -4.92)
 metadata/_edit_group_ = true
 metadata/catalog_id = "pos_register"
 metadata/catalog_category = "electronics"
 
-[node name="CheckoutCounterYellow_03" type="StaticBody3D" parent="FairPavilionObjects" unique_id=497114883 instance=ExtResource("8_31ibl")]
+[node name="CheckoutCounterYellow_03" type="StaticBody3D" parent="FairPavilionObjects" unique_id=1609679289 instance=ExtResource("8_31ibl")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -4.35, 0.24, -5.5)
 metadata/_edit_group_ = true
 metadata/catalog_id = "checkout_counter_yellow"
 metadata/catalog_category = "furniture"
 
-[node name="PosRegister_04" type="Node3D" parent="FairPavilionObjects" unique_id=559477430 instance=ExtResource("9_imvqx")]
+[node name="PosRegister_04" type="Node3D" parent="FairPavilionObjects" unique_id=1014415724 instance=ExtResource("9_imvqx")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -4.21, 1.18, -6.08)
 metadata/_edit_group_ = true
 metadata/catalog_id = "pos_register"
 metadata/catalog_category = "electronics"
 
-[node name="CheckoutCounterYellow_05" type="StaticBody3D" parent="FairPavilionObjects" unique_id=883799930 instance=ExtResource("8_31ibl")]
+[node name="CheckoutCounterYellow_05" type="StaticBody3D" parent="FairPavilionObjects" unique_id=637990885 instance=ExtResource("8_31ibl")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -4.35, 0.24, -8.4)
 metadata/_edit_group_ = true
 metadata/catalog_id = "checkout_counter_yellow"
 metadata/catalog_category = "furniture"
 
-[node name="PosRegister_06" type="Node3D" parent="FairPavilionObjects" unique_id=1585597502 instance=ExtResource("9_imvqx")]
+[node name="PosRegister_06" type="Node3D" parent="FairPavilionObjects" unique_id=402443314 instance=ExtResource("9_imvqx")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -4.21, 1.18, -8.98)
 metadata/_edit_group_ = true
 metadata/catalog_id = "pos_register"
 metadata/catalog_category = "electronics"
 
-[node name="StorageRack_07" type="StaticBody3D" parent="FairPavilionObjects" unique_id=276991501 instance=ExtResource("10_jvivm")]
+[node name="StorageRack_07" type="StaticBody3D" parent="FairPavilionObjects" unique_id=1474583015 instance=ExtResource("10_jvivm")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.24, -13.1)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_rack"
 metadata/catalog_category = "furniture"
 
-[node name="StorageBoxCardboard_08" type="Node3D" parent="FairPavilionObjects" unique_id=287569160 instance=ExtResource("11_7fq8t")]
+[node name="StorageBoxCardboard_08" type="Node3D" parent="FairPavilionObjects" unique_id=2056797655 instance=ExtResource("11_7fq8t")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.47, 0.47, -13.08)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_box_cardboard"
 metadata/catalog_category = "decor"
 
-[node name="StorageCrateWood_09" type="Node3D" parent="FairPavilionObjects" unique_id=1373388337 instance=ExtResource("12_poh88")]
+[node name="StorageCrateWood_09" type="Node3D" parent="FairPavilionObjects" unique_id=951283090 instance=ExtResource("12_poh88")]
 transform = Transform3D(0.990216, 0, 0.13954312, 0, 1, 0, -0.13954312, 0, 0.990216, -9.82, 0.47, -13.12)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_crate_wood"
 metadata/catalog_category = "decor"
 
-[node name="StorageDrumSteel_10" type="Node3D" parent="FairPavilionObjects" unique_id=508578831 instance=ExtResource("13_prxmp")]
+[node name="StorageDrumSteel_10" type="Node3D" parent="FairPavilionObjects" unique_id=914559103 instance=ExtResource("13_prxmp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.37, 0.47, -13.1)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_drum_steel"
 metadata/catalog_category = "decor"
 
-[node name="StorageBoxCardboard_11" type="Node3D" parent="FairPavilionObjects" unique_id=270202542 instance=ExtResource("11_7fq8t")]
+[node name="StorageBoxCardboard_11" type="Node3D" parent="FairPavilionObjects" unique_id=125882931 instance=ExtResource("11_7fq8t")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.32, 1.11, -13.1)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_box_cardboard"
 metadata/catalog_category = "decor"
 
-[node name="StorageBoxCardboard_12" type="Node3D" parent="FairPavilionObjects" unique_id=2059734196 instance=ExtResource("11_7fq8t")]
+[node name="StorageBoxCardboard_12" type="Node3D" parent="FairPavilionObjects" unique_id=484682447 instance=ExtResource("11_7fq8t")]
 transform = Transform3D(0.9950042, 0, -0.09983342, 0, 1, 0, 0.09983342, 0, 0.9950042, -9.6, 1.11, -13.08)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_box_cardboard"
 metadata/catalog_category = "decor"
 
-[node name="StorageCrateWood_13" type="Node3D" parent="FairPavilionObjects" unique_id=1651029992 instance=ExtResource("12_poh88")]
+[node name="StorageCrateWood_13" type="Node3D" parent="FairPavilionObjects" unique_id=1059350261 instance=ExtResource("12_poh88")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.6, 1.75, -13.1)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_crate_wood"
 metadata/catalog_category = "decor"
 
-[node name="StorageRack_14" type="StaticBody3D" parent="FairPavilionObjects" unique_id=1558848437 instance=ExtResource("10_jvivm")]
+[node name="StorageRack_14" type="StaticBody3D" parent="FairPavilionObjects" unique_id=2050474204 instance=ExtResource("10_jvivm")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -16.1, 0.24, -12.05)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_rack"
 metadata/catalog_category = "furniture"
 
-[node name="StorageBoxCardboard_15" type="Node3D" parent="FairPavilionObjects" unique_id=267049715 instance=ExtResource("11_7fq8t")]
+[node name="StorageBoxCardboard_15" type="Node3D" parent="FairPavilionObjects" unique_id=381183682 instance=ExtResource("11_7fq8t")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -16.08, 0.47, -11.58)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_box_cardboard"
 metadata/catalog_category = "decor"
 
-[node name="StorageCrateWood_16" type="Node3D" parent="FairPavilionObjects" unique_id=685862689 instance=ExtResource("12_poh88")]
+[node name="StorageCrateWood_16" type="Node3D" parent="FairPavilionObjects" unique_id=544852650 instance=ExtResource("12_poh88")]
 transform = Transform3D(-0.13954315, 0, 0.990216, 0, 1, 0, -0.990216, 0, -0.13954315, -16.119999, 0.47, -12.2300005)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_crate_wood"
 metadata/catalog_category = "decor"
 
-[node name="StorageDrumSteel_17" type="Node3D" parent="FairPavilionObjects" unique_id=357399304 instance=ExtResource("13_prxmp")]
+[node name="StorageDrumSteel_17" type="Node3D" parent="FairPavilionObjects" unique_id=1483251077 instance=ExtResource("13_prxmp")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -16.1, 0.47, -12.68)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_drum_steel"
 metadata/catalog_category = "decor"
 
-[node name="StorageBoxCardboard_18" type="Node3D" parent="FairPavilionObjects" unique_id=1630059826 instance=ExtResource("11_7fq8t")]
+[node name="StorageBoxCardboard_18" type="Node3D" parent="FairPavilionObjects" unique_id=1795806722 instance=ExtResource("11_7fq8t")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -16.1, 1.11, -11.7300005)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_box_cardboard"
 metadata/catalog_category = "decor"
 
-[node name="StorageBoxCardboard_19" type="Node3D" parent="FairPavilionObjects" unique_id=1460786420 instance=ExtResource("11_7fq8t")]
+[node name="StorageBoxCardboard_19" type="Node3D" parent="FairPavilionObjects" unique_id=1012107167 instance=ExtResource("11_7fq8t")]
 transform = Transform3D(0.0998334, 0, 0.9950042, 0, 1, 0, -0.9950042, 0, 0.0998334, -16.08, 1.11, -12.450001)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_box_cardboard"
 metadata/catalog_category = "decor"
 
-[node name="StorageCrateWood_20" type="Node3D" parent="FairPavilionObjects" unique_id=887557986 instance=ExtResource("12_poh88")]
+[node name="StorageCrateWood_20" type="Node3D" parent="FairPavilionObjects" unique_id=230281953 instance=ExtResource("12_poh88")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -16.1, 1.75, -12.450001)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_crate_wood"
 metadata/catalog_category = "decor"
 
-[node name="StorageRack_21" type="StaticBody3D" parent="FairPavilionObjects" unique_id=584800082 instance=ExtResource("10_jvivm")]
+[node name="StorageRack_21" type="StaticBody3D" parent="FairPavilionObjects" unique_id=1496595915 instance=ExtResource("10_jvivm")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -3.9, 0.24, -12.05)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_rack"
 metadata/catalog_category = "furniture"
 
-[node name="StorageBoxCardboard_22" type="Node3D" parent="FairPavilionObjects" unique_id=1740877388 instance=ExtResource("11_7fq8t")]
+[node name="StorageBoxCardboard_22" type="Node3D" parent="FairPavilionObjects" unique_id=590176871 instance=ExtResource("11_7fq8t")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -3.92, 0.47, -12.52)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_box_cardboard"
 metadata/catalog_category = "decor"
 
-[node name="StorageCrateWood_23" type="Node3D" parent="FairPavilionObjects" unique_id=2108147276 instance=ExtResource("12_poh88")]
+[node name="StorageCrateWood_23" type="Node3D" parent="FairPavilionObjects" unique_id=211952760 instance=ExtResource("12_poh88")]
 transform = Transform3D(0.13954306, 0, -0.990216, 0, 1, 0, 0.990216, 0, 0.13954306, -3.88, 0.47, -11.87)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_crate_wood"
 metadata/catalog_category = "decor"
 
-[node name="StorageDrumSteel_24" type="Node3D" parent="FairPavilionObjects" unique_id=98579958 instance=ExtResource("13_prxmp")]
+[node name="StorageDrumSteel_24" type="Node3D" parent="FairPavilionObjects" unique_id=656688680 instance=ExtResource("13_prxmp")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -3.9, 0.47, -11.42)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_drum_steel"
 metadata/catalog_category = "decor"
 
-[node name="StorageBoxCardboard_25" type="Node3D" parent="FairPavilionObjects" unique_id=1985298010 instance=ExtResource("11_7fq8t")]
+[node name="StorageBoxCardboard_25" type="Node3D" parent="FairPavilionObjects" unique_id=1186749542 instance=ExtResource("11_7fq8t")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -3.9, 1.11, -12.37)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_box_cardboard"
 metadata/catalog_category = "decor"
 
-[node name="StorageBoxCardboard_26" type="Node3D" parent="FairPavilionObjects" unique_id=874432576 instance=ExtResource("11_7fq8t")]
+[node name="StorageBoxCardboard_26" type="Node3D" parent="FairPavilionObjects" unique_id=646221206 instance=ExtResource("11_7fq8t")]
 transform = Transform3D(-0.09983348, 0, -0.9950042, 0, 1, 0, 0.9950042, 0, -0.09983348, -3.92, 1.11, -11.65)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_box_cardboard"
 metadata/catalog_category = "decor"
 
-[node name="StorageCrateWood_27" type="Node3D" parent="FairPavilionObjects" unique_id=758597319 instance=ExtResource("12_poh88")]
+[node name="StorageCrateWood_27" type="Node3D" parent="FairPavilionObjects" unique_id=1067206787 instance=ExtResource("12_poh88")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -3.9, 1.75, -11.65)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_crate_wood"
 metadata/catalog_category = "decor"
 
-[node name="WallMenuBoard_28" type="Node3D" parent="FairPavilionObjects" unique_id=142893386 instance=ExtResource("14_xaifs")]
+[node name="WallMenuBoard_28" type="Node3D" parent="FairPavilionObjects" unique_id=48554686 instance=ExtResource("14_xaifs")]
 transform = Transform3D(1.3333334, 0, 0, 0, 1, 0, 0, 0, 1, -10, 2.02, -13.622)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_menu_board"
 metadata/catalog_category = "decor"
 
-[node name="WallMenuBoard_29" type="Node3D" parent="FairPavilionObjects" unique_id=2057800538 instance=ExtResource("14_xaifs")]
+[node name="WallMenuBoard_29" type="Node3D" parent="FairPavilionObjects" unique_id=1330573097 instance=ExtResource("14_xaifs")]
 transform = Transform3D(-4.735401e-08, 0, -1, 0, 1, 0, 1.0833335, 0, -4.371139e-08, -3.3779998, 2.02, -11.975)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_menu_board"
 metadata/catalog_category = "decor"
 
-[node name="WallMenuBoard_30" type="Node3D" parent="FairPavilionObjects" unique_id=590111101 instance=ExtResource("14_xaifs")]
+[node name="WallMenuBoard_30" type="Node3D" parent="FairPavilionObjects" unique_id=1616554323 instance=ExtResource("14_xaifs")]
 transform = Transform3D(1.1388888, 0, 0, 0, 1, 0, 0, 0, 1, -13.924, 2.02, -10.37)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_menu_board"
 metadata/catalog_category = "decor"
 
-[node name="WallSconceBrass_31" type="Node3D" parent="FairPavilionObjects" unique_id=522464405 instance=ExtResource("15_naw3q")]
+[node name="WallSconceBrass_31" type="Node3D" parent="FairPavilionObjects" unique_id=249347093 instance=ExtResource("15_naw3q")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.188999, 2.1399999, -10.37)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallSconceBrass_32" type="Node3D" parent="FairPavilionObjects" unique_id=1506777051 instance=ExtResource("15_naw3q")]
+[node name="WallSconceBrass_32" type="Node3D" parent="FairPavilionObjects" unique_id=1611195026 instance=ExtResource("15_naw3q")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.659, 2.1399999, -10.37)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallMenuBoard_33" type="Node3D" parent="FairPavilionObjects" unique_id=1789348973 instance=ExtResource("14_xaifs")]
+[node name="WallMenuBoard_33" type="Node3D" parent="FairPavilionObjects" unique_id=119612831 instance=ExtResource("14_xaifs")]
 transform = Transform3D(1.1388888, 0, 0, 0, 1, 0, 0, 0, 1, -6.076, 2.02, -10.37)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_menu_board"
 metadata/catalog_category = "decor"
 
-[node name="WallSconceBrass_34" type="Node3D" parent="FairPavilionObjects" unique_id=1935252227 instance=ExtResource("15_naw3q")]
+[node name="WallSconceBrass_34" type="Node3D" parent="FairPavilionObjects" unique_id=130134170 instance=ExtResource("15_naw3q")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.3409996, 2.1399999, -10.37)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallSconceBrass_35" type="Node3D" parent="FairPavilionObjects" unique_id=2114537883 instance=ExtResource("15_naw3q")]
+[node name="WallSconceBrass_35" type="Node3D" parent="FairPavilionObjects" unique_id=1903158721 instance=ExtResource("15_naw3q")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8110003, 2.1399999, -10.37)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WelcomeMatRug_36" type="Node3D" parent="FairPavilionObjects" unique_id=715524568 instance=ExtResource("16_7crtg")]
+[node name="WelcomeMatRug_36" type="Node3D" parent="FairPavilionObjects" unique_id=204910528 instance=ExtResource("16_7crtg")]
 transform = Transform3D(2.2, 0, 0, 0, 1, 0, 0, 0, 0.86, -10, 0.255, -3.9399996)
 metadata/_edit_group_ = true
 metadata/catalog_id = "welcome_mat_rug"
 metadata/catalog_category = "decor"
 
-[node name="CeilingRecessedSteel_37" type="Node3D" parent="FairPavilionObjects" unique_id=881462831 instance=ExtResource("17_vntrp")]
+[node name="CeilingRecessedSteel_37" type="Node3D" parent="FairPavilionObjects" unique_id=278104996 instance=ExtResource("17_vntrp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.325, 4.77, -9.025)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_recessed_steel"
 metadata/catalog_category = "lighting"
 
-[node name="CeilingRecessedSteel_38" type="Node3D" parent="FairPavilionObjects" unique_id=1874243009 instance=ExtResource("17_vntrp")]
+[node name="CeilingRecessedSteel_38" type="Node3D" parent="FairPavilionObjects" unique_id=1997424667 instance=ExtResource("17_vntrp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6749997, 4.77, -9.025)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_recessed_steel"
 metadata/catalog_category = "lighting"
 
-[node name="CeilingRecessedSteel_39" type="Node3D" parent="FairPavilionObjects" unique_id=1499320741 instance=ExtResource("17_vntrp")]
+[node name="CeilingRecessedSteel_39" type="Node3D" parent="FairPavilionObjects" unique_id=753355689 instance=ExtResource("17_vntrp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.325, 4.77, -5.125)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_recessed_steel"
 metadata/catalog_category = "lighting"
 
-[node name="CeilingRecessedSteel_40" type="Node3D" parent="FairPavilionObjects" unique_id=1706544975 instance=ExtResource("17_vntrp")]
+[node name="CeilingRecessedSteel_40" type="Node3D" parent="FairPavilionObjects" unique_id=37750987 instance=ExtResource("17_vntrp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6749997, 4.77, -5.125)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_recessed_steel"
 metadata/catalog_category = "lighting"
 
-[node name="CeilingRecessedSteel_41" type="Node3D" parent="FairPavilionObjects" unique_id=2093380623 instance=ExtResource("17_vntrp")]
+[node name="CeilingRecessedSteel_41" type="Node3D" parent="FairPavilionObjects" unique_id=23294825 instance=ExtResource("17_vntrp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.325, 4.77, -12.05)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_recessed_steel"
 metadata/catalog_category = "lighting"
 
-[node name="CeilingRecessedSteel_42" type="Node3D" parent="FairPavilionObjects" unique_id=2067754555 instance=ExtResource("17_vntrp")]
+[node name="CeilingRecessedSteel_42" type="Node3D" parent="FairPavilionObjects" unique_id=1269745076 instance=ExtResource("17_vntrp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6749997, 4.77, -12.05)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_recessed_steel"
 metadata/catalog_category = "lighting"
 
-[node name="FairStage" type="StaticBody3D" parent="." unique_id=1330080602]
+[node name="FairStage" type="StaticBody3D" parent="." unique_id=1925175216]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.55, -8)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="FairStage" unique_id=1403639387]
+[node name="Mesh" type="MeshInstance3D" parent="FairStage" unique_id=356911958]
 material_override = ExtResource("5_tgttb")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_0txgq")
 
-[node name="Collision" type="CollisionShape3D" parent="FairStage" unique_id=1975941168]
+[node name="Collision" type="CollisionShape3D" parent="FairStage" unique_id=1135850486]
 shape = SubResource("BoxShape3D_4p7lb")
 
-[node name="HighStrikerGame" type="StaticBody3D" parent="." unique_id=466943821 instance=ExtResource("18_hmahs")]
+[node name="HighStrikerGame" type="StaticBody3D" parent="." unique_id=487681934 instance=ExtResource("18_hmahs")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, 5)
 metadata/_edit_group_ = true
 metadata/catalog_id = "high_striker_game"
 metadata/catalog_category = "gags"
 
-[node name="HayBouncer" type="StaticBody3D" parent="." unique_id=209014664 instance=ExtResource("19_jsau8")]
+[node name="HayBouncer" type="StaticBody3D" parent="." unique_id=481257785 instance=ExtResource("19_jsau8")]
 transform = Transform3D(1.125, 0, 0, 0, 1, 0, 0, 0, 1.125, -2, 0.12, 8.5)
 metadata/_edit_group_ = true
 metadata/catalog_id = "trampoline_pad"
 metadata/catalog_category = "gags"
 
-[node name="PicnicTable_01" type="StaticBody3D" parent="." unique_id=19497524 instance=ExtResource("20_dpfbs")]
+[node name="PicnicTable_01" type="StaticBody3D" parent="." unique_id=1319064949 instance=ExtResource("20_dpfbs")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 6.5)
 metadata/_edit_group_ = true
 metadata/catalog_id = "picnic_table"
 metadata/catalog_category = "furniture"
 
-[node name="PicnicTable_02" type="StaticBody3D" parent="." unique_id=689592679 instance=ExtResource("20_dpfbs")]
+[node name="PicnicTable_02" type="StaticBody3D" parent="." unique_id=2085598372 instance=ExtResource("20_dpfbs")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 13)
 metadata/_edit_group_ = true
 metadata/catalog_id = "picnic_table"
 metadata/catalog_category = "furniture"
 
-[node name="FairFenceWest" type="Node3D" parent="." unique_id=1644509733]
+[node name="FairFenceWest" type="Node3D" parent="." unique_id=1129325370]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -12, 0, 18)
 
-[node name="FencePanel_01" type="StaticBody3D" parent="FairFenceWest" unique_id=1974404860 instance=ExtResource("21_4wvk3")]
+[node name="FencePanel_01" type="StaticBody3D" parent="FairFenceWest" unique_id=1210129572 instance=ExtResource("21_4wvk3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6)
 metadata/_edit_group_ = true
 metadata/catalog_id = "fence_panel_4m"
 metadata/catalog_category = "outdoor"
 
-[node name="FencePanel_02" type="StaticBody3D" parent="FairFenceWest" unique_id=341802630 instance=ExtResource("21_4wvk3")]
+[node name="FencePanel_02" type="StaticBody3D" parent="FairFenceWest" unique_id=1240761634 instance=ExtResource("21_4wvk3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
 metadata/_edit_group_ = true
 metadata/catalog_id = "fence_panel_4m"
 metadata/catalog_category = "outdoor"
 
-[node name="FencePanel_03" type="StaticBody3D" parent="FairFenceWest" unique_id=1780017704 instance=ExtResource("21_4wvk3")]
+[node name="FencePanel_03" type="StaticBody3D" parent="FairFenceWest" unique_id=1702407644 instance=ExtResource("21_4wvk3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2)
 metadata/_edit_group_ = true
 metadata/catalog_id = "fence_panel_4m"
 metadata/catalog_category = "outdoor"
 
-[node name="FencePanel_04" type="StaticBody3D" parent="FairFenceWest" unique_id=1448107751 instance=ExtResource("21_4wvk3")]
+[node name="FencePanel_04" type="StaticBody3D" parent="FairFenceWest" unique_id=1076989508 instance=ExtResource("21_4wvk3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 6)
 metadata/_edit_group_ = true
 metadata/catalog_id = "fence_panel_4m"
 metadata/catalog_category = "outdoor"
 
-[node name="FairFenceEast" type="Node3D" parent="." unique_id=1267965722]
+[node name="FairFenceEast" type="Node3D" parent="." unique_id=646069095]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12, 0, 18)
 
-[node name="FencePanel_01" type="StaticBody3D" parent="FairFenceEast" unique_id=1386639637 instance=ExtResource("21_4wvk3")]
+[node name="FencePanel_01" type="StaticBody3D" parent="FairFenceEast" unique_id=236031569 instance=ExtResource("21_4wvk3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6)
 metadata/_edit_group_ = true
 metadata/catalog_id = "fence_panel_4m"
 metadata/catalog_category = "outdoor"
 
-[node name="FencePanel_02" type="StaticBody3D" parent="FairFenceEast" unique_id=1812212684 instance=ExtResource("21_4wvk3")]
+[node name="FencePanel_02" type="StaticBody3D" parent="FairFenceEast" unique_id=1197803159 instance=ExtResource("21_4wvk3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
 metadata/_edit_group_ = true
 metadata/catalog_id = "fence_panel_4m"
 metadata/catalog_category = "outdoor"
 
-[node name="FencePanel_03" type="StaticBody3D" parent="FairFenceEast" unique_id=1220516702 instance=ExtResource("21_4wvk3")]
+[node name="FencePanel_03" type="StaticBody3D" parent="FairFenceEast" unique_id=1847710400 instance=ExtResource("21_4wvk3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2)
 metadata/_edit_group_ = true
 metadata/catalog_id = "fence_panel_4m"
 metadata/catalog_category = "outdoor"
 
-[node name="FencePanel_04" type="StaticBody3D" parent="FairFenceEast" unique_id=458717651 instance=ExtResource("21_4wvk3")]
+[node name="FencePanel_04" type="StaticBody3D" parent="FairFenceEast" unique_id=639587857 instance=ExtResource("21_4wvk3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 6)
 metadata/_edit_group_ = true
 metadata/catalog_id = "fence_panel_4m"
 metadata/catalog_category = "outdoor"
 
-[node name="TieInSocket_HighStrikerBell" type="Node3D" parent="." unique_id=1778448711]
+[node name="TieInSocket_HighStrikerBell" type="Node3D" parent="." unique_id=51355684]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 1.4, 5)
 
-[node name="TieInSocket_HayBouncer" type="Node3D" parent="." unique_id=803798309]
+[node name="TieInSocket_HayBouncer" type="Node3D" parent="." unique_id=226962632]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.12, 8.5)
 
-[node name="TieInSocket_FairStage" type="Node3D" parent="." unique_id=1611035897]
+[node name="TieInSocket_FairStage" type="Node3D" parent="." unique_id=446409386]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1.1, -8)
 
-[node name="HoardDen" type="Node3D" parent="." unique_id=801616731 instance=ExtResource("22_kpo12")]
+[node name="HoardDen" type="Node3D" parent="." unique_id=192169073 instance=ExtResource("22_kpo12")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.28, -8.5)
 metadata/_edit_group_ = true
 metadata/catalog_id = "hoard_den"
 metadata/catalog_category = "gags"
 
-[node name="ChaosProps" type="Node3D" parent="." unique_id=1534097066]
+[node name="ChaosProps" type="Node3D" parent="." unique_id=690048588]
 
-[node name="Pumpkin_01" type="RigidBody3D" parent="ChaosProps" unique_id=857994583 instance=ExtResource("12_yd4p2")]
+[node name="Pumpkin_01" type="RigidBody3D" parent="ChaosProps" unique_id=1361668163 instance=ExtResource("12_yd4p2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.55, 3)
 mass = 4.5
 physics_material_override = SubResource("PhysicsMaterial_1ttbe")
@@ -920,7 +920,7 @@ metadata/prop_kind = "pumpkin"
 metadata/_edit_group_ = true
 metadata/prop_scale = 1.2
 
-[node name="Pumpkin_02" type="RigidBody3D" parent="ChaosProps" unique_id=1844786392 instance=ExtResource("12_yd4p2")]
+[node name="Pumpkin_02" type="RigidBody3D" parent="ChaosProps" unique_id=1824489336 instance=ExtResource("12_yd4p2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0.55, 3.5)
 mass = 4.5
 physics_material_override = SubResource("PhysicsMaterial_1ttbe")
@@ -930,7 +930,7 @@ metadata/prop_kind = "pumpkin"
 metadata/_edit_group_ = true
 metadata/prop_scale = 1.2
 
-[node name="Pumpkin_03" type="RigidBody3D" parent="ChaosProps" unique_id=1219118519 instance=ExtResource("12_yd4p2")]
+[node name="Pumpkin_03" type="RigidBody3D" parent="ChaosProps" unique_id=2043138221 instance=ExtResource("12_yd4p2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.55, -4.5)
 mass = 4.5
 physics_material_override = SubResource("PhysicsMaterial_1ttbe")
@@ -940,7 +940,7 @@ metadata/prop_kind = "pumpkin"
 metadata/_edit_group_ = true
 metadata/prop_scale = 1.2
 
-[node name="PieTray_04" type="RigidBody3D" parent="ChaosProps" unique_id=715072821 instance=ExtResource("13_6721n")]
+[node name="PieTray_04" type="RigidBody3D" parent="ChaosProps" unique_id=1048732947 instance=ExtResource("13_6721n")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 1.2, 6.5)
 mass = 1.5
 physics_material_override = SubResource("PhysicsMaterial_nyond")
@@ -949,7 +949,7 @@ angular_damp = 0.24
 metadata/prop_kind = "pie_tray"
 metadata/_edit_group_ = true
 
-[node name="PieTray_05" type="RigidBody3D" parent="ChaosProps" unique_id=1939313929 instance=ExtResource("13_6721n")]
+[node name="PieTray_05" type="RigidBody3D" parent="ChaosProps" unique_id=1977981023 instance=ExtResource("13_6721n")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 1.2, 13)
 mass = 1.5
 physics_material_override = SubResource("PhysicsMaterial_nyond")
@@ -958,7 +958,7 @@ angular_damp = 0.24
 metadata/prop_kind = "pie_tray"
 metadata/_edit_group_ = true
 
-[node name="PicnicBasket_06" type="RigidBody3D" parent="ChaosProps" unique_id=373799128 instance=ExtResource("14_otwfr")]
+[node name="PicnicBasket_06" type="RigidBody3D" parent="ChaosProps" unique_id=409812789 instance=ExtResource("14_otwfr")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.8, 1.2, 6.8)
 mass = 2.8
 physics_material_override = SubResource("PhysicsMaterial_w1503")
@@ -967,7 +967,7 @@ angular_damp = 0.22
 metadata/prop_kind = "picnic_basket"
 metadata/_edit_group_ = true
 
-[node name="HayBale_07" type="RigidBody3D" parent="ChaosProps" unique_id=756836789 instance=ExtResource("15_f7yes")]
+[node name="HayBale_07" type="RigidBody3D" parent="ChaosProps" unique_id=1836079564 instance=ExtResource("15_f7yes")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.9, 10.5)
 mass = 8.0
 physics_material_override = SubResource("PhysicsMaterial_qb3ed")
@@ -976,7 +976,7 @@ angular_damp = 0.38
 metadata/prop_kind = "hay_bale"
 metadata/_edit_group_ = true
 
-[node name="Balloon_08" type="RigidBody3D" parent="ChaosProps" unique_id=104888588 instance=ExtResource("16_31ibl")]
+[node name="Balloon_08" type="RigidBody3D" parent="ChaosProps" unique_id=1720769325 instance=ExtResource("16_31ibl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 1.6, 8.5)
 mass = 0.4
 physics_material_override = SubResource("PhysicsMaterial_7ok16")
@@ -987,7 +987,7 @@ metadata/prop_kind = "balloon"
 metadata/_edit_group_ = true
 metadata/prop_scale = 1.2
 
-[node name="Balloon_09" type="RigidBody3D" parent="ChaosProps" unique_id=246124065 instance=ExtResource("16_31ibl")]
+[node name="Balloon_09" type="RigidBody3D" parent="ChaosProps" unique_id=1289781494 instance=ExtResource("16_31ibl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 1.6, 2.5)
 mass = 0.4
 physics_material_override = SubResource("PhysicsMaterial_7ok16")
@@ -998,7 +998,7 @@ metadata/prop_kind = "balloon"
 metadata/_edit_group_ = true
 metadata/prop_scale = 1.2
 
-[node name="PizzaBox_10" type="RigidBody3D" parent="ChaosProps" unique_id=844016231 instance=ExtResource("17_imvqx")]
+[node name="PizzaBox_10" type="RigidBody3D" parent="ChaosProps" unique_id=1351751638 instance=ExtResource("17_imvqx")]
 transform = Transform3D(0.87758255, 0, 0.47942555, 0, 1, 0, -0.47942555, 0, 0.87758255, -11.4, 1.2, 13.2)
 mass = 1.2
 physics_material_override = SubResource("PhysicsMaterial_uqd6k")
@@ -1007,7 +1007,7 @@ angular_damp = 0.22
 metadata/prop_kind = "pizza_box"
 metadata/_edit_group_ = true
 
-[node name="TrashCan_11" type="RigidBody3D" parent="ChaosProps" unique_id=1238128961 instance=ExtResource("18_jvivm")]
+[node name="TrashCan_11" type="RigidBody3D" parent="ChaosProps" unique_id=2044146571 instance=ExtResource("18_jvivm")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.6, 15)
 mass = 5.8
 physics_material_override = SubResource("PhysicsMaterial_5gku1")
@@ -1016,7 +1016,7 @@ angular_damp = 0.22
 metadata/prop_kind = "trash_can"
 metadata/_edit_group_ = true
 
-[node name="TrafficCone_12" type="RigidBody3D" parent="ChaosProps" unique_id=307427976 instance=ExtResource("19_7fq8t")]
+[node name="TrafficCone_12" type="RigidBody3D" parent="ChaosProps" unique_id=651598659 instance=ExtResource("19_7fq8t")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.4, 15)
 mass = 1.4
 physics_material_override = SubResource("PhysicsMaterial_lxe3r")
@@ -1025,7 +1025,7 @@ angular_damp = 0.2
 metadata/prop_kind = "traffic_cone"
 metadata/_edit_group_ = true
 
-[node name="Instrument_13" type="RigidBody3D" parent="ChaosProps" unique_id=865503853 instance=ExtResource("20_poh88")]
+[node name="Instrument_13" type="RigidBody3D" parent="ChaosProps" unique_id=930077780 instance=ExtResource("20_poh88")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.5, -7.2)
 mass = 3.2
 physics_material_override = SubResource("PhysicsMaterial_sb3dc")
@@ -1034,7 +1034,7 @@ angular_damp = 0.22
 metadata/prop_kind = "instrument"
 metadata/_edit_group_ = true
 
-[node name="CoffeeCup_14" type="RigidBody3D" parent="ChaosProps" unique_id=1308514598 instance=ExtResource("41_y4gks")]
+[node name="CoffeeCup_14" type="RigidBody3D" parent="ChaosProps" unique_id=1777315378 instance=ExtResource("41_y4gks")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -15.59, 1.3599999, -6.12)
 mass = 0.8
 physics_material_override = SubResource("PhysicsMaterial_18gqo")
@@ -1043,7 +1043,7 @@ angular_damp = 0.18
 metadata/prop_kind = "coffee_cup"
 metadata/_edit_group_ = true
 
-[node name="CoffeeCup_15" type="RigidBody3D" parent="ChaosProps" unique_id=1319251386 instance=ExtResource("41_y4gks")]
+[node name="CoffeeCup_15" type="RigidBody3D" parent="ChaosProps" unique_id=1823765707 instance=ExtResource("41_y4gks")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -4.41, 1.3599999, -4.88)
 mass = 0.8
 physics_material_override = SubResource("PhysicsMaterial_18gqo")
@@ -1052,7 +1052,7 @@ angular_damp = 0.18
 metadata/prop_kind = "coffee_cup"
 metadata/_edit_group_ = true
 
-[node name="CoffeeCup_16" type="RigidBody3D" parent="ChaosProps" unique_id=653333162 instance=ExtResource("41_y4gks")]
+[node name="CoffeeCup_16" type="RigidBody3D" parent="ChaosProps" unique_id=1930696004 instance=ExtResource("41_y4gks")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -4.41, 1.3599999, -7.7799997)
 mass = 0.8
 physics_material_override = SubResource("PhysicsMaterial_18gqo")
@@ -1061,7 +1061,7 @@ angular_damp = 0.18
 metadata/prop_kind = "coffee_cup"
 metadata/_edit_group_ = true
 
-[node name="Pumpkin_17" type="RigidBody3D" parent="ChaosProps" unique_id=2058964570 instance=ExtResource("12_yd4p2")]
+[node name="Pumpkin_17" type="RigidBody3D" parent="ChaosProps" unique_id=1431978073 instance=ExtResource("12_yd4p2")]
 transform = Transform3D(0.9800666, 0, 0.19866933, 0, 1, 0, -0.19866933, 0, 0.9800666, -11.6, 0.56, -6.9)
 mass = 4.5
 physics_material_override = SubResource("PhysicsMaterial_1ttbe")
@@ -1070,7 +1070,7 @@ angular_damp = 0.2
 metadata/prop_kind = "pumpkin"
 metadata/_edit_group_ = true
 
-[node name="CanStack_18" type="RigidBody3D" parent="ChaosProps" unique_id=240859520 instance=ExtResource("42_oyhng")]
+[node name="CanStack_18" type="RigidBody3D" parent="ChaosProps" unique_id=813101050 instance=ExtResource("42_oyhng")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.4, 2.09, -13.1)
 mass = 2.2
 physics_material_override = SubResource("PhysicsMaterial_pd328")
@@ -1079,7 +1079,7 @@ angular_damp = 0.18
 metadata/prop_kind = "can_stack"
 metadata/_edit_group_ = true
 
-[node name="Barrel_19" type="RigidBody3D" parent="ChaosProps" unique_id=818027585 instance=ExtResource("43_2jfh8")]
+[node name="Barrel_19" type="RigidBody3D" parent="ChaosProps" unique_id=545059304 instance=ExtResource("43_2jfh8")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -16.1, 2.26, -11.65)
 mass = 5.5
 physics_material_override = SubResource("PhysicsMaterial_u31um")
@@ -1088,7 +1088,7 @@ angular_damp = 0.26
 metadata/prop_kind = "barrel"
 metadata/_edit_group_ = true
 
-[node name="Barrel_20" type="RigidBody3D" parent="ChaosProps" unique_id=1460493536 instance=ExtResource("43_2jfh8")]
+[node name="Barrel_20" type="RigidBody3D" parent="ChaosProps" unique_id=1300330980 instance=ExtResource("43_2jfh8")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -3.9, 2.26, -12.450001)
 mass = 5.5
 physics_material_override = SubResource("PhysicsMaterial_u31um")

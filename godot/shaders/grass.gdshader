@@ -8,7 +8,7 @@ render_mode blend_mix, depth_draw_opaque, cull_disabled, diffuse_burley, specula
 //   - height_tex (641x353 RF, exact 6.25 m terrain vertex spacing)
 //   - grass_mask_tex (2048x1126 RGBA8: R=density, G=blade height, B=wildflower drift, A=canopy AO)
 
-uniform sampler2D height_tex : filter_linear, repeat_disable;
+uniform sampler2D height_tex : filter_nearest, repeat_disable;
 uniform sampler2D grass_mask_tex : filter_linear, repeat_disable;
 uniform sampler2D biome_weights_a : hint_default_black, filter_linear, repeat_disable;
 uniform sampler2D biome_weights_b : hint_default_black, filter_linear, repeat_disable;
@@ -95,6 +95,22 @@ vec2 height_uv_for_world(vec2 wxz) {
 	return clamp((grid + vec2(0.5)) / height_map_size, vec2(0.0), vec2(1.0));
 }
 
+// Manual bilinear filter for R32F height_tex (linear filtering is not guaranteed on all Android Vulkan GPUs).
+float sample_height_bilinear(vec2 uv) {
+	ivec2 tex_size = textureSize(height_tex, 0);
+	ivec2 max_idx = tex_size - ivec2(1);
+	vec2 pos = clamp(uv * vec2(tex_size) - vec2(0.5), vec2(0.0), vec2(max_idx));
+	vec2 base = floor(pos);
+	vec2 f = pos - base;
+	ivec2 p00 = ivec2(base);
+	ivec2 p11 = min(p00 + ivec2(1), max_idx);
+	float h00 = texelFetch(height_tex, p00, 0).r;
+	float h10 = texelFetch(height_tex, ivec2(p11.x, p00.y), 0).r;
+	float h01 = texelFetch(height_tex, ivec2(p00.x, p11.y), 0).r;
+	float h11 = texelFetch(height_tex, p11, 0).r;
+	return mix(mix(h00, h10, f.x), mix(h01, h11, f.x), f.y);
+}
+
 // Match terrain.gdshader's 26.4 deg Rural patchwork parcel palette 1:1 so green pasture/hayfield
 // blades blend seamlessly while cultivated wheat/oat hedgerow edges stay lush green.
 vec3 eval_rural_grass_color(vec2 xz, vec3 meadow) {
@@ -149,45 +165,58 @@ void vertex() {
 	vec2 to_cam = wxz - cam_xz;
 	float dist = length(to_cam);
 
-	// Skip behind-camera instances only when camera is not pitched steeply downward.
+	// Early-reject behind-camera and out-of-ring-bounds instances BEFORE warp noise & mask texture fetch.
 	vec2 cam_fwd_raw = -INV_VIEW_MATRIX[2].xz;
 	float fwd_len = length(cam_fwd_raw);
 	bool behind_cam = false;
 	if (fwd_len > 0.55) {
 		behind_cam = dot(to_cam, cam_fwd_raw / fwd_len) < -reject_back_m;
 	}
+	bool out_of_bounds = (dist > ring_outer_end + ring_outer_warp_m + ring_outer_jitter_m)
+		|| (ring_inner_end > 0.01 && dist < ring_inner_start - ring_inner_warp_m - ring_inner_jitter_m);
 
-	// World-space organic contour warp + per-clump stagger breaking up circular LOD rings.
-	float warp_n = fbm2_fast(wxz * 0.028 + vec2(7.1, -3.4)) - 0.5;
-	float eff_dist_inner = dist + warp_n * 2.0 * ring_inner_warp_m + (h3 - 0.5) * 2.0 * ring_inner_jitter_m;
-	float eff_dist_outer = dist + warp_n * 2.0 * ring_outer_warp_m + (h3 - 0.5) * 2.0 * ring_outer_jitter_m;
+	float warp_n = 0.0;
+	float ring_fade = 0.0;
+	vec2 mask_uv = vec2(0.0);
+	vec4 mask = vec4(0.0);
+	float density = 0.0;
+	bool pre_cull = behind_cam || out_of_bounds;
+	if (!pre_cull) {
+		// World-space organic contour warp + per-clump stagger breaking up circular LOD rings.
+		warp_n = fbm2_fast(wxz * 0.028 + vec2(7.1, -3.4)) - 0.5;
+		float eff_dist_inner = dist + warp_n * 2.0 * ring_inner_warp_m + (h3 - 0.5) * 2.0 * ring_inner_jitter_m;
+		float eff_dist_outer = dist + warp_n * 2.0 * ring_outer_warp_m + (h3 - 0.5) * 2.0 * ring_outer_jitter_m;
 
-	float inner_fade = (ring_inner_end > 0.01)
-		? smoothstep(ring_inner_start, ring_inner_end, eff_dist_inner)
-		: 1.0;
-	float outer_fade = 1.0 - smoothstep(ring_outer_start, ring_outer_end, eff_dist_outer);
-	float ring_fade = inner_fade * outer_fade;
+		float inner_fade = (ring_inner_end > 0.01)
+			? smoothstep(ring_inner_start, ring_inner_end, eff_dist_inner)
+			: 1.0;
+		float outer_fade = 1.0 - smoothstep(ring_outer_start, ring_outer_end, eff_dist_outer);
+		ring_fade = inner_fade * outer_fade;
 
-	vec2 mask_uv = clamp((wxz + world_half_size) / (world_half_size * 2.0), vec2(0.0), vec2(1.0));
-	vec4 mask = textureLod(grass_mask_tex, mask_uv, 0.0);
-	float density = mask.r;
-	float vis = density * ring_fade;
-
-	// Decouple sparse margin thinning from ring_fade so LOD crossfades never polka-dot.
-	bool stoch_drop = (density < 0.55) && (h3 > clamp(density * 1.45, 0.0, 1.0));
-	bool pre_cull = behind_cam || density < min_grass_density || vis < min_grass_density || stoch_drop;
+		if (ring_fade < min_grass_density) {
+			pre_cull = true;
+		} else {
+			mask_uv = clamp((wxz + world_half_size) / (world_half_size * 2.0), vec2(0.0), vec2(1.0));
+			mask = textureLod(grass_mask_tex, mask_uv, 0.0);
+			density = mask.r;
+			float vis = density * ring_fade;
+			// Decouple sparse margin thinning from ring_fade so LOD crossfades never polka-dot.
+			bool stoch_drop = (density < 0.55) && (h3 > clamp(density * 1.45, 0.0, 1.0));
+			pre_cull = density < min_grass_density || vis < min_grass_density || stoch_drop;
+		}
+	}
 	float ground_y = 0.0;
 	vec3 terrain_normal = vec3(0.0, 1.0, 0.0);
 	bool env_cull = pre_cull;
 	if (!pre_cull) {
-		ground_y = textureLod(height_tex, height_uv_for_world(wxz), 0.0).r;
+		ground_y = sample_height_bilinear(height_uv_for_world(wxz));
 		if (ground_y <= sea_level + min_grass_height_m) {
 			env_cull = true;
 		} else {
-			float h_l = textureLod(height_tex, height_uv_for_world(wxz - vec2(height_map_step_m, 0.0)), 0.0).r;
-			float h_r = textureLod(height_tex, height_uv_for_world(wxz + vec2(height_map_step_m, 0.0)), 0.0).r;
-			float h_d = textureLod(height_tex, height_uv_for_world(wxz - vec2(0.0, height_map_step_m)), 0.0).r;
-			float h_u = textureLod(height_tex, height_uv_for_world(wxz + vec2(0.0, height_map_step_m)), 0.0).r;
+			float h_l = sample_height_bilinear(height_uv_for_world(wxz - vec2(height_map_step_m, 0.0)));
+			float h_r = sample_height_bilinear(height_uv_for_world(wxz + vec2(height_map_step_m, 0.0)));
+			float h_d = sample_height_bilinear(height_uv_for_world(wxz - vec2(0.0, height_map_step_m)));
+			float h_u = sample_height_bilinear(height_uv_for_world(wxz + vec2(0.0, height_map_step_m)));
 			terrain_normal = normalize(vec3(h_l - h_r, height_map_step_m * 2.0, h_d - h_u));
 			if (terrain_normal.y < min_grass_normal_y) {
 				env_cull = true;
@@ -214,13 +243,13 @@ void vertex() {
 		float dist_for_shade = dist + warp_n * 14.0;
 		// Keep blossoms strictly near-field so 1-tri mid/far clumps never turn into giant pale wedges.
 		float flower_dist_fade = 1.0 - smoothstep(18.0, 32.0, dist_for_shade);
-		float flower_drift = smoothstep(0.42, 0.78, fbm2_fast(wxz * 0.14 + vec2(-3.7, 8.2)));
-		float flower_prob = clamp(max(mask.b, flower_drift * 0.36), 0.0, 1.0);
-		float flower_thresh = mix(0.95, 0.78, flower_prob);
-		float is_blossom = step(0.5, flower_flag)
-			* step(0.18, flower_prob)
-			* step(flower_thresh, h4)
-			* step(0.02, flower_dist_fade);
+		float is_blossom = 0.0;
+		if (flower_flag > 0.5 && flower_dist_fade > 0.02) {
+			float flower_drift = smoothstep(0.42, 0.78, fbm2_fast(wxz * 0.14 + vec2(-3.7, 8.2)));
+			float flower_prob = clamp(max(mask.b, flower_drift * 0.36), 0.0, 1.0);
+			float flower_thresh = mix(0.95, 0.78, flower_prob);
+			is_blossom = step(0.18, flower_prob) * step(flower_thresh, h4);
+		}
 
 		float yaw = h3 * 6.2831853;
 		float cy = cos(yaw);
@@ -326,13 +355,18 @@ void vertex() {
 			float w_rural = wa.g * inv_bs;
 			float w_nat = clamp(1.0 - w_front - w_rural, 0.0, 1.0);
 
-			float elev_t = clamp((ground_y - 8.0) / 96.0, 0.0, 1.0);
-			vec3 front_col = mix(srgb_to_lin(vec3(0.27, 0.46, 0.18)), srgb_to_lin(vec3(0.42, 0.56, 0.27)), smoothstep(0.0, 0.55, elev_t));
-			front_col = mix(front_col, srgb_to_lin(vec3(0.58, 0.65, 0.44)), smoothstep(0.48, 0.96, elev_t));
-			front_col *= mix(0.92, 1.08, mid_n);
-
-			vec3 rural_col = eval_rural_grass_color(wxz, meadow_base);
-			base_col = meadow_base * w_nat + front_col * w_front + rural_col * w_rural;
+			vec3 acc_col = meadow_base * w_nat;
+			if (w_front > 0.004) {
+				float elev_t = clamp((ground_y - 8.0) / 96.0, 0.0, 1.0);
+				vec3 front_col = mix(srgb_to_lin(vec3(0.27, 0.46, 0.18)), srgb_to_lin(vec3(0.42, 0.56, 0.27)), smoothstep(0.0, 0.55, elev_t));
+				front_col = mix(front_col, srgb_to_lin(vec3(0.58, 0.65, 0.44)), smoothstep(0.48, 0.96, elev_t));
+				front_col *= mix(0.92, 1.08, mid_n);
+				acc_col += front_col * w_front;
+			}
+			if (w_rural > 0.004) {
+				acc_col += eval_rural_grass_color(wxz, meadow_base) * w_rural;
+			}
+			base_col = acc_col;
 			// Keep blade tips harmonized green/sage across Rural and Frontier meadows.
 			tip_target = mix(tip_sun, base_col * vec3(1.16, 1.24, 1.06), clamp(w_rural + w_front * 0.85, 0.0, 1.0));
 		}

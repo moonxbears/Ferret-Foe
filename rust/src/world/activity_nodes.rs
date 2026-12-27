@@ -261,6 +261,7 @@ impl ActivityWorld {
     ) -> Self {
         let mut root = Node3D::new_alloc();
         root.set_name("WorldActivities");
+        root.set_physics_interpolation_mode(godot::classes::node::PhysicsInterpolationMode::OFF);
         parent.add_child(&root);
 
         let activity_mats = ActivityMaterials::new(mats);

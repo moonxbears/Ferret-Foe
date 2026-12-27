@@ -54,15 +54,15 @@ impl ControllerPreset {
 
     pub const fn description(self) -> &'static str {
         match self {
-            Self::Default => "Balanced layout: A jump, X interact, RB attack, RT sprint.",
-            Self::GoatSim => "Classic ragdoll sandbox: B ragdoll, LB interact, RB ability.",
-            Self::BumperJumper => "Keep thumbs on sticks: LB jump, A ragdoll, RB attack.",
-            Self::Southpaw => "Swapped sticks with triggers/bumpers flipped for left-hand aim.",
+            Self::Default => "Balanced layout: A jump, X interact, RB attack, RT sprint, Start pause.",
+            Self::GoatSim => "Classic ragdoll sandbox: B ragdoll, X attack, LB interact, RB ability.",
+            Self::BumperJumper => "Keep thumbs on sticks: LB jump, A ragdoll, RB attack, X interact.",
+            Self::Southpaw => "RS move / LS look with triggers and bumpers flipped for left-hand aim.",
         }
     }
 }
 
-/// Canonical default keyboard, mouse, and gamepad bindings for all 25 actions.
+/// Canonical default keyboard, mouse, and gamepad bindings for all 26 actions.
 pub const fn default_bindings() -> [ActionBinding; GameAction::COUNT] {
     let mut table = [ActionBinding::EMPTY; GameAction::COUNT];
 
@@ -124,7 +124,7 @@ pub const fn default_bindings() -> [ActionBinding; GameAction::COUNT] {
     table[GameAction::Respawn.index()] = ActionBinding {
         kbm_primary: Some(KeyMouseBinding::Key(KeyCode::R)),
         kbm_secondary: None,
-        gamepad: Some(GamepadBinding::Button(PadButton::LeftStick)),
+        gamepad: Some(GamepadBinding::HoldButton(PadButton::LeftStick)),
     };
     table[GameAction::WearableAbility.index()] = ActionBinding {
         kbm_primary: Some(KeyMouseBinding::Key(KeyCode::V)),
@@ -159,7 +159,7 @@ pub const fn default_bindings() -> [ActionBinding; GameAction::COUNT] {
     table[GameAction::CancelEvent.index()] = ActionBinding {
         kbm_primary: Some(KeyMouseBinding::Key(KeyCode::X)),
         kbm_secondary: None,
-        gamepad: None,
+        gamepad: Some(GamepadBinding::HoldButton(PadButton::DpadLeft)),
     };
     table[GameAction::NextLandmark.index()] = ActionBinding {
         kbm_primary: Some(KeyMouseBinding::Key(KeyCode::Tab)),
@@ -184,12 +184,17 @@ pub const fn default_bindings() -> [ActionBinding; GameAction::COUNT] {
     table[GameAction::ToggleControls.index()] = ActionBinding {
         kbm_primary: Some(KeyMouseBinding::Key(KeyCode::K)),
         kbm_secondary: Some(KeyMouseBinding::Key(KeyCode::F1)),
-        gamepad: Some(GamepadBinding::Button(PadButton::Start)),
+        gamepad: None,
     };
     table[GameAction::PauseBack.index()] = ActionBinding {
         kbm_primary: Some(KeyMouseBinding::Key(KeyCode::Escape)),
         kbm_secondary: None,
         gamepad: Some(GamepadBinding::Button(PadButton::East)),
+    };
+    table[GameAction::PauseMenu.index()] = ActionBinding {
+        kbm_primary: Some(KeyMouseBinding::Key(KeyCode::P)),
+        kbm_secondary: None,
+        gamepad: Some(GamepadBinding::Button(PadButton::Start)),
     };
 
     table
@@ -232,6 +237,10 @@ pub fn apply_preset_to_profile(profile: &mut InputProfile, preset: ControllerPre
         }
         ControllerPreset::Southpaw => {
             profile.settings.southpaw_sticks = true;
+            set_pad(profile, GameAction::MoveForward, GamepadBinding::AxisNeg(PadAxis::RightY));
+            set_pad(profile, GameAction::MoveBackward, GamepadBinding::AxisPos(PadAxis::RightY));
+            set_pad(profile, GameAction::MoveLeft, GamepadBinding::AxisNeg(PadAxis::RightX));
+            set_pad(profile, GameAction::MoveRight, GamepadBinding::AxisPos(PadAxis::RightX));
             set_pad(profile, GameAction::Sprint, GamepadBinding::AxisPos(PadAxis::TriggerLeft));
             set_pad(profile, GameAction::WearableAbility, GamepadBinding::AxisPos(PadAxis::TriggerRight));
             set_pad(profile, GameAction::Attack, GamepadBinding::Button(PadButton::LeftShoulder));

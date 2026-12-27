@@ -5,15 +5,15 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_s67xa"]
 size = Vector3(2.6, 2.9, 6.2)
 
-[node name="FoodTruck" type="StaticBody3D" unique_id=1438633759]
+[node name="FoodTruck" type="StaticBody3D" unique_id=1426548683]
 metadata/_edit_group_ = true
 metadata/catalog_id = "food_truck"
 metadata/catalog_category = "outdoor"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=959590449]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=904561298]
 visibility_range_end = 165.0
 mesh = ExtResource("1_s67xa")
 
-[node name="TruckCol" type="CollisionShape3D" parent="." unique_id=315973303]
+[node name="TruckCol" type="CollisionShape3D" parent="." unique_id=371425733]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
 shape = SubResource("BoxShape3D_s67xa")

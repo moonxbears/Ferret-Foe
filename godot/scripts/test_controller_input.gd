@@ -136,13 +136,20 @@ func _release_all_synthetic_inputs() -> void:
 func _find_controls_hud_text(node: Node) -> String:
 	if node is Label:
 		var lbl_text: String = (node as Label).text
-		if lbl_text.contains("Move |") and lbl_text.contains("Controls"):
+		if lbl_text.contains("Move |") and (lbl_text.contains("Controls") or lbl_text.contains("Pause")):
 			return lbl_text
 	for child in node.get_children():
 		var found: String = _find_controls_hud_text(child)
 		if not found.is_empty():
 			return found
 	return ""
+
+
+func _get_menu_state(game_root: Node3D) -> Dictionary:
+	var raw: Variant = game_root.call("debug_menu_state")
+	if raw is Dictionary:
+		return raw as Dictionary
+	return {}
 
 
 func _get_controls_hud_text(game_root: Node3D) -> String:
@@ -213,11 +220,21 @@ func _check_analog_stick_motion_and_gamepad_hud(game_root: Node3D) -> void:
 		ok = false
 
 	var hud_text: String = _get_controls_hud_text(game_root)
-	var required_tokens: Array[String] = ["LS Move", "A", "X", "RB", "LT"]
+	var debug_hint: String = String(st1.get("controls_hint_text", ""))
+	if hud_text != debug_hint:
+		_fail("Live HUD label '%s' diverged from controls_hint_text '%s'" % [hud_text, debug_hint])
+		ok = false
+	var required_tokens: Array[String] = ["LS Move", "[A]", "[X]", "[RB]", "[LT]", "[Menu] Pause"]
 	for token in required_tokens:
 		if not hud_text.contains(token):
 			_fail("Gamepad HUD hint missing '%s': '%s'" % [token, hud_text])
 			ok = false
+	if String(st1.get("respawn_badge", "")) != "[Hold L3]":
+		_fail("Expected Hold L3 Respawn badge '[Hold L3]', got '%s'" % String(st1.get("respawn_badge", "")))
+		ok = false
+	if String(st1.get("cancel_event_badge", "")) != "[Hold D-Left]":
+		_fail("Expected Hold D-Left CancelEvent badge '[Hold D-Left]', got '%s'" % String(st1.get("cancel_event_badge", "")))
+		ok = false
 
 	if ok:
 		_pass(
@@ -270,11 +287,26 @@ func _check_joypad_actions_and_modals(game_root: Node3D) -> void:
 		_fail("Joypad A did not recover from ragdoll state")
 		ok = false
 
-	# Start -> ControlsMenu open; B -> ControlsMenu close.
+	# Start -> Escape Menu open (canonical PauseMenu); B -> Escape Menu close.
 	await _tap_joy_button(JOY_BUTTON_START)
+	var ms_esc_open: Dictionary = _get_menu_state(game_root)
+	if not bool(ms_esc_open.get("escape_menu_visible", false)) or not bool(ms_esc_open.get("physics_paused", false)):
+		_fail("Joypad Start did not open paused Escape Menu: %s" % str(ms_esc_open))
+		ok = false
+	await _tap_joy_button(JOY_BUTTON_B)
+	var ms_esc_closed: Dictionary = _get_menu_state(game_root)
+	if bool(ms_esc_closed.get("escape_menu_visible", true)) or bool(ms_esc_closed.get("physics_paused", true)):
+		_fail("Joypad B did not close Escape Menu cleanly: %s" % str(ms_esc_closed))
+		ok = false
+
+	# K -> ControlsMenu open; Joypad B -> ControlsMenu close.
+	_send_key(KEY_K, true)
+	await _step_physics(BUTTON_HOLD_FRAMES)
+	_send_key(KEY_K, false)
+	await _step_physics(BUTTON_RELEASE_FRAMES)
 	var st_ctrl_open: Dictionary = _get_input_state(game_root)
 	if not bool(st_ctrl_open.get("controls_menu_visible", false)):
-		_fail("Joypad Start did not open ControlsMenu")
+		_fail("Key K did not open ControlsMenu")
 		ok = false
 	await _tap_joy_button(JOY_BUTTON_B)
 	var st_ctrl_closed: Dictionary = _get_input_state(game_root)
@@ -369,6 +401,52 @@ func _check_presets_and_persistence_roundtrip(game_root: Node3D) -> void:
 		if String(st_p.get("preset", "")) != preset_id:
 			_fail("Expected active preset '%s', got '%s'" % [preset_id, String(st_p.get("preset", ""))])
 			ok = false
+		if preset_id == "southpaw":
+			await _step_hud(HUD_REFRESH_FRAMES)
+			var st_sp: Dictionary = _get_input_state(game_root)
+			var sp_hud: String = _get_controls_hud_text(game_root)
+			if not bool(st_sp.get("southpaw_sticks", false)) or String(st_sp.get("move_stick_label", "")) != "RS Move":
+				_fail("Southpaw preset did not enable southpaw_sticks/RS Move: %s" % str(st_sp))
+				ok = false
+			if not sp_hud.contains("RS Move"):
+				_fail("Southpaw HUD hint missing 'RS Move': '%s'" % sp_hud)
+				ok = false
+			# Verify Right Stick moves ferret in Southpaw while Left Stick orbits camera.
+			var sp_pos0: Vector3 = _get_ferret_state(game_root).get("pos", Vector3.ZERO) as Vector3
+			var sp_yaw0: float = float(st_sp.get("camera_yaw", 0.0))
+			_send_joy_axis(JOY_AXIS_RIGHT_Y, STICK_FORWARD_AXIS)
+			await _step_physics(STICK_MOVE_FRAMES)
+			_send_joy_axis(JOY_AXIS_RIGHT_Y, 0.0)
+			_send_joy_axis(JOY_AXIS_LEFT_X, STICK_LOOK_RIGHT_AXIS)
+			await _step_physics(STICK_LOOK_FRAMES)
+			_send_joy_axis(JOY_AXIS_LEFT_X, 0.0)
+			await _step_physics(2)
+			var sp_pos1: Vector3 = _get_ferret_state(game_root).get("pos", Vector3.ZERO) as Vector3
+			var sp_yaw1: float = float(_get_input_state(game_root).get("camera_yaw", sp_yaw0))
+			var sp_move_m: float = Vector2(sp_pos1.x - sp_pos0.x, sp_pos1.z - sp_pos0.z).length()
+			var sp_yaw_delta: float = absf(sp_yaw1 - sp_yaw0)
+			if sp_move_m < MIN_ANALOG_MOVE_M:
+				_fail("Southpaw Right Stick did not move ferret enough: %.3f m" % sp_move_m)
+				ok = false
+			if sp_yaw_delta < MIN_CAMERA_YAW_DELTA_RAD:
+				_fail("Southpaw Left Stick did not orbit camera enough: %.3f rad" % sp_yaw_delta)
+				ok = false
+
+	# Verify PlayStation & Nintendo glyph family live HUD switching.
+	game_root.call("debug_set_glyph_style", "playstation")
+	await _step_hud(HUD_REFRESH_FRAMES)
+	var ps_hud: String = _get_controls_hud_text(game_root)
+	if not ps_hud.contains("[✕]") or not ps_hud.contains("[□]") or not ps_hud.contains("[Options] Pause"):
+		_fail("PlayStation glyph HUD mismatch: '%s'" % ps_hud)
+		ok = false
+	game_root.call("debug_set_glyph_style", "nintendo")
+	await _step_hud(HUD_REFRESH_FRAMES)
+	var nin_hud: String = _get_controls_hud_text(game_root)
+	if not nin_hud.contains("[B] Jump") or not nin_hud.contains("[Y] Bite") or not nin_hud.contains("[+] Pause"):
+		_fail("Nintendo glyph HUD mismatch: '%s'" % nin_hud)
+		ok = false
+	game_root.call("debug_set_glyph_style", "auto")
+	await _step_hud(HUD_REFRESH_FRAMES)
 
 	# Rebind custom action, reload config from disk, and verify persistence survives reload.
 	var rebind_raw: Variant = game_root.call("debug_rebind_gamepad_action", "interact", "PadA")

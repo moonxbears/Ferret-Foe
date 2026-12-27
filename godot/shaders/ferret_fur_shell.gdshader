@@ -68,9 +68,10 @@ void vertex() {
 	float len_m = fur_length_m * shell_mask * wet_flat;
 	vec3 n_dir = normalize(NORMAL);
 
-	// Transform world-down gravity into object space (safe under uniform or non-uniform rig scaling).
-	mat3 inv_basis = inverse(mat3(MODEL_MATRIX));
-	vec3 local_down = inv_basis * vec3(0.0, -1.0, 0.0);
+	// Transform world-down gravity into object space (safe under uniform, non-uniform, or degenerate scaling).
+	mat3 model_basis = mat3(MODEL_MATRIX);
+	float det = determinant(model_basis);
+	vec3 local_down = (abs(det) > 1e-6) ? (inverse(model_basis) * vec3(0.0, -1.0, 0.0)) : vec3(0.0, -1.0, 0.0);
 	float ld_len = length(local_down);
 	vec3 grav_dir = (ld_len > 1e-4) ? (local_down / ld_len) : vec3(0.0, -1.0, 0.0);
 
@@ -111,9 +112,11 @@ void fragment() {
 
 	// Slight comb shear along +UV.y hair-flow direction per shell height.
 	vec2 combed_uv = v_uv - vec2(0.0, h * mix(0.016, 0.032, wet_t));
-	float cone_dry = eval_tiled_tuft(combed_uv, vec2(96.0, 18.0), 0.0, 0.62);
-	float cone_wet = eval_tiled_tuft(combed_uv, vec2(48.0, 11.0), 7.3, 0.56);
-	float cone = mix(cone_dry, cone_wet, wet_t * 0.78);
+	float cone = eval_tiled_tuft(combed_uv, vec2(96.0, 18.0), 0.0, 0.62);
+	if (wet_t > 0.001) {
+		float cone_wet = eval_tiled_tuft(combed_uv, vec2(48.0, 11.0), 7.3, 0.56);
+		cone = mix(cone, cone_wet, wet_t * 0.78);
+	}
 
 	// Remap shell cutoff from dense inner fuzz (0.14) to silky sunlit tips (0.72).
 	float cutoff = mix(0.14, 0.72, h);

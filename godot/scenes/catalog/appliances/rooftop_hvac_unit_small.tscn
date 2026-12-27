@@ -5,15 +5,15 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_5h7al"]
 size = Vector3(1.6, 0.9, 1.4)
 
-[node name="RooftopHvacUnitSmall" type="StaticBody3D" unique_id=1894024097]
+[node name="RooftopHvacUnitSmall" type="StaticBody3D" unique_id=2009809957]
 metadata/_edit_group_ = true
 metadata/catalog_id = "rooftop_hvac_unit_small"
 metadata/catalog_category = "appliances"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1997675177]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1332741881]
 visibility_range_end = 220.0
 mesh = ExtResource("1_5h7al")
 
-[node name="HvacCol" type="CollisionShape3D" parent="." unique_id=1099390911]
+[node name="HvacCol" type="CollisionShape3D" parent="." unique_id=36867287]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
 shape = SubResource("BoxShape3D_5h7al")

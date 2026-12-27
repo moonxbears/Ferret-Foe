@@ -5,15 +5,15 @@
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_nemgf"]
 radius = 0.11
 
-[node name="TrailSignpost" type="StaticBody3D" unique_id=740389959]
+[node name="TrailSignpost" type="StaticBody3D" unique_id=3882793]
 metadata/_edit_group_ = true
 metadata/catalog_id = "trail_signpost"
 metadata/catalog_category = "outdoor"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=2139312438]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1546536498]
 visibility_range_end = 110.0
 mesh = ExtResource("1_nemgf")
 
-[node name="PostCol" type="CollisionShape3D" parent="." unique_id=822938234]
+[node name="PostCol" type="CollisionShape3D" parent="." unique_id=275665116]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("CylinderShape3D_nemgf")

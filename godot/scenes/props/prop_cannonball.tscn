@@ -9,7 +9,7 @@ bounce = 0.24
 [sub_resource type="SphereShape3D" id="SphereShape3D_gkp5j"]
 radius = 0.28
 
-[node name="Prop_Cannonball" type="RigidBody3D" unique_id=1734757449]
+[node name="Prop_Cannonball" type="RigidBody3D" unique_id=390626828]
 mass = 12.0
 physics_material_override = SubResource("PhysicsMaterial_qd0cu")
 continuous_cd = true
@@ -18,11 +18,11 @@ angular_damp = 0.18
 metadata/prop_kind = "cannonball"
 metadata/_edit_group_ = true
 
-[node name="Collision" type="CollisionShape3D" parent="." unique_id=1629267891]
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1510617330]
 shape = SubResource("SphereShape3D_gkp5j")
 
-[node name="Visuals" type="Node3D" parent="." unique_id=1270469095]
+[node name="Visuals" type="Node3D" parent="." unique_id=1368000592]
 
-[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=370673679]
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=1145780393]
 visibility_range_end = 85.0
 mesh = ExtResource("1_qd0cu")

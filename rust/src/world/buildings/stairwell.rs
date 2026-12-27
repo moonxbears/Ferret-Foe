@@ -255,7 +255,8 @@ pub fn build_floor_stairwell(
     let express = express_core_bounds(spec);
 
     let slab_panels = if has_floor_slab {
-        build_floor_slab_panels(tier, cutout, express)
+        let elevator_cutout = Some(spec.elevator_core.bounds_xz());
+        build_floor_slab_panels(tier, cutout, express, elevator_cutout)
     } else {
         Vec::new()
     };
@@ -372,11 +373,30 @@ fn split_rect_around_cutout(
         .collect()
 }
 
-/// Build the exact non-overlapping floor slab panels around the stairwell cutout (and optional express core).
+/// Partition every rectangle in `rects` that strictly overlaps `cut` around `cut`.
+fn split_rects_around_cutout(
+    rects: Vec<(f32, f32, f32, f32)>,
+    cut: (f32, f32, f32, f32),
+) -> Vec<(f32, f32, f32, f32)> {
+    let mut next = Vec::with_capacity(rects.len() + 3);
+    for r in rects {
+        let overlaps = r.0 < cut.1 && r.1 > cut.0 && r.2 < cut.3 && r.3 > cut.2;
+        if overlaps {
+            next.extend(split_rect_around_cutout(r, cut));
+        } else {
+            next.push(r);
+        }
+    }
+    next
+}
+
+/// Build the exact non-overlapping floor slab panels around the stairwell cutout, optional express
+/// climb core, and optional elevator hoistway shaft cutout.
 pub fn build_floor_slab_panels(
     tier: &FloorTierSpec,
     cutout: (f32, f32, f32, f32),
     express: Option<ExpressCoreBounds>,
+    elevator_cutout: Option<(f32, f32, f32, f32)>,
 ) -> Vec<StairBox> {
     let (ix0, ix1, iz0, iz1) = tier.inner_bounds_xz();
     let tuck = SLAB_WALL_TUCK_M.min(tier.wall_thick_m * 0.45);
@@ -387,24 +407,19 @@ pub fn build_floor_slab_panels(
     let mut rects = split_rect_around_cutout(slab_bounds, cutout);
     if let Some(ex) = express {
         let ex_rect = (ex.min_x_m, ex.max_x_m, ex.min_z_m, ex.max_z_m);
-        let mut next = Vec::with_capacity(rects.len() + 3);
-        for r in rects {
-            let overlaps = r.0 < ex_rect.1 && r.1 > ex_rect.0 && r.2 < ex_rect.3 && r.3 > ex_rect.2;
-            if overlaps {
-                next.extend(split_rect_around_cutout(r, ex_rect));
-            } else {
-                next.push(r);
-            }
-        }
-        rects = next;
+        rects = split_rects_around_cutout(rects, ex_rect);
+    }
+    if let Some(elev) = elevator_cutout {
+        rects = split_rects_around_cutout(rects, elev);
     }
 
     let labels = ["SlabNorth", "SlabSouth", "SlabWest", "SlabEast"];
+    let use_cardinal = express.is_none() && elevator_cutout.is_none();
     rects
         .into_iter()
         .enumerate()
         .map(|(i, (x0, x1, z0, z1))| {
-            let name = if i < labels.len() && express.is_none() {
+            let name = if i < labels.len() && use_cardinal {
                 labels[i].to_owned()
             } else {
                 format!("SlabPanel_{i:02}")
@@ -1021,13 +1036,25 @@ mod tests {
         for &style in BusinessBuildingStyle::ALL {
             let spec = business_building_spec(style);
             let cutout = stairwell_cutout_xz(&spec);
+            let elev_cutout = spec.elevator_core.bounds_xz();
             let f1 = build_floor_stairwell(&spec, 1);
-            assert_eq!(f1.slab_panels.len(), 4, "{} should have exactly 4 slab panels", spec.slug);
+            assert!(
+                f1.slab_panels.len() >= 4,
+                "{} should have >= 4 slab panels around stairwell + elevator cutouts, got {}",
+                spec.slug,
+                f1.slab_panels.len()
+            );
 
             for i in 0..f1.slab_panels.len() {
                 let (amin, amax) = f1.slab_panels[i].aabb();
                 let ar = (amin[0], amax[0], amin[2], amax[2]);
                 assert!(!rects_strictly_overlap(ar, cutout));
+                assert!(
+                    !rects_strictly_overlap(ar, elev_cutout),
+                    "{} slab panel {} overlaps elevator cutout",
+                    spec.slug,
+                    f1.slab_panels[i].name
+                );
                 for j in (i + 1)..f1.slab_panels.len() {
                     let (bmin, bmax) = f1.slab_panels[j].aabb();
                     let br = (bmin[0], bmax[0], bmin[2], bmax[2]);

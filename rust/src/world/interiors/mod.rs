@@ -11,6 +11,7 @@
 //! furniture placements, and unit tests are 100% reproducible.
 
 pub mod builder;
+pub mod elevators;
 pub mod floorplan;
 pub mod furniture;
 pub mod streamer;

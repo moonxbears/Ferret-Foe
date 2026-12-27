@@ -1,12 +1,11 @@
 //! INI persistence for `user://story_save.cfg`: pure-Rust serializer/deserializer plus
 //! thin Godot `FileAccess` helpers for save/load/delete and `story_config.cfg` loading.
 
+use crate::game::save::atomic_io::{remove_user_file_if_exists, write_user_file_atomically};
 use crate::game::story::config::{StoryConfig, parse_story_config};
 use crate::game::story::state::{BiomeMood, EPISODE_COUNT, EpisodeId, SHINY_COUNT, StoryPhase, StoryState};
+use godot::classes::FileAccess;
 use godot::classes::file_access::ModeFlags;
-use godot::classes::{FileAccess, ProjectSettings};
-use godot::global::Error;
-use godot::obj::Singleton;
 use godot::prelude::GString;
 
 /// Default `user://` save file path for story progression.
@@ -40,6 +39,10 @@ pub fn serialize_story_save(state: &StoryState) -> String {
     push_bool(&mut out, "dome_console_shattered", state.dome_console_shattered);
     push_bool(&mut out, "skip_cinematics", state.skip_cinematics);
     push_kv(&mut out, "fired_triggers", &format!("0x{:x}", state.fired_triggers));
+    push_kv(&mut out, "ep1_secret_nods", &format!("0x{:x}", state.ep1_secret_nods));
+    push_kv(&mut out, "ep2_secret_nods", &format!("0x{:x}", state.ep2_secret_nods));
+    push_kv(&mut out, "ep3_secret_nods", &format!("0x{:x}", state.ep3_secret_nods));
+    push_kv(&mut out, "ep4_secret_nods", &format!("0x{:x}", state.ep4_secret_nods));
     out.push('\n');
 
     out.push_str("[episodes]\n");
@@ -75,12 +78,17 @@ enum SaveSection {
     Unknown,
 }
 
-/// Deserialize `story_save.cfg` text without panicking, preserving valid lines, collecting
-/// corrupt-line warnings, and reconciling `hoard_den_stage` to distinct deposited Shinies.
-pub fn deserialize_story_save(text: &str) -> (StoryState, Vec<String>) {
+/// Deserialize `story_save.cfg` text without panicking, rejecting empty files or missing `[meta]`
+/// headers, preserving valid lines, collecting corrupt-line warnings, and reconciling
+/// `hoard_den_stage` to distinct deposited Shinies.
+pub fn deserialize_story_save(text: &str) -> Result<(StoryState, Vec<String>), String> {
+    if text.trim().is_empty() {
+        return Err("story save file is empty".to_string());
+    }
     let mut state = StoryState::new_onboarding(false);
     let mut warnings = Vec::new();
     let mut section = SaveSection::None;
+    let mut saw_meta = false;
     let mut saved_hoard_stage: Option<u8> = None;
 
     for (line_idx, raw_line) in text.lines().enumerate() {
@@ -91,6 +99,9 @@ pub fn deserialize_story_save(text: &str) -> (StoryState, Vec<String>) {
         }
         if line.starts_with('[') {
             section = parse_save_section(line, line_no, &mut warnings);
+            if section == SaveSection::Meta {
+                saw_meta = true;
+            }
             continue;
         }
         let Some((raw_key, raw_val)) = line.split_once('=') else {
@@ -113,6 +124,10 @@ pub fn deserialize_story_save(text: &str) -> (StoryState, Vec<String>) {
         }
     }
 
+    if !saw_meta {
+        return Err("missing required [meta] header".to_string());
+    }
+
     let reconciled = state.reconcile_hoard_den_stage();
     if let Some(saved) = saved_hoard_stage
         && saved != reconciled
@@ -121,7 +136,7 @@ pub fn deserialize_story_save(text: &str) -> (StoryState, Vec<String>) {
             "reconciled hoard_den_stage from {saved} to {reconciled} based on deposited shinies"
         ));
     }
-    (state, warnings)
+    Ok((state, warnings))
 }
 
 fn parse_save_section(line: &str, line_no: usize, warnings: &mut Vec<String>) -> SaveSection {
@@ -188,6 +203,10 @@ fn parse_save_state(
             Some(mask) => state.fired_triggers = mask,
             None => warnings.push(format!("line {line_no}: invalid fired_triggers mask '{val}'")),
         },
+        "ep1_secret_nods" => assign_u8_mask(&mut state.ep1_secret_nods, key, val, line_no, warnings),
+        "ep2_secret_nods" => assign_u8_mask(&mut state.ep2_secret_nods, key, val, line_no, warnings),
+        "ep3_secret_nods" => assign_u8_mask(&mut state.ep3_secret_nods, key, val, line_no, warnings),
+        "ep4_secret_nods" => assign_u8_mask(&mut state.ep4_secret_nods, key, val, line_no, warnings),
         other => warnings.push(format!("line {line_no}: unknown state key '{other}'")),
     }
 }
@@ -261,53 +280,36 @@ fn parse_u128_mask(raw: &str) -> Option<u128> {
     }
 }
 
-/// Write `state` to `user://story_save.cfg` using Godot's `FileAccess`.
-pub fn save_story_to_user_dir(state: &StoryState) -> Result<(), String> {
-    let content = serialize_story_save(state);
-    let path = GString::from(STORY_SAVE_PATH);
-    let Some(mut file) = FileAccess::open(&path, ModeFlags::WRITE) else {
-        return Err(format!("failed to open {STORY_SAVE_PATH} for writing"));
-    };
-    if !file.store_string(&GString::from(content.as_str())) {
-        return Err(format!("failed to write {STORY_SAVE_PATH}"));
+fn assign_u8_mask(target: &mut u8, key: &str, val: &str, line_no: usize, warnings: &mut Vec<String>) {
+    match parse_u128_mask(val) {
+        Some(mask) => *target = (mask & 0xFF) as u8,
+        None => warnings.push(format!("line {line_no}: invalid mask for '{key}': '{val}'")),
     }
-    file.flush();
-    let err = file.get_error();
-    if err != Error::OK {
-        return Err(format!("write error on {STORY_SAVE_PATH}: {err:?}"));
-    }
-    Ok(())
 }
 
-/// Load `user://story_save.cfg` if present. Returns `(state, loaded_from_disk, warnings)`.
-pub fn load_story_from_user_dir() -> (StoryState, bool, Vec<String>) {
+/// Atomically write `state` to `user://story_save.cfg`.
+pub fn save_story_to_user_dir(state: &StoryState) -> Result<(), String> {
+    let content = serialize_story_save(state);
+    write_user_file_atomically(STORY_SAVE_PATH, &content)
+}
+
+/// Load `user://story_save.cfg` if present.
+/// Returns `Ok(None)` when absent, `Ok(Some((state, warnings)))` when valid, or `Err` if unreadable/corrupt.
+pub fn load_story_from_user_dir() -> Result<Option<(StoryState, Vec<String>)>, String> {
     let path = GString::from(STORY_SAVE_PATH);
     if !FileAccess::file_exists(&path) {
-        return (StoryState::new_onboarding(false), false, Vec::new());
+        return Ok(None);
     }
     let Some(file) = FileAccess::open(&path, ModeFlags::READ) else {
-        return (
-            StoryState::new_onboarding(false),
-            false,
-            vec![format!("failed to open {STORY_SAVE_PATH} for reading")],
-        );
+        return Err(format!("failed to open {STORY_SAVE_PATH} for reading"));
     };
     let text = file.get_as_text().to_string();
-    let (state, warnings) = deserialize_story_save(&text);
-    (state, true, warnings)
+    deserialize_story_save(&text).map(Some)
 }
 
 /// Remove `user://story_save.cfg` if it exists. Returns `Ok(true)` if a file was deleted.
 pub fn delete_story_save_in_user_dir() -> Result<bool, String> {
-    let path = GString::from(STORY_SAVE_PATH);
-    if !FileAccess::file_exists(&path) {
-        return Ok(false);
-    }
-    let global_path = ProjectSettings::singleton().globalize_path(&path).to_string();
-    match std::fs::remove_file(&global_path) {
-        Ok(()) => Ok(true),
-        Err(err) => Err(format!("failed to delete {STORY_SAVE_PATH} ({global_path}): {err}")),
-    }
+    remove_user_file_if_exists(STORY_SAVE_PATH)
 }
 
 /// Load and strictly validate `story_config.cfg` from a `res://`, `user://`, or absolute path.
@@ -321,4 +323,34 @@ pub fn load_story_config_from_path(path: &str) -> Result<StoryConfig, String> {
     };
     let text = file.get_as_text().to_string();
     parse_story_config(&text).map_err(|err| format!("{path}: {err}"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn legacy_story_save_roundtrips_secret_nods_and_state() {
+        let mut state = StoryState::new_onboarding(true);
+        state.phase = StoryPhase::EpisodePlay;
+        state.ep1_secret_nods = 0b0101;
+        state.ep2_secret_nods = 0b1010;
+        state.ep3_secret_nods = 0b0011;
+        state.ep4_secret_nods = 0b1111;
+        state.shinies_collected[0] = true;
+        state.shinies_deposited[0] = true;
+        state.reconcile_hoard_den_stage();
+
+        let encoded = serialize_story_save(&state);
+        let (decoded, warnings) = deserialize_story_save(&encoded).expect("valid legacy story save");
+        assert!(warnings.is_empty(), "unexpected warnings: {warnings:?}");
+        assert_eq!(decoded.ep1_secret_nods, 0b0101);
+        assert_eq!(decoded.ep2_secret_nods, 0b1010);
+        assert_eq!(decoded.ep3_secret_nods, 0b0011);
+        assert_eq!(decoded.ep4_secret_nods, 0b1111);
+        assert_eq!(decoded.hoard_den_stage, 1);
+
+        assert!(deserialize_story_save("").is_err());
+        assert!(deserialize_story_save("[state]\nphase = EpisodePlay\n").is_err());
+    }
 }

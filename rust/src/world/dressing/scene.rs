@@ -1,11 +1,14 @@
 //! Thin Godot bridge building the baked `WorldDressing` tile scene and deduplicated compound
 //! Jolt `StaticBody3D` colliders (`SolidFillerBody`, `COLLISION_LAYER_WORLD`).
 //!
-//! Uploads one distance-culled `MultiMeshInstance3D` per `DressingKind` per `400 × 400 m` tile
-//! (`ShadowCastingSetting::ON` for trees/bushes, `OFF` for ground cover/macro filler), plus one
-//! consolidated `StaticBody3D` (`SolidFillerBody`) per tile containing unscaled quantized
-//! `BoxShape3D`/`CylinderShape3D` primitives matching exact mesh geometry (walkable decks flush,
-//! gazebo `+Z` doorway open, shared sub-resource pool across the whole island).
+//! Uploads distance-culled `MultiMeshInstance3D` batches per `400 × 400 m` tile (`2×2` sub-tile
+//! cells for ground cover, `1×1` for trees/rocks/macro filler), recentering each batch's
+//! `custom_aabb` at local origin and expanding `visibility_range_end` by the batch 3D bounding
+//! radius. Casts shadows only on single trees (`Pine`/`Oak`); bushes, ground cover, and macro
+//! filler stay `ShadowCastingSetting::OFF`. Also emits one consolidated `StaticBody3D`
+//! (`SolidFillerBody`) per tile containing unscaled quantized `BoxShape3D`/`CylinderShape3D`
+//! primitives matching exact mesh geometry (walkable decks flush, gazebo `+Z` doorway open,
+//! shared sub-resource pool across the whole island).
 
 use crate::physics::tuning::COLLISION_LAYER_WORLD;
 use crate::world::catalog::defs::{
@@ -662,10 +665,105 @@ fn append_tree_planter_collider(
     *solid_idx += 1;
 }
 
+/// Centered local bounds and bounding-radius-compensated `visibility_range_end` for one batch.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct CenteredBatchBounds {
+    pub local_center: [f32; 3],
+    pub half_extents: [f32; 3],
+    pub bounding_radius_m: f32,
+    pub effective_vis_range_end_m: f32,
+}
+
+/// Compute a symmetric origin-centered AABB, 3D bounding radius, and effective
+/// `visibility_range_end` so every instance in the batch retains at least `desired_vis_range_m`
+/// visibility under Godot 4's AABB-center distance check.
+pub fn compute_centered_batch_bounds(
+    instance_aabbs: &[([f32; 3], [f32; 3])],
+    desired_vis_range_m: f32,
+) -> Option<CenteredBatchBounds> {
+    if instance_aabbs.is_empty() {
+        return None;
+    }
+    let mut min_pt = [f32::INFINITY; 3];
+    let mut max_pt = [f32::NEG_INFINITY; 3];
+    for &(imin, imax) in instance_aabbs {
+        for axis in 0..3 {
+            if !imin[axis].is_finite() || !imax[axis].is_finite() {
+                return None;
+            }
+            min_pt[axis] = min_pt[axis].min(imin[axis]).min(imax[axis]);
+            max_pt[axis] = max_pt[axis].max(imin[axis]).max(imax[axis]);
+        }
+    }
+    let local_center = [
+        (min_pt[0] + max_pt[0]) * 0.5,
+        (min_pt[1] + max_pt[1]) * 0.5,
+        (min_pt[2] + max_pt[2]) * 0.5,
+    ];
+    let half_extents = [
+        (max_pt[0] - min_pt[0]) * 0.5,
+        (max_pt[1] - min_pt[1]) * 0.5,
+        (max_pt[2] - min_pt[2]) * 0.5,
+    ];
+    let mut max_r_sq = 0.0_f32;
+    for &(imin, imax) in instance_aabbs {
+        let dx = (local_center[0] - imin[0])
+            .abs()
+            .max((imax[0] - local_center[0]).abs());
+        let dy = (local_center[1] - imin[1])
+            .abs()
+            .max((imax[1] - local_center[1]).abs());
+        let dz = (local_center[2] - imin[2])
+            .abs()
+            .max((imax[2] - local_center[2]).abs());
+        max_r_sq = max_r_sq.max(dx * dx + dy * dy + dz * dz);
+    }
+    let bounding_radius_m = max_r_sq.sqrt();
+    let effective_vis_range_end_m = if desired_vis_range_m > 0.0 {
+        desired_vis_range_m + bounding_radius_m
+    } else {
+        0.0
+    };
+    Some(CenteredBatchBounds {
+        local_center,
+        half_extents,
+        bounding_radius_m,
+        effective_vis_range_end_m,
+    })
+}
+
+/// Map a world `(x_m, z_m)` position inside tile `(tile_x, tile_z)` to a clamped sub-cell `(qx, qz)`.
+pub fn dressing_sub_cell_coords(
+    x_m: f32,
+    z_m: f32,
+    tile_x: i32,
+    tile_z: i32,
+    divs: usize,
+) -> (usize, usize) {
+    if divs <= 1 {
+        return (0, 0);
+    }
+    let tile_min_x = tile_x as f32 * STATIC_TILE_SIZE_M;
+    let tile_min_z = tile_z as f32 * STATIC_TILE_SIZE_M;
+    let cell_size_m = STATIC_TILE_SIZE_M / divs as f32;
+    let max_idx = divs as isize - 1;
+    let qx = (((x_m - tile_min_x) / cell_size_m).floor() as isize).clamp(0, max_idx) as usize;
+    let qz = (((z_m - tile_min_z) / cell_size_m).floor() as isize).clamp(0, max_idx) as usize;
+    (qx, qz)
+}
+
+/// Emit the canonical `MultiMeshInstance3D` node name for `(kind, qx, qz)`.
+pub fn dressing_batch_node_name(kind: DressingKind, qx: usize, qz: usize) -> String {
+    if kind.sub_grid_divs() <= 1 {
+        kind.node_name().to_string()
+    } else {
+        format!("{}_{qx}_{qz}", kind.node_name())
+    }
+}
+
 fn push_tree_planter_instance(
     buffer: &mut Vec<f32>,
-    min_pt: &mut Vector3,
-    max_pt: &mut Vector3,
+    instance_aabbs: &mut Vec<([f32; 3], [f32; 3])>,
     mesh_aabb: Aabb,
     mesh_max_r_xz: f32,
     inst: &DressingInstance,
@@ -683,14 +781,20 @@ fn push_tree_planter_instance(
         r0.x, r0.y, r0.z, origin.x, r1.x, r1.y, r1.z, origin.y, r2.x, r2.y, r2.z, origin.z,
     ]);
     let pad_xz = mesh_max_r_xz * inst.scale_xz;
-    min_pt.x = min_pt.x.min(origin.x - pad_xz);
-    max_pt.x = max_pt.x.max(origin.x + pad_xz);
-    min_pt.y = min_pt.y.min(origin.y + mesh_aabb.position.y);
-    max_pt.y = max_pt.y.max(origin.y + mesh_aabb.position.y + mesh_aabb.size.y);
-    min_pt.z = min_pt.z.min(origin.z - pad_xz);
-    max_pt.z = max_pt.z.max(origin.z + pad_xz);
+    let imin = [
+        origin.x - pad_xz,
+        origin.y + mesh_aabb.position.y,
+        origin.z - pad_xz,
+    ];
+    let imax = [
+        origin.x + pad_xz,
+        origin.y + mesh_aabb.position.y + mesh_aabb.size.y,
+        origin.z + pad_xz,
+    ];
+    instance_aabbs.push((imin, imax));
 }
 
+#[allow(clippy::too_many_arguments)]
 fn emit_multimesh_node(
     tile_node: &mut Gd<Node3D>,
     name: &str,
@@ -698,29 +802,196 @@ fn emit_multimesh_node(
     mat: &Gd<Material>,
     instance_count: usize,
     use_custom: bool,
-    buffer: &[f32],
-    min_pt: Vector3,
-    max_pt: Vector3,
+    buffer: &mut [f32],
+    instance_aabbs: &[([f32; 3], [f32; 3])],
     shadow_setting: ShadowCastingSetting,
-    vis_range_end_m: f32,
+    desired_vis_range_m: f32,
 ) {
+    let Some(bounds) = compute_centered_batch_bounds(instance_aabbs, desired_vis_range_m) else {
+        return;
+    };
+    let stride = if use_custom { 16 } else { 12 };
+    let [cx, cy, cz] = bounds.local_center;
+    for i in 0..instance_count {
+        let base = i * stride;
+        buffer[base + 3] -= cx;
+        buffer[base + 7] -= cy;
+        buffer[base + 11] -= cz;
+    }
+
+    let [hx, hy, hz] = bounds.half_extents;
     let mut mm = MultiMesh::new_gd();
     mm.set_transform_format(TransformFormat::TRANSFORM_3D);
     mm.set_use_custom_data(use_custom);
     mm.set_mesh(mesh);
     mm.set_instance_count(instance_count as i32);
-    mm.set_buffer(&PackedFloat32Array::from(buffer));
-    if min_pt.x.is_finite() && max_pt.x.is_finite() {
-        mm.set_custom_aabb(Aabb::new(min_pt, max_pt - min_pt));
-    }
+    mm.set_buffer(&PackedFloat32Array::from(&*buffer));
+    mm.set_custom_aabb(Aabb::new(
+        Vector3::new(-hx, -hy, -hz),
+        Vector3::new(hx * 2.0, hy * 2.0, hz * 2.0),
+    ));
 
     let mut mmi = MultiMeshInstance3D::new_alloc();
     mmi.set_name(name);
+    mmi.set_position(Vector3::new(cx, cy, cz));
     mmi.set_multimesh(&mm);
     mmi.set_material_override(mat);
     mmi.set_cast_shadows_setting(shadow_setting);
-    mmi.set_visibility_range_end(vis_range_end_m);
+    mmi.set_visibility_range_end(bounds.effective_vis_range_end_m);
     tile_node.add_child(&mmi);
+}
+
+#[allow(clippy::too_many_arguments)]
+fn pack_and_emit_batch(
+    tile_node: &mut Gd<Node3D>,
+    node_name: &str,
+    mesh: &Gd<ArrayMesh>,
+    mat: &Gd<Material>,
+    instances: &[&DressingInstance],
+    use_custom: bool,
+    mesh_max_r_xz: f32,
+    mesh_min_y: f32,
+    mesh_max_y: f32,
+    center_x: f32,
+    center_z: f32,
+    shadow_setting: ShadowCastingSetting,
+    desired_vis_range_m: f32,
+) {
+    if instances.is_empty() {
+        return;
+    }
+    let stride = if use_custom { 16 } else { 12 };
+    let mut buffer = Vec::<f32>::with_capacity(instances.len() * stride);
+    let mut instance_aabbs = Vec::<([f32; 3], [f32; 3])>::with_capacity(instances.len());
+    for inst in instances {
+        let basis = Basis::from_euler(EulerOrder::YXZ, Vector3::new(0.0, inst.yaw_rad, 0.0))
+            .scaled(Vector3::new(inst.scale_xz, inst.scale_y, inst.scale_xz));
+        let origin = Vector3::new(inst.x - center_x, inst.y, inst.z - center_z);
+        // Pack 3x4 row-major affine matrix matching Godot 4 MultiMesh.buffer so --headless
+        // dummy RenderingServer persists transforms (set_instance_transform leaves buffer empty).
+        let r0 = basis.rows[0];
+        let r1 = basis.rows[1];
+        let r2 = basis.rows[2];
+        buffer.extend_from_slice(&[
+            r0.x, r0.y, r0.z, origin.x, r1.x, r1.y, r1.z, origin.y, r2.x, r2.y, r2.z, origin.z,
+        ]);
+        if use_custom {
+            let c = inst.custom_tint;
+            buffer.extend_from_slice(&[c[0], c[1], c[2], c[3]]);
+        }
+        let pad_xz = mesh_max_r_xz * inst.scale_xz;
+        instance_aabbs.push((
+            [
+                origin.x - pad_xz,
+                origin.y + mesh_min_y * inst.scale_y,
+                origin.z - pad_xz,
+            ],
+            [
+                origin.x + pad_xz,
+                origin.y + mesh_max_y * inst.scale_y,
+                origin.z + pad_xz,
+            ],
+        ));
+    }
+    emit_multimesh_node(
+        tile_node,
+        node_name,
+        mesh,
+        mat,
+        instances.len(),
+        use_custom,
+        &mut buffer,
+        &instance_aabbs,
+        shadow_setting,
+        desired_vis_range_m,
+    );
+}
+
+#[allow(clippy::too_many_arguments)]
+fn emit_kind_batches(
+    tile_node: &mut Gd<Node3D>,
+    kind: DressingKind,
+    tx: i32,
+    tz: i32,
+    center_x: f32,
+    center_z: f32,
+    instances: &[DressingInstance],
+    mesh: &Gd<ArrayMesh>,
+    mat: &Gd<Material>,
+) {
+    let use_custom = kind.uses_foliage_shader();
+    let mesh_aabb = mesh.get_aabb();
+    let mesh_max_r_xz = mesh_aabb
+        .position
+        .x
+        .abs()
+        .max((mesh_aabb.position.x + mesh_aabb.size.x).abs())
+        .hypot(
+            mesh_aabb
+                .position
+                .z
+                .abs()
+                .max((mesh_aabb.position.z + mesh_aabb.size.z).abs()),
+        );
+    let mesh_min_y = mesh_aabb.position.y;
+    let mesh_max_y = mesh_aabb.position.y + mesh_aabb.size.y;
+    // Matches runtime `WorldStreamer::is_always_no_shadow_dressing`.
+    let shadow_setting = if matches!(kind, DressingKind::Pine | DressingKind::Oak) {
+        ShadowCastingSetting::ON
+    } else {
+        ShadowCastingSetting::OFF
+    };
+    let divs = kind.sub_grid_divs();
+    let desired_vis_range_m = kind.vis_range_end_m();
+    if divs <= 1 {
+        let refs: Vec<&DressingInstance> = instances.iter().collect();
+        pack_and_emit_batch(
+            tile_node,
+            kind.node_name(),
+            mesh,
+            mat,
+            &refs,
+            use_custom,
+            mesh_max_r_xz,
+            mesh_min_y,
+            mesh_max_y,
+            center_x,
+            center_z,
+            shadow_setting,
+            desired_vis_range_m,
+        );
+        return;
+    }
+
+    let mut buckets: Vec<Vec<&DressingInstance>> = vec![Vec::new(); divs * divs];
+    for inst in instances {
+        let (qx, qz) = dressing_sub_cell_coords(inst.x, inst.z, tx, tz, divs);
+        buckets[qz * divs + qx].push(inst);
+    }
+    for qz in 0..divs {
+        for qx in 0..divs {
+            let bucket = &buckets[qz * divs + qx];
+            if bucket.is_empty() {
+                continue;
+            }
+            let node_name = dressing_batch_node_name(kind, qx, qz);
+            pack_and_emit_batch(
+                tile_node,
+                &node_name,
+                mesh,
+                mat,
+                bucket,
+                use_custom,
+                mesh_max_r_xz,
+                mesh_min_y,
+                mesh_max_y,
+                center_x,
+                center_z,
+                shadow_setting,
+                desired_vis_range_m,
+            );
+        }
+    }
 }
 
 /// Build the tile-bucketed `WorldDressing` `Node3D` containing distance-culled `MultiMeshInstance3D`
@@ -747,9 +1018,8 @@ pub fn build_world_dressing_scene(
         let mut solid_body: Option<Gd<StaticBody3D>> = None;
         let mut solid_idx = 0usize;
         let mut planter_buffer = Vec::<f32>::new();
+        let mut planter_aabbs = Vec::<([f32; 3], [f32; 3])>::new();
         let mut planter_count = 0usize;
-        let mut planter_min_pt = Vector3::new(f32::INFINITY, f32::INFINITY, f32::INFINITY);
-        let mut planter_max_pt = Vector3::new(f32::NEG_INFINITY, f32::NEG_INFINITY, f32::NEG_INFINITY);
 
         for &kind in &DressingKind::ALL {
             let Some(instances) = kinds.get(&kind) else {
@@ -759,61 +1029,15 @@ pub fn build_world_dressing_scene(
                 continue;
             }
             let (mesh, mat) = dressing_mesh_and_mat(kind, mats, mesh_cache);
-            let use_custom = kind.uses_foliage_shader();
-            let stride = if use_custom { 16 } else { 12 };
-            let mut buffer = Vec::<f32>::with_capacity(instances.len() * stride);
-            let mesh_aabb = mesh.get_aabb();
-            let mesh_max_r_xz = mesh_aabb
-                .position
-                .x
-                .abs()
-                .max((mesh_aabb.position.x + mesh_aabb.size.x).abs())
-                .hypot(
-                    mesh_aabb
-                        .position
-                        .z
-                        .abs()
-                        .max((mesh_aabb.position.z + mesh_aabb.size.z).abs()),
-                );
-            let mesh_min_y = mesh_aabb.position.y;
-            let mesh_max_y = mesh_aabb.position.y + mesh_aabb.size.y;
-
-            let mut min_pt = Vector3::new(f32::INFINITY, f32::INFINITY, f32::INFINITY);
-            let mut max_pt = Vector3::new(f32::NEG_INFINITY, f32::NEG_INFINITY, f32::NEG_INFINITY);
-
             let add_solid = kind.has_solid_collider();
-            let is_single_tree = matches!(kind, DressingKind::Pine | DressingKind::Oak);
-            let map_ref: Option<&IslandMap> = if is_single_tree {
-                Some(&*island_map.get_or_insert_with(IslandMap::new))
-            } else {
-                None
-            };
-            for inst in instances {
-                let basis = Basis::from_euler(EulerOrder::YXZ, Vector3::new(0.0, inst.yaw_rad, 0.0))
-                    .scaled(Vector3::new(inst.scale_xz, inst.scale_y, inst.scale_xz));
-                let origin = Vector3::new(inst.x - center_x, inst.y, inst.z - center_z);
-                // Pack 3x4 row-major affine matrix matching Godot 4 MultiMesh.buffer so --headless
-                // dummy RenderingServer persists transforms (set_instance_transform leaves buffer empty).
-                let r0 = basis.rows[0];
-                let r1 = basis.rows[1];
-                let r2 = basis.rows[2];
-                buffer.extend_from_slice(&[
-                    r0.x, r0.y, r0.z, origin.x, r1.x, r1.y, r1.z, origin.y, r2.x, r2.y, r2.z,
-                    origin.z,
-                ]);
-                if use_custom {
-                    let c = inst.custom_tint;
-                    buffer.extend_from_slice(&[c[0], c[1], c[2], c[3]]);
-                }
-                let pad_xz = mesh_max_r_xz * inst.scale_xz;
-                min_pt.x = min_pt.x.min(origin.x - pad_xz);
-                max_pt.x = max_pt.x.max(origin.x + pad_xz);
-                min_pt.y = min_pt.y.min(origin.y + mesh_min_y * inst.scale_y);
-                max_pt.y = max_pt.y.max(origin.y + mesh_max_y * inst.scale_y);
-                min_pt.z = min_pt.z.min(origin.z - pad_xz);
-                max_pt.z = max_pt.z.max(origin.z + pad_xz);
-
-                if add_solid {
+            if add_solid {
+                let is_single_tree = matches!(kind, DressingKind::Pine | DressingKind::Oak);
+                let map_ref: Option<&IslandMap> = if is_single_tree {
+                    Some(&*island_map.get_or_insert_with(IslandMap::new))
+                } else {
+                    None
+                };
+                for inst in instances {
                     let body = solid_body.get_or_insert_with(|| {
                         let mut b = StaticBody3D::new_alloc();
                         b.set_name("SolidFillerBody");
@@ -849,8 +1073,7 @@ pub fn build_world_dressing_scene(
                         let ground_y = map.height(inst.x, inst.z);
                         push_tree_planter_instance(
                             &mut planter_buffer,
-                            &mut planter_min_pt,
-                            &mut planter_max_pt,
+                            &mut planter_aabbs,
                             paabb,
                             p_max_r,
                             inst,
@@ -872,26 +1095,16 @@ pub fn build_world_dressing_scene(
                 }
             }
 
-            let shadow_setting = if matches!(
-                kind,
-                DressingKind::Pine | DressingKind::Oak | DressingKind::Bush
-            ) {
-                ShadowCastingSetting::ON
-            } else {
-                ShadowCastingSetting::OFF
-            };
-            emit_multimesh_node(
+            emit_kind_batches(
                 &mut tile_node,
-                kind.node_name(),
+                kind,
+                tx,
+                tz,
+                center_x,
+                center_z,
+                instances,
                 &mesh,
                 &mat,
-                instances.len(),
-                use_custom,
-                &buffer,
-                min_pt,
-                max_pt,
-                shadow_setting,
-                kind.vis_range_end_m(),
             );
         }
 
@@ -906,10 +1119,9 @@ pub fn build_world_dressing_scene(
                 &pmat,
                 planter_count,
                 false,
-                &planter_buffer,
-                planter_min_pt,
-                planter_max_pt,
-                ShadowCastingSetting::ON,
+                &mut planter_buffer,
+                &planter_aabbs,
+                ShadowCastingSetting::OFF,
                 TREE_PLANTER_VIS_RANGE_M,
             );
         }
@@ -1037,5 +1249,97 @@ mod tests {
         assert!((max_y - TREE_PLANTER_WALL_H_M).abs() < 1e-4);
         assert!((sx - TREE_PLANTER_OUTER_W_M).abs() < 1e-4);
         assert!((sz - TREE_PLANTER_OUTER_W_M).abs() < 1e-4);
+    }
+
+    #[test]
+    fn centered_batch_bounds_guarantees_edge_visibility_for_every_instance() {
+        let aabbs = [
+            ([10.0, 2.0, -40.0], [14.0, 6.0, -36.0]),
+            ([170.0, 12.0, 80.0], [174.0, 18.0, 84.0]),
+        ];
+        let desired = 145.0_f32;
+        let bounds = compute_centered_batch_bounds(&aabbs, desired).expect("valid bounds");
+        assert!((bounds.local_center[0] - 92.0).abs() < 1e-4);
+        assert!((bounds.local_center[1] - 10.0).abs() < 1e-4);
+        assert!((bounds.local_center[2] - 22.0).abs() < 1e-4);
+        assert!((bounds.half_extents[0] - 82.0).abs() < 1e-4);
+        assert!((bounds.half_extents[1] - 8.0).abs() < 1e-4);
+        assert!((bounds.half_extents[2] - 62.0).abs() < 1e-4);
+
+        let expected_r = 82.0_f32.hypot(8.0).hypot(62.0);
+        assert!((bounds.bounding_radius_m - expected_r).abs() < 1e-4);
+        assert!((bounds.effective_vis_range_end_m - (desired + expected_r)).abs() < 1e-4);
+        for &(imin, imax) in &aabbs {
+            for &x in &[imin[0], imax[0]] {
+                for &y in &[imin[1], imax[1]] {
+                    for &z in &[imin[2], imax[2]] {
+                        let d = (x - bounds.local_center[0])
+                            .hypot(y - bounds.local_center[1])
+                            .hypot(z - bounds.local_center[2]);
+                        assert!(
+                            bounds.effective_vis_range_end_m >= desired + d - 1e-4,
+                            "corner dist {d} exceeded compensated visibility range"
+                        );
+                    }
+                }
+            }
+        }
+        let unlimited = compute_centered_batch_bounds(&aabbs, 0.0).expect("valid bounds");
+        assert_eq!(unlimited.effective_vis_range_end_m, 0.0);
+        assert!(compute_centered_batch_bounds(&[], desired).is_none());
+    }
+
+    #[test]
+    fn sub_cell_partitioning_covers_full_island_with_tight_radii_and_zero_drops() {
+        use crate::world::districts::compute_district_layouts;
+        use crate::world::dressing::compute_world_dressing;
+
+        let map = IslandMap::new();
+        let districts = compute_district_layouts(&map);
+        let layout = compute_world_dressing(&map, &districts);
+        let mut emitted_total = 0usize;
+        let mut max_ground_cover_r = 0.0_f32;
+
+        for (&(tx, tz), kinds) in &layout.tiles {
+            for (&kind, instances) in kinds {
+                let divs = kind.sub_grid_divs();
+                let mut buckets: Vec<Vec<([f32; 3], [f32; 3])>> = vec![Vec::new(); divs * divs];
+                let [hx, hz] = kind.footprint_half_extents_m();
+                for inst in instances {
+                    let (qx, qz) = dressing_sub_cell_coords(inst.x, inst.z, tx, tz, divs);
+                    assert!(qx < divs && qz < divs);
+                    let pad_x = hx * inst.scale_xz;
+                    let pad_z = hz * inst.scale_xz;
+                    buckets[qz * divs + qx].push((
+                        [inst.x - pad_x, inst.y, inst.z - pad_z],
+                        [inst.x + pad_x, inst.y + 2.0 * inst.scale_y, inst.z + pad_z],
+                    ));
+                }
+                let desired = kind.vis_range_end_m();
+                for bucket in &buckets {
+                    if bucket.is_empty() {
+                        continue;
+                    }
+                    emitted_total += bucket.len();
+                    let bounds = compute_centered_batch_bounds(bucket, desired)
+                        .expect("non-empty bucket bounds");
+                    assert!(
+                        bounds.effective_vis_range_end_m
+                            >= desired + bounds.bounding_radius_m - 1e-4,
+                        "{kind:?} batch short of guaranteed visibility"
+                    );
+                    if divs > 1 {
+                        max_ground_cover_r = max_ground_cover_r.max(bounds.bounding_radius_m);
+                        assert!(
+                            bounds.bounding_radius_m <= 165.0,
+                            "{kind:?} sub-cell radius too large: {:.1} m",
+                            bounds.bounding_radius_m
+                        );
+                    }
+                }
+            }
+        }
+        assert_eq!(emitted_total, layout.total_instances());
+        assert!(max_ground_cover_r > 0.0);
     }
 }

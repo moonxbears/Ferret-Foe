@@ -9,19 +9,19 @@ radius = 0.18
 [sub_resource type="BoxShape3D" id="BoxShape3D_rn32o"]
 size = Vector3(0.44, 0.48, 0.22)
 
-[node name="Toilet" type="StaticBody3D" unique_id=293206330]
+[node name="Toilet" type="StaticBody3D" unique_id=990289002]
 metadata/_edit_group_ = true
 metadata/catalog_id = "toilet"
 metadata/catalog_category = "furniture"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1070749710]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=129013711]
 visibility_range_end = 75.0
 mesh = ExtResource("1_mhihu")
 
-[node name="BowlCol" type="CollisionShape3D" parent="." unique_id=2124296895]
+[node name="BowlCol" type="CollisionShape3D" parent="." unique_id=799283869]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 0.08)
 shape = SubResource("CylinderShape3D_kqpsc")
 
-[node name="TankCol" type="CollisionShape3D" parent="." unique_id=1507661294]
+[node name="TankCol" type="CollisionShape3D" parent="." unique_id=339396534]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -0.22)
 shape = SubResource("BoxShape3D_rn32o")

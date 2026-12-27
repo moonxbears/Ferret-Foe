@@ -139,6 +139,10 @@ vec3 eval_horizon_bank(float az, float elev, float count, float base_elev, float
 // Upright mid-sky floating hero cumulus layer wrapping seamlessly in azimuth.
 // Returns (alpha, shade, sun_rim).
 vec3 eval_mid_clouds(float az, float elev, vec2 sun_local, float sun_dot, float drift, float coverage) {
+	float band_fade = smoothstep(0.07, 0.14, elev) * (1.0 - smoothstep(0.56, 0.72, elev));
+	if (band_fade <= 0.001) {
+		return vec3(0.0, 0.5, 0.0);
+	}
 	float count_x = 12.0;
 	float cell_w = TAU_F / count_x;
 	float row_h = 0.24;
@@ -199,7 +203,6 @@ vec3 eval_mid_clouds(float az, float elev, vec2 sun_local, float sun_dot, float 
 		}
 	}
 
-	float band_fade = smoothstep(0.07, 0.14, elev) * (1.0 - smoothstep(0.56, 0.72, elev));
 	return vec3(best_alpha * band_fade, best_shade, best_rim);
 }
 
@@ -314,16 +317,24 @@ void sky() {
 		}
 
 		// Soft distant horizon cumulus bank tucked gently into atmospheric haze.
-		vec3 bank_far = eval_horizon_bank(az + drift * 0.55, elev, 20.0, 0.012, 0.062, 11.4, sun_horiz_dot);
-		vec3 bank_far_col = mix(mix(shadow_hdr, horizon_tinted * SKY_SAT_HDR, 0.32), lit_hdr, bank_far.y);
-		bank_far_col = mix(bank_far_col, rim_hdr, bank_far.z * 0.38);
-		sky_col = mix(sky_col, bank_far_col, bank_far.x * 0.84);
+		if (elev < 0.125) {
+			vec3 bank_far = eval_horizon_bank(az + drift * 0.55, elev, 20.0, 0.012, 0.062, 11.4, sun_horiz_dot);
+			if (bank_far.x > 0.001) {
+				vec3 bank_far_col = mix(mix(shadow_hdr, horizon_tinted * SKY_SAT_HDR, 0.32), lit_hdr, bank_far.y);
+				bank_far_col = mix(bank_far_col, rim_hdr, bank_far.z * 0.38);
+				sky_col = mix(sky_col, bank_far_col, bank_far.x * 0.84);
+			}
+		}
 
 		// Closer crisp cotton-white horizon cumulus puffs.
-		vec3 bank_near = eval_horizon_bank(az + drift * 0.82 + 0.42, elev, 15.0, -0.010, 0.052, 43.9, sun_horiz_dot);
-		vec3 bank_near_col = mix(shadow_hdr, lit_hdr, bank_near.y);
-		bank_near_col = mix(bank_near_col, rim_hdr, bank_near.z * 0.52);
-		sky_col = mix(sky_col, bank_near_col, bank_near.x * 0.95);
+		if (elev < 0.095) {
+			vec3 bank_near = eval_horizon_bank(az + drift * 0.82 + 0.42, elev, 15.0, -0.010, 0.052, 43.9, sun_horiz_dot);
+			if (bank_near.x > 0.001) {
+				vec3 bank_near_col = mix(shadow_hdr, lit_hdr, bank_near.y);
+				bank_near_col = mix(bank_near_col, rim_hdr, bank_near.z * 0.52);
+				sky_col = mix(sky_col, bank_near_col, bank_near.x * 0.95);
+			}
+		}
 
 		// Overhead soft dome puffs high overhead (no ghostly low-alpha smudge behind mid-sky clouds).
 		float zenith_fade = smoothstep(0.50, 0.74, elev);

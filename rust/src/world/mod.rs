@@ -30,6 +30,7 @@ pub mod river_bridge_mesh;
 pub mod river_mesh;
 pub mod road_graph;
 pub mod road_mesh;
+pub mod scene_batcher;
 pub mod story_decals;
 pub mod story_meshes;
 pub mod story_overlay;

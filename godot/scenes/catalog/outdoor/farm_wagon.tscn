@@ -11,23 +11,23 @@ size = Vector3(0.14, 0.49, 4.6)
 [sub_resource type="BoxShape3D" id="BoxShape3D_34bvu"]
 size = Vector3(0.14, 0.49, 4.6)
 
-[node name="FarmWagon" type="StaticBody3D" unique_id=121201535]
+[node name="FarmWagon" type="StaticBody3D" unique_id=764982566]
 metadata/_edit_group_ = true
 metadata/catalog_id = "farm_wagon"
 metadata/catalog_category = "outdoor"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=327876507]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=352142254]
 visibility_range_end = 155.0
 mesh = ExtResource("1_j1oy6")
 
-[node name="DeckCol" type="CollisionShape3D" parent="." unique_id=157794040]
+[node name="DeckCol" type="CollisionShape3D" parent="." unique_id=1493981017]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.505, 0)
 shape = SubResource("BoxShape3D_j1oy6")
 
-[node name="SideLeftCol" type="CollisionShape3D" parent="." unique_id=1428960468]
+[node name="SideLeftCol" type="CollisionShape3D" parent="." unique_id=1798487337]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.14, 1.255, 0)
 shape = SubResource("BoxShape3D_g1yyu")
 
-[node name="SideRightCol" type="CollisionShape3D" parent="." unique_id=802828327]
+[node name="SideRightCol" type="CollisionShape3D" parent="." unique_id=1915864544]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.14, 1.255, 0)
 shape = SubResource("BoxShape3D_34bvu")

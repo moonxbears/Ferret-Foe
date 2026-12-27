@@ -423,7 +423,8 @@ fn build_ring_material(base_mat: &Gd<ShaderMaterial>, spec: GrassRingSpec) -> Gd
 /// Thin Godot 3-ring camera-snapped stylized grass controller (3 draw calls total, zero runtime allocs).
 pub struct GrassField {
     root: Gd<Node3D>,
-    rings: [(Gd<MultiMeshInstance3D>, f32, f32); 3],
+    rings: [(Gd<MultiMeshInstance3D>, f32, f32, i32); 3],
+    last_snap_xz: [[f32; 2]; 3],
     materials: [Gd<ShaderMaterial>; 3],
     near_mesh: Gd<ArrayMesh>,
     ferret_pos_global: StringName,
@@ -436,6 +437,7 @@ impl GrassField {
     pub fn mount(parent: &mut Gd<Node3D>, mats: &MaterialPalette) -> Self {
         let mut root = Node3D::new_alloc();
         root.set_name("GrassField");
+        root.set_physics_interpolation_mode(godot::classes::node::PhysicsInterpolationMode::OFF);
 
         let near_mesh = upload_clump_mesh(&build_near_clump_mesh());
         let mid_mesh = upload_clump_mesh(&build_mid_clump_mesh());
@@ -458,10 +460,11 @@ impl GrassField {
                     0.0, 0.0, 1.0, p[1],
                 ]);
             }
+            let instance_count = pts.len() as i32;
             let mut mm = MultiMesh::new_gd();
             mm.set_transform_format(TransformFormat::TRANSFORM_3D);
             mm.set_mesh(mesh);
-            mm.set_instance_count(pts.len() as i32);
+            mm.set_instance_count(instance_count);
             mm.set_buffer(&PackedFloat32Array::from(buffer.as_slice()));
 
             let r_pad = spec.lattice_outer_m + RING_AABB_PAD_XZ_M;
@@ -475,7 +478,7 @@ impl GrassField {
             mmi.set_multimesh(&mm);
             mmi.set_material_override(mat);
             mmi.set_cast_shadows_setting(ShadowCastingSetting::OFF);
-            (mmi, spec.snap_x_m, spec.snap_z_m)
+            (mmi, spec.snap_x_m, spec.snap_z_m, instance_count)
         };
 
         let r0 = build_ring(GrassRingSpec::ALL[0], &meshes[0], &materials[0]);
@@ -489,6 +492,7 @@ impl GrassField {
         Self {
             root,
             rings: [r0, r1, r2],
+            last_snap_xz: [[f32::NAN; 2]; 3],
             materials,
             near_mesh,
             ferret_pos_global: StringName::from("g_ferret_pos"),
@@ -499,13 +503,17 @@ impl GrassField {
     /// Snap all 3 rings onto exact world-locked hex lattice multiples around `cam_pos` and update `g_ferret_pos`.
     pub fn update(&mut self, cam_pos: Vector3, ferret_pos: Vector3) {
         if cam_pos.is_finite() {
-            for (mmi, snap_x, snap_z) in &mut self.rings {
+            for (idx, (mmi, snap_x, snap_z, _)) in self.rings.iter_mut().enumerate() {
                 if !mmi.is_instance_valid() {
                     continue;
                 }
                 let sx = (cam_pos.x / *snap_x).floor() * *snap_x;
                 let sz = (cam_pos.z / *snap_z).floor() * *snap_z;
-                mmi.set_position(Vector3::new(sx, 0.0, sz));
+                let prev = self.last_snap_xz[idx];
+                if prev[0] != sx || prev[1] != sz {
+                    self.last_snap_xz[idx] = [sx, sz];
+                    mmi.set_position(Vector3::new(sx, 0.0, sz));
+                }
             }
         }
         if ferret_pos.is_finite()
@@ -515,6 +523,30 @@ impl GrassField {
             self.last_ferret_pos = ferret_pos;
             RenderingServer::singleton()
                 .global_shader_parameter_set(&self.ferret_pos_global, &ferret_pos.to_variant());
+        }
+    }
+
+    /// Adjust visible instance density across the 3 grass rings for mobile/desktop quality tiers.
+    pub fn apply_quality_ratios(&mut self, ratios: [f32; 3]) {
+        for (idx, (mmi, _, _, base_count)) in self.rings.iter_mut().enumerate() {
+            if !mmi.is_instance_valid() {
+                continue;
+            }
+            let ratio = ratios[idx].clamp(0.0, 1.0);
+            if ratio <= 0.001 {
+                mmi.set_visible(false);
+                continue;
+            }
+            mmi.set_visible(true);
+            if let Some(mut mm) = mmi.get_multimesh() {
+                if ratio >= 0.999 {
+                    mm.set_visible_instance_count(-1);
+                } else {
+                    let vis = ((*base_count as f32) * ratio).round().clamp(1.0, *base_count as f32)
+                        as i32;
+                    mm.set_visible_instance_count(vis);
+                }
+            }
         }
     }
 

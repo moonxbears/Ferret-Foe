@@ -13,7 +13,7 @@ use crate::world::buildings::streaming_policy::{
     BuildingRecord, BuildingStreamStats, BuildingStreamingPolicy, FloorKey,
     MAX_ACTIVE_INTERIOR_LIGHTS, select_nearest_light_indices,
 };
-use godot::builtin::{PackedFloat32Array, PackedStringArray, Vector3};
+use godot::builtin::{PackedFloat32Array, PackedStringArray, Vector2, Vector3};
 use godot::classes::resource_loader::ThreadLoadStatus;
 use godot::classes::{
     Node, Node3D, OmniLight3D, PackedScene, ReflectionProbe, Resource, ResourceLoader,
@@ -32,6 +32,9 @@ const META_FLOOR_HEIGHTS_M: &str = "floor_heights_m";
 const META_FLOOR_SCENE_PATHS: &str = "floor_scene_paths";
 const META_FOOTPRINT_RADIUS_M: &str = "footprint_radius_m";
 const META_ALLOW_INTERIOR_LIGHTS: &str = "allow_interior_lights";
+const META_ELEVATOR_SHAFT_CENTER_XZ: &str = "elevator_shaft_center_xz";
+const META_ELEVATOR_SHAFT_SIZE_XZ: &str = "elevator_shaft_size_xz";
+const META_ELEVATOR_DOOR_FACING_YAW_RAD: &str = "elevator_door_facing_yaw_rad";
 const FILL_LIGHT_NODE_NAME: &str = "InteriorFillLight";
 const PROBE_NODE_NAME: &str = "InteriorProbe";
 
@@ -41,6 +44,10 @@ const MAX_CACHED_INTERIOR_SCENES: usize = 48;
 const INTERIOR_CACHE_EVICT_DISTANCE_M: f32 = 200.0;
 /// Minimum focus movement in meters required before recomputing active interior lights/probes.
 const LIGHT_REFRESH_MOVE_THRESHOLD_M: f32 = 0.25;
+/// Minimum focus movement in meters required before re-running interior streaming policy when converged.
+const STREAM_PLAN_MOVE_THRESHOLD_M: f32 = 0.50;
+/// Minimum horizontal movement in meters before scanning zero-ref cached scenes for far eviction.
+const CACHE_RECLAIM_MOVE_THRESHOLD_M: f32 = 8.0;
 
 struct CachedSceneEntry {
     scene: Gd<PackedScene>,
@@ -66,8 +73,8 @@ pub(crate) struct BoundedThreadedSceneCache {
     evict_distance_m: f32,
     tick_counter: u64,
     entries: HashMap<String, CachedSceneEntry>,
-    pending_loads: HashMap<String, [f32; 2]>,
-    pending_keys_scratch: Vec<String>,
+    pending_loads: Vec<(String, [f32; 2])>,
+    last_reclaim_xz: [f32; 2],
 }
 
 impl BoundedThreadedSceneCache {
@@ -82,8 +89,8 @@ impl BoundedThreadedSceneCache {
             evict_distance_m,
             tick_counter: 0,
             entries: HashMap::new(),
-            pending_loads: HashMap::new(),
-            pending_keys_scratch: Vec::new(),
+            pending_loads: Vec::new(),
+            last_reclaim_xz: [f32::NAN, f32::NAN],
         }
     }
 
@@ -92,30 +99,41 @@ impl BoundedThreadedSceneCache {
         self.entries.len()
     }
 
-    /// Advances the LRU clock and collects any background threaded loads that have finished.
+    #[inline]
+    pub(crate) fn is_cached(&self, path: &str) -> bool {
+        self.entries.contains_key(path)
+    }
+
+    #[inline]
+    pub(crate) fn has_pending(&self) -> bool {
+        !self.pending_loads.is_empty()
+    }
+
+    #[inline]
+    fn find_pending_index(&self, path: &str) -> Option<usize> {
+        self.pending_loads.iter().position(|(p, _)| p == path)
+    }
+
+    /// Advances the LRU clock and collects any background threaded loads that have finished
+    /// (zero per-tick `String` clones).
     pub(crate) fn begin_tick(&mut self, focus_xz: [f32; 2]) {
         self.tick_counter = self.tick_counter.saturating_add(1);
         if self.pending_loads.is_empty() {
             return;
         }
 
-        self.pending_keys_scratch.clear();
-        self.pending_keys_scratch
-            .extend(self.pending_loads.keys().cloned());
-
         let mut loader = ResourceLoader::singleton();
         let max_dist_sq = self.evict_distance_m * self.evict_distance_m;
         let focus_finite = focus_xz[0].is_finite() && focus_xz[1].is_finite();
-        let mut keys = std::mem::take(&mut self.pending_keys_scratch);
 
-        for path in keys.drain(..) {
-            let status = poll_threaded_status(&mut loader, &path);
+        let mut i = self.pending_loads.len();
+        while i > 0 {
+            i -= 1;
+            let status = poll_threaded_status(&mut loader, &self.pending_loads[i].0);
             if status == ThreadLoadStatus::IN_PROGRESS.ord() {
                 continue;
             }
-            let Some(origin_xz) = self.pending_loads.remove(&path) else {
-                continue;
-            };
+            let (path, origin_xz) = self.pending_loads.swap_remove(i);
             if status == ThreadLoadStatus::LOADED.ord() {
                 let Some(scene) = take_threaded_scene(&mut loader, &path, self.owner_tag) else {
                     continue;
@@ -149,7 +167,6 @@ impl BoundedThreadedSceneCache {
                 );
             }
         }
-        self.pending_keys_scratch = keys;
     }
 
     /// Enqueues a non-blocking background `ResourceLoader` load if `path` is neither cached nor pending.
@@ -159,8 +176,8 @@ impl BoundedThreadedSceneCache {
             entry.last_used_xz = origin_xz;
             return;
         }
-        if let Some(pos) = self.pending_loads.get_mut(path) {
-            *pos = origin_xz;
+        if let Some(idx) = self.find_pending_index(path) {
+            self.pending_loads[idx].1 = origin_xz;
             return;
         }
 
@@ -187,7 +204,7 @@ impl BoundedThreadedSceneCache {
             ],
         ) {
             Ok(ret) if ret.try_to::<i32>().ok() == Some(GodotError::OK.ord()) => {
-                self.pending_loads.insert(path.to_string(), origin_xz);
+                self.pending_loads.push((path.to_string(), origin_xz));
             }
             Ok(ret) => {
                 godot_warn!(
@@ -220,27 +237,28 @@ impl BoundedThreadedSceneCache {
         }
 
         let mut loader = ResourceLoader::singleton();
-        if !self.pending_loads.contains_key(path) {
-            if let Some(scene) = try_get_engine_cached_scene(&loader, path) {
-                self.entries.insert(
-                    path.to_string(),
-                    CachedSceneEntry {
-                        scene: scene.clone(),
-                        ref_count: 1,
-                        last_used_tick: self.tick_counter,
-                        last_used_xz: origin_xz,
-                    },
-                );
-                self.enforce_lru_cap();
-                return SceneAcquireResult::Ready(scene);
-            }
+        let pending_idx = self.find_pending_index(path);
+        if pending_idx.is_none()
+            && let Some(scene) = try_get_engine_cached_scene(&loader, path)
+        {
+            self.entries.insert(
+                path.to_string(),
+                CachedSceneEntry {
+                    scene: scene.clone(),
+                    ref_count: 1,
+                    last_used_tick: self.tick_counter,
+                    last_used_xz: origin_xz,
+                },
+            );
+            self.enforce_lru_cap();
+            return SceneAcquireResult::Ready(scene);
         }
 
         if !allow_sync {
-            if self.pending_loads.contains_key(path) {
+            if let Some(idx) = pending_idx {
                 let status = poll_threaded_status(&mut loader, path);
                 if status == ThreadLoadStatus::LOADED.ord() {
-                    self.pending_loads.remove(path);
+                    self.pending_loads.swap_remove(idx);
                     let Some(scene) = take_threaded_scene(&mut loader, path, self.owner_tag) else {
                         return SceneAcquireResult::Failed;
                     };
@@ -259,7 +277,7 @@ impl BoundedThreadedSceneCache {
                 if status == ThreadLoadStatus::IN_PROGRESS.ord() {
                     return SceneAcquireResult::Pending;
                 }
-                self.pending_loads.remove(path);
+                self.pending_loads.swap_remove(idx);
                 let _ = loader.try_call(
                     "load_threaded_get",
                     &[GString::from(path).to_variant()],
@@ -279,7 +297,7 @@ impl BoundedThreadedSceneCache {
                 entry.last_used_xz = origin_xz;
                 return SceneAcquireResult::Ready(entry.scene.clone());
             }
-            return if self.pending_loads.contains_key(path) {
+            return if self.find_pending_index(path).is_some() {
                 SceneAcquireResult::Pending
             } else {
                 SceneAcquireResult::Failed
@@ -287,7 +305,8 @@ impl BoundedThreadedSceneCache {
         }
 
         // Synchronous path (`sync_all == true`): collect any in-flight request or load directly.
-        if self.pending_loads.remove(path).is_some() {
+        if let Some(idx) = pending_idx {
+            self.pending_loads.swap_remove(idx);
             if let Some(scene) = take_threaded_scene(&mut loader, path, self.owner_tag) {
                 self.entries.insert(
                     path.to_string(),
@@ -335,11 +354,19 @@ impl BoundedThreadedSceneCache {
     }
 
     /// Evicts zero-ref cached scenes whose last-used location is far beyond `evict_distance_m`,
-    /// keeping memory bounded across the 4 km island without thrashing local boundary crossings.
-    pub(crate) fn reclaim_far_unused(&mut self, focus_xz: [f32; 2]) {
+    /// throttled by coarse movement steps (`CACHE_RECLAIM_MOVE_THRESHOLD_M`) unless `force` is true.
+    pub(crate) fn reclaim_far_unused(&mut self, focus_xz: [f32; 2], force: bool) {
         if self.entries.is_empty() || !focus_xz[0].is_finite() || !focus_xz[1].is_finite() {
             return;
         }
+        if !force && self.last_reclaim_xz[0].is_finite() {
+            let dx = focus_xz[0] - self.last_reclaim_xz[0];
+            let dz = focus_xz[1] - self.last_reclaim_xz[1];
+            if dx * dx + dz * dz < CACHE_RECLAIM_MOVE_THRESHOLD_M * CACHE_RECLAIM_MOVE_THRESHOLD_M {
+                return;
+            }
+        }
+        self.last_reclaim_xz = focus_xz;
         let max_dist_sq = self.evict_distance_m * self.evict_distance_m;
         self.entries.retain(|_, entry| {
             if entry.ref_count > 0 {
@@ -355,7 +382,7 @@ impl BoundedThreadedSceneCache {
     pub(crate) fn shutdown(&mut self) {
         if !self.pending_loads.is_empty() {
             let mut loader = ResourceLoader::singleton();
-            for path in self.pending_loads.keys() {
+            for (path, _) in &self.pending_loads {
                 let status = poll_threaded_status(&mut loader, path);
                 if status != ThreadLoadStatus::INVALID_RESOURCE.ord() {
                     let _ = loader.try_call(
@@ -367,7 +394,7 @@ impl BoundedThreadedSceneCache {
             self.pending_loads.clear();
         }
         self.entries.clear();
-        self.pending_keys_scratch.clear();
+        self.last_reclaim_xz = [f32::NAN, f32::NAN];
     }
 
     fn enforce_lru_cap(&mut self) {
@@ -444,9 +471,13 @@ fn take_threaded_scene(
 
 struct RegisteredBuilding {
     slug: String,
+    node: Gd<Node3D>,
     mount: Gd<Node3D>,
     floor_scene_paths: Vec<String>,
     allow_interior_lights: bool,
+    elevator_shaft_center_xz: Option<[f32; 2]>,
+    elevator_shaft_size_xz: Option<[f32; 2]>,
+    elevator_door_facing_yaw_rad: f32,
 }
 
 struct MountedFloor {
@@ -474,8 +505,12 @@ pub struct BuildingInteriorStreamer {
     buildings: Vec<RegisteredBuilding>,
     scene_cache: BoundedThreadedSceneCache,
     mounted_floors: HashMap<FloorKey, MountedFloor>,
+    active_buildings: Vec<usize>,
+    mounted_floors_by_building: Vec<Vec<usize>>,
     active_interior_lights: usize,
     last_light_focus_pos: Vector3,
+    last_plan_focus_pos: Vector3,
+    policy_dirty: bool,
     lights_dirty: bool,
     light_candidates_scratch: Vec<(f32, usize)>,
     light_refs_scratch: Vec<LightHandleRef>,
@@ -500,8 +535,12 @@ impl BuildingInteriorStreamer {
                 INTERIOR_CACHE_EVICT_DISTANCE_M,
             ),
             mounted_floors: HashMap::new(),
+            active_buildings: Vec::new(),
+            mounted_floors_by_building: Vec::new(),
             active_interior_lights: 0,
             last_light_focus_pos: Vector3::new(f32::NAN, f32::NAN, f32::NAN),
+            last_plan_focus_pos: Vector3::new(f32::NAN, f32::NAN, f32::NAN),
+            policy_dirty: true,
             lights_dirty: true,
             light_candidates_scratch: Vec::new(),
             light_refs_scratch: Vec::new(),
@@ -525,46 +564,86 @@ impl BuildingInteriorStreamer {
     /// Advances streaming policy for `focus_pos`, unloads distant floors, preloads/mounts newly
     /// active floors, and enforces the global active interior light cap without visibility thrash.
     pub fn update(&mut self, focus_pos: Vector3, sync_all: bool) {
+        self.update_with_budget(focus_pos, sync_all, true);
+    }
+
+    /// Budget-aware streaming tick: when `allow_mount` is `false` on an async tick, distant floors
+    /// still unload and background preloads still advance, while new floor scene instantiations
+    /// defer to the next tick to stay under the frame streaming budget.
+    pub fn update_with_budget(&mut self, focus_pos: Vector3, sync_all: bool, allow_mount: bool) {
         if !focus_pos.is_finite() {
             return;
         }
         let focus_xz = [focus_pos.x, focus_pos.z];
         self.scene_cache.begin_tick(focus_xz);
 
-        let plan = self
-            .policy
-            .plan_tick([focus_pos.x, focus_pos.y, focus_pos.z], sync_all);
+        let moved_sq = if self.last_plan_focus_pos.is_finite() {
+            (focus_pos - self.last_plan_focus_pos).length_squared()
+        } else {
+            f32::INFINITY
+        };
+        let need_plan = sync_all
+            || self.policy_dirty
+            || self.scene_cache.has_pending()
+            || self.policy.has_pending_desired_floors()
+            || moved_sq >= STREAM_PLAN_MOVE_THRESHOLD_M * STREAM_PLAN_MOVE_THRESHOLD_M;
 
-        for key in plan.to_unload {
-            self.unload_floor(key);
-        }
+        if need_plan {
+            self.last_plan_focus_pos = focus_pos;
+            self.policy_dirty = false;
 
-        // In async gameplay ticks, enqueue background threaded preloads for all desired floors
-        // so Godot's loader thread prepares upcoming floors in parallel off the main thread.
-        if !sync_all {
-            for key in self.policy.desired_floor_keys() {
-                if self.mounted_floors.contains_key(&key) {
-                    continue;
-                }
-                if let (Some(b), Some(rec)) = (
-                    self.buildings.get(key.building_idx),
-                    self.policy.building(key.building_idx),
-                ) {
-                    if let Some(path) = b.floor_scene_paths.get(key.floor_idx) {
+            let plan = if sync_all {
+                self.policy
+                    .plan_tick([focus_pos.x, focus_pos.y, focus_pos.z], true)
+            } else {
+                let buildings = &self.buildings;
+                let scene_cache = &self.scene_cache;
+                self.policy.plan_tick_filtered(
+                    [focus_pos.x, focus_pos.y, focus_pos.z],
+                    false,
+                    |key| {
+                        if !allow_mount {
+                            return false;
+                        }
+                        buildings
+                            .get(key.building_idx)
+                            .and_then(|b| b.floor_scene_paths.get(key.floor_idx))
+                            .is_some_and(|path| scene_cache.is_cached(path))
+                    },
+                )
+            };
+
+            for key in plan.to_unload {
+                self.unload_floor(key);
+            }
+
+            // In async gameplay ticks, enqueue background threaded preloads for all desired floors
+            // so Godot's loader thread prepares upcoming floors in parallel off the main thread.
+            if !sync_all {
+                for key in self.policy.desired_floor_keys() {
+                    if self.mounted_floors.contains_key(&key) {
+                        continue;
+                    }
+                    if let (Some(b), Some(rec)) = (
+                        self.buildings.get(key.building_idx),
+                        self.policy.building(key.building_idx),
+                    ) && let Some(path) = b.floor_scene_paths.get(key.floor_idx)
+                    {
                         self.scene_cache
                             .request_preload(path, [rec.origin_m[0], rec.origin_m[2]]);
                     }
                 }
             }
-        }
 
-        for key in plan.to_load {
-            if !self.load_floor(key, sync_all) {
-                self.policy.mark_load_failed(key);
+            for key in plan.to_load {
+                if !self.load_floor(key, sync_all) {
+                    self.policy.mark_load_failed(key);
+                }
             }
+
+            self.scene_cache.reclaim_far_unused(focus_xz, sync_all);
         }
 
-        self.scene_cache.reclaim_far_unused(focus_xz);
         self.refresh_active_lights(focus_pos);
     }
 
@@ -580,16 +659,131 @@ impl BuildingInteriorStreamer {
         }
     }
 
+    /// Total number of registered streamable multi-floor buildings.
+    #[inline]
+    pub fn registered_building_count(&self) -> usize {
+        self.buildings.len()
+    }
+
+    /// Returns the building root `Node3D` for `building_idx`, if valid.
+    #[inline]
+    pub fn building_node(&self, building_idx: usize) -> Option<&Gd<Node3D>> {
+        self.buildings.get(building_idx).map(|b| &b.node)
+    }
+
+    /// Returns the canonical slug for `building_idx`, if valid.
+    #[inline]
+    pub fn building_slug(&self, building_idx: usize) -> Option<&str> {
+        self.buildings.get(building_idx).map(|b| b.slug.as_str())
+    }
+
+    /// Returns local floor elevations (`floor_heights_m`) for `building_idx`, if valid.
+    #[inline]
+    pub fn building_floor_heights_m(&self, building_idx: usize) -> Option<&[f32]> {
+        self.policy
+            .building(building_idx)
+            .map(|rec| rec.floor_heights_m.as_slice())
+    }
+
+    /// Returns `(shaft_center_xz, shaft_size_xz, door_facing_yaw_rad)` for buildings with an elevator shaft.
+    #[inline]
+    pub fn building_elevator_meta(
+        &self,
+        building_idx: usize,
+    ) -> Option<([f32; 2], [f32; 2], f32)> {
+        let b = self.buildings.get(building_idx)?;
+        Some((
+            b.elevator_shaft_center_xz?,
+            b.elevator_shaft_size_xz?,
+            b.elevator_door_facing_yaw_rad,
+        ))
+    }
+
+    /// Returns building indices that currently have at least one mounted floor (O(1), zero allocs).
+    #[inline]
+    pub fn active_building_indices(&self) -> &[usize] {
+        &self.active_buildings
+    }
+
+    /// Returns sorted mounted floor indices currently live under `building_idx` (O(1), zero allocs).
+    #[inline]
+    pub fn mounted_floors_for_building(&self, building_idx: usize) -> &[usize] {
+        self.mounted_floors_by_building
+            .get(building_idx)
+            .map_or(&[], Vec::as_slice)
+    }
+
+    /// Returns `true` when world-space `pos` lies inside any registered streamable building interior.
+    #[inline]
+    pub fn is_pos_in_building_interior(&self, pos: Vector3) -> bool {
+        self.policy.is_pos_in_building([pos.x, pos.y, pos.z])
+    }
+
+    /// Returns `true` if `(building_idx, floor_idx)` is currently instantiated under `InteriorMount`.
+    #[inline]
+    pub fn is_floor_mounted(&self, building_idx: usize, floor_idx: usize) -> bool {
+        self.mounted_floors.contains_key(&FloorKey {
+            building_idx,
+            floor_idx,
+        })
+    }
+
+    /// Pins or clears the active elevator destination floor so `BuildingStreamingPolicy` preloads
+    /// and never evicts it while the cab is en route or waiting to open doors.
+    #[inline]
+    pub fn set_elevator_priority_floor(&mut self, key: Option<FloorKey>) {
+        self.policy.set_elevator_priority_floor(key);
+        self.policy_dirty = true;
+    }
+
+    /// Synchronously guarantees `(building_idx, floor_idx)` is mounted under `InteriorMount` and
+    /// registered inside `BuildingStreamingPolicy` (evicting the worst non-priority floor if needed
+    /// so `MAX_ACTIVE_FLOORS` stays enforced).
+    pub fn ensure_floor_mounted_sync(&mut self, building_idx: usize, floor_idx: usize) -> bool {
+        let Some(b) = self.buildings.get(building_idx) else {
+            return false;
+        };
+        if floor_idx >= b.floor_scene_paths.len() {
+            return false;
+        }
+        let key = FloorKey {
+            building_idx,
+            floor_idx,
+        };
+        if self.mounted_floors.contains_key(&key) {
+            return true;
+        }
+        if !self.load_floor(key, true) {
+            return false;
+        }
+        if let Some(evicted) = self.policy.mark_floor_loaded(key) {
+            if evicted != key {
+                self.unload_floor(evicted);
+            }
+        }
+        if self.last_light_focus_pos.is_finite() {
+            let focus = self.last_light_focus_pos;
+            self.refresh_active_lights(focus);
+        }
+        true
+    }
+
     /// Unmounts and frees every loaded floor and drops all cached `PackedScene` handles.
     pub fn shutdown(&mut self) {
         let keys: Vec<FloorKey> = self.mounted_floors.keys().copied().collect();
         for key in keys {
             self.unload_floor(key);
         }
+        self.active_buildings.clear();
+        for floors in &mut self.mounted_floors_by_building {
+            floors.clear();
+        }
         self.scene_cache.shutdown();
         self.policy.clear_loaded();
         self.active_interior_lights = 0;
         self.last_light_focus_pos = Vector3::new(f32::NAN, f32::NAN, f32::NAN);
+        self.last_plan_focus_pos = Vector3::new(f32::NAN, f32::NAN, f32::NAN);
+        self.policy_dirty = true;
         self.lights_dirty = true;
         self.light_candidates_scratch.clear();
         self.light_refs_scratch.clear();
@@ -717,13 +911,44 @@ impl BuildingInteriorStreamer {
             );
             return;
         };
+        let (elevator_shaft_center_xz, elevator_shaft_size_xz, elevator_door_facing_yaw_rad) =
+            if node.has_meta(META_ELEVATOR_SHAFT_CENTER_XZ) {
+                let center = read_meta_vec2(node, META_ELEVATOR_SHAFT_CENTER_XZ, &node_name);
+                let size = read_meta_vec2(node, META_ELEVATOR_SHAFT_SIZE_XZ, &node_name);
+                let yaw = if node.has_meta(META_ELEVATOR_DOOR_FACING_YAW_RAD) {
+                    read_meta_f32(node, META_ELEVATOR_DOOR_FACING_YAW_RAD, &node_name)
+                        .unwrap_or(0.0)
+                } else {
+                    0.0
+                };
+                match (center, size) {
+                    (Some(c), Some(s)) if s[0] > 0.0 && s[1] > 0.0 => (Some(c), Some(s), yaw),
+                    (Some(_), Some(s)) => {
+                        godot_error!(
+                            "BuildingInteriorStreamer: '{node_name}' ({slug}) non-positive elevator_shaft_size_xz ({}, {})",
+                            s[0],
+                            s[1]
+                        );
+                        (None, None, 0.0)
+                    }
+                    _ => (None, None, 0.0),
+                }
+            } else {
+                (None, None, 0.0)
+            };
+
         debug_assert_eq!(idx, self.buildings.len());
         self.buildings.push(RegisteredBuilding {
             slug,
+            node: node3d,
             mount,
             floor_scene_paths,
             allow_interior_lights,
+            elevator_shaft_center_xz,
+            elevator_shaft_size_xz,
+            elevator_door_facing_yaw_rad,
         });
+        self.mounted_floors_by_building.push(Vec::new());
     }
 
     fn load_floor(&mut self, key: FloorKey, allow_sync: bool) -> bool {
@@ -789,6 +1014,10 @@ impl BuildingInteriorStreamer {
         floor_node.set_position(Vector3::new(0.0, local_y, 0.0));
         mount_ref.add_child(&floor_node);
 
+        // Disable directional shadows inside enclosed opaque building shells, cap furniture vis
+        // range, and batch repeated catalog furniture into MultiMeshes while keeping colliders intact.
+        crate::world::scene_batcher::optimize_mounted_interior_floor(&mut floor_node);
+
         let mut lights = Vec::new();
         let mut probes = Vec::new();
         collect_floor_lighting(
@@ -825,6 +1054,15 @@ impl BuildingInteriorStreamer {
                 allow_interior_lights: allow_lights,
             },
         );
+        if let Some(floors) = self.mounted_floors_by_building.get_mut(key.building_idx) {
+            if floors.is_empty() {
+                self.active_buildings.push(key.building_idx);
+            }
+            if !floors.contains(&key.floor_idx) {
+                floors.push(key.floor_idx);
+                floors.sort_unstable();
+            }
+        }
         self.lights_dirty = true;
         true
     }
@@ -833,6 +1071,21 @@ impl BuildingInteriorStreamer {
         let Some(mut mounted) = self.mounted_floors.remove(&key) else {
             return;
         };
+        if let Some(floors) = self.mounted_floors_by_building.get_mut(key.building_idx) {
+            if let Some(pos) = floors.iter().position(|&f| f == key.floor_idx) {
+                floors.swap_remove(pos);
+                floors.sort_unstable();
+            }
+            if floors.is_empty() {
+                if let Some(apos) = self
+                    .active_buildings
+                    .iter()
+                    .position(|&b| b == key.building_idx)
+                {
+                    self.active_buildings.swap_remove(apos);
+                }
+            }
+        }
         if mounted.node.is_instance_valid() {
             // Rename before deferred free so a same-frame reload of the same floor index cannot
             // collide on child name, and avoid premature `remove_child` transient orphan spikes.
@@ -996,6 +1249,24 @@ fn read_meta_f32(node: &Gd<Node>, key: &str, node_name: &str) -> Option<f32> {
     }
     match node.get_meta(key).try_to::<f32>() {
         Ok(val) if val.is_finite() => Some(val),
+        Ok(_) => {
+            godot_error!("BuildingInteriorStreamer: '{node_name}' non-finite metadata '{key}'");
+            None
+        }
+        Err(err) => {
+            godot_error!("BuildingInteriorStreamer: '{node_name}' invalid metadata '{key}': {err}");
+            None
+        }
+    }
+}
+
+fn read_meta_vec2(node: &Gd<Node>, key: &str, node_name: &str) -> Option<[f32; 2]> {
+    if !node.has_meta(key) {
+        godot_error!("BuildingInteriorStreamer: '{node_name}' missing metadata '{key}'");
+        return None;
+    }
+    match node.get_meta(key).try_to::<Vector2>() {
+        Ok(val) if val.x.is_finite() && val.y.is_finite() => Some([val.x, val.y]),
         Ok(_) => {
             godot_error!("BuildingInteriorStreamer: '{node_name}' non-finite metadata '{key}'");
             None

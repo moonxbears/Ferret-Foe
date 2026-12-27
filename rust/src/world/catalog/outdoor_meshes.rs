@@ -60,6 +60,16 @@ const CORNICE_HEIGHT_M: f32 = 0.36;
 const CORNICE_DEPTH_M: f32 = 0.38;
 const CORNICE_LIP_HEIGHT_M: f32 = 0.14;
 
+/// Canonical hollow stone collar + recessed water basin dimensions for `CatalogAssetId::GeyserPad`.
+const GEYSER_PAD_BASE_TOP_Y_M: f32 = 0.10;
+const GEYSER_PAD_RIM_TOP_Y_M: f32 = 0.40;
+const GEYSER_PAD_OUTER_BOT_R_M: f32 = 1.85;
+const GEYSER_PAD_OUTER_TOP_R_M: f32 = 1.76;
+const GEYSER_PAD_INNER_BOT_R_M: f32 = 1.24;
+const GEYSER_PAD_INNER_TOP_R_M: f32 = 1.28;
+const GEYSER_PAD_WATER_TOP_Y_M: f32 = 0.24;
+const GEYSER_PAD_SEGS: usize = 16;
+
 /// Build a `CatalogMeshBatch` for any outdoor, foliage, gag, facade/rooftop accessory, or
 /// standalone silo `CatalogAssetId` (`None` for interior/landmark-cave/enterable-building IDs).
 pub fn build_outdoor_catalog_mesh(
@@ -351,12 +361,133 @@ fn build_trampoline_pad_batch() -> CatalogMeshBatch {
     batch
 }
 
+/// Append a single Godot-CW quad `(p0, p1, p2, p3)` to `buf`.
+fn push_collar_quad(
+    buf: &mut MeshBuffer,
+    pos: [[f32; 3]; 4],
+    norms: [[f32; 3]; 4],
+    uvs: [[f32; 2]; 4],
+) {
+    let base = buf.positions.len() as i32;
+    buf.positions.extend_from_slice(&pos);
+    buf.normals.extend_from_slice(&norms);
+    buf.uvs.extend_from_slice(&uvs);
+    buf.indices
+        .extend_from_slice(&[base, base + 1, base + 2, base, base + 2, base + 3]);
+}
+
+/// Append a closed Godot-CW hollow tapered annular collar wall spanning `[y0, y1]` with outward
+/// outer wall, inward basin wall, upward top coping lip, and downward bottom seal.
+#[allow(clippy::too_many_arguments)]
+fn push_hollow_collar_ring(
+    buf: &mut MeshBuffer,
+    y0: f32,
+    y1: f32,
+    r_out_bot: f32,
+    r_out_top: f32,
+    r_in_bot: f32,
+    r_in_top: f32,
+    segs: usize,
+) {
+    let h = (y1 - y0).max(1e-4);
+    let out_slope = (r_out_bot - r_out_top) / h;
+    let out_ny = out_slope / (1.0 + out_slope * out_slope).sqrt();
+    let out_nr = 1.0 / (1.0 + out_slope * out_slope).sqrt();
+    let in_slope = (r_in_top - r_in_bot) / h;
+    let in_ny = in_slope / (1.0 + in_slope * in_slope).sqrt();
+    let in_nr = 1.0 / (1.0 + in_slope * in_slope).sqrt();
+
+    for i in 0..segs {
+        let u0 = i as f32 / segs as f32;
+        let u1 = (i + 1) as f32 / segs as f32;
+        let a0 = u0 * TAU;
+        let a1 = u1 * TAU;
+        let (s0, c0) = a0.sin_cos();
+        let (s1, c1) = a1.sin_cos();
+
+        let ob0 = [r_out_bot * c0, y0, r_out_bot * s0];
+        let ob1 = [r_out_bot * c1, y0, r_out_bot * s1];
+        let ot0 = [r_out_top * c0, y1, r_out_top * s0];
+        let ot1 = [r_out_top * c1, y1, r_out_top * s1];
+        let ib0 = [r_in_bot * c0, y0, r_in_bot * s0];
+        let ib1 = [r_in_bot * c1, y0, r_in_bot * s1];
+        let it0 = [r_in_top * c0, y1, r_in_top * s0];
+        let it1 = [r_in_top * c1, y1, r_in_top * s1];
+
+        let no0 = [c0 * out_nr, out_ny, s0 * out_nr];
+        let no1 = [c1 * out_nr, out_ny, s1 * out_nr];
+        let ni0 = [-c0 * in_nr, in_ny, -s0 * in_nr];
+        let ni1 = [-c1 * in_nr, in_ny, -s1 * in_nr];
+
+        // Outer wall (CW around +R_out): (ob0, ob1, ot1, ot0)
+        push_collar_quad(
+            buf,
+            [ob0, ob1, ot1, ot0],
+            [no0, no1, no1, no0],
+            [[u0 * 4.0, 1.0], [u1 * 4.0, 1.0], [u1 * 4.0, 0.0], [u0 * 4.0, 0.0]],
+        );
+        // Inner basin wall (CW around -R_out): (ib0, it0, it1, ib1)
+        push_collar_quad(
+            buf,
+            [ib0, it0, it1, ib1],
+            [ni0, ni0, ni1, ni1],
+            [[u0 * 3.0, 1.0], [u0 * 3.0, 0.0], [u1 * 3.0, 0.0], [u1 * 3.0, 1.0]],
+        );
+        // Top stone coping lip annulus (CW around +Y): (it0, ot0, ot1, it1)
+        push_collar_quad(
+            buf,
+            [it0, ot0, ot1, it1],
+            [[0.0, 1.0, 0.0]; 4],
+            [[u0 * 4.0, 0.0], [u0 * 4.0, 1.0], [u1 * 4.0, 1.0], [u1 * 4.0, 0.0]],
+        );
+        // Bottom closure ring (CW around -Y): (ib0, ib1, ob1, ob0)
+        push_collar_quad(
+            buf,
+            [ib0, ib1, ob1, ob0],
+            [[0.0, -1.0, 0.0]; 4],
+            [[u0 * 4.0, 0.0], [u1 * 4.0, 0.0], [u1 * 4.0, 1.0], [u0 * 4.0, 1.0]],
+        );
+    }
+}
+
 fn build_geyser_pad_batch() -> CatalogMeshBatch {
     let mut batch = CatalogMeshBatch::new();
-    batch.push_tapered_cyl_from_y(MaterialKey::StoneDark, 0.0, 0.0, 0.0, 1.78, 1.85, 0.24, 12);
+    // Grounded stone basin floor slab (`y = 0.0..0.10 m`).
+    batch.push_tapered_cyl_from_y(
+        MaterialKey::StoneDark,
+        0.0,
+        0.0,
+        0.0,
+        GEYSER_PAD_OUTER_BOT_R_M - 0.02,
+        GEYSER_PAD_OUTER_BOT_R_M,
+        GEYSER_PAD_BASE_TOP_Y_M,
+        GEYSER_PAD_SEGS,
+    );
+    // Raised hollow stone rim collar (`y = 0.08..0.40 m`) containing the recessed geyser water.
+    push_hollow_collar_ring(
+        batch.standard(MaterialKey::StoneDark),
+        GEYSER_PAD_BASE_TOP_Y_M - 0.02,
+        GEYSER_PAD_RIM_TOP_Y_M,
+        GEYSER_PAD_OUTER_BOT_R_M - 0.02,
+        GEYSER_PAD_OUTER_TOP_R_M,
+        GEYSER_PAD_INNER_BOT_R_M,
+        GEYSER_PAD_INNER_TOP_R_M,
+        GEYSER_PAD_SEGS,
+    );
+    // Water pool recessed strictly inside the hollow stone collar (`0.16 m` below stone rim top).
+    let water_h = GEYSER_PAD_WATER_TOP_Y_M - GEYSER_PAD_BASE_TOP_Y_M;
     batch
         .surface(CatalogSurfaceMat::WaterPoolShader)
-        .push_cylinder([0.0, 0.27, 0.0], 1.15, 1.32, 0.26, 12, [0.0; 3], true, true);
+        .push_cylinder(
+            [0.0, GEYSER_PAD_BASE_TOP_Y_M + water_h * 0.5, 0.0],
+            GEYSER_PAD_INNER_TOP_R_M - 0.01,
+            GEYSER_PAD_INNER_BOT_R_M + 0.01,
+            water_h,
+            GEYSER_PAD_SEGS,
+            [0.0; 3],
+            true,
+            true,
+        );
     batch
 }
 
@@ -1234,5 +1365,53 @@ mod tests {
             assert!(cols.iter().any(|c| c.name == "Roof"));
             assert!(cols.iter().any(|c| c.name == "LeftVentLintel"));
         }
+    }
+
+    #[test]
+    fn geyser_pad_water_is_strictly_recessed_inside_hollow_stone_rim_and_within_spec_bounds() {
+        let batch = build_outdoor_catalog_mesh_pure(CatalogAssetId::GeyserPad)
+            .expect("GeyserPad mesh builder missing");
+        assert_batch_cw_and_finite("geyser_pad", &batch);
+        let spec = catalog_spec(CatalogAssetId::GeyserPad);
+        let (bmin, bmax) = batch.aabb().expect("non-empty geyser_pad AABB");
+        for axis in 0..3 {
+            assert!(
+                bmin[axis] >= spec.local_bounds_min_m[axis] - 1e-3
+                    && bmax[axis] <= spec.local_bounds_max_m[axis] + 1e-3,
+                "geyser_pad axis {axis} bounds [{}, {}] exceed spec [{}, {}]",
+                bmin[axis],
+                bmax[axis],
+                spec.local_bounds_min_m[axis],
+                spec.local_bounds_max_m[axis]
+            );
+        }
+
+        let mut stone_aabb = None;
+        let mut water_aabb = None;
+        for (mat, buf) in batch.iter_surfaces() {
+            match mat {
+                CatalogSurfaceMat::Standard(MaterialKey::StoneDark) => stone_aabb = buf.aabb(),
+                CatalogSurfaceMat::WaterPoolShader => water_aabb = buf.aabb(),
+                _ => {}
+            }
+        }
+        let (smin, smax) = stone_aabb.expect("GeyserPad missing StoneDark rim surface");
+        let (wmin, wmax) = water_aabb.expect("GeyserPad missing WaterPoolShader surface");
+        assert!(smin[1].abs() <= 1e-4, "stone base must sit at y=0, got {}", smin[1]);
+        assert!(
+            smax[1] - wmax[1] >= 0.14,
+            "geyser water top ({:.3}m) must sit strictly recessed below stone collar top ({:.3}m)",
+            wmax[1],
+            smax[1]
+        );
+        assert!(
+            wmin[1] >= GEYSER_PAD_BASE_TOP_Y_M - 1e-3,
+            "geyser water bottom ({:.3}m) must sit above stone basin floor",
+            wmin[1]
+        );
+        assert!(
+            wmax[0] < GEYSER_PAD_INNER_TOP_R_M + 1e-3 && wmax[2] < GEYSER_PAD_INNER_TOP_R_M + 1e-3,
+            "geyser water radius must stay inside hollow collar inner wall"
+        );
     }
 }

@@ -210,317 +210,317 @@ bounce = 0.46
 friction = 0.12
 bounce = 0.32
 
-[node name="LM_Planetarium" type="Node3D" unique_id=2137500711]
+[node name="LM_Planetarium" type="Node3D" unique_id=1804687181]
 
-[node name="PlanetariumHall" type="Node3D" parent="." unique_id=934334245]
+[node name="PlanetariumHall" type="Node3D" parent="." unique_id=2071461870]
 
-[node name="Floor" type="StaticBody3D" parent="PlanetariumHall" unique_id=1799586975]
+[node name="Floor" type="StaticBody3D" parent="PlanetariumHall" unique_id=1631353962]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="PlanetariumHall/Floor" unique_id=322094185]
+[node name="Mesh" type="MeshInstance3D" parent="PlanetariumHall/Floor" unique_id=514953163]
 material_override = ExtResource("3_a2itg")
 visibility_range_end = 130.0
 mesh = SubResource("BoxMesh_ovo5g")
 
-[node name="Collision" type="CollisionShape3D" parent="PlanetariumHall/Floor" unique_id=528798681]
+[node name="Collision" type="CollisionShape3D" parent="PlanetariumHall/Floor" unique_id=509624350]
 shape = SubResource("BoxShape3D_nkm51")
 
-[node name="Roof" type="StaticBody3D" parent="PlanetariumHall" unique_id=489489164]
+[node name="Roof" type="StaticBody3D" parent="PlanetariumHall" unique_id=872052683]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.7799997, 0)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="PlanetariumHall/Roof" unique_id=1060508326]
+[node name="Mesh" type="MeshInstance3D" parent="PlanetariumHall/Roof" unique_id=2043330169]
 material_override = ExtResource("1_58dyp")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_hp653")
 
-[node name="Collision" type="CollisionShape3D" parent="PlanetariumHall/Roof" unique_id=1236737250]
+[node name="Collision" type="CollisionShape3D" parent="PlanetariumHall/Roof" unique_id=1291976451]
 shape = SubResource("BoxShape3D_urtv3")
 
-[node name="FrontWallLeft" type="StaticBody3D" parent="PlanetariumHall" unique_id=2080790090]
+[node name="FrontWallLeft" type="StaticBody3D" parent="PlanetariumHall" unique_id=1811527703]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 2.8, 9)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="PlanetariumHall/FrontWallLeft" unique_id=583646521]
+[node name="Mesh" type="MeshInstance3D" parent="PlanetariumHall/FrontWallLeft" unique_id=685358269]
 material_override = ExtResource("6_opnme")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_sqen5")
 
-[node name="Collision" type="CollisionShape3D" parent="PlanetariumHall/FrontWallLeft" unique_id=509802641]
+[node name="Collision" type="CollisionShape3D" parent="PlanetariumHall/FrontWallLeft" unique_id=1156144320]
 shape = SubResource("BoxShape3D_4yc4n")
 
-[node name="FrontWallRight" type="StaticBody3D" parent="PlanetariumHall" unique_id=220483850]
+[node name="FrontWallRight" type="StaticBody3D" parent="PlanetariumHall" unique_id=2032379258]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 2.8, 9)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="PlanetariumHall/FrontWallRight" unique_id=889667455]
+[node name="Mesh" type="MeshInstance3D" parent="PlanetariumHall/FrontWallRight" unique_id=307900468]
 material_override = ExtResource("6_opnme")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_nq0rj")
 
-[node name="Collision" type="CollisionShape3D" parent="PlanetariumHall/FrontWallRight" unique_id=1268065361]
+[node name="Collision" type="CollisionShape3D" parent="PlanetariumHall/FrontWallRight" unique_id=1242278630]
 shape = SubResource("BoxShape3D_ymbvb")
 
-[node name="FrontLintel" type="StaticBody3D" parent="PlanetariumHall" unique_id=2001634204]
+[node name="FrontLintel" type="StaticBody3D" parent="PlanetariumHall" unique_id=590822461]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 9)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="PlanetariumHall/FrontLintel" unique_id=608722956]
+[node name="Mesh" type="MeshInstance3D" parent="PlanetariumHall/FrontLintel" unique_id=1780184609]
 material_override = ExtResource("6_opnme")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_khahr")
 
-[node name="Collision" type="CollisionShape3D" parent="PlanetariumHall/FrontLintel" unique_id=1809501319]
+[node name="Collision" type="CollisionShape3D" parent="PlanetariumHall/FrontLintel" unique_id=1209919295]
 shape = SubResource("BoxShape3D_b2slb")
 
-[node name="BackWall" type="StaticBody3D" parent="PlanetariumHall" unique_id=1140251282]
+[node name="BackWall" type="StaticBody3D" parent="PlanetariumHall" unique_id=1189658454]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, -9)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="PlanetariumHall/BackWall" unique_id=1098278487]
+[node name="Mesh" type="MeshInstance3D" parent="PlanetariumHall/BackWall" unique_id=240171069]
 material_override = ExtResource("6_opnme")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_p1qtv")
 
-[node name="Collision" type="CollisionShape3D" parent="PlanetariumHall/BackWall" unique_id=468407891]
+[node name="Collision" type="CollisionShape3D" parent="PlanetariumHall/BackWall" unique_id=1493306071]
 shape = SubResource("BoxShape3D_8nsgs")
 
-[node name="LeftWallFront" type="StaticBody3D" parent="PlanetariumHall" unique_id=1294385497]
+[node name="LeftWallFront" type="StaticBody3D" parent="PlanetariumHall" unique_id=1511279105]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 2.8, 4.775)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="PlanetariumHall/LeftWallFront" unique_id=1763122766]
+[node name="Mesh" type="MeshInstance3D" parent="PlanetariumHall/LeftWallFront" unique_id=868908729]
 material_override = ExtResource("6_opnme")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_ce20h")
 
-[node name="Collision" type="CollisionShape3D" parent="PlanetariumHall/LeftWallFront" unique_id=739648549]
+[node name="Collision" type="CollisionShape3D" parent="PlanetariumHall/LeftWallFront" unique_id=790291192]
 shape = SubResource("BoxShape3D_v3u0v")
 
-[node name="LeftWallBack" type="StaticBody3D" parent="PlanetariumHall" unique_id=411318621]
+[node name="LeftWallBack" type="StaticBody3D" parent="PlanetariumHall" unique_id=2132537812]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 2.8, -4.775)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="PlanetariumHall/LeftWallBack" unique_id=305605436]
+[node name="Mesh" type="MeshInstance3D" parent="PlanetariumHall/LeftWallBack" unique_id=451917511]
 material_override = ExtResource("6_opnme")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_wktfj")
 
-[node name="Collision" type="CollisionShape3D" parent="PlanetariumHall/LeftWallBack" unique_id=1898167186]
+[node name="Collision" type="CollisionShape3D" parent="PlanetariumHall/LeftWallBack" unique_id=872707736]
 shape = SubResource("BoxShape3D_jrkjx")
 
-[node name="LeftVentLintel" type="StaticBody3D" parent="PlanetariumHall" unique_id=1893604359]
+[node name="LeftVentLintel" type="StaticBody3D" parent="PlanetariumHall" unique_id=634432940]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 3.325, 0)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="PlanetariumHall/LeftVentLintel" unique_id=1922699848]
+[node name="Mesh" type="MeshInstance3D" parent="PlanetariumHall/LeftVentLintel" unique_id=809611907]
 material_override = ExtResource("6_opnme")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_1ct8m")
 
-[node name="Collision" type="CollisionShape3D" parent="PlanetariumHall/LeftVentLintel" unique_id=1374923782]
+[node name="Collision" type="CollisionShape3D" parent="PlanetariumHall/LeftVentLintel" unique_id=1124577429]
 shape = SubResource("BoxShape3D_pnwq4")
 
-[node name="RightWall" type="StaticBody3D" parent="PlanetariumHall" unique_id=1818563346]
+[node name="RightWall" type="StaticBody3D" parent="PlanetariumHall" unique_id=1838543433]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 2.8, 0)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="PlanetariumHall/RightWall" unique_id=676437076]
+[node name="Mesh" type="MeshInstance3D" parent="PlanetariumHall/RightWall" unique_id=2021919871]
 material_override = ExtResource("6_opnme")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_opp6d")
 
-[node name="Collision" type="CollisionShape3D" parent="PlanetariumHall/RightWall" unique_id=624306283]
+[node name="Collision" type="CollisionShape3D" parent="PlanetariumHall/RightWall" unique_id=1757502857]
 shape = SubResource("BoxShape3D_asagb")
 
-[node name="VentFrame" type="Node3D" parent="PlanetariumHall" unique_id=472930468]
+[node name="VentFrame" type="Node3D" parent="PlanetariumHall" unique_id=1630292986]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 0)
 
-[node name="TopTrim" type="MeshInstance3D" parent="PlanetariumHall/VentFrame" unique_id=1859079841]
+[node name="TopTrim" type="MeshInstance3D" parent="PlanetariumHall/VentFrame" unique_id=119613864]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1099999, 0)
 material_override = ExtResource("8_db1uw")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_gxjx4")
 
-[node name="LeftTrim" type="MeshInstance3D" parent="PlanetariumHall/VentFrame" unique_id=1032505904]
+[node name="LeftTrim" type="MeshInstance3D" parent="PlanetariumHall/VentFrame" unique_id=1045949624]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0.61)
 material_override = ExtResource("8_db1uw")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_xjlgm")
 
-[node name="RightTrim" type="MeshInstance3D" parent="PlanetariumHall/VentFrame" unique_id=1164959121]
+[node name="RightTrim" type="MeshInstance3D" parent="PlanetariumHall/VentFrame" unique_id=499121995]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, -0.61)
 material_override = ExtResource("8_db1uw")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_ei8wj")
 
-[node name="ShellTrim" type="Node3D" parent="PlanetariumHall" unique_id=1707028694]
+[node name="ShellTrim" type="Node3D" parent="PlanetariumHall" unique_id=1705704653]
 
-[node name="DoorJambLeft" type="MeshInstance3D" parent="PlanetariumHall/ShellTrim" unique_id=946023316]
+[node name="DoorJambLeft" type="MeshInstance3D" parent="PlanetariumHall/ShellTrim" unique_id=874587247]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 1.8, 9)
 material_override = ExtResource("11_asagb")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_pc345")
 
-[node name="DoorJambRight" type="MeshInstance3D" parent="PlanetariumHall/ShellTrim" unique_id=1957943969]
+[node name="DoorJambRight" type="MeshInstance3D" parent="PlanetariumHall/ShellTrim" unique_id=963080810]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 1.8, 9)
 material_override = ExtResource("11_asagb")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_sktqx")
 
-[node name="DoorLintel" type="MeshInstance3D" parent="PlanetariumHall/ShellTrim" unique_id=1521453923]
+[node name="DoorLintel" type="MeshInstance3D" parent="PlanetariumHall/ShellTrim" unique_id=1821968891]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.7099998, 9)
 material_override = ExtResource("11_asagb")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_cibt3")
 
-[node name="DoorLintelCap" type="MeshInstance3D" parent="PlanetariumHall/ShellTrim" unique_id=1284503137]
+[node name="DoorLintelCap" type="MeshInstance3D" parent="PlanetariumHall/ShellTrim" unique_id=528186248]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.865, 9)
 material_override = ExtResource("11_asagb")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_jhxr0")
 
-[node name="ThresholdStepUpper" type="MeshInstance3D" parent="PlanetariumHall/ShellTrim" unique_id=1970778843]
+[node name="ThresholdStepUpper" type="MeshInstance3D" parent="PlanetariumHall/ShellTrim" unique_id=2006002879]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 9.45)
 material_override = ExtResource("6_sqgru")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_ch3c1")
 
-[node name="ThresholdStepLower" type="MeshInstance3D" parent="PlanetariumHall/ShellTrim" unique_id=728121740]
+[node name="ThresholdStepLower" type="MeshInstance3D" parent="PlanetariumHall/ShellTrim" unique_id=477611882]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 9.919999)
 material_override = ExtResource("6_sqgru")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_8aciv")
 
-[node name="CornerPilaster_NW" type="MeshInstance3D" parent="PlanetariumHall/ShellTrim" unique_id=620452773]
+[node name="CornerPilaster_NW" type="MeshInstance3D" parent="PlanetariumHall/ShellTrim" unique_id=51426983]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.072, 2.8, -9.072)
 material_override = ExtResource("11_asagb")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_o487q")
 
-[node name="CornerPilaster_NE" type="MeshInstance3D" parent="PlanetariumHall/ShellTrim" unique_id=449733072]
+[node name="CornerPilaster_NE" type="MeshInstance3D" parent="PlanetariumHall/ShellTrim" unique_id=983087176]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.072, 2.8, -9.072)
 material_override = ExtResource("11_asagb")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_albmp")
 
-[node name="CornerPilaster_SW" type="MeshInstance3D" parent="PlanetariumHall/ShellTrim" unique_id=1334212135]
+[node name="CornerPilaster_SW" type="MeshInstance3D" parent="PlanetariumHall/ShellTrim" unique_id=1941364223]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.072, 2.8, 9.072)
 material_override = ExtResource("11_asagb")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_q42e2")
 
-[node name="CornerPilaster_SE" type="MeshInstance3D" parent="PlanetariumHall/ShellTrim" unique_id=1446066554]
+[node name="CornerPilaster_SE" type="MeshInstance3D" parent="PlanetariumHall/ShellTrim" unique_id=1079113163]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.072, 2.8, 9.072)
 material_override = ExtResource("11_asagb")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_87uy1")
 
-[node name="CorniceFront" type="MeshInstance3D" parent="PlanetariumHall/ShellTrim" unique_id=621192806]
+[node name="CorniceFront" type="MeshInstance3D" parent="PlanetariumHall/ShellTrim" unique_id=204453255]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5076, 9.22)
 material_override = ExtResource("7_vgb3j")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_sqgru")
 
-[node name="CorniceBack" type="MeshInstance3D" parent="PlanetariumHall/ShellTrim" unique_id=1444469023]
+[node name="CorniceBack" type="MeshInstance3D" parent="PlanetariumHall/ShellTrim" unique_id=1086486238]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5076, -9.22)
 material_override = ExtResource("7_vgb3j")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_vgb3j")
 
-[node name="CorniceLeft" type="MeshInstance3D" parent="PlanetariumHall/ShellTrim" unique_id=814651661]
+[node name="CorniceLeft" type="MeshInstance3D" parent="PlanetariumHall/ShellTrim" unique_id=1970504322]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.22, 5.5076, 0)
 material_override = ExtResource("7_vgb3j")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_0kn2g")
 
-[node name="CorniceRight" type="MeshInstance3D" parent="PlanetariumHall/ShellTrim" unique_id=1141427353]
+[node name="CorniceRight" type="MeshInstance3D" parent="PlanetariumHall/ShellTrim" unique_id=902531235]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.22, 5.5076, 0)
 material_override = ExtResource("7_vgb3j")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_xmxvb")
 
-[node name="CorniceLipFront" type="MeshInstance3D" parent="PlanetariumHall/ShellTrim" unique_id=730966094]
+[node name="CorniceLipFront" type="MeshInstance3D" parent="PlanetariumHall/ShellTrim" unique_id=1263928515]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.3476, 9.14)
 material_override = ExtResource("7_vgb3j")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_trvpt")
 
-[node name="CorniceLipBack" type="MeshInstance3D" parent="PlanetariumHall/ShellTrim" unique_id=1004758284]
+[node name="CorniceLipBack" type="MeshInstance3D" parent="PlanetariumHall/ShellTrim" unique_id=277115194]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.3476, -9.14)
 material_override = ExtResource("7_vgb3j")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_addt5")
 
-[node name="CorniceLipLeft" type="MeshInstance3D" parent="PlanetariumHall/ShellTrim" unique_id=434001202]
+[node name="CorniceLipLeft" type="MeshInstance3D" parent="PlanetariumHall/ShellTrim" unique_id=1265035862]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.14, 5.3476, 0)
 material_override = ExtResource("7_vgb3j")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_oxvjq")
 
-[node name="CorniceLipRight" type="MeshInstance3D" parent="PlanetariumHall/ShellTrim" unique_id=655095722]
+[node name="CorniceLipRight" type="MeshInstance3D" parent="PlanetariumHall/ShellTrim" unique_id=1244665864]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.14, 5.3476, 0)
 material_override = ExtResource("7_vgb3j")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_b8j2a")
 
-[node name="Interior" type="Node3D" parent="PlanetariumHall" unique_id=1299341861]
+[node name="Interior" type="Node3D" parent="PlanetariumHall" unique_id=250597055]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0)
 
-[node name="ArchMesh" type="MeshInstance3D" parent="PlanetariumHall/Interior" unique_id=130938775]
+[node name="ArchMesh" type="MeshInstance3D" parent="PlanetariumHall/Interior" unique_id=1776920095]
 cast_shadow = 0
 visibility_range_end = 150.0
 mesh = ExtResource("8_ovo5g")
 
-[node name="InteriorCollision" type="StaticBody3D" parent="PlanetariumHall/Interior" unique_id=525790555]
+[node name="InteriorCollision" type="StaticBody3D" parent="PlanetariumHall/Interior" unique_id=1806490506]
 
-[node name="WallCol_01" type="CollisionShape3D" parent="PlanetariumHall/Interior/InteriorCollision" unique_id=1939220276]
+[node name="WallCol_01" type="CollisionShape3D" parent="PlanetariumHall/Interior/InteriorCollision" unique_id=1031500424]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.360001, 2.68, -4.8)
 shape = SubResource("BoxShape3D_60wbu")
 
-[node name="WallCol_02" type="CollisionShape3D" parent="PlanetariumHall/Interior/InteriorCollision" unique_id=757686212]
+[node name="WallCol_02" type="CollisionShape3D" parent="PlanetariumHall/Interior/InteriorCollision" unique_id=663737182]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8510003, 2.68, -4.8)
 shape = SubResource("BoxShape3D_5bsv6")
 
-[node name="WallCol_03" type="CollisionShape3D" parent="PlanetariumHall/Interior/InteriorCollision" unique_id=689722087]
+[node name="WallCol_03" type="CollisionShape3D" parent="PlanetariumHall/Interior/InteriorCollision" unique_id=884345000]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8510003, 2.68, -4.8)
 shape = SubResource("BoxShape3D_22ykt")
 
-[node name="WallCol_04" type="CollisionShape3D" parent="PlanetariumHall/Interior/InteriorCollision" unique_id=541496081]
+[node name="WallCol_04" type="CollisionShape3D" parent="PlanetariumHall/Interior/InteriorCollision" unique_id=1363560252]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.9890003, 2.68, -4.8)
 shape = SubResource("BoxShape3D_hp0ed")
 
-[node name="WallCol_05" type="CollisionShape3D" parent="PlanetariumHall/Interior/InteriorCollision" unique_id=104476325]
+[node name="WallCol_05" type="CollisionShape3D" parent="PlanetariumHall/Interior/InteriorCollision" unique_id=1596933721]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.28, 4.005, -4.8)
 shape = SubResource("BoxShape3D_mp5mr")
 
-[node name="WallCol_06" type="CollisionShape3D" parent="PlanetariumHall/Interior/InteriorCollision" unique_id=1820242349]
+[node name="WallCol_06" type="CollisionShape3D" parent="PlanetariumHall/Interior/InteriorCollision" unique_id=715298612]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.28, 4.005, -4.8)
 shape = SubResource("BoxShape3D_t70ey")
 
-[node name="InteriorProbe" type="ReflectionProbe" parent="PlanetariumHall" unique_id=1079545925]
+[node name="InteriorProbe" type="ReflectionProbe" parent="PlanetariumHall" unique_id=124468327]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1880002, 0)
 intensity = 0.76
 size = Vector3(19.800001, 6.1600003, 17.800001)
@@ -530,7 +530,7 @@ ambient_mode = 2
 ambient_color = Color(0.9, 0.94, 0.99, 1)
 ambient_color_energy = 0.3
 
-[node name="InteriorFillLight" type="OmniLight3D" parent="PlanetariumHall" unique_id=386334308]
+[node name="InteriorFillLight" type="OmniLight3D" parent="PlanetariumHall" unique_id=1498963044]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.992, 3.2416, 0)
 light_color = Color(0.9, 0.95, 1, 1)
 light_energy = 0.43200004
@@ -539,9 +539,9 @@ light_specular = 0.12
 omni_range = 14.256001
 omni_attenuation = 0.85
 
-[node name="InteriorFillWing_1" type="Node3D" parent="PlanetariumHall" unique_id=872048180]
+[node name="InteriorFillWing_1" type="Node3D" parent="PlanetariumHall" unique_id=238901904]
 
-[node name="InteriorFillLight" type="OmniLight3D" parent="PlanetariumHall/InteriorFillWing_1" unique_id=176596592]
+[node name="InteriorFillLight" type="OmniLight3D" parent="PlanetariumHall/InteriorFillWing_1" unique_id=1987362716]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.992, 3.2416, 0)
 light_color = Color(0.9, 0.95, 1, 1)
 light_energy = 0.43200004
@@ -550,7 +550,7 @@ light_specular = 0.12
 omni_range = 14.256001
 omni_attenuation = 0.85
 
-[node name="DoorwayGlowLight" type="OmniLight3D" parent="PlanetariumHall" unique_id=36576192]
+[node name="DoorwayGlowLight" type="OmniLight3D" parent="PlanetariumHall" unique_id=141704988]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.832, 8.38)
 light_color = Color(1, 0.74, 0.3, 1)
 light_energy = 1.85
@@ -560,320 +560,320 @@ distance_fade_begin = 55.0
 distance_fade_length = 18.0
 omni_range = 9.5
 
-[node name="PlanetariumHallObjects" type="Node3D" parent="." unique_id=185219186]
+[node name="PlanetariumHallObjects" type="Node3D" parent="." unique_id=225555635]
 
-[node name="MuseumDisplayCaseDark_01" type="StaticBody3D" parent="PlanetariumHallObjects" unique_id=335543755 instance=ExtResource("9_nkm51")]
+[node name="MuseumDisplayCaseDark_01" type="StaticBody3D" parent="PlanetariumHallObjects" unique_id=1875397510 instance=ExtResource("9_nkm51")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -8.650001, 0.24, 3.5)
 metadata/_edit_group_ = true
 metadata/catalog_id = "museum_display_case_dark"
 metadata/catalog_category = "furniture"
 
-[node name="ControlConsole_02" type="StaticBody3D" parent="PlanetariumHallObjects" unique_id=415739045 instance=ExtResource("10_hp653")]
+[node name="ControlConsole_02" type="StaticBody3D" parent="PlanetariumHallObjects" unique_id=1236785928 instance=ExtResource("10_hp653")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -8.85, 0.24, -3.4)
 metadata/_edit_group_ = true
 metadata/catalog_id = "control_console"
 metadata/catalog_category = "electronics"
 
-[node name="ReceptionDeskStandard_03" type="StaticBody3D" parent="PlanetariumHallObjects" unique_id=1923733887 instance=ExtResource("11_urtv3")]
+[node name="ReceptionDeskStandard_03" type="StaticBody3D" parent="PlanetariumHallObjects" unique_id=814381339 instance=ExtResource("11_urtv3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.104, 0.24, 1.5500001)
 metadata/_edit_group_ = true
 metadata/catalog_id = "reception_desk_standard"
 metadata/catalog_category = "furniture"
 
-[node name="ComputerMonitor_04" type="Node3D" parent="PlanetariumHallObjects" unique_id=946764893 instance=ExtResource("12_sqen5")]
+[node name="ComputerMonitor_04" type="Node3D" parent="PlanetariumHallObjects" unique_id=69282116 instance=ExtResource("12_sqen5")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 6.804, 1.18, 1.3700001)
 metadata/_edit_group_ = true
 metadata/catalog_id = "computer_monitor"
 metadata/catalog_category = "electronics"
 
-[node name="ComputerMonitor_05" type="Node3D" parent="PlanetariumHallObjects" unique_id=24603480 instance=ExtResource("12_sqen5")]
+[node name="ComputerMonitor_05" type="Node3D" parent="PlanetariumHallObjects" unique_id=1088018862 instance=ExtResource("12_sqen5")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 7.4040003, 1.18, 1.3700001)
 metadata/_edit_group_ = true
 metadata/catalog_id = "computer_monitor"
 metadata/catalog_category = "electronics"
 
-[node name="ArmchairFabric_06" type="StaticBody3D" parent="PlanetariumHallObjects" unique_id=1403360038 instance=ExtResource("13_4yc4n")]
+[node name="ArmchairFabric_06" type="StaticBody3D" parent="PlanetariumHallObjects" unique_id=1647982170 instance=ExtResource("13_4yc4n")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 8.88, 0.24, 7.7500005)
 metadata/_edit_group_ = true
 metadata/catalog_id = "armchair_fabric"
 metadata/catalog_category = "furniture"
 
-[node name="FloorPlanterMarble_07" type="StaticBody3D" parent="PlanetariumHallObjects" unique_id=535053525 instance=ExtResource("14_nq0rj")]
+[node name="FloorPlanterMarble_07" type="StaticBody3D" parent="PlanetariumHallObjects" unique_id=1167370055 instance=ExtResource("14_nq0rj")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.7580004, 0.24, -3.9500003)
 metadata/_edit_group_ = true
 metadata/catalog_id = "floor_planter_marble"
 metadata/catalog_category = "foliage"
 
-[node name="FloorPlanterMarble_08" type="StaticBody3D" parent="PlanetariumHallObjects" unique_id=807351846 instance=ExtResource("14_nq0rj")]
+[node name="FloorPlanterMarble_08" type="StaticBody3D" parent="PlanetariumHallObjects" unique_id=578458416 instance=ExtResource("14_nq0rj")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7580004, 0.24, -3.9500003)
 metadata/_edit_group_ = true
 metadata/catalog_id = "floor_planter_marble"
 metadata/catalog_category = "foliage"
 
-[node name="ControlConsole_09" type="StaticBody3D" parent="PlanetariumHallObjects" unique_id=400269077 instance=ExtResource("10_hp653")]
+[node name="ControlConsole_09" type="StaticBody3D" parent="PlanetariumHallObjects" unique_id=332243550 instance=ExtResource("10_hp653")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, -7.88)
 metadata/_edit_group_ = true
 metadata/catalog_id = "control_console"
 metadata/catalog_category = "electronics"
 
-[node name="BookshelfMedium_10" type="StaticBody3D" parent="PlanetariumHallObjects" unique_id=1615597234 instance=ExtResource("15_ymbvb")]
+[node name="BookshelfMedium_10" type="StaticBody3D" parent="PlanetariumHallObjects" unique_id=608002429 instance=ExtResource("15_ymbvb")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 9.18, 0.24, -7.6000004)
 metadata/_edit_group_ = true
 metadata/catalog_id = "bookshelf_medium"
 metadata/catalog_category = "furniture"
 
-[node name="WallArtLandscape01_11" type="Node3D" parent="PlanetariumHallObjects" unique_id=731196075 instance=ExtResource("16_khahr")]
+[node name="WallArtLandscape01_11" type="Node3D" parent="PlanetariumHallObjects" unique_id=580447869 instance=ExtResource("16_khahr")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.02, -8.5720005)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_art_landscape_01"
 metadata/catalog_category = "decor"
 
-[node name="WallSconceBrass_12" type="Node3D" parent="PlanetariumHallObjects" unique_id=522464405 instance=ExtResource("17_b2slb")]
+[node name="WallSconceBrass_12" type="Node3D" parent="PlanetariumHallObjects" unique_id=249347093 instance=ExtResource("17_b2slb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.85, 2.1, -8.5720005)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallSconceBrass_13" type="Node3D" parent="PlanetariumHallObjects" unique_id=716458952 instance=ExtResource("17_b2slb")]
+[node name="WallSconceBrass_13" type="Node3D" parent="PlanetariumHallObjects" unique_id=1248214439 instance=ExtResource("17_b2slb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85, 2.1, -8.5720005)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallArtLandscape03_14" type="Node3D" parent="PlanetariumHallObjects" unique_id=422589859 instance=ExtResource("18_p1qtv")]
+[node name="WallArtLandscape03_14" type="Node3D" parent="PlanetariumHallObjects" unique_id=1591147538 instance=ExtResource("18_p1qtv")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 9.5720005, 2.02, -6.6250005)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_art_landscape_03"
 metadata/catalog_category = "decor"
 
-[node name="WallArtLandscape04_15" type="Node3D" parent="PlanetariumHallObjects" unique_id=111543978 instance=ExtResource("19_8nsgs")]
+[node name="WallArtLandscape04_15" type="Node3D" parent="PlanetariumHallObjects" unique_id=375613051 instance=ExtResource("19_8nsgs")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 9.5720005, 2.02, -0.7049997)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_art_landscape_04"
 metadata/catalog_category = "decor"
 
-[node name="WallSconceBrass_16" type="Node3D" parent="PlanetariumHallObjects" unique_id=218057828 instance=ExtResource("17_b2slb")]
+[node name="WallSconceBrass_16" type="Node3D" parent="PlanetariumHallObjects" unique_id=317428896 instance=ExtResource("17_b2slb")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 9.5720005, 2.1, -1.5549997)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallSconceBrass_17" type="Node3D" parent="PlanetariumHallObjects" unique_id=1481623363 instance=ExtResource("17_b2slb")]
+[node name="WallSconceBrass_17" type="Node3D" parent="PlanetariumHallObjects" unique_id=464906840 instance=ExtResource("17_b2slb")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 9.5720005, 2.1, 0.14500034)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallArtLandscape01_18" type="Node3D" parent="PlanetariumHallObjects" unique_id=1573961161 instance=ExtResource("16_khahr")]
+[node name="WallArtLandscape01_18" type="Node3D" parent="PlanetariumHallObjects" unique_id=1777943624 instance=ExtResource("16_khahr")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 9.5720005, 2.02, 4.3550005)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_art_landscape_01"
 metadata/catalog_category = "decor"
 
-[node name="WallSconceBrass_19" type="Node3D" parent="PlanetariumHallObjects" unique_id=1209651539 instance=ExtResource("17_b2slb")]
+[node name="WallSconceBrass_19" type="Node3D" parent="PlanetariumHallObjects" unique_id=1457340526 instance=ExtResource("17_b2slb")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 9.5720005, 2.1, 3.5050006)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallSconceBrass_20" type="Node3D" parent="PlanetariumHallObjects" unique_id=1005320461 instance=ExtResource("17_b2slb")]
+[node name="WallSconceBrass_20" type="Node3D" parent="PlanetariumHallObjects" unique_id=511051093 instance=ExtResource("17_b2slb")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 9.5720005, 2.1, 5.2050004)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallArtLandscape04_21" type="Node3D" parent="PlanetariumHallObjects" unique_id=735590576 instance=ExtResource("19_8nsgs")]
+[node name="WallArtLandscape04_21" type="Node3D" parent="PlanetariumHallObjects" unique_id=1254919792 instance=ExtResource("19_8nsgs")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -9.5720005, 2.02, -6.6250005)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_art_landscape_04"
 metadata/catalog_category = "decor"
 
-[node name="WallArtLandscape01_22" type="Node3D" parent="PlanetariumHallObjects" unique_id=1157144029 instance=ExtResource("16_khahr")]
+[node name="WallArtLandscape01_22" type="Node3D" parent="PlanetariumHallObjects" unique_id=357574072 instance=ExtResource("16_khahr")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -9.5720005, 2.02, -2.7350001)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_art_landscape_01"
 metadata/catalog_category = "decor"
 
-[node name="WallArtLandscape01_23" type="Node3D" parent="PlanetariumHallObjects" unique_id=304359065 instance=ExtResource("16_khahr")]
+[node name="WallArtLandscape01_23" type="Node3D" parent="PlanetariumHallObjects" unique_id=1543206662 instance=ExtResource("16_khahr")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.360001, 2.02, -4.7200003)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_art_landscape_01"
 metadata/catalog_category = "decor"
 
-[node name="WallSconceBrass_24" type="Node3D" parent="PlanetariumHallObjects" unique_id=1745339969 instance=ExtResource("17_b2slb")]
+[node name="WallSconceBrass_24" type="Node3D" parent="PlanetariumHallObjects" unique_id=1645971236 instance=ExtResource("17_b2slb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.18, 2.1, -4.7200003)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallSconceBrass_25" type="Node3D" parent="PlanetariumHallObjects" unique_id=1893660312 instance=ExtResource("17_b2slb")]
+[node name="WallSconceBrass_25" type="Node3D" parent="PlanetariumHallObjects" unique_id=460181824 instance=ExtResource("17_b2slb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5400004, 2.1, -4.7200003)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallArtLandscape02_26" type="Node3D" parent="PlanetariumHallObjects" unique_id=1228093083 instance=ExtResource("20_ce20h")]
+[node name="WallArtLandscape02_26" type="Node3D" parent="PlanetariumHallObjects" unique_id=1519693558 instance=ExtResource("20_ce20h")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8510003, 2.02, -4.7200003)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_art_landscape_02"
 metadata/catalog_category = "decor"
 
-[node name="WallSconceBrass_27" type="Node3D" parent="PlanetariumHallObjects" unique_id=1141995462 instance=ExtResource("17_b2slb")]
+[node name="WallSconceBrass_27" type="Node3D" parent="PlanetariumHallObjects" unique_id=752089148 instance=ExtResource("17_b2slb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6710002, 2.1, -4.7200003)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallSconceBrass_28" type="Node3D" parent="PlanetariumHallObjects" unique_id=1548822406 instance=ExtResource("17_b2slb")]
+[node name="WallSconceBrass_28" type="Node3D" parent="PlanetariumHallObjects" unique_id=1023142625 instance=ExtResource("17_b2slb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0310004, 2.1, -4.7200003)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallArtLandscape03_29" type="Node3D" parent="PlanetariumHallObjects" unique_id=473267540 instance=ExtResource("18_p1qtv")]
+[node name="WallArtLandscape03_29" type="Node3D" parent="PlanetariumHallObjects" unique_id=268377903 instance=ExtResource("18_p1qtv")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8510003, 2.02, -4.7200003)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_art_landscape_03"
 metadata/catalog_category = "decor"
 
-[node name="WallSconceBrass_30" type="Node3D" parent="PlanetariumHallObjects" unique_id=44167035 instance=ExtResource("17_b2slb")]
+[node name="WallSconceBrass_30" type="Node3D" parent="PlanetariumHallObjects" unique_id=1936360021 instance=ExtResource("17_b2slb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0310004, 2.1, -4.7200003)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallSconceBrass_31" type="Node3D" parent="PlanetariumHallObjects" unique_id=1513421358 instance=ExtResource("17_b2slb")]
+[node name="WallSconceBrass_31" type="Node3D" parent="PlanetariumHallObjects" unique_id=1505428679 instance=ExtResource("17_b2slb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6710002, 2.1, -4.7200003)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallArtLandscape04_32" type="Node3D" parent="PlanetariumHallObjects" unique_id=19221187 instance=ExtResource("19_8nsgs")]
+[node name="WallArtLandscape04_32" type="Node3D" parent="PlanetariumHallObjects" unique_id=197483519 instance=ExtResource("19_8nsgs")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.9890003, 2.02, -4.7200003)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_art_landscape_04"
 metadata/catalog_category = "decor"
 
-[node name="WallSconceBrass_33" type="Node3D" parent="PlanetariumHallObjects" unique_id=936794183 instance=ExtResource("17_b2slb")]
+[node name="WallSconceBrass_33" type="Node3D" parent="PlanetariumHallObjects" unique_id=1861058230 instance=ExtResource("17_b2slb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.169, 2.1, -4.7200003)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallSconceBrass_34" type="Node3D" parent="PlanetariumHallObjects" unique_id=10807716 instance=ExtResource("17_b2slb")]
+[node name="WallSconceBrass_34" type="Node3D" parent="PlanetariumHallObjects" unique_id=331200806 instance=ExtResource("17_b2slb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.809, 2.1, -4.7200003)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WelcomeMatOffice_35" type="Node3D" parent="PlanetariumHallObjects" unique_id=602403682 instance=ExtResource("21_v3u0v")]
+[node name="WelcomeMatOffice_35" type="Node3D" parent="PlanetariumHallObjects" unique_id=249630351 instance=ExtResource("21_v3u0v")]
 transform = Transform3D(2.2, 0, 0, 0, 1, 0, 0, 0, 0.86, 0, 0.255, 8.01)
 metadata/_edit_group_ = true
 metadata/catalog_id = "welcome_mat_office"
 metadata/catalog_category = "decor"
 
-[node name="CeilingRecessedSteel_36" type="Node3D" parent="PlanetariumHallObjects" unique_id=881462831 instance=ExtResource("22_wktfj")]
+[node name="CeilingRecessedSteel_36" type="Node3D" parent="PlanetariumHallObjects" unique_id=278104996 instance=ExtResource("22_wktfj")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.104, 5.5699997, -1.45)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_recessed_steel"
 metadata/catalog_category = "lighting"
 
-[node name="CeilingRecessedSteel_37" type="Node3D" parent="PlanetariumHallObjects" unique_id=1480160418 instance=ExtResource("22_wktfj")]
+[node name="CeilingRecessedSteel_37" type="Node3D" parent="PlanetariumHallObjects" unique_id=1031792857 instance=ExtResource("22_wktfj")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.104, 5.5699997, 5.25)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_recessed_steel"
 metadata/catalog_category = "lighting"
 
-[node name="CeilingRecessedSteel_38" type="Node3D" parent="PlanetariumHallObjects" unique_id=127116975 instance=ExtResource("22_wktfj")]
+[node name="CeilingRecessedSteel_38" type="Node3D" parent="PlanetariumHallObjects" unique_id=355702458 instance=ExtResource("22_wktfj")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.104, 5.5699997, -1.45)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_recessed_steel"
 metadata/catalog_category = "lighting"
 
-[node name="CeilingRecessedSteel_39" type="Node3D" parent="PlanetariumHallObjects" unique_id=431444860 instance=ExtResource("22_wktfj")]
+[node name="CeilingRecessedSteel_39" type="Node3D" parent="PlanetariumHallObjects" unique_id=96588703 instance=ExtResource("22_wktfj")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.104, 5.5699997, 5.25)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_recessed_steel"
 metadata/catalog_category = "lighting"
 
-[node name="CeilingRecessedSteel_40" type="Node3D" parent="PlanetariumHallObjects" unique_id=952352672 instance=ExtResource("22_wktfj")]
+[node name="CeilingRecessedSteel_40" type="Node3D" parent="PlanetariumHallObjects" unique_id=949659542 instance=ExtResource("22_wktfj")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3040001, 5.5699997, -1.45)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_recessed_steel"
 metadata/catalog_category = "lighting"
 
-[node name="CeilingRecessedSteel_41" type="Node3D" parent="PlanetariumHallObjects" unique_id=1298703077 instance=ExtResource("22_wktfj")]
+[node name="CeilingRecessedSteel_41" type="Node3D" parent="PlanetariumHallObjects" unique_id=1544176858 instance=ExtResource("22_wktfj")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3040004, 5.5699997, -1.45)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_recessed_steel"
 metadata/catalog_category = "lighting"
 
-[node name="CeilingRecessedSteel_42" type="Node3D" parent="PlanetariumHallObjects" unique_id=667612570 instance=ExtResource("22_wktfj")]
+[node name="CeilingRecessedSteel_42" type="Node3D" parent="PlanetariumHallObjects" unique_id=1118490791 instance=ExtResource("22_wktfj")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3040001, 5.5699997, 5.25)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_recessed_steel"
 metadata/catalog_category = "lighting"
 
-[node name="CeilingRecessedSteel_43" type="Node3D" parent="PlanetariumHallObjects" unique_id=939028935 instance=ExtResource("22_wktfj")]
+[node name="CeilingRecessedSteel_43" type="Node3D" parent="PlanetariumHallObjects" unique_id=87985551 instance=ExtResource("22_wktfj")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3040004, 5.5699997, 5.25)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_recessed_steel"
 metadata/catalog_category = "lighting"
 
-[node name="CeilingRecessedSteel_44" type="Node3D" parent="PlanetariumHallObjects" unique_id=992198660 instance=ExtResource("22_wktfj")]
+[node name="CeilingRecessedSteel_44" type="Node3D" parent="PlanetariumHallObjects" unique_id=1097985190 instance=ExtResource("22_wktfj")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 5.5699997, -6.7000003)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_recessed_steel"
 metadata/catalog_category = "lighting"
 
-[node name="CeilingRecessedSteel_45" type="Node3D" parent="PlanetariumHallObjects" unique_id=581746581 instance=ExtResource("22_wktfj")]
+[node name="CeilingRecessedSteel_45" type="Node3D" parent="PlanetariumHallObjects" unique_id=1879284400 instance=ExtResource("22_wktfj")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5699997, -6.7000003)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_recessed_steel"
 metadata/catalog_category = "lighting"
 
-[node name="CeilingRecessedSteel_46" type="Node3D" parent="PlanetariumHallObjects" unique_id=851247336 instance=ExtResource("22_wktfj")]
+[node name="CeilingRecessedSteel_46" type="Node3D" parent="PlanetariumHallObjects" unique_id=415751697 instance=ExtResource("22_wktfj")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.3999996, 5.5699997, -6.7000003)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_recessed_steel"
 metadata/catalog_category = "lighting"
 
-[node name="PlanetariumDomeDrum" type="StaticBody3D" parent="." unique_id=342369733]
+[node name="PlanetariumDomeDrum" type="StaticBody3D" parent="." unique_id=1622391087]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.51, 0)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="PlanetariumDomeDrum" unique_id=1714438515]
+[node name="Mesh" type="MeshInstance3D" parent="PlanetariumDomeDrum" unique_id=90504472]
 material_override = ExtResource("6_opnme")
 mesh = SubResource("CylinderMesh_b4m6y")
 
-[node name="Collision" type="CollisionShape3D" parent="PlanetariumDomeDrum" unique_id=790442036]
+[node name="Collision" type="CollisionShape3D" parent="PlanetariumDomeDrum" unique_id=865470909]
 shape = SubResource("CylinderShape3D_qstdi")
 
-[node name="PlanetariumDomeTrim" type="MeshInstance3D" parent="." unique_id=1950005237]
+[node name="PlanetariumDomeTrim" type="MeshInstance3D" parent="." unique_id=642573775]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.06, 0)
 material_override = ExtResource("1_58dyp")
 mesh = SubResource("CylinderMesh_acmca")
 
-[node name="PlanetariumDome" type="MeshInstance3D" parent="." unique_id=1500157253]
+[node name="PlanetariumDome" type="MeshInstance3D" parent="." unique_id=1556137488]
 transform = Transform3D(16.6, 0, 0, 0, 7.4, 0, 0, 0, 16.6, 0, 7.04, 0)
 material_override = ExtResource("1_58dyp")
 mesh = ExtResource("23_ovo5g")
 
-[node name="MoonBounce" type="StaticBody3D" parent="." unique_id=209014664 instance=ExtResource("24_jrkjx")]
+[node name="MoonBounce" type="StaticBody3D" parent="." unique_id=481257785 instance=ExtResource("24_jrkjx")]
 transform = Transform3D(1.1666666, 0, 0, 0, 1, 0, 0, 0, 1.1666666, 0, 0.2, 2)
 metadata/_edit_group_ = true
 metadata/catalog_id = "trampoline_pad"
 metadata/catalog_category = "gags"
 
-[node name="HoardDen" type="Node3D" parent="." unique_id=801616731 instance=ExtResource("25_1ct8m")]
+[node name="HoardDen" type="Node3D" parent="." unique_id=192169073 instance=ExtResource("25_1ct8m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.8, 0.28, -5.8)
 metadata/_edit_group_ = true
 metadata/catalog_id = "hoard_den"
 metadata/catalog_category = "gags"
 
-[node name="ChaosProps" type="Node3D" parent="." unique_id=1980594536]
+[node name="ChaosProps" type="Node3D" parent="." unique_id=1528644362]
 
-[node name="PlanetOrb_01" type="RigidBody3D" parent="ChaosProps" unique_id=552478431 instance=ExtResource("8_y07t5")]
+[node name="PlanetOrb_01" type="RigidBody3D" parent="ChaosProps" unique_id=634357609 instance=ExtResource("8_y07t5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1.4, -2)
 mass = 4.2
 physics_material_override = SubResource("PhysicsMaterial_4bbrl")
@@ -883,7 +883,7 @@ metadata/prop_kind = "planet_orb"
 metadata/_edit_group_ = true
 metadata/prop_scale = 1.3
 
-[node name="PlanetOrb_02" type="RigidBody3D" parent="ChaosProps" unique_id=105994961 instance=ExtResource("8_y07t5")]
+[node name="PlanetOrb_02" type="RigidBody3D" parent="ChaosProps" unique_id=1661234956 instance=ExtResource("8_y07t5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -5)
 mass = 4.2
 physics_material_override = SubResource("PhysicsMaterial_4bbrl")
@@ -893,7 +893,7 @@ metadata/prop_kind = "planet_orb"
 metadata/_edit_group_ = true
 metadata/prop_scale = 1.6
 
-[node name="PlanetOrb_03" type="RigidBody3D" parent="ChaosProps" unique_id=713879383 instance=ExtResource("8_y07t5")]
+[node name="PlanetOrb_03" type="RigidBody3D" parent="ChaosProps" unique_id=1269303242 instance=ExtResource("8_y07t5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.4, -2)
 mass = 4.2
 physics_material_override = SubResource("PhysicsMaterial_4bbrl")
@@ -903,7 +903,7 @@ metadata/prop_kind = "planet_orb"
 metadata/_edit_group_ = true
 metadata/prop_scale = 1.1
 
-[node name="PlanetOrb_04" type="RigidBody3D" parent="ChaosProps" unique_id=56894851 instance=ExtResource("8_y07t5")]
+[node name="PlanetOrb_04" type="RigidBody3D" parent="ChaosProps" unique_id=264067277 instance=ExtResource("8_y07t5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.4, 3)
 mass = 4.2
 physics_material_override = SubResource("PhysicsMaterial_4bbrl")
@@ -913,7 +913,7 @@ metadata/prop_kind = "planet_orb"
 metadata/_edit_group_ = true
 metadata/prop_scale = 0.9
 
-[node name="Suitcase_05" type="RigidBody3D" parent="ChaosProps" unique_id=694299045 instance=ExtResource("9_np0m3")]
+[node name="Suitcase_05" type="RigidBody3D" parent="ChaosProps" unique_id=200484320 instance=ExtResource("9_np0m3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0.5, 10.5)
 mass = 6.2
 physics_material_override = SubResource("PhysicsMaterial_7mma7")
@@ -922,7 +922,7 @@ angular_damp = 0.28
 metadata/prop_kind = "suitcase"
 metadata/_edit_group_ = true
 
-[node name="TrashCan_06" type="RigidBody3D" parent="ChaosProps" unique_id=1238128961 instance=ExtResource("10_nfgtc")]
+[node name="TrashCan_06" type="RigidBody3D" parent="ChaosProps" unique_id=2044146571 instance=ExtResource("10_nfgtc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0.6, 10)
 mass = 5.8
 physics_material_override = SubResource("PhysicsMaterial_5gku1")
@@ -931,7 +931,7 @@ angular_damp = 0.22
 metadata/prop_kind = "trash_can"
 metadata/_edit_group_ = true
 
-[node name="CoffeeCup_07" type="RigidBody3D" parent="ChaosProps" unique_id=1308514598 instance=ExtResource("11_0fck5")]
+[node name="CoffeeCup_07" type="RigidBody3D" parent="ChaosProps" unique_id=1777315378 instance=ExtResource("11_0fck5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0.55, 11.2)
 mass = 0.8
 physics_material_override = SubResource("PhysicsMaterial_18gqo")
@@ -940,7 +940,7 @@ angular_damp = 0.18
 metadata/prop_kind = "coffee_cup"
 metadata/_edit_group_ = true
 
-[node name="Skateboard_08" type="RigidBody3D" parent="ChaosProps" unique_id=1436878190 instance=ExtResource("12_g7lko")]
+[node name="Skateboard_08" type="RigidBody3D" parent="ChaosProps" unique_id=1556099674 instance=ExtResource("12_g7lko")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.45, 13.5)
 mass = 2.6
 physics_material_override = SubResource("PhysicsMaterial_b3s1a")
@@ -949,7 +949,7 @@ angular_damp = 0.2
 metadata/prop_kind = "skateboard"
 metadata/_edit_group_ = true
 
-[node name="PlanetOrb_09" type="RigidBody3D" parent="ChaosProps" unique_id=305050558 instance=ExtResource("8_y07t5")]
+[node name="PlanetOrb_09" type="RigidBody3D" parent="ChaosProps" unique_id=1643486736 instance=ExtResource("8_y07t5")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -8.650001, 1.73, 3.5)
 mass = 4.2
 physics_material_override = SubResource("PhysicsMaterial_4bbrl")
@@ -958,7 +958,7 @@ angular_damp = 0.18
 metadata/prop_kind = "planet_orb"
 metadata/_edit_group_ = true
 
-[node name="CoffeeCup_10" type="RigidBody3D" parent="ChaosProps" unique_id=1714434481 instance=ExtResource("11_0fck5")]
+[node name="CoffeeCup_10" type="RigidBody3D" parent="ChaosProps" unique_id=2006424596 instance=ExtResource("11_0fck5")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -8.63, 1.28, -3.4)
 mass = 0.8
 physics_material_override = SubResource("PhysicsMaterial_18gqo")
@@ -967,7 +967,7 @@ angular_damp = 0.18
 metadata/prop_kind = "coffee_cup"
 metadata/_edit_group_ = true
 
-[node name="CoffeeCup_11" type="RigidBody3D" parent="ChaosProps" unique_id=1400281587 instance=ExtResource("11_0fck5")]
+[node name="CoffeeCup_11" type="RigidBody3D" parent="ChaosProps" unique_id=2132764949 instance=ExtResource("11_0fck5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.8640003, 1.54, 1.7700001)
 mass = 0.8
 physics_material_override = SubResource("PhysicsMaterial_18gqo")
@@ -976,7 +976,7 @@ angular_damp = 0.18
 metadata/prop_kind = "coffee_cup"
 metadata/_edit_group_ = true
 
-[node name="CoffeeCup_12" type="RigidBody3D" parent="ChaosProps" unique_id=1267595387 instance=ExtResource("11_0fck5")]
+[node name="CoffeeCup_12" type="RigidBody3D" parent="ChaosProps" unique_id=1969382939 instance=ExtResource("11_0fck5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.28, -7.6600003)
 mass = 0.8
 physics_material_override = SubResource("PhysicsMaterial_18gqo")

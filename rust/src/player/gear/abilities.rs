@@ -231,7 +231,7 @@ use crate::player::gear::abilities_pack4::{
     ABILITY_YOYO_SWEEP_POWER_MPS, ABILITY_YOYO_SWEEP_RADIUS_M, ABILITY_ZIPLINE_LIFETIME_SECS,
     ABILITY_ZIPLINE_MAX_SPAN_M, ABILITY_ZIPLINE_ZIP_SPEED_MPS, compute_stilts_height_m,
 };
-use crate::player::gear::catalog::GearKind;
+use crate::player::gear::catalog::{GearKind, GearMask};
 use std::f32::consts::TAU;
 
 // ---------------------------------------------------------------------------
@@ -1781,6 +1781,50 @@ impl AbilityRuntimeState {
             snowglobe_secs: 0.0,
             snowglobe_center_m: [0.0; 3],
         }
+    }
+
+    /// Clear sustained active-ability state for any wearable no longer present in `equipped`.
+    /// Returns `true` if `time_stop_secs` or `time_slow_secs` was cancelled so callers can
+    /// immediately unfreeze props/NPCs and reset world time scale.
+    pub fn clear_for_unequipped(&mut self, equipped: GearMask) -> bool {
+        let mut cancelled_time_control = false;
+        if self.time_stop_secs > 0.0 && !equipped.contains(GearKind::ChronoStopwatch) {
+            self.time_stop_secs = 0.0;
+            cancelled_time_control = true;
+        }
+        if self.time_slow_secs > 0.0 && !equipped.contains(GearKind::ChronoGoggles) {
+            self.time_slow_secs = 0.0;
+            cancelled_time_control = true;
+        }
+        if let Some(active_kind) = self.active_sustained_kind()
+            && !equipped.contains(active_kind)
+        {
+            let keep_stop = self.time_stop_secs;
+            let keep_slow = self.time_slow_secs;
+            self.clear_active_fields();
+            self.time_stop_secs = keep_stop;
+            self.time_slow_secs = keep_slow;
+        }
+        // Individual high-priority movement/visual states that may be shadowed by another active kind.
+        if self.ferretzilla_secs > 0.0 && !equipped.contains(GearKind::FerretzillaHood) {
+            self.ferretzilla_secs = 0.0;
+        }
+        if self.nano_noodle_secs > 0.0 && !equipped.contains(GearKind::NanoNoodleHelmet) {
+            self.nano_noodle_secs = 0.0;
+        }
+        if self.roomba_secs > 0.0 && !equipped.contains(GearKind::RoombaPaws) {
+            self.roomba_secs = 0.0;
+        }
+        if self.hamster_ball_secs > 0.0 && !equipped.contains(GearKind::HoloHamsterPack) {
+            self.hamster_ball_secs = 0.0;
+        }
+        if self.phase_shift_secs > 0.0 && !equipped.contains(GearKind::PhaseShiftVisor) {
+            self.phase_shift_secs = 0.0;
+        }
+        if self.mag_cling_secs > 0.0 && !equipped.contains(GearKind::MagClingWalkers) {
+            self.mag_cling_secs = 0.0;
+        }
+        cancelled_time_control
     }
 
     /// Clear all sustained fields (e.g. on teleport or respawn) while preserving or clearing timers.
@@ -5456,5 +5500,23 @@ mod tests {
             compute_disco_hop_vel([0.0; 3], [20.0, 0.0, 0.0], ABILITY_DISCO_RADIUS_M, 0.25)
                 .is_none()
         );
+    }
+
+    #[test]
+    fn clear_for_unequipped_cancels_removed_time_control_and_sustained_states() {
+        let mut rt = AbilityRuntimeState::new();
+        rt.time_stop_secs = 2.0;
+        rt.phase_shift_secs = 3.0;
+        rt.ferretzilla_secs = 4.0;
+
+        let mut keep_time = GearMask::EMPTY;
+        keep_time.set(GearKind::ChronoStopwatch);
+        assert!(!rt.clear_for_unequipped(keep_time));
+        assert!(rt.time_stop_secs > 0.0);
+        assert_eq!(rt.phase_shift_secs, 0.0);
+        assert_eq!(rt.ferretzilla_secs, 0.0);
+
+        assert!(rt.clear_for_unequipped(GearMask::EMPTY));
+        assert_eq!(rt.time_stop_secs, 0.0);
     }
 }

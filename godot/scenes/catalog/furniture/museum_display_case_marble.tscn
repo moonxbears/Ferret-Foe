@@ -5,15 +5,15 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_as0ly"]
 size = Vector3(1.12, 0.88, 1.12)
 
-[node name="MuseumDisplayCaseMarble" type="StaticBody3D" unique_id=25025487]
+[node name="MuseumDisplayCaseMarble" type="StaticBody3D" unique_id=749821436]
 metadata/_edit_group_ = true
 metadata/catalog_id = "museum_display_case_marble"
 metadata/catalog_category = "furniture"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1710168489]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1519615312]
 visibility_range_end = 95.0
 mesh = ExtResource("1_as0ly")
 
-[node name="PlinthCol" type="CollisionShape3D" parent="." unique_id=35058988]
+[node name="PlinthCol" type="CollisionShape3D" parent="." unique_id=1711534527]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.44, 0)
 shape = SubResource("BoxShape3D_as0ly")

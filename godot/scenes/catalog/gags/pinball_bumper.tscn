@@ -6,15 +6,15 @@
 height = 0.85
 radius = 0.7
 
-[node name="PinballBumper" type="StaticBody3D" unique_id=8015941]
+[node name="PinballBumper" type="StaticBody3D" unique_id=1574302020]
 metadata/_edit_group_ = true
 metadata/catalog_id = "pinball_bumper"
 metadata/catalog_category = "gags"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1184120591]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1862197138]
 visibility_range_end = 120.0
 mesh = ExtResource("1_vu04o")
 
-[node name="BumperCol" type="CollisionShape3D" parent="." unique_id=357632966]
+[node name="BumperCol" type="CollisionShape3D" parent="." unique_id=690740237]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.425, 0)
 shape = SubResource("CylinderShape3D_vu04o")

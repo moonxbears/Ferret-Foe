@@ -15,6 +15,7 @@ use crate::world::map::coastline::{
     ShoreKind, WORLD_D, WORLD_HALF_D, WORLD_HALF_W, WORLD_W, classify_shore_kind, fbm2, hash2i,
     lerp_rgb, segment_dist_sq, smoothstep, star_bastion_sdf,
 };
+use crate::world::map::hydrology::{StreamId, pond_organic_radius, stream_spec};
 use crate::world::map::networks::{
     CulDeSacLot, NORTH_HIGHWAY_TURNAROUND_RADIUS_M, rotate_grid_xz,
 };
@@ -34,10 +35,10 @@ const STEM_OUTER_HALF_W_M: f32 = corridor_profile(RoadCorridorKind::Stem).outer_
 const RAIL_HALF_WIDTH_M: f32 = RAIL_BALLAST_HALF_W_M + 0.65;
 const URBAN_BLOCK_SETBACK_M: f32 = URBAN_GRID_OUTER_HALF_W_M + 3.0;
 const MEGA_BLOCK_SETBACK_M: f32 = MEGA_GRID_OUTER_HALF_W_M + 2.8;
-const RIVER_MAIN_HALF_WIDTH_M: f32 = 22.0;
-const RIVER_BRANCH_HALF_WIDTH_M: f32 = 10.0;
-const WATERFALL_HALF_WIDTH_M: f32 = 9.0;
-const RIDGE_CASCADE_HALF_WIDTH_M: f32 = 8.0;
+const RIVER_MAIN_HALF_WIDTH_M: f32 = stream_spec(StreamId::RiverMain).wetted_half_w_m;
+const RIVER_BRANCH_HALF_WIDTH_M: f32 = stream_spec(StreamId::RiverBranchNorth).wetted_half_w_m;
+const WATERFALL_HALF_WIDTH_M: f32 = stream_spec(StreamId::WaterfallWest).wetted_half_w_m;
+const RIDGE_CASCADE_HALF_WIDTH_M: f32 = stream_spec(StreamId::RidgeCascade).wetted_half_w_m;
 const LAND_BEACH_MASK_SPAN: f32 = 0.11;
 
 // Normalized bathymetry depth contour thresholds (signed negative `land_mask` values).
@@ -859,7 +860,17 @@ pub fn render_terrain_control_maps(map: &IslandMap, width: u32, height: u32) -> 
             let (river_d, river_w, _) = query_river_info(&grid, x, z);
             let river_norm = (river_d / (river_w.max(1.0) * 2.0)).clamp(0.0, 1.0);
             let beach_norm = (mask / LAND_BEACH_MASK_SPAN).clamp(0.0, 1.0);
-            water_sdf_buf[idx] = river_norm.min(beach_norm);
+            let mut water_norm = river_norm.min(beach_norm);
+            for p in &map.ponds {
+                let (q, _) = pond_organic_radius(p, x, z);
+                water_norm = water_norm.min((q * 0.5).clamp(0.0, 1.0));
+            }
+            for pool in &map.hydrology.plunge_pools {
+                let r = (x - pool.cx).hypot(z - pool.cz);
+                let pool_norm = (r / (pool.wetted_radius_m.max(1.0) * 2.0)).clamp(0.0, 1.0);
+                water_norm = water_norm.min(pool_norm);
+            }
+            water_sdf_buf[idx] = water_norm;
             land_factor_buf[idx] = smoothstep(LAND_FACTOR_MIN_MASK, LAND_FACTOR_MAX_MASK, mask);
         }
     }

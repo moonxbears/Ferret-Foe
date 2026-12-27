@@ -1,11 +1,14 @@
-//! Canonical input layer: pure Rust actions, bindings, presets, INI persistence,
-//! and thin Godot GDExtension polling/capture bridge.
+//! Canonical input layer: pure Rust actions, bindings, presets, mobile touch & Bluetooth
+//! policy, zero-alloc touch frame accumulator, INI persistence, and thin Godot GDExtension
+//! polling/capture bridge.
 
 pub mod actions;
 pub mod bindings;
 pub mod bridge;
 pub mod persistence;
 pub mod presets;
+pub mod touch_input;
+pub mod touch_policy;
 
 #[cfg(test)]
 mod tests;
@@ -23,12 +26,18 @@ pub use bindings::{
     NavRepeater, RebindResult, shape_stick_2d,
 };
 pub use bridge::{
-    CaptureOutcome, FrameInputSnapshot, InputManager, UiNavState, key_from_godot, key_to_godot,
-    mouse_from_godot, mouse_to_godot, pad_axis_from_godot, pad_axis_to_godot,
-    pad_button_from_godot, pad_button_to_godot,
+    CaptureOutcome, FrameInputSnapshot, GAMEPAD_HOLD_BINDING_SECS, InputManager, UiNavState,
+    key_from_godot, key_to_godot, mouse_from_godot, mouse_to_godot, pad_axis_from_godot,
+    pad_axis_to_godot, pad_button_from_godot, pad_button_to_godot,
 };
 pub use persistence::{
-    CONTROLS_CONFIG_PATH, deserialize_profile, load_profile_from_user_dir, serialize_profile,
-    save_profile_to_user_dir,
+    CONTROLS_CONFIG_PATH, deserialize_profile, load_profile_from_user_dir,
+    save_profile_to_user_dir, serialize_profile,
 };
 pub use presets::{ControllerPreset, apply_preset_to_profile, default_bindings};
+pub use touch_input::TouchFrameInput;
+pub use touch_policy::{
+    ConnectionTransition, DeviceSessionState, InputNotice, MAX_TRACKED_CONTROLLERS,
+    PlatformInputCaps, TouchControlsMode, fallback_device_after_disconnect, initial_active_device,
+    should_show_touch_controls,
+};

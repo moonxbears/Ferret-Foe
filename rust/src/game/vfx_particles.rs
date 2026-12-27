@@ -13,6 +13,7 @@
 //! [`VfxShaderPalette`] resources (zero runtime heap/node/material allocations, panic-free FFI).
 
 use crate::game::vfx_shaders::VfxShaderPalette;
+use crate::player::gear::catalog::{GEAR_CATALOG, GearKind, GearSlot};
 use crate::world::materials::MaterialPalette;
 use crate::world::mesh_cache::MeshCache;
 use godot::classes::geometry_instance_3d::ShadowCastingSetting;
@@ -453,6 +454,188 @@ pub fn consume_hitstop_step(current_secs: &mut f32, dt: f32) -> bool {
     true
 }
 
+/// Pure-Rust visual archetype selected for replaying a remote peer's wearable ability VFX.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RemoteAbilityVfxArchetype {
+    CelebrationConfetti,
+    LightningArc,
+    TemporalPulse,
+    DirectionalJet,
+    FeatherCloud,
+    HeadShockwave,
+    FaceBeam,
+    BackPropulsion,
+    PawsBurst,
+    HandBlast,
+}
+
+/// Pure-Rust descriptor computed from [`GEAR_CATALOG`] for replaying a remote peer's ability VFX.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct RemoteAbilityVfxSpec {
+    pub archetype: RemoteAbilityVfxArchetype,
+    pub accent_rgb: [f32; 3],
+    pub color_slot: usize,
+    pub radius_m: f32,
+    pub with_pillar: bool,
+    pub particle_count: usize,
+}
+
+/// Map an sRGB accent triple onto the closest [`VfxShaderPalette`] ring/streak preset slot (`0..5`).
+pub fn pick_vfx_color_slot(rgb: [f32; 3]) -> usize {
+    const PRESETS: [(usize, [f32; 3]); 5] = [
+        (VFX_COLOR_SLOT_GOLD, [1.0, 0.72, 0.14]),
+        (VFX_COLOR_SLOT_CYAN, [0.16, 0.84, 1.0]),
+        (VFX_COLOR_SLOT_RED, [1.0, 0.18, 0.16]),
+        (VFX_COLOR_SLOT_PURPLE, [0.62, 0.22, 0.96]),
+        (VFX_COLOR_SLOT_LIME, [0.28, 0.90, 0.20]),
+    ];
+    let r = if rgb[0].is_finite() { rgb[0] } else { 0.25 };
+    let g = if rgb[1].is_finite() { rgb[1] } else { 0.85 };
+    let b = if rgb[2].is_finite() { rgb[2] } else { 1.0 };
+    let mut best_slot = VFX_COLOR_SLOT_CYAN;
+    let mut best_dist = f32::INFINITY;
+    for (slot, p) in PRESETS {
+        let dr = r - p[0];
+        let dg = g - p[1];
+        let db = b - p[2];
+        let d = dr * dr + dg * dg + db * db;
+        if d < best_dist {
+            best_dist = d;
+            best_slot = slot;
+        }
+    }
+    best_slot
+}
+
+/// Pure-Rust classifier mapping a wearable catalog index (`gear_idx`) to a canonical
+/// [`RemoteAbilityVfxSpec`] keyed directly off [`GEAR_CATALOG`]. Out-of-range indices safely
+/// fall back to a compact cyan shockwave pulse.
+pub fn classify_remote_ability_vfx(gear_idx: u16) -> RemoteAbilityVfxSpec {
+    let Some(spec) = GEAR_CATALOG.get(gear_idx as usize) else {
+        return RemoteAbilityVfxSpec {
+            archetype: RemoteAbilityVfxArchetype::HeadShockwave,
+            accent_rgb: [0.28, 0.90, 1.0],
+            color_slot: VFX_COLOR_SLOT_CYAN,
+            radius_m: 3.6,
+            with_pillar: false,
+            particle_count: 14,
+        };
+    };
+
+    let accent_rgb = [
+        spec.accent_rgb[0].clamp(0.0, 1.0),
+        spec.accent_rgb[1].clamp(0.0, 1.0),
+        spec.accent_rgb[2].clamp(0.0, 1.0),
+    ];
+    let base_slot = pick_vfx_color_slot(accent_rgb);
+    let strong_radius = (3.4 + (spec.dook_radius_mult.max(1.0) - 1.0) * 3.0)
+        .clamp(3.2, 8.5);
+    let high_impact = spec.attack_impulse_mult >= 1.35 || spec.active_duration_secs >= 2.5;
+
+    let (archetype, color_slot, radius_m, with_pillar, particle_count) = match spec.kind {
+        GearKind::DiscoAfro
+        | GearKind::FireworksPack
+        | GearKind::PinataSombrero
+        | GearKind::PartyKazooMask
+        | GearKind::ChaosSnowglobe => (
+            RemoteAbilityVfxArchetype::CelebrationConfetti,
+            VFX_COLOR_SLOT_DISCO,
+            strong_radius.max(5.5),
+            true,
+            32,
+        ),
+        GearKind::TeslaStaticHelmet
+        | GearKind::MjolnirHammer
+        | GearKind::LaserVisor
+        | GearKind::SplatienBlaster
+        | GearKind::CheckoutScanner
+        | GearKind::ShrinkRayGoggles => (
+            RemoteAbilityVfxArchetype::LightningArc,
+            base_slot,
+            strong_radius.max(4.4),
+            true,
+            20,
+        ),
+        GearKind::ChronoGoggles
+        | GearKind::ChronoStopwatch
+        | GearKind::PocketVoidPack
+        | GearKind::WormholeWand
+        | GearKind::QuantumSwapShades
+        | GearKind::PhaseShiftVisor
+        | GearKind::HorizonFlipperPaws => (
+            RemoteAbilityVfxArchetype::TemporalPulse,
+            VFX_COLOR_SLOT_PURPLE,
+            strong_radius.max(5.8),
+            true,
+            22,
+        ),
+        GearKind::CryoBreathMask
+        | GearKind::LeafBlower
+        | GearKind::TubaHorn
+        | GearKind::TornadoTail
+        | GearKind::WhoopeeCushionPack => (
+            RemoteAbilityVfxArchetype::DirectionalJet,
+            base_slot,
+            strong_radius,
+            false,
+            20,
+        ),
+        GearKind::RoosterCrown => (
+            RemoteAbilityVfxArchetype::FeatherCloud,
+            base_slot,
+            3.8,
+            false,
+            22,
+        ),
+        _ => match spec.slot {
+            GearSlot::Head => (
+                RemoteAbilityVfxArchetype::HeadShockwave,
+                base_slot,
+                strong_radius,
+                high_impact,
+                18,
+            ),
+            GearSlot::Face => (
+                RemoteAbilityVfxArchetype::FaceBeam,
+                base_slot,
+                strong_radius.min(5.0),
+                false,
+                16,
+            ),
+            GearSlot::Back => (
+                RemoteAbilityVfxArchetype::BackPropulsion,
+                base_slot,
+                strong_radius.min(4.8),
+                spec.grants_glider,
+                20,
+            ),
+            GearSlot::Paws => (
+                RemoteAbilityVfxArchetype::PawsBurst,
+                base_slot,
+                strong_radius,
+                false,
+                16,
+            ),
+            GearSlot::Hand => (
+                RemoteAbilityVfxArchetype::HandBlast,
+                base_slot,
+                strong_radius,
+                high_impact,
+                20,
+            ),
+        },
+    };
+
+    RemoteAbilityVfxSpec {
+        archetype,
+        accent_rgb,
+        color_slot,
+        radius_m,
+        with_pillar,
+        particle_count,
+    }
+}
+
 /// Pure-Rust screen-FX step decaying `flash_strength` exponentially and advancing
 /// `ripple_progress` smoothly across `0.0..1.0` when active.
 pub fn step_screen_fx_state(
@@ -571,6 +754,7 @@ impl WorldVfxJuice {
     ) -> Self {
         let mut root = Node3D::new_alloc();
         root.set_name("WorldVfxJuice");
+        root.set_physics_interpolation_mode(godot::classes::node::PhysicsInterpolationMode::OFF);
         parent.add_child(&root);
 
         // 1. 512-cap pooled MultiMeshInstance3D using shared `particle_8x4` + `particle_glow`.
@@ -1256,6 +1440,77 @@ impl WorldVfxJuice {
             slot.root.set_rotation(Vector3::new(0.0, safe_yaw, 0.0));
             slot.root.set_scale(Vector3::ONE);
             slot.root.set_visible(true);
+        }
+    }
+
+    /// Replay a remote peer's wearable ability VFX keyed directly off [`GEAR_CATALOG`] using
+    /// existing pooled shockwaves, lightning arcs, afterimages, dynamic bounce lights, confetti,
+    /// feathers, and styled MultiMesh particles (zero runtime allocations).
+    pub fn spawn_remote_ability_vfx(&mut self, gear_idx: u16, pos: Vector3, yaw_rad: f32) {
+        if !pos.is_finite() {
+            return;
+        }
+        let spec = classify_remote_ability_vfx(gear_idx);
+        let safe_yaw = if yaw_rad.is_finite() { yaw_rad } else { 0.0 };
+        let (sy, cy) = safe_yaw.sin_cos();
+        let fwd = Vector3::new(sy, 0.0, cy);
+        let origin = pos + Vector3::new(0.0, 0.55, 0.0);
+        let color = Color::from_rgba(spec.accent_rgb[0], spec.accent_rgb[1], spec.accent_rgb[2], 0.95);
+
+        match spec.archetype {
+            RemoteAbilityVfxArchetype::CelebrationConfetti => {
+                self.emit_confetti(origin, spec.particle_count, 8.8);
+                self.spawn_impact_shockwave(pos, spec.color_slot, spec.radius_m, 0.62, spec.with_pillar);
+                self.spawn_light_flash(origin, color, 6.5, 14.0, 0.35);
+            }
+            RemoteAbilityVfxArchetype::LightningArc => {
+                let target = origin + fwd * 7.5 + Vector3::new(0.0, 0.25, 0.0);
+                self.spawn_lightning_arc(origin, target, 0.26);
+                self.emit_directional(origin, fwd, 0.45, ParticleStyle::Spark, spec.particle_count, color, 11.5, 0.14, 2.3);
+                self.spawn_impact_shockwave(pos, spec.color_slot, spec.radius_m, 0.44, spec.with_pillar);
+            }
+            RemoteAbilityVfxArchetype::TemporalPulse => {
+                self.spawn_impact_shockwave(pos, spec.color_slot, spec.radius_m, 0.70, spec.with_pillar);
+                self.emit_burst(origin, ParticleStyle::FloatingGlow, spec.particle_count, color, 4.6, 0.18, 2.2);
+                self.spawn_light_flash(origin, color, 7.0, 15.0, 0.42);
+            }
+            RemoteAbilityVfxArchetype::DirectionalJet => {
+                self.emit_directional(origin, fwd, 0.48, ParticleStyle::Smoke, spec.particle_count, color, 9.5, 0.26, 1.15);
+                self.spawn_impact_shockwave(pos, spec.color_slot, spec.radius_m, 0.38, false);
+                self.spawn_light_flash(origin, color, 3.8, 9.0, 0.24);
+            }
+            RemoteAbilityVfxArchetype::FeatherCloud => {
+                self.emit_feather_burst(origin, spec.particle_count);
+                self.spawn_impact_shockwave(pos, spec.color_slot, spec.radius_m, 0.42, false);
+                self.spawn_light_flash(origin, color, 3.5, 8.5, 0.24);
+            }
+            RemoteAbilityVfxArchetype::HeadShockwave => {
+                self.spawn_impact_shockwave(pos, spec.color_slot, spec.radius_m, 0.48, spec.with_pillar);
+                self.emit_burst(origin, ParticleStyle::Spark, spec.particle_count, color, 8.2, 0.15, 2.0);
+                self.spawn_light_flash(origin, color, 4.8, 10.5, 0.28);
+            }
+            RemoteAbilityVfxArchetype::FaceBeam => {
+                self.emit_directional(origin + Vector3::new(0.0, 0.20, 0.0), fwd, 0.20, ParticleStyle::FloatingGlow, spec.particle_count, color, 12.0, 0.15, 2.3);
+                self.spawn_impact_shockwave(origin, spec.color_slot, spec.radius_m * 0.72, 0.34, false);
+                self.spawn_light_flash(origin + fwd * 1.4, color, 4.2, 9.5, 0.22);
+            }
+            RemoteAbilityVfxArchetype::BackPropulsion => {
+                let exhaust = (Vector3::new(-sy, 0.45, -cy)).normalized();
+                self.emit_directional(origin - fwd * 0.35, exhaust, 0.55, ParticleStyle::Smoke, spec.particle_count, color, 7.6, 0.28, 1.12);
+                self.spawn_speed_afterimage(pos, safe_yaw, spec.color_slot, 0.28);
+                self.spawn_light_flash(origin, color, 4.6, 10.0, 0.28);
+            }
+            RemoteAbilityVfxArchetype::PawsBurst => {
+                self.spawn_impact_shockwave(pos, spec.color_slot, spec.radius_m, 0.42, false);
+                self.spawn_speed_afterimage(pos, safe_yaw, spec.color_slot, 0.26);
+                self.emit_burst(pos + Vector3::new(0.0, 0.22, 0.0), ParticleStyle::Spark, spec.particle_count, color, 7.2, 0.13, 1.85);
+            }
+            RemoteAbilityVfxArchetype::HandBlast => {
+                let muzzle = origin + fwd * 0.65;
+                self.emit_directional(muzzle, fwd, 0.38, ParticleStyle::Spark, spec.particle_count, color, 10.5, 0.16, 2.15);
+                self.spawn_impact_shockwave(muzzle, spec.color_slot, spec.radius_m, 0.44, spec.with_pillar);
+                self.spawn_light_flash(muzzle, color, 5.2, 11.5, 0.28);
+            }
         }
     }
 
@@ -2065,5 +2320,42 @@ mod tests {
         assert!(drawer_total <= WORLD_PARTICLE_POOL_CAP);
         assert!(launch_total <= WORLD_PARTICLE_POOL_CAP);
         assert!(drawer_total + launch_total <= WORLD_PARTICLE_POOL_CAP);
+    }
+
+    #[test]
+    fn remote_ability_vfx_classifier_covers_all_150_gear_items_and_fallback() {
+        for idx in 0..GEAR_CATALOG.len() {
+            let spec = classify_remote_ability_vfx(idx as u16);
+            assert!(spec.color_slot < VFX_COLOR_SLOT_COUNT);
+            assert!(spec.radius_m.is_finite() && spec.radius_m >= SHOCKWAVE_MIN_RADIUS_M && spec.radius_m <= SHOCKWAVE_MAX_RADIUS_M);
+            assert!(spec.particle_count > 0 && spec.particle_count <= WORLD_PARTICLE_POOL_CAP);
+            for ch in spec.accent_rgb {
+                assert!(ch.is_finite() && (0.0..=1.0).contains(&ch));
+            }
+        }
+        assert_eq!(
+            classify_remote_ability_vfx(GearKind::DiscoAfro as u16).archetype,
+            RemoteAbilityVfxArchetype::CelebrationConfetti
+        );
+        assert_eq!(
+            classify_remote_ability_vfx(GearKind::MjolnirHammer as u16).archetype,
+            RemoteAbilityVfxArchetype::LightningArc
+        );
+        assert_eq!(
+            classify_remote_ability_vfx(GearKind::ChronoStopwatch as u16).archetype,
+            RemoteAbilityVfxArchetype::TemporalPulse
+        );
+        assert_eq!(
+            classify_remote_ability_vfx(GearKind::LeafBlower as u16).archetype,
+            RemoteAbilityVfxArchetype::DirectionalJet
+        );
+        assert_eq!(
+            classify_remote_ability_vfx(GearKind::RoosterCrown as u16).archetype,
+            RemoteAbilityVfxArchetype::FeatherCloud
+        );
+        assert_eq!(
+            classify_remote_ability_vfx(u16::MAX).archetype,
+            RemoteAbilityVfxArchetype::HeadShockwave
+        );
     }
 }

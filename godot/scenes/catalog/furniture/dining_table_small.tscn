@@ -5,15 +5,15 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_x5bx7"]
 size = Vector3(1.26, 0.06, 0.92)
 
-[node name="DiningTableSmall" type="StaticBody3D" unique_id=1280320500]
+[node name="DiningTableSmall" type="StaticBody3D" unique_id=1152311630]
 metadata/_edit_group_ = true
 metadata/catalog_id = "dining_table_small"
 metadata/catalog_category = "furniture"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=2142509515]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=516620317]
 visibility_range_end = 95.0
 mesh = ExtResource("1_x5bx7")
 
-[node name="TopCol" type="CollisionShape3D" parent="." unique_id=576235]
+[node name="TopCol" type="CollisionShape3D" parent="." unique_id=201150015]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72999996, 0)
 shape = SubResource("BoxShape3D_x5bx7")

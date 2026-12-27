@@ -10,7 +10,7 @@ bounce = 0.38
 [sub_resource type="BoxShape3D" id="BoxShape3D_wasd5"]
 size = Vector3(0.56, 0.1, 0.56)
 
-[node name="Prop_PizzaBox" type="RigidBody3D" unique_id=844016231]
+[node name="Prop_PizzaBox" type="RigidBody3D" unique_id=1351751638]
 mass = 1.2
 physics_material_override = SubResource("PhysicsMaterial_uqd6k")
 linear_damp = 0.26
@@ -18,12 +18,12 @@ angular_damp = 0.22
 metadata/prop_kind = "pizza_box"
 metadata/_edit_group_ = true
 
-[node name="Collision" type="CollisionShape3D" parent="." unique_id=1574117215]
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=693626271]
 shape = SubResource("BoxShape3D_wasd5")
 
-[node name="Visuals" type="Node3D" parent="." unique_id=1769756503]
+[node name="Visuals" type="Node3D" parent="." unique_id=1576336077]
 
-[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=1955635369]
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=375942735]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.06, 0)
 material_override = ExtResource("1_uqd6k")
 cast_shadow = 0

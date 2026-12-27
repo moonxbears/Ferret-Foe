@@ -1136,7 +1136,12 @@ fn assert_plan_clipping_invariants(label: &str, spec: &InteriorSpec) {
         if is_welcome_mat_asset(pl.asset) || pl.asset == CatalogAssetId::AreaRug {
             let (mmin, _mmax) = pl.world_aabb();
             assert!(
-                mmin[1] >= FLOOR_MAT_BOTTOM_Y_M - 0.0005 && mmin[1] > FLOOR_INLAY_TOP_M,
+                mmin[1] >= FLOOR_MAT_BOTTOM_Y_M - 0.0005,
+                "{label}: {:?} bottom y={:.4} must sit at or above FLOOR_MAT_BOTTOM_Y_M ({FLOOR_MAT_BOTTOM_Y_M:.4})",
+                pl.asset, mmin[1]
+            );
+            assert!(
+                mmin[1] > FLOOR_INLAY_TOP_M,
                 "{label}: {:?} bottom y={:.4} must sit strictly above FloorPatch top {FLOOR_INLAY_TOP_M:.4}",
                 pl.asset, mmin[1]
             );

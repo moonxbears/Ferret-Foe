@@ -1015,7 +1015,9 @@ pub fn step_trick_ride(
 
     let prev_speed = *speed_mps;
     let prev_y = pos[1];
-    let pre_surface = sanitize_surface(sample_surface(pos[0], pos[2], *yaw_rad), prev_y);
+    let pre_surface = motion
+        .cached_land_surface([pos[0], pos[2]])
+        .unwrap_or_else(|| sanitize_surface(sample_surface(pos[0], pos[2], *yaw_rad), prev_y));
     let pre_deep_water = pre_surface
         .water_y_m
         .is_some_and(|wy| wy - pre_surface.surface_y_m > DEEP_WATER_DEPTH_M);
@@ -1065,6 +1067,7 @@ pub fn step_trick_ride(
 
     // 3. Post-step surface sample and deep-water handling.
     let surface = sanitize_surface(sample_surface(pos[0], pos[2], *yaw_rad), prev_y);
+    motion.store_land_surface([pos[0], pos[2]], surface);
     let in_deep_water = surface
         .water_y_m
         .is_some_and(|wy| wy - surface.surface_y_m > DEEP_WATER_DEPTH_M);

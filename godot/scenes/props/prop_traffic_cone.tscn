@@ -11,7 +11,7 @@ bounce = 0.48
 height = 0.72
 radius = 0.24
 
-[node name="Prop_TrafficCone" type="RigidBody3D" unique_id=307427976]
+[node name="Prop_TrafficCone" type="RigidBody3D" unique_id=651598659]
 mass = 1.4
 physics_material_override = SubResource("PhysicsMaterial_lxe3r")
 linear_damp = 0.16
@@ -19,12 +19,12 @@ angular_damp = 0.2
 metadata/prop_kind = "traffic_cone"
 metadata/_edit_group_ = true
 
-[node name="Collision" type="CollisionShape3D" parent="." unique_id=1602649774]
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1546219827]
 shape = SubResource("CylinderShape3D_lvmpe")
 
-[node name="Visuals" type="Node3D" parent="." unique_id=1014647740]
+[node name="Visuals" type="Node3D" parent="." unique_id=581483236]
 
-[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=1910023181]
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=1591860701]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.36, 0)
 material_override = ExtResource("1_lxe3r")
 cast_shadow = 0

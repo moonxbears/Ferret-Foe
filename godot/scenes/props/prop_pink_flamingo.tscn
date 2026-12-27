@@ -15,7 +15,7 @@ bounce = 0.44
 height = 0.96
 radius = 0.2
 
-[node name="Prop_PinkFlamingo" type="RigidBody3D" unique_id=1900509822]
+[node name="Prop_PinkFlamingo" type="RigidBody3D" unique_id=1027577834]
 mass = 1.3
 physics_material_override = SubResource("PhysicsMaterial_akurn")
 linear_damp = 0.16
@@ -23,39 +23,39 @@ angular_damp = 0.2
 metadata/prop_kind = "pink_flamingo"
 metadata/_edit_group_ = true
 
-[node name="Collision" type="CollisionShape3D" parent="." unique_id=2038907588]
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=104886745]
 shape = SubResource("CylinderShape3D_vs8ae")
 
-[node name="Visuals" type="Node3D" parent="." unique_id=202210042]
+[node name="Visuals" type="Node3D" parent="." unique_id=329234579]
 
-[node name="Legs" type="MeshInstance3D" parent="Visuals" unique_id=1483704732]
+[node name="Legs" type="MeshInstance3D" parent="Visuals" unique_id=162905579]
 transform = Transform3D(0.04, 0, 0, 0, 0.46, 0, 0, 0, 0.04, 0, -0.24, 0)
 material_override = ExtResource("1_bylck")
 cast_shadow = 0
 visibility_range_end = 85.0
 mesh = ExtResource("2_a23ei")
 
-[node name="Body" type="MeshInstance3D" parent="Visuals" unique_id=1842625332]
+[node name="Body" type="MeshInstance3D" parent="Visuals" unique_id=1030684535]
 transform = Transform3D(0.32, 0, 0, 0, 0.24, 0, 0, 0, 0.34, 0, 0.06, 0)
 material_override = ExtResource("3_q8g4k")
 visibility_range_end = 85.0
 mesh = ExtResource("4_wvwhs")
 
-[node name="Neck" type="MeshInstance3D" parent="Visuals" unique_id=312568629]
+[node name="Neck" type="MeshInstance3D" parent="Visuals" unique_id=619897852]
 transform = Transform3D(0.08, 0, 0, 0, 0.32, 0, 0, 0, 0.08, 0, 0.28, 0.12)
 material_override = ExtResource("3_q8g4k")
 cast_shadow = 0
 visibility_range_end = 85.0
 mesh = ExtResource("2_a23ei")
 
-[node name="Head" type="MeshInstance3D" parent="Visuals" unique_id=5413682]
+[node name="Head" type="MeshInstance3D" parent="Visuals" unique_id=1160056870]
 transform = Transform3D(0.14, 0, 0, 0, 0.12, 0, 0, 0, 0.14, 0, 0.42, 0.18)
 material_override = ExtResource("3_q8g4k")
 cast_shadow = 0
 visibility_range_end = 85.0
 mesh = ExtResource("4_wvwhs")
 
-[node name="Beak" type="MeshInstance3D" parent="Visuals" unique_id=1553006034]
+[node name="Beak" type="MeshInstance3D" parent="Visuals" unique_id=1565439773]
 transform = Transform3D(0.05, 0, 0, 0, 0.05, 0, 0, 0, 0.1, 0, 0.4, 0.27)
 material_override = ExtResource("5_xnqh7")
 cast_shadow = 0

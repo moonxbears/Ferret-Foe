@@ -5,15 +5,15 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_xslrf"]
 size = Vector3(1.78, 0.06, 0.92)
 
-[node name="DiningTableLarge" type="StaticBody3D" unique_id=1933527451]
+[node name="DiningTableLarge" type="StaticBody3D" unique_id=1718544196]
 metadata/_edit_group_ = true
 metadata/catalog_id = "dining_table_large"
 metadata/catalog_category = "furniture"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=437010573]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=476698705]
 visibility_range_end = 95.0
 mesh = ExtResource("1_xslrf")
 
-[node name="TopCol" type="CollisionShape3D" parent="." unique_id=1357139691]
+[node name="TopCol" type="CollisionShape3D" parent="." unique_id=551575202]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72999996, 0)
 shape = SubResource("BoxShape3D_xslrf")

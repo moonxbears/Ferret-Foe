@@ -5,15 +5,15 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_qrmdj"]
 size = Vector3(1.62, 0.56, 0.76)
 
-[node name="Bathtub" type="StaticBody3D" unique_id=2099517056]
+[node name="Bathtub" type="StaticBody3D" unique_id=1264812548]
 metadata/_edit_group_ = true
 metadata/catalog_id = "bathtub"
 metadata/catalog_category = "furniture"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1219291295]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1528754574]
 visibility_range_end = 95.0
 mesh = ExtResource("1_3m3w0")
 
-[node name="TubCol" type="CollisionShape3D" parent="." unique_id=1948614039]
+[node name="TubCol" type="CollisionShape3D" parent="." unique_id=1807869099]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
 shape = SubResource("BoxShape3D_qrmdj")

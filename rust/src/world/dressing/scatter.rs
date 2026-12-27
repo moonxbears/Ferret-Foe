@@ -15,7 +15,8 @@ use crate::world::dressing::spatial::{
 use crate::world::dressing::{DressingInstance, DressingKind, WorldDressingLayout};
 use crate::world::map::coastline::channel_center_x;
 use crate::world::map::{
-    District, IslandMap, RAIL_BALLAST_HALF_W_M, RoadCorridorKind, SEA_LEVEL, corridor_profile,
+    District, IslandMap, RAIL_BALLAST_HALF_W_M, RoadCorridorKind, SEA_LEVEL, StreamId,
+    corridor_profile, stream_spec,
 };
 use crate::world::terrain_chunk::in_museum_bay_sightline_wedge;
 use rand::Rng;
@@ -697,9 +698,9 @@ fn scatter_reference_tree_bands(
 
     // 2. Winding river bank canopy framing along river_main and tributaries.
     let streams: &[(&[[f32; 2]], f32)] = &[
-        (&map.river_main, 22.0),
-        (&map.river_branch_n, 10.0),
-        (&map.river_branch_s, 10.0),
+        (&map.river_main, stream_spec(StreamId::RiverMain).wetted_half_w_m),
+        (&map.river_branch_n, stream_spec(StreamId::RiverBranchNorth).wetted_half_w_m),
+        (&map.river_branch_s, stream_spec(StreamId::RiverBranchSouth).wetted_half_w_m),
     ];
     let mut bank_placed = 0usize;
     for _ in 0..(RIVER_BANK_TREE_TARGET * 14) {
@@ -1510,9 +1511,9 @@ fn scatter_cattail_reeds(
     layout: &mut WorldDressingLayout,
 ) {
     let streams: &[(&[[f32; 2]], f32)] = &[
-        (&map.river_main, 22.0),
-        (&map.river_branch_n, 10.0),
-        (&map.river_branch_s, 10.0),
+        (&map.river_main, stream_spec(StreamId::RiverMain).wetted_half_w_m),
+        (&map.river_branch_n, stream_spec(StreamId::RiverBranchNorth).wetted_half_w_m),
+        (&map.river_branch_s, stream_spec(StreamId::RiverBranchSouth).wetted_half_w_m),
     ];
     let mut placed = 0usize;
     for &(pts, half_w) in streams {

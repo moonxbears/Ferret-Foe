@@ -32,7 +32,7 @@ size = Vector3(0.35, 5.2, 11.5)
 [sub_resource type="BoxShape3D" id="BoxShape3D_ojxrm"]
 size = Vector3(4.2, 1.9999998, 0.35)
 
-[node name="StripShopYellow" type="Node3D" unique_id=643214054]
+[node name="StripShopYellow" type="Node3D" unique_id=734851397]
 metadata/_edit_group_ = true
 metadata/catalog_id = "strip_shop_yellow"
 metadata/catalog_category = "buildings"
@@ -44,50 +44,50 @@ metadata/floor_scene_paths = PackedStringArray("res://scenes/world/interiors/str
 metadata/footprint_radius_m = 8.867074
 metadata/allow_interior_lights = true
 
-[node name="ShellMesh" type="MeshInstance3D" parent="." unique_id=1886738420]
+[node name="ShellMesh" type="MeshInstance3D" parent="." unique_id=1673652961]
 visibility_range_end = 285.0
 mesh = ExtResource("1_i77v3")
 
-[node name="ShellCollision" type="StaticBody3D" parent="." unique_id=1560905879]
+[node name="ShellCollision" type="StaticBody3D" parent="." unique_id=1216590573]
 
-[node name="Floor" type="CollisionShape3D" parent="ShellCollision" unique_id=1231682206]
+[node name="Floor" type="CollisionShape3D" parent="ShellCollision" unique_id=1338547700]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
 shape = SubResource("BoxShape3D_i77v3")
 
-[node name="Roof" type="CollisionShape3D" parent="ShellCollision" unique_id=1503840888]
+[node name="Roof" type="CollisionShape3D" parent="ShellCollision" unique_id=1668538219]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.3799996, 0)
 shape = SubResource("BoxShape3D_hfj7f")
 
-[node name="FrontWallLeft" type="CollisionShape3D" parent="ShellCollision" unique_id=2137917568]
+[node name="FrontWallLeft" type="CollisionShape3D" parent="ShellCollision" unique_id=1818997310]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.425, 2.6, 5.75)
 shape = SubResource("BoxShape3D_i3afn")
 
-[node name="FrontWallRight" type="CollisionShape3D" parent="ShellCollision" unique_id=589027909]
+[node name="FrontWallRight" type="CollisionShape3D" parent="ShellCollision" unique_id=739842881]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.425, 2.6, 5.75)
 shape = SubResource("BoxShape3D_v6a6t")
 
-[node name="BackWall" type="CollisionShape3D" parent="ShellCollision" unique_id=144435168]
+[node name="BackWall" type="CollisionShape3D" parent="ShellCollision" unique_id=2111727721]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -5.75)
 shape = SubResource("BoxShape3D_ml5bn")
 
-[node name="LeftWallFront" type="CollisionShape3D" parent="ShellCollision" unique_id=1072814636]
+[node name="LeftWallFront" type="CollisionShape3D" parent="ShellCollision" unique_id=1579256024]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.75, 2.6, 3.1499999)
 shape = SubResource("BoxShape3D_gjay5")
 
-[node name="LeftWallBack" type="CollisionShape3D" parent="ShellCollision" unique_id=1043688472]
+[node name="LeftWallBack" type="CollisionShape3D" parent="ShellCollision" unique_id=1065911550]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.75, 2.6, -3.1499999)
 shape = SubResource("BoxShape3D_y68ij")
 
-[node name="LeftVentLintel" type="CollisionShape3D" parent="ShellCollision" unique_id=1959303896]
+[node name="LeftVentLintel" type="CollisionShape3D" parent="ShellCollision" unique_id=85854629]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.75, 3.1249998, 0)
 shape = SubResource("BoxShape3D_xesi8")
 
-[node name="RightWall" type="CollisionShape3D" parent="ShellCollision" unique_id=1216886351]
+[node name="RightWall" type="CollisionShape3D" parent="ShellCollision" unique_id=739394058]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.75, 2.6, 0)
 shape = SubResource("BoxShape3D_264se")
 
-[node name="FrontLintel" type="CollisionShape3D" parent="ShellCollision" unique_id=2039302792]
+[node name="FrontLintel" type="CollisionShape3D" parent="ShellCollision" unique_id=76988921]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 5.75)
 shape = SubResource("BoxShape3D_ojxrm")
 
-[node name="InteriorMount" type="Node3D" parent="." unique_id=1901734339]
+[node name="InteriorMount" type="Node3D" parent="." unique_id=892648619]

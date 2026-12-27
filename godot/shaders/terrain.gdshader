@@ -17,7 +17,7 @@ render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_sc
 //   - biome_weights_b: smooth Gaussian-feathered [PeriUrban, Urban, Megalopolis, land_factor]
 //   - shore_weights_tex: smooth Gaussian-feathered [Sand, Cliff, Basalt, Seawall] weights
 //
-// Tileable 256x256 mipmapped detail maps (RGB = tangent normal, A = micro height):
+// Tileable 512x512 mipmapped detail maps (RGB = tangent normal, A = micro height):
 //   - detail_organic_tex, detail_rock_tex, detail_pave_tex
 
 uniform sampler2D control_tex : filter_linear, repeat_disable;
@@ -81,16 +81,17 @@ float vnoise_safe(vec2 p) {
 float caustic_cell(vec2 p, float t) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);
-	float min_d = 1.0;
+	float min_d_sq = 1.0;
 	for (int oy = -1; oy <= 1; oy++) {
 		for (int ox = -1; ox <= 1; ox++) {
 			vec2 g = vec2(float(ox), float(oy));
 			vec2 h = caustic_hash22(i + g);
 			vec2 pt = 0.5 + 0.38 * sin(t + 6.2831853 * h);
-			min_d = min(min_d, length(g + pt - f));
+			vec2 d = g + pt - f;
+			min_d_sq = min(min_d_sq, dot(d, d));
 		}
 	}
-	return smoothstep(0.46, 0.90, min_d);
+	return smoothstep(0.46, 0.90, sqrt(min_d_sq));
 }
 
 // Dual-layer counter-drifting sunlit caustic web matched identically to water.gdshader.
@@ -174,17 +175,26 @@ vec4 sample_rock_detail_triplanar(vec3 wp, vec3 wn, float scale) {
 	vec3 w = pow(abs(wn), vec3(4.0));
 	w /= max(w.x + w.y + w.z, 0.0001);
 	float s2 = scale * 2.75;
-	vec4 sx = mix(texture(detail_rock_tex, wp.zy * scale), texture(detail_rock_tex, wp.zy * s2 + vec2(0.41, 0.23)), 0.40);
-	vec4 sy = mix(texture(detail_rock_tex, wp.xz * scale), texture(detail_rock_tex, wp.xz * s2 + vec2(0.17, 0.63)), 0.40);
-	vec4 sz = mix(texture(detail_rock_tex, wp.xy * scale), texture(detail_rock_tex, wp.xy * s2 + vec2(0.71, 0.13)), 0.40);
-	vec2 nx = sx.xy * 2.0 - 1.0;
-	vec2 ny = sy.xy * 2.0 - 1.0;
-	vec2 nz = sz.xy * 2.0 - 1.0;
-	vec3 dx = vec3(0.0, -nx.y, nx.x);
-	vec3 dy = vec3(ny.x, 0.0, -ny.y);
-	vec3 dz = vec3(nz.x, -nz.y, 0.0);
-	vec3 delta = dx * w.x + dy * w.y + dz * w.z;
-	float h = sx.a * w.x + sy.a * w.y + sz.a * w.z;
+	vec3 delta = vec3(0.0);
+	float h = 0.0;
+	if (w.x > 0.01) {
+		vec4 sx = mix(texture(detail_rock_tex, wp.zy * scale), texture(detail_rock_tex, wp.zy * s2 + vec2(0.41, 0.23)), 0.40);
+		vec2 nx = sx.xy * 2.0 - 1.0;
+		delta += vec3(0.0, -nx.y, nx.x) * w.x;
+		h += sx.a * w.x;
+	}
+	if (w.y > 0.01) {
+		vec4 sy = mix(texture(detail_rock_tex, wp.xz * scale), texture(detail_rock_tex, wp.xz * s2 + vec2(0.17, 0.63)), 0.40);
+		vec2 ny = sy.xy * 2.0 - 1.0;
+		delta += vec3(ny.x, 0.0, -ny.y) * w.y;
+		h += sy.a * w.y;
+	}
+	if (w.z > 0.01) {
+		vec4 sz = mix(texture(detail_rock_tex, wp.xy * scale), texture(detail_rock_tex, wp.xy * s2 + vec2(0.71, 0.13)), 0.40);
+		vec2 nz = sz.xy * 2.0 - 1.0;
+		delta += vec3(nz.x, -nz.y, 0.0) * w.z;
+		h += sz.a * w.z;
+	}
 	return vec4(delta, h);
 }
 
@@ -202,8 +212,20 @@ vec3 sample_cliff_strata(vec3 wp, vec3 wn, vec4 rock_det, out vec3 out_ndelta) {
 	float mid_warp = (vnoise_safe(wp.xz * 0.036 + vec2(-5.4, 3.7)) - 0.5) * 1.9;
 	float hy = wp.y + dip + macro_warp + mid_warp;
 
-	float n_side = fbm3_safe(wp.zy * 0.055) * w.x + fbm3_safe(wp.xy * 0.055) * w.z + fbm3_safe(wp.xz * 0.055) * w.y;
-	float n_fine = vnoise_safe(wp.zy * 0.22 + 5.1) * w.x + vnoise_safe(wp.xy * 0.22 + 5.1) * w.z + vnoise_safe(wp.xz * 0.22 + 5.1) * w.y;
+	float n_side = 0.0;
+	float n_fine = 0.0;
+	if (w.x > 0.01) {
+		n_side += fbm3_safe(wp.zy * 0.055) * w.x;
+		n_fine += vnoise_safe(wp.zy * 0.22 + 5.1) * w.x;
+	}
+	if (w.z > 0.01) {
+		n_side += fbm3_safe(wp.xy * 0.055) * w.z;
+		n_fine += vnoise_safe(wp.xy * 0.22 + 5.1) * w.z;
+	}
+	if (w.y > 0.01) {
+		n_side += fbm3_safe(wp.xz * 0.055) * w.y;
+		n_fine += vnoise_safe(wp.xz * 0.22 + 5.1) * w.y;
+	}
 	// Large-scale mottled rock-face patches breaking up any residual horizontal continuity.
 	float mottle_a = fbm3_safe(vec2(face_u * 0.020 + 1.7, hy * 0.028));
 	float mottle_b = fbm3_safe(vec2(face_u * 0.048 - 3.9, wp.y * 0.045 + 7.2));
@@ -235,9 +257,11 @@ vec3 sample_cliff_strata(vec3 wp, vec3 wn, vec4 rock_det, out vec3 out_ndelta) {
 	col *= mix(0.86, 1.12, rock_det.a);
 
 	// Warm sunlit olive moss & sage lichen cushions draped onto upward-facing cliff ledges.
-	float ledge_moss = smoothstep(0.46, 0.78, wn.y) * smoothstep(0.30, 0.72, fbm3_safe(wp.xz * 0.055 + 3.1));
-	vec3 moss_col = mix(srgb_to_lin(vec3(0.33, 0.50, 0.19)), srgb_to_lin(vec3(0.45, 0.60, 0.25)), n_fine);
-	col = mix(col, moss_col, ledge_moss * 0.72);
+	if (wn.y > 0.46) {
+		float ledge_moss = smoothstep(0.46, 0.78, wn.y) * smoothstep(0.30, 0.72, fbm3_safe(wp.xz * 0.055 + 3.1));
+		vec3 moss_col = mix(srgb_to_lin(vec3(0.33, 0.50, 0.19)), srgb_to_lin(vec3(0.45, 0.60, 0.25)), n_fine);
+		col = mix(col, moss_col, ledge_moss * 0.72);
+	}
 
 	// Gentle smooth continuous rock normals without strong horizontal striping.
 	float strata_dy = (cos(hy * 0.24 + n_side * 1.85) * 0.16 + cos(hy * 0.56 - mottle_a * 2.10 + 1.4) * 0.09) * (1.0 - w.y);
@@ -436,15 +460,18 @@ void fragment() {
 	vec3 pave_det = sample_detail_dual(detail_pave_tex, xz, 0.14, 0.38);
 
 	float warp_atten = smoothstep(0.30, 0.86, land_factor) * smoothstep(0.28, 0.72, water_sdf);
-	vec2 warp_macro = vec2(
-		fbm3(xz * 0.011 + vec2(3.1, -4.7)),
-		fbm3(xz * 0.011 + vec2(-6.2, 2.9))
-	) - 0.5;
 	vec2 warp_mid = vec2(
 		vnoise(xz * 0.052 + vec2(9.3, 1.7)),
 		vnoise(xz * 0.052 + vec2(-3.8, 12.4))
 	) - 0.5;
-	vec2 warp_m = (warp_macro * 26.0 + warp_mid * 6.5) * warp_atten;
+	vec2 warp_m = vec2(0.0);
+	if (warp_atten > 0.001) {
+		vec2 warp_macro = vec2(
+			fbm3(xz * 0.011 + vec2(3.1, -4.7)),
+			fbm3(xz * 0.011 + vec2(-6.2, 2.9))
+		) - 0.5;
+		warp_m = (warp_macro * 26.0 + warp_mid * 6.5) * warp_atten;
+	}
 	vec2 biome_uv = clamp(world_uv + warp_m * inv_world_size, vec2(0.0), vec2(1.0));
 
 	vec4 wa = texture(biome_weights_a, biome_uv);
@@ -731,8 +758,38 @@ void fragment() {
 	float rock_blend = clamp(max(slope_rock, smoothstep(0.30, 0.74, rock_mask)), 0.0, 1.0);
 	float scree_mask = clamp(max(scree_slope, smoothstep(0.16, 0.48, rock_mask)) * (1.0 - rock_blend * 0.85), 0.0, 1.0);
 
+	float beach_band = 1.0 - smoothstep(sea_level + 0.95, sea_level + 2.65, h);
+	float river_bank = 1.0 - smoothstep(0.42 - fw_water, 0.64 + fw_water, water_sdf + (mid_n - 0.5) * 0.12);
+	float river_bed = 1.0 - smoothstep(0.37 - fw_water, 0.52 + fw_water, water_sdf);
+	float wet_mask = 1.0 - smoothstep(wet_sand_height - 0.28, wet_sand_height + 0.16, h);
+	float swash_wave = sin(TIME * 1.45 + dot(xz, vec2(0.42, 0.91)) * 0.32) * 0.07;
+	float capillary_wet = 1.0 - smoothstep(sea_level - 0.05, sea_level + 0.42 + swash_wave, h);
+	float tidal_wet = 1.0 - smoothstep(sea_level + 0.35, sea_level + 1.25, h);
+
+	// Precompute scalar shoreline coverages so inland grass/city pixels skip rock triplanar & shore noise.
+	float sand_cov = (shore_w.r > 0.004)
+		? max(beach_band, (1.0 - smoothstep(0.16, 0.46, water_sdf)) * beach_band) * (1.0 - rock_blend * 0.85)
+		: 0.0;
+	float cliff_cov = (shore_w.g > 0.004)
+		? (1.0 - smoothstep(0.24 - fw_water, 0.60 + fw_water, water_sdf)) * max(slope_rock, 0.32)
+		: 0.0;
+	float bas_cov = (shore_w.b > 0.004)
+		? clamp(max(beach_band, 1.0 - smoothstep(0.32 - fw_water, 0.68 + fw_water, water_sdf)), 0.0, 1.0) * (1.0 - rock_blend * 0.20)
+		: 0.0;
+	float coast_apron = (shore_w.a > 0.004)
+		? (1.0 - smoothstep(0.28 - fw_water, 0.64 + fw_water, water_sdf)) * (1.0 - smoothstep(6.8, 10.5, h))
+		: 0.0;
+	float wall_cov = (shore_w.a > 0.004)
+		? clamp(max(coast_apron, slope_rock * (1.0 - smoothstep(7.8, 11.8, h))), 0.0, 1.0)
+		: 0.0;
+
+	bool need_sand_shore = (shore_w.r * sand_cov) > 0.001;
+	bool need_cliff_shore = (shore_w.g * cliff_cov) > 0.001;
+	bool need_bas_shore = (shore_w.b * bas_cov) > 0.001;
+	bool need_wall_shore = (shore_w.a * wall_cov) > 0.001;
+
 	vec4 rock_det = vec4(0.0, 0.0, 0.0, 0.5);
-	bool need_rock_det = (rock_blend > 0.01) || (scree_mask > 0.01) || (shore_w.g > 0.01) || (shore_w.b > 0.01) || (shore_w.a > 0.01);
+	bool need_rock_det = (rock_blend > 0.01) || (scree_mask > 0.01) || need_cliff_shore || need_bas_shore || need_wall_shore;
 	if (need_rock_det) {
 		rock_det = sample_rock_detail_triplanar(world_pos, wn, 0.09);
 	}
@@ -745,17 +802,24 @@ void fragment() {
 		world_ndelta = mix(world_ndelta, rock_det.xyz * 1.15, scree_h_blend * 0.65);
 	}
 
+	bool has_cached_cliff = false;
+	vec3 cached_cliff_col = vec3(0.0);
+	vec3 cached_cliff_nd = vec3(0.0);
+	bool has_cached_bas = false;
+	vec3 cached_bas_col = vec3(0.0);
+	vec3 cached_bas_nd = vec3(0.0);
+
 	if (rock_blend > 0.01) {
-		vec3 cliff_nd;
-		vec3 cliff_c = sample_cliff_strata(world_pos, wn, rock_det, cliff_nd);
-		vec3 rock_c = cliff_c;
-		vec3 rock_nd = cliff_nd;
+		cached_cliff_col = sample_cliff_strata(world_pos, wn, rock_det, cached_cliff_nd);
+		has_cached_cliff = true;
+		vec3 rock_c = cached_cliff_col;
+		vec3 rock_nd = cached_cliff_nd;
 		if (shore_w.b > 0.01) {
-			vec3 bas_nd;
-			vec3 bas_c = sample_basalt(world_pos, wn, rock_det, bas_nd);
+			cached_bas_col = sample_basalt(world_pos, wn, rock_det, cached_bas_nd);
+			has_cached_bas = true;
 			float bas_t = smoothstep(0.10, 0.85, shore_w.b);
-			rock_c = mix(rock_c, bas_c, bas_t);
-			rock_nd = mix(rock_nd, bas_nd, bas_t);
+			rock_c = mix(rock_c, cached_bas_col, bas_t);
+			rock_nd = mix(rock_nd, cached_bas_nd, bas_t);
 		}
 		float rb = smoothstep(0.05, 0.92, rock_blend + (rock_det.a - 0.5) * 0.22);
 		col = mix(col, rock_c, rb);
@@ -763,14 +827,6 @@ void fragment() {
 		spec = mix(spec, 0.20, rb);
 		world_ndelta = mix(world_ndelta, rock_nd, rb);
 	}
-
-	float beach_band = 1.0 - smoothstep(sea_level + 0.95, sea_level + 2.65, h);
-	float river_bank = 1.0 - smoothstep(0.42 - fw_water, 0.64 + fw_water, water_sdf + (mid_n - 0.5) * 0.12);
-	float river_bed = 1.0 - smoothstep(0.37 - fw_water, 0.52 + fw_water, water_sdf);
-	float wet_mask = 1.0 - smoothstep(wet_sand_height - 0.28, wet_sand_height + 0.16, h);
-	float swash_wave = sin(TIME * 1.45 + dot(xz, vec2(0.42, 0.91)) * 0.32) * 0.07;
-	float capillary_wet = 1.0 - smoothstep(sea_level - 0.05, sea_level + 0.42 + swash_wave, h);
-	float tidal_wet = 1.0 - smoothstep(sea_level + 0.35, sea_level + 1.25, h);
 
 	// Tight organic mossy pebble riverbank ribbon with rich wet shoreline darkening.
 	float strictly_inland = smoothstep(0.980, 0.998, land_factor) * (1.0 - smoothstep(0.05, 0.28, shore_w.a));
@@ -798,8 +854,7 @@ void fragment() {
 	vec3 shore_nd_acc = vec3(0.0);
 	float shore_cov_acc = 0.0;
 
-	if (shore_w.r > 0.004) {
-		float sand_cov = max(beach_band, (1.0 - smoothstep(0.16, 0.46, water_sdf)) * beach_band) * (1.0 - rock_blend * 0.85);
+	if (need_sand_shore) {
 		float r_phase = (xz.x * 0.65 + xz.y * 0.76) * 2.2 + fbm3(xz * 0.14) * 2.6;
 		float ripple = sin(r_phase) * 0.5 + 0.5;
 		float dripple = cos(r_phase) * (1.0 - wet_mask * 0.65) * 0.34;
@@ -820,10 +875,13 @@ void fragment() {
 		shore_cov_acc += w;
 	}
 
-	if (shore_w.g > 0.004) {
-		float cliff_cov = (1.0 - smoothstep(0.24 - fw_water, 0.60 + fw_water, water_sdf)) * max(slope_rock, 0.32);
-		vec3 c_nd;
-		vec3 c_col = sample_cliff_strata(world_pos, wn, rock_det, c_nd) * mix(1.0, 0.62, tidal_wet) * mix(1.0, 0.80, capillary_wet);
+	if (need_cliff_shore) {
+		vec3 c_nd = cached_cliff_nd;
+		vec3 c_base = cached_cliff_col;
+		if (!has_cached_cliff) {
+			c_base = sample_cliff_strata(world_pos, wn, rock_det, c_nd);
+		}
+		vec3 c_col = c_base * mix(1.0, 0.62, tidal_wet) * mix(1.0, 0.80, capillary_wet);
 		float w = shore_w.g * cliff_cov;
 		shore_col_acc += c_col * w;
 		shore_rough_acc += mix(mix(0.89, 0.34, tidal_wet), 0.18, capillary_wet) * w;
@@ -832,11 +890,13 @@ void fragment() {
 		shore_cov_acc += w;
 	}
 
-	if (shore_w.b > 0.004) {
-		float bas_cov = clamp(max(beach_band, 1.0 - smoothstep(0.32 - fw_water, 0.68 + fw_water, water_sdf)), 0.0, 1.0)
-			* (1.0 - rock_blend * 0.20);
-		vec3 b_nd;
-		vec3 b_col = sample_basalt(world_pos, wn, rock_det, b_nd) * mix(1.0, 0.60, tidal_wet) * mix(1.0, 0.80, capillary_wet);
+	if (need_bas_shore) {
+		vec3 b_nd = cached_bas_nd;
+		vec3 b_base = cached_bas_col;
+		if (!has_cached_bas) {
+			b_base = sample_basalt(world_pos, wn, rock_det, b_nd);
+		}
+		vec3 b_col = b_base * mix(1.0, 0.60, tidal_wet) * mix(1.0, 0.80, capillary_wet);
 		float w = shore_w.b * bas_cov;
 		shore_col_acc += b_col * w;
 		shore_rough_acc += mix(mix(0.87, 0.28, tidal_wet), 0.16, capillary_wet) * w;
@@ -845,10 +905,7 @@ void fragment() {
 		shore_cov_acc += w;
 	}
 
-	if (shore_w.a > 0.004) {
-		float coast_apron = (1.0 - smoothstep(0.28 - fw_water, 0.64 + fw_water, water_sdf))
-			* (1.0 - smoothstep(6.8, 10.5, h));
-		float wall_cov = clamp(max(coast_apron, slope_rock * (1.0 - smoothstep(7.8, 11.8, h))), 0.0, 1.0);
+	if (need_wall_shore) {
 		vec3 sw_nd;
 		vec3 sw_col = sample_seawall_granite(world_pos, wn, fw_y, rock_det, sw_nd);
 		float coping = smoothstep(0.68, 0.88, wn.y) * (1.0 - smoothstep(0.42, 0.64, water_sdf));

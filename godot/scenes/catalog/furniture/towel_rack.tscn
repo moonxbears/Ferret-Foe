@@ -5,16 +5,16 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_j0ywt"]
 size = Vector3(0.56, 0.06, 0.24)
 
-[node name="TowelRack" type="StaticBody3D" unique_id=920106699]
+[node name="TowelRack" type="StaticBody3D" unique_id=1421832704]
 metadata/_edit_group_ = true
 metadata/catalog_id = "towel_rack"
 metadata/catalog_category = "furniture"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=99860114]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1375583214]
 cast_shadow = 0
 visibility_range_end = 55.0
 mesh = ExtResource("1_j0ywt")
 
-[node name="BaseCol" type="CollisionShape3D" parent="." unique_id=118619467]
+[node name="BaseCol" type="CollisionShape3D" parent="." unique_id=1152775382]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
 shape = SubResource("BoxShape3D_j0ywt")

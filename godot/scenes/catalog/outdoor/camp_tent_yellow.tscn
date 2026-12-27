@@ -5,15 +5,15 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_ndku3"]
 size = Vector3(2.8, 1.85, 3.2)
 
-[node name="CampTentYellow" type="StaticBody3D" unique_id=1499794292]
+[node name="CampTentYellow" type="StaticBody3D" unique_id=129551873]
 metadata/_edit_group_ = true
 metadata/catalog_id = "camp_tent_yellow"
 metadata/catalog_category = "outdoor"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1702439320]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=594565977]
 visibility_range_end = 320.0
 mesh = ExtResource("1_ndku3")
 
-[node name="TentCol" type="CollisionShape3D" parent="." unique_id=1051665623]
+[node name="TentCol" type="CollisionShape3D" parent="." unique_id=1279358705]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.925, 0)
 shape = SubResource("BoxShape3D_ndku3")

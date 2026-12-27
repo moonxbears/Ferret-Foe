@@ -16,6 +16,7 @@ pub mod tricks;
 use crate::physics::godot_math::is_finite_vec3;
 use crate::physics::tuning::{
     VEHICLE_BUMPER_MASK, VEHICLE_COLLISION_LAYER, VEHICLE_COLLISION_MASK, VEHICLE_SURFACE_MASK,
+    wrap_angle_rad,
 };
 use crate::physics::vehicles::driving::{
     DriveStepPose, KAYAK_RIVER_CURRENT_MPS, LandDriveTuning, LandSurfaceSample,
@@ -36,7 +37,7 @@ use crate::physics::vehicles::tricks::{
 };
 use crate::player::ferret::{FerretMountKind, FerretMountPoseInput};
 use crate::world::landmarks::LandmarkId;
-use crate::world::map::{IslandMap, RailLoopId, SEA_LEVEL};
+use crate::world::map::{IslandMap, RailLoopId, SEA_LEVEL, WaterBodyKind};
 use crate::world::materials::MaterialPalette;
 use crate::world::mesh_cache::MeshCache;
 use crate::world::road_graph::{RoadTrafficSim, road_surface_y};
@@ -48,7 +49,7 @@ use godot::classes::{
 };
 use godot::prelude::*;
 
-const SMALL_VEHICLE_VIS_RANGE_M: f32 = 260.0;
+const SMALL_VEHICLE_VIS_RANGE_M: f32 = 220.0;
 const TRAIN_VIS_RANGE_M: f32 = 420.0;
 const TRAIN_CAR_SPACING_M: f32 = 9.8;
 const TRAIN_CAR_COUNT: usize = 2;
@@ -58,7 +59,6 @@ const TRAIN_MIN_Y_ABOVE_SEA_M: f32 = 1.0;
 
 const KAYAK_WATERLINE_OFFSET_M: f32 = 0.0;
 const KAYAK_LAND_CLEARANCE_M: f32 = 0.12;
-const KAYAK_RIVER_MARGIN_M: f32 = 8.0;
 const SPEEDBOAT_WATERLINE_OFFSET_M: f32 = 0.05;
 const SPEEDBOAT_LAND_CLEARANCE_M: f32 = 0.20;
 const SPEEDBOAT_BAY_OPEN_MASK: f32 = -0.18;
@@ -94,16 +94,81 @@ const RAIL_FESTIVE_SIDE_Y_M: f32 = 2.95;
 const RAIL_FESTIVE_SIDE_X_M: f32 = 1.46;
 const MIN_DT_SECS: f32 = 0.0001;
 const MAX_DT_SECS: f32 = 0.05;
-const RIVER_WADE_MARGIN_M: f32 = 2.0;
 
-/// Hysteresis radii, visibility range, and per-tick streaming budgets for autonomous road traffic.
+/// Hysteresis radii, visibility range, and per-tick streaming budgets for autonomous road traffic
+/// and canonical distance visibility / shadow culling across all island vehicles.
 const TRAFFIC_STREAM_IN_M: f32 = 240.0;
 const TRAFFIC_STREAM_OUT_M: f32 = 280.0;
 const TRAFFIC_VIS_RANGE_END_M: f32 = 250.0;
+const VEHICLE_SHADOW_ENABLE_DIST_M: f32 = 44.0;
+const VEHICLE_SHADOW_DISABLE_DIST_M: f32 = 50.0;
+const VEHICLE_VIS_SHOW_DIST_M: f32 = 225.0;
+const VEHICLE_VIS_HIDE_DIST_M: f32 = 235.0;
+const TRAIN_VIS_SHOW_DIST_M: f32 = 425.0;
+const TRAIN_VIS_HIDE_DIST_M: f32 = 445.0;
 const TRAFFIC_HAZARD_MIN_SPEED_MPS: f32 = 0.5;
 const MAX_TRAFFIC_NEW_SPAWNS_PER_TICK: usize = 3;
 const MAX_TRAFFIC_DESPAWNS_PER_TICK: usize = 3;
 const MAX_TRAFFIC_POOL_PER_KIND: usize = 6;
+const RAIL_LUT_SAMPLES: usize = 256;
+const CAVE_UNDERPASS_FLOOR_MARGIN_M: f32 = 0.50;
+const CAVE_UNDERPASS_STEP_UP_M: f32 = 1.50;
+
+/// Canonical pure-Rust hysteresis shadow-casting rule for all Showcase, landmark, hero, and
+/// autonomous road traffic vehicles: crisp shadows within `44 m` or while mounted, culled past `50 m`.
+fn compute_vehicle_shadow_enabled(currently_enabled: bool, is_mounted: bool, dist_sq: f32) -> bool {
+    if is_mounted {
+        return true;
+    }
+    if !dist_sq.is_finite() {
+        return false;
+    }
+    if dist_sq <= VEHICLE_SHADOW_ENABLE_DIST_M * VEHICLE_SHADOW_ENABLE_DIST_M {
+        true
+    } else if dist_sq >= VEHICLE_SHADOW_DISABLE_DIST_M * VEHICLE_SHADOW_DISABLE_DIST_M {
+        false
+    } else {
+        currently_enabled
+    }
+}
+
+/// Canonical pure-Rust hysteresis visibility culling outside vehicle `visibility_range_end`
+/// (`225/235 m` for road/showcase/specialty vehicles; `425/445 m` for express rail trains) so
+/// parked/far vehicles incur zero RenderingServer traversal across distant biomes with zero pop-in.
+fn compute_vehicle_visible(
+    currently_visible: bool,
+    is_mounted: bool,
+    is_train: bool,
+    dist_sq: f32,
+) -> bool {
+    if is_mounted || !dist_sq.is_finite() {
+        return true;
+    }
+    let (show_r, hide_r) = if is_train {
+        (TRAIN_VIS_SHOW_DIST_M, TRAIN_VIS_HIDE_DIST_M)
+    } else {
+        (VEHICLE_VIS_SHOW_DIST_M, VEHICLE_VIS_HIDE_DIST_M)
+    };
+    if dist_sq <= show_r * show_r {
+        true
+    } else if dist_sq >= hide_r * hide_r {
+        false
+    } else {
+        currently_visible
+    }
+}
+
+/// Pure-Rust resolution of downward surface ray hit height vs terrain `base_y_m`, preserving
+/// cave/underpass floors when the vehicle is already below exterior terrain height.
+fn resolve_land_surface_hit_y(prev_y: f32, hit_y: f32, base_y_m: f32) -> (f32, bool) {
+    if prev_y < base_y_m - CAVE_UNDERPASS_FLOOR_MARGIN_M && hit_y <= prev_y + CAVE_UNDERPASS_STEP_UP_M
+    {
+        (hit_y, true)
+    } else {
+        let resolved = hit_y.max(base_y_m);
+        (resolved, hit_y > base_y_m + SURFACE_STATIC_HEIGHT_EPS_M)
+    }
+}
 
 /// Sanitize fixed-step `dt` so `NaN` or `±Inf` never poisons `elapsed_secs` or vehicle kinematics.
 fn sanitize_vehicle_dt(dt: f32) -> f32 {
@@ -393,6 +458,11 @@ struct BmxBikeMeshes {
     rear_wheel: Gd<ArrayMesh>,
 }
 
+struct TrainCar {
+    body: Gd<AnimatableBody3D>,
+    rid: Rid,
+}
+
 pub struct Vehicle {
     pub kind: VehicleKind,
     pub node: Gd<Node3D>,
@@ -406,13 +476,112 @@ pub struct Vehicle {
     pub mine_yaw: f32,
     pub mine_progress: f32,
     pub motion: VehicleMotionState,
+    train_cars: Vec<TrainCar>,
     trick_state: Option<TrickRideState>,
     trick_rig: Option<TrickRigNodes>,
+    shadow_meshes: Vec<Gd<MeshInstance3D>>,
+    shadow_enabled: bool,
+    vis_culled: bool,
+}
+
+impl Vehicle {
+    /// Apply canonical distance visibility culling and hysteresis shadow culling with zero
+    /// per-frame Godot FFI writes when steady.
+    #[inline]
+    fn update_visibility_and_shadow_lod(&mut self, focus_pos: Vector3, is_mounted: bool) {
+        if !is_finite_vec3(focus_pos) || !is_finite_vec3(self.pos) {
+            return;
+        }
+        let dx = self.pos.x - focus_pos.x;
+        let dz = self.pos.z - focus_pos.z;
+        let dist_sq = dx * dx + dz * dz;
+        let is_train = matches!(self.kind, VehicleKind::RailTrain(_));
+        let want_visible =
+            compute_vehicle_visible(!self.vis_culled, is_mounted, is_train, dist_sq);
+        if want_visible == self.vis_culled && self.node.is_instance_valid() {
+            self.node.set_visible(want_visible);
+            if want_visible {
+                self.node.reset_physics_interpolation();
+            }
+            self.vis_culled = !want_visible;
+        }
+        if self.shadow_meshes.is_empty() {
+            return;
+        }
+        let want_shadow =
+            want_visible && compute_vehicle_shadow_enabled(self.shadow_enabled, is_mounted, dist_sq);
+        if want_shadow == self.shadow_enabled {
+            return;
+        }
+        let setting = if want_shadow {
+            ShadowCastingSetting::ON
+        } else {
+            ShadowCastingSetting::OFF
+        };
+        for mi in &mut self.shadow_meshes {
+            if mi.is_instance_valid() {
+                mi.set_cast_shadows_setting(setting);
+            }
+        }
+        self.shadow_enabled = want_shadow;
+    }
 }
 
 struct TrafficVisualSlot {
     body: Gd<AnimatableBody3D>,
+    mesh_instance: Gd<MeshInstance3D>,
+    shadow_enabled: bool,
     collider_rid: Rid,
+    active_name: StringName,
+    parked_name: StringName,
+}
+
+#[derive(Clone, Copy)]
+struct RailPoseSample {
+    pos: Vector3,
+    yaw: f32,
+    pitch: f32,
+}
+
+struct RailLoopLut {
+    length_m: f32,
+    samples: Vec<RailPoseSample>,
+}
+
+impl RailLoopLut {
+    fn build(map: &IslandMap, loop_id: RailLoopId) -> Self {
+        let length_m = map.rail_loop_length(loop_id).max(100.0);
+        let mut samples = Vec::with_capacity(RAIL_LUT_SAMPLES);
+        for i in 0..RAIL_LUT_SAMPLES {
+            let t = i as f32 / RAIL_LUT_SAMPLES as f32;
+            let (pos, yaw, pitch) = sample_train_pose(map, loop_id, t);
+            samples.push(RailPoseSample { pos, yaw, pitch });
+        }
+        Self { length_m, samples }
+    }
+
+    fn sample(&self, rail_t: f32) -> (Vector3, f32, f32) {
+        let count = self.samples.len();
+        if count == 0 {
+            return (Vector3::ZERO, 0.0, 0.0);
+        }
+        let t = if rail_t.is_finite() {
+            rail_t.rem_euclid(1.0)
+        } else {
+            0.0
+        };
+        let f = t * count as f32;
+        let idx0 = (f.floor() as usize) % count;
+        let idx1 = (idx0 + 1) % count;
+        let alpha = (f - f.floor()).clamp(0.0, 1.0);
+        let a = self.samples[idx0];
+        let b = self.samples[idx1];
+        let pos = a.pos.lerp(b.pos, alpha);
+        let dyaw = wrap_angle_rad(b.yaw - a.yaw);
+        let yaw = wrap_angle_rad(a.yaw + dyaw * alpha);
+        let pitch = a.pitch + (b.pitch - a.pitch) * alpha;
+        (pos, yaw, pitch)
+    }
 }
 
 /// Canonical island vehicle world hosting hero/showcase/landmark vehicles (`0..vehicles.len()`)
@@ -426,6 +595,7 @@ pub struct VehicleWorld {
     traffic_sim: RoadTrafficSim,
     traffic_nodes: Vec<Option<TrafficVisualSlot>>,
     traffic_pool: [Vec<TrafficVisualSlot>; RoadVehicleKind::COUNT],
+    next_traffic_pool_seq: u32,
     active_traffic_visuals: usize,
     active_mounted_traffic: Option<usize>,
     prev_mounted_idx: Option<usize>,
@@ -433,8 +603,10 @@ pub struct VehicleWorld {
     hijacked_visual_pose: Option<DriveStepPose>,
     coasting_traffic: Option<(usize, VehicleMotionState, DriveStepPose)>,
     elapsed_secs: f32,
+    rider_elapsed_secs: f32,
+    rail_luts: [RailLoopLut; 2],
     rail_schedule_states: [RailScheduleState; 2],
-    rail_festive_banners: [Option<Gd<Node3D>>; 2],
+    rail_festive_banners: [Vec<Gd<Node3D>>; 2],
     wall_ray_query: Gd<PhysicsRayQueryParameters3D>,
     wall_exclude_arr: Array<Rid>,
     wall_last_excluded_rid: Option<Rid>,
@@ -721,6 +893,8 @@ fn spawn_trick_ride(
     let crank_pedals = crank_pedals_mesh.map(|cp_mesh| {
         let mut cp =
             make_multi_surface_mesh("CrankPedalsMesh", cp_mesh, SMALL_VEHICLE_VIS_RANGE_M);
+        // Tiny tucked pedal crank has negligible shadow contribution; skip shadow cascades.
+        cp.set_cast_shadows_setting(ShadowCastingSetting::OFF);
         cp.set_position(Vector3::new(
             BMX_CRANK_POS_M[0],
             BMX_CRANK_POS_M[1],
@@ -736,6 +910,13 @@ fn spawn_trick_ride(
     body.set_position(pos);
     body.set_rotation(Vector3::new(pitch, yaw, roll));
     root.add_child(&body);
+
+    let shadow_meshes = vec![
+        bars_fork.clone(),
+        frame_deck.clone(),
+        front_wheel.clone(),
+        rear_wheel.clone(),
+    ];
 
     Vehicle {
         kind,
@@ -754,6 +935,7 @@ fn spawn_trick_ride(
             visual_roll_rad: roll,
             ..VehicleMotionState::default()
         },
+        train_cars: Vec::new(),
         trick_state: Some(TrickRideState::default()),
         trick_rig: Some(TrickRigNodes {
             bars_fork,
@@ -762,6 +944,9 @@ fn spawn_trick_ride(
             rear_wheel,
             crank_pedals,
         }),
+        shadow_meshes,
+        shadow_enabled: true,
+        vis_culled: false,
     }
 }
 
@@ -856,6 +1041,11 @@ fn spawn_single_mesh_vehicle(
     let half_extents = single_mesh_half_extents_m(kind);
     let (mut body, collider_rid) = make_vehicle_body(name, half_extents, None);
     let mi = make_vehicle_mesh("Mesh", mesh, mat, cast_shadow, SMALL_VEHICLE_VIS_RANGE_M);
+    let shadow_meshes = if cast_shadow {
+        vec![mi.clone()]
+    } else {
+        Vec::new()
+    };
     body.add_child(&mi);
     body.set_position(pos);
     let (pitch, roll) = if matches!(
@@ -885,8 +1075,12 @@ fn spawn_single_mesh_vehicle(
             visual_roll_rad: roll,
             ..VehicleMotionState::default()
         },
+        train_cars: Vec::new(),
         trick_state: None,
         trick_rig: None,
+        shadow_meshes,
+        shadow_enabled: cast_shadow,
+        vis_culled: false,
     }
 }
 
@@ -938,8 +1132,12 @@ fn spawn_road_vehicle(
             visual_roll_rad: roll,
             ..VehicleMotionState::default()
         },
+        train_cars: Vec::new(),
         trick_state: None,
         trick_rig: None,
+        shadow_meshes: vec![mi],
+        shadow_enabled: true,
+        vis_culled: false,
     }
 }
 
@@ -982,7 +1180,13 @@ fn ground_apron_pos(
 
 fn river_kayak_spawn(map: &IslandMap, target_x: f32, target_z: f32) -> (Vector3, f32) {
     let (pt, dir) = nearest_point_and_tangent(&map.river_main, target_x, target_z);
-    let y = map.river_water_y(pt[0], pt[1]).max(SEA_LEVEL) + KAYAK_WATERLINE_OFFSET_M;
+    let ws = map.water_surface_at(pt[0], pt[1]);
+    let water_y = if ws.body_kind != WaterBodyKind::None {
+        ws.surface_y_m
+    } else {
+        map.river_water_y(pt[0], pt[1]).max(SEA_LEVEL)
+    };
+    let y = water_y + KAYAK_WATERLINE_OFFSET_M;
     let yaw = dir[0].atan2(dir[1]);
     (Vector3::new(pt[0], y, pt[1]), yaw)
 }
@@ -1081,7 +1285,7 @@ impl VehicleWorld {
         let mut vehicles = Vec::with_capacity(32);
 
         // 1-2) Island Loop & Megalopolis multi-car express trains.
-        let mut rail_festive_banners: [Option<Gd<Node3D>>; 2] = [None, None];
+        let mut rail_festive_banners: [Vec<Gd<Node3D>>; 2] = [Vec::new(), Vec::new()];
         let (main_train, main_banners) = Self::spawn_train(
             &mut root,
             RailLoopId::MainLoop,
@@ -1090,7 +1294,7 @@ impl VehicleWorld {
             mats,
             mesh_cache,
         );
-        rail_festive_banners[rail_loop_index(RailLoopId::MainLoop)] = Some(main_banners);
+        rail_festive_banners[rail_loop_index(RailLoopId::MainLoop)] = main_banners;
         vehicles.push(main_train);
 
         let (mega_train, mega_banners) = Self::spawn_train(
@@ -1101,7 +1305,7 @@ impl VehicleWorld {
             mats,
             mesh_cache,
         );
-        rail_festive_banners[rail_loop_index(RailLoopId::MegalopolisLoop)] = Some(mega_banners);
+        rail_festive_banners[rail_loop_index(RailLoopId::MegalopolisLoop)] = mega_banners;
         vehicles.push(mega_train);
 
         // 3) Mine Cart at Historic Cave & Mine Tour.
@@ -1391,6 +1595,11 @@ impl VehicleWorld {
         surface_ray_query.set_collision_mask(VEHICLE_SURFACE_MASK);
         surface_ray_query.set_hit_from_inside(false);
 
+        let rail_luts = [
+            RailLoopLut::build(map, RailLoopId::MainLoop),
+            RailLoopLut::build(map, RailLoopId::MegalopolisLoop),
+        ];
+
         Self {
             root,
             vehicles,
@@ -1400,6 +1609,7 @@ impl VehicleWorld {
             traffic_sim,
             traffic_nodes: (0..traffic_count).map(|_| None).collect(),
             traffic_pool: std::array::from_fn(|_| Vec::new()),
+            next_traffic_pool_seq: 0,
             active_traffic_visuals: 0,
             active_mounted_traffic: None,
             prev_mounted_idx: None,
@@ -1407,6 +1617,8 @@ impl VehicleWorld {
             hijacked_visual_pose: None,
             coasting_traffic: None,
             elapsed_secs: 0.0,
+            rider_elapsed_secs: 0.0,
+            rail_luts,
             rail_schedule_states: [RailScheduleState::OnTime; 2],
             rail_festive_banners,
             wall_ray_query,
@@ -1461,15 +1673,36 @@ impl VehicleWorld {
             .and_then(|slot| slot.as_ref().map(|s| s.collider_rid))
     }
 
+    /// Populate `out` with every collider `Rid` belonging to mounted vehicle `idx` (including all
+    /// `RailTrain` passenger cars) so the orbit camera never snags on trailing cars.
+    pub fn mounted_vehicle_rids(&self, idx: usize, out: &mut Vec<Rid>) {
+        out.clear();
+        if let Some(v) = self.vehicles.get(idx) {
+            out.push(v.collider_rid);
+            for car in &v.train_cars {
+                out.push(car.rid);
+            }
+            return;
+        }
+        if let Some(t_idx) = idx.checked_sub(self.vehicles.len())
+            && let Some(rid) = self
+                .traffic_nodes
+                .get(t_idx)
+                .and_then(|slot| slot.as_ref().map(|s| s.collider_rid))
+        {
+            out.push(rid);
+        }
+    }
+
     /// Set the canonical timetable/mood state for `loop_id`, toggling festive banners in O(1).
     pub fn set_rail_schedule_state(&mut self, loop_id: RailLoopId, state: RailScheduleState) {
         let idx = rail_loop_index(loop_id);
         self.rail_schedule_states[idx] = state;
         let show_festive = state == RailScheduleState::DerailedFestive;
-        if let Some(banner_root) = self.rail_festive_banners[idx].as_mut()
-            && banner_root.is_instance_valid()
-        {
-            banner_root.set_visible(show_festive);
+        for banner_root in &mut self.rail_festive_banners[idx] {
+            if banner_root.is_instance_valid() {
+                banner_root.set_visible(show_festive);
+            }
         }
         let (speed_mps, _) = compute_rail_train_motion(state, self.elapsed_secs);
         if let Some(train) = self
@@ -1497,12 +1730,13 @@ impl VehicleWorld {
             })
     }
 
-    fn build_rail_festive_banners(
+    fn build_car_festive_banners(
+        car_idx: usize,
         mats: &MaterialPalette,
         mesh_cache: &MeshCache,
     ) -> Gd<Node3D> {
         let mut festive_root = Node3D::new_alloc();
-        festive_root.set_name("FestiveBanners");
+        festive_root.set_name(&format!("FestiveBanners_{car_idx}"));
         festive_root.set_visible(false);
 
         let flag_mats = [
@@ -1515,42 +1749,39 @@ impl VehicleWorld {
         ];
         let roof_offsets_z = [-2.6_f32, 0.0, 2.6];
 
-        for c in 0..=TRAIN_CAR_COUNT {
-            let car_z = -(c as f32 * TRAIN_CAR_SPACING_M);
-            for (r_idx, &dz) in roof_offsets_z.iter().enumerate() {
-                let mat = flag_mats[(c * 3 + r_idx) % flag_mats.len()];
-                let mut pennant = make_vehicle_mesh(
-                    &format!("RoofFlag_{c}_{r_idx}"),
-                    &mesh_cache.box_unit,
-                    mat,
-                    false,
-                    TRAIN_VIS_RANGE_M,
-                );
-                pennant.set_position(Vector3::new(0.0, RAIL_FESTIVE_ROOF_Y_M, car_z + dz));
-                pennant.set_scale(Vector3::new(0.85, 0.48, 0.12));
-                let tilt = if (c + r_idx) % 2 == 0 { 0.18 } else { -0.18 };
-                pennant.set_rotation(Vector3::new(0.0, 0.25 * tilt, tilt));
-                festive_root.add_child(&pennant);
-            }
+        for (r_idx, &dz) in roof_offsets_z.iter().enumerate() {
+            let mat = flag_mats[(car_idx * 3 + r_idx) % flag_mats.len()];
+            let mut pennant = make_vehicle_mesh(
+                &format!("RoofFlag_{car_idx}_{r_idx}"),
+                &mesh_cache.box_unit,
+                mat,
+                false,
+                TRAIN_VIS_RANGE_M,
+            );
+            pennant.set_position(Vector3::new(0.0, RAIL_FESTIVE_ROOF_Y_M, dz));
+            pennant.set_scale(Vector3::new(0.85, 0.48, 0.12));
+            let tilt = if (car_idx + r_idx) % 2 == 0 { 0.18 } else { -0.18 };
+            pennant.set_rotation(Vector3::new(0.0, 0.25 * tilt, tilt));
+            festive_root.add_child(&pennant);
+        }
 
-            for (s_idx, side) in [-1.0_f32, 1.0_f32].iter().enumerate() {
-                let mat = flag_mats[(c * 2 + s_idx + 1) % flag_mats.len()];
-                let mut streamer = make_vehicle_mesh(
-                    &format!("SideFlag_{c}_{s_idx}"),
-                    &mesh_cache.box_unit,
-                    mat,
-                    false,
-                    TRAIN_VIS_RANGE_M,
-                );
-                streamer.set_position(Vector3::new(
-                    side * RAIL_FESTIVE_SIDE_X_M,
-                    RAIL_FESTIVE_SIDE_Y_M,
-                    car_z,
-                ));
-                streamer.set_scale(Vector3::new(0.08, 0.52, 2.8));
-                streamer.set_rotation(Vector3::new(0.08 * side, 0.0, 0.0));
-                festive_root.add_child(&streamer);
-            }
+        for (s_idx, side) in [-1.0_f32, 1.0_f32].iter().enumerate() {
+            let mat = flag_mats[(car_idx * 2 + s_idx + 1) % flag_mats.len()];
+            let mut streamer = make_vehicle_mesh(
+                &format!("SideFlag_{car_idx}_{s_idx}"),
+                &mesh_cache.box_unit,
+                mat,
+                false,
+                TRAIN_VIS_RANGE_M,
+            );
+            streamer.set_position(Vector3::new(
+                side * RAIL_FESTIVE_SIDE_X_M,
+                RAIL_FESTIVE_SIDE_Y_M,
+                0.0,
+            ));
+            streamer.set_scale(Vector3::new(0.08, 0.52, 2.8));
+            streamer.set_rotation(Vector3::new(0.08 * side, 0.0, 0.0));
+            festive_root.add_child(&streamer);
         }
 
         festive_root
@@ -1563,8 +1794,9 @@ impl VehicleWorld {
         map: &IslandMap,
         mats: &MaterialPalette,
         mesh_cache: &MeshCache,
-    ) -> (Vehicle, Gd<Node3D>) {
+    ) -> (Vehicle, Vec<Gd<Node3D>>) {
         let vcl = &mats.vertex_color_lit;
+        let loop_len_m = map.rail_loop_length(loop_id).max(100.0);
         let mut train = Node3D::new_alloc();
         train.set_name(&format!("Train_{loop_id:?}"));
 
@@ -1578,12 +1810,23 @@ impl VehicleWorld {
             TRAIN_VIS_RANGE_M,
         );
         loco_body.add_child(&loco_mesh);
+        let mut banners = Vec::with_capacity(TRAIN_CAR_COUNT + 1);
+        let loco_banners = Self::build_car_festive_banners(0, mats, mesh_cache);
+        loco_body.add_child(&loco_banners);
+        banners.push(loco_banners);
         train.add_child(&loco_body);
 
+        let (pos, yaw, pitch) = sample_train_pose(map, loop_id, start_t);
+        train.set_position(pos);
+        train.set_rotation(Vector3::new(pitch, yaw, 0.0));
+        root.add_child(&train);
+
+        // Passenger cars live as world-space siblings under `root` so each car tracks the curved rail spline independently.
         let shared_car_shape = make_box_shape(TRAIN_CAR_HALF_EXTENTS_M);
+        let mut train_cars = Vec::with_capacity(TRAIN_CAR_COUNT);
         for c in 1..=TRAIN_CAR_COUNT {
-            let (mut car_body, _car_rid) = make_vehicle_body(
-                &format!("PassengerCar_{c}"),
+            let (mut car_body, car_rid) = make_vehicle_body(
+                &format!("Train_{loop_id:?}_PassengerCar_{c}"),
                 TRAIN_CAR_HALF_EXTENTS_M,
                 Some(&shared_car_shape),
             );
@@ -1595,17 +1838,20 @@ impl VehicleWorld {
                 TRAIN_VIS_RANGE_M,
             );
             car_body.add_child(&car_mesh);
-            car_body.set_position(Vector3::new(0.0, 0.0, -(c as f32 * TRAIN_CAR_SPACING_M)));
-            train.add_child(&car_body);
+            let car_banners = Self::build_car_festive_banners(c, mats, mesh_cache);
+            car_body.add_child(&car_banners);
+            banners.push(car_banners);
+
+            let car_t = rail_car_t(start_t, c, loop_len_m);
+            let (cpos, cyaw, cpitch) = sample_train_pose(map, loop_id, car_t);
+            car_body.set_position(cpos);
+            car_body.set_rotation(Vector3::new(cpitch, cyaw, 0.0));
+            root.add_child(&car_body);
+            train_cars.push(TrainCar {
+                body: car_body,
+                rid: car_rid,
+            });
         }
-
-        let festive_banners = Self::build_rail_festive_banners(mats, mesh_cache);
-        train.add_child(&festive_banners);
-
-        let (pos, yaw, pitch) = sample_train_pose(map, loop_id, start_t);
-        train.set_position(pos);
-        train.set_rotation(Vector3::new(pitch, yaw, 0.0));
-        root.add_child(&train);
 
         (
             Vehicle {
@@ -1624,10 +1870,14 @@ impl VehicleWorld {
                 mine_yaw: yaw,
                 mine_progress: 0.0,
                 motion: VehicleMotionState::default(),
+                train_cars,
                 trick_state: None,
                 trick_rig: None,
+                shadow_meshes: vec![loco_mesh],
+                shadow_enabled: true,
+                vis_culled: false,
             },
-            festive_banners,
+            banners,
         )
     }
 
@@ -1710,14 +1960,14 @@ impl VehicleWorld {
 
     /// Advance all hero/showcase/landmark vehicles and autonomous road traffic for one fixed tick.
     ///
-    /// Streams road traffic visuals around `focus_pos`, syncs hijack/release transitions and
-    /// ghost-coasting when `mounted_idx` changes, probes static-world bumper rays for wall crashes,
-    /// yields autonomous traffic to `pedestrian_obstacles` (and unmounted `focus_pos`), and returns
-    /// [`VehicleStepResult`].
+    /// Accepts separate `rider_dt` (applied strictly to the player's mounted vehicle) and
+    /// `world_dt` (`0.0` during Time Stop, keeping unmounted vehicles, trains, ghost-coasting, and
+    /// autonomous road traffic frozen/dilated independently of the rider).
     #[allow(clippy::too_many_arguments)]
     pub fn update(
         &mut self,
-        dt: f32,
+        rider_dt: f32,
+        world_dt: f32,
         map: &IslandMap,
         focus_pos: Vector3,
         mounted_idx: Option<usize>,
@@ -1728,7 +1978,12 @@ impl VehicleWorld {
         pedestrian_obstacles: &[[f32; 3]],
         world_host: &Gd<Node3D>,
     ) -> VehicleStepResult {
-        let dt = sanitize_vehicle_dt(dt);
+        let rider_dt = sanitize_vehicle_dt(rider_dt);
+        let world_dt = if world_dt.is_finite() && world_dt > 0.0 {
+            sanitize_vehicle_dt(world_dt)
+        } else {
+            0.0
+        };
         let throttle = if throttle.is_finite() {
             throttle.clamp(-1.0, 1.0)
         } else {
@@ -1739,8 +1994,10 @@ impl VehicleWorld {
         } else {
             0.0
         };
-        self.elapsed_secs += dt;
-        let elapsed_secs = self.elapsed_secs;
+        self.elapsed_secs += world_dt;
+        self.rider_elapsed_secs += rider_dt;
+        let world_elapsed_secs = self.elapsed_secs;
+        let rider_elapsed_secs = self.rider_elapsed_secs;
 
         let mut result = VehicleStepResult::default();
         let hero_count = self.vehicles.len();
@@ -1808,27 +2065,59 @@ impl VehicleWorld {
         let surface_exclude = &mut self.surface_exclude_arr;
         let surface_last_excl = &mut self.surface_last_excluded_rid;
         let rail_schedule_states = self.rail_schedule_states;
+        let rail_luts = &self.rail_luts;
         for (i, v) in self.vehicles.iter_mut().enumerate() {
             let is_ridden = mounted_idx == Some(i);
+            let veh_dt = if is_ridden { rider_dt } else { world_dt };
+            let veh_elapsed = if is_ridden {
+                rider_elapsed_secs
+            } else {
+                world_elapsed_secs
+            };
             match v.kind {
                 VehicleKind::RailTrain(loop_id) => {
-                    let state = rail_schedule_states[rail_loop_index(loop_id)];
-                    let (speed_mps, roll_sway_rad) = compute_rail_train_motion(state, elapsed_secs);
-                    v.speed = speed_mps;
-                    let len = map.rail_loop_length(loop_id).max(100.0);
-                    v.rail_t = (v.rail_t + (v.speed * dt) / len).rem_euclid(1.0);
-                    let (pos, yaw, pitch) = sample_train_pose(map, loop_id, v.rail_t);
-                    v.pos = pos;
-                    v.yaw = yaw;
-                    if v.node.is_instance_valid() {
-                        v.node.set_position(v.pos);
-                        v.node.set_rotation(Vector3::new(pitch, v.yaw, roll_sway_rad));
+                    let loop_idx = rail_loop_index(loop_id);
+                    let state = rail_schedule_states[loop_idx];
+                    if world_dt > 0.0 {
+                        let (speed_mps, roll_sway_rad) =
+                            compute_rail_train_motion(state, world_elapsed_secs);
+                        v.speed = speed_mps;
+                        let lut = &rail_luts[loop_idx];
+                        v.rail_t = (v.rail_t + (v.speed * world_dt) / lut.length_m).rem_euclid(1.0);
+                        let (pos, yaw, pitch) = lut.sample(v.rail_t);
+                        v.pos = pos;
+                        v.yaw = yaw;
+                        v.motion.visual_pitch_rad = pitch;
+                        v.motion.visual_roll_rad = roll_sway_rad;
+                        if v.node.is_instance_valid() {
+                            v.node.set_position(v.pos);
+                            v.node.set_rotation(Vector3::new(pitch, v.yaw, roll_sway_rad));
+                        }
+                        for (c_idx, car) in v.train_cars.iter_mut().enumerate() {
+                            if !car.body.is_instance_valid() {
+                                continue;
+                            }
+                            let car_t = rail_car_t(v.rail_t, c_idx + 1, lut.length_m);
+                            let (cpos, cyaw, cpitch) = lut.sample(car_t);
+                            car.body.set_position(cpos);
+                            car.body.set_rotation(Vector3::new(
+                                cpitch,
+                                cyaw,
+                                roll_sway_rad * (1.0 - 0.15 * (c_idx + 1) as f32),
+                            ));
+                        }
                     }
                     if is_ridden {
-                        let fwd = Vector3::new(v.yaw.sin(), 0.0, v.yaw.cos());
+                        let euler_yxz = Vector3::new(
+                            v.motion.visual_pitch_rad,
+                            v.yaw,
+                            v.motion.visual_roll_rad,
+                        );
+                        let basis = Basis::from_euler(EulerOrder::YXZ, euler_yxz);
+                        let fwd = basis * Vector3::new(0.0, 0.0, 1.0);
                         result.rider_pose = Some(RiderMountPose {
-                            world_pos: v.pos + Vector3::new(0.0, 2.5, 0.0),
-                            euler_yxz: Vector3::new(0.0, v.yaw, 0.0),
+                            world_pos: v.pos + basis * Vector3::new(0.0, 2.5, 0.0),
+                            euler_yxz,
                             mount_input: FerretMountPoseInput {
                                 kind: FerretMountKind::GenericSeated,
                                 speed_mps: v.speed,
@@ -1837,13 +2126,17 @@ impl VehicleWorld {
                             },
                         });
                         result.rider_vel = fwd * v.speed;
+                        if world_dt > 0.0 && v.speed.abs() > RAM_MIN_SPEED_MPS {
+                            result.ram_hit = Some((v.pos, v.speed.abs()));
+                        }
                     }
                 }
                 VehicleKind::MineCart => {
-                    if is_ridden {
+                    if veh_dt > 0.0 && (is_ridden || v.speed.abs() > 0.05) {
                         let prev_y = v.pos.y;
-                        v.speed = (v.speed + (throttle * 26.0 + 6.0) * dt).clamp(-10.0, 28.0);
-                        let next = v.mine_progress + v.speed * dt;
+                        let step_throttle = if is_ridden { throttle } else { 0.0 };
+                        v.speed = step_mine_cart_speed(v.speed, step_throttle, is_ridden, veh_dt);
+                        let next = v.mine_progress + v.speed * veh_dt;
                         let clamped =
                             next.clamp(MINE_CART_MIN_PROGRESS_M, MINE_CART_MAX_PROGRESS_M);
                         if (clamped - next).abs() > 1e-5 {
@@ -1853,24 +2146,46 @@ impl VehicleWorld {
                         let fwd = Vector3::new(v.mine_yaw.sin(), 0.0, v.mine_yaw.cos());
                         v.pos = v.mine_origin + fwd * v.mine_progress;
                         v.pos.y = map.height(v.pos.x, v.pos.z) + 0.55;
-                        v.motion.vel_y_mps = (v.pos.y - prev_y) / dt;
+                        let mut probe_pos = v.pos;
+                        let mut probe_yaw = v.mine_yaw;
+                        if let Some(crash) = probe_and_resolve_wall(
+                            wall_query,
+                            wall_exclude,
+                            wall_last_excl,
+                            Some(v.collider_rid),
+                            world_host,
+                            &mut probe_pos,
+                            &mut probe_yaw,
+                            &mut v.speed,
+                            1.20,
+                            0.80,
+                            BUMPER_RAY_HEIGHT_ROAD_M,
+                            veh_dt,
+                        ) && is_ridden
+                        {
+                            result.wall_crash = Some(crash);
+                        }
+                        v.motion.vel_y_mps = (v.pos.y - prev_y) / veh_dt;
                         let (pitch, roll) =
                             sample_terrain_pitch_roll(map, v.pos.x, v.pos.z, v.mine_yaw, 1.1, 0.65);
                         if v.node.is_instance_valid() {
                             v.node.set_position(v.pos);
                             v.node.set_rotation(Vector3::new(pitch, v.mine_yaw, roll));
                         }
-                        result.rider_pose = Some(RiderMountPose {
-                            world_pos: v.pos + Vector3::new(0.0, 1.35, 0.0),
-                            euler_yxz: Vector3::new(0.0, v.mine_yaw, 0.0),
-                            mount_input: FerretMountPoseInput {
-                                kind: FerretMountKind::GenericSeated,
-                                speed_mps: v.speed,
-                                steer: 0.0,
-                                ..Default::default()
-                            },
-                        });
-                        result.rider_vel = fwd * v.speed + Vector3::new(0.0, v.motion.vel_y_mps, 0.0);
+                        if is_ridden {
+                            result.rider_pose = Some(RiderMountPose {
+                                world_pos: v.pos + Vector3::new(0.0, 1.35, 0.0),
+                                euler_yxz: Vector3::new(0.0, v.mine_yaw, 0.0),
+                                mount_input: FerretMountPoseInput {
+                                    kind: FerretMountKind::GenericSeated,
+                                    speed_mps: v.speed,
+                                    steer: 0.0,
+                                    ..Default::default()
+                                },
+                            });
+                            result.rider_vel =
+                                fwd * v.speed + Vector3::new(0.0, v.motion.vel_y_mps, 0.0);
+                        }
                         if v.speed.abs() > RAM_MIN_SPEED_MPS {
                             result.ram_hit = Some((v.pos, v.speed.abs()));
                         }
@@ -1884,7 +2199,7 @@ impl VehicleWorld {
                         TrickRideKind::BmxBike
                     };
                     let half_extents = single_mesh_half_extents_m(v.kind);
-                    if is_ridden || v.motion.is_ghost_coasting() {
+                    if veh_dt > 0.0 && (is_ridden || v.motion.is_ghost_coasting()) {
                         let prev_y = v.pos.y;
                         let own_rid = Some(v.collider_rid);
                         let mut pos_arr = [v.pos.x, v.pos.y, v.pos.z];
@@ -1892,7 +2207,8 @@ impl VehicleWorld {
                             v.motion.ghost_coast_secs = 0.0;
                             trick_input
                         } else {
-                            v.motion.ghost_coast_secs = (v.motion.ghost_coast_secs - dt).max(0.0);
+                            v.motion.ghost_coast_secs =
+                                (v.motion.ghost_coast_secs - veh_dt).max(0.0);
                             TrickInput::default()
                         };
                         let Some(trick_state) = v.trick_state.as_mut() else {
@@ -1905,8 +2221,8 @@ impl VehicleWorld {
                             &mut v.speed,
                             &mut v.motion,
                             trick_state,
-                            dt,
-                            elapsed_secs,
+                            veh_dt,
+                            veh_elapsed,
                             step_in,
                             |x, z, yaw| {
                                 sample_land_surface(
@@ -1939,7 +2255,7 @@ impl VehicleWorld {
                             half_extents[2],
                             half_extents[0],
                             BUMPER_RAY_HEIGHT_SMALL_M,
-                            dt,
+                            veh_dt,
                         ) && is_ridden
                         {
                             result.wall_crash = Some(crash);
@@ -2044,7 +2360,7 @@ impl VehicleWorld {
                         continue;
                     };
                     let use_road_y = matches!(v.kind, VehicleKind::RoadVehicle(_));
-                    if is_ridden || v.motion.is_ghost_coasting() {
+                    if veh_dt > 0.0 && (is_ridden || v.motion.is_ghost_coasting()) {
                         let prev_y = v.pos.y;
                         let own_rid = Some(v.collider_rid);
                         let mut pos_arr = [v.pos.x, v.pos.y, v.pos.z];
@@ -2072,8 +2388,8 @@ impl VehicleWorld {
                                 &mut v.yaw,
                                 &mut v.speed,
                                 &mut v.motion,
-                                dt,
-                                elapsed_secs,
+                                veh_dt,
+                                veh_elapsed,
                                 throttle,
                                 steer,
                                 handbrake,
@@ -2086,8 +2402,8 @@ impl VehicleWorld {
                                 &mut v.yaw,
                                 &mut v.speed,
                                 &mut v.motion,
-                                dt,
-                                elapsed_secs,
+                                veh_dt,
+                                veh_elapsed,
                                 &t,
                                 sample_fn,
                             )
@@ -2105,7 +2421,7 @@ impl VehicleWorld {
                             t.half_len_m,
                             t.half_wid_m,
                             bumper_ray_height_m(v.kind),
-                            dt,
+                            veh_dt,
                         ) && is_ridden
                         {
                             result.wall_crash = Some(crash);
@@ -2163,8 +2479,8 @@ impl VehicleWorld {
                             &mut v.yaw,
                             &mut v.speed,
                             &mut v.motion,
-                            dt,
-                            elapsed_secs,
+                            rider_dt,
+                            rider_elapsed_secs,
                             throttle,
                             steer,
                             &t,
@@ -2173,6 +2489,22 @@ impl VehicleWorld {
                             },
                         );
                         v.pos = Vector3::new(pos_arr[0], pos_arr[1], pos_arr[2]);
+                        if let Some(crash) = probe_and_resolve_wall(
+                            wall_query,
+                            wall_exclude,
+                            wall_last_excl,
+                            Some(v.collider_rid),
+                            world_host,
+                            &mut v.pos,
+                            &mut v.yaw,
+                            &mut v.speed,
+                            hl,
+                            hw,
+                            BUMPER_RAY_HEIGHT_SMALL_M,
+                            rider_dt,
+                        ) {
+                            result.wall_crash = Some(crash);
+                        }
                         if v.node.is_instance_valid() {
                             v.node
                                 .set_position(Vector3::new(v.pos.x, pose.visual_y_m, v.pos.z));
@@ -2204,20 +2536,25 @@ impl VehicleWorld {
                     }
                 }
             }
+            v.update_visibility_and_shadow_lod(focus_pos, is_ridden);
         }
 
         // 3. Step autonomous road traffic (reused scratch buffer -> zero per-frame allocs).
-        self.obstacle_scratch.clear();
-        self.obstacle_scratch.extend_from_slice(pedestrian_obstacles);
-        if mounted_idx.is_none() {
-            self.obstacle_scratch
-                .push([focus_pos.x, focus_pos.y, focus_pos.z]);
+        if world_dt > 0.0 {
+            self.obstacle_scratch.clear();
+            self.obstacle_scratch.extend_from_slice(pedestrian_obstacles);
+            if mounted_idx.is_none() {
+                self.obstacle_scratch
+                    .push([focus_pos.x, focus_pos.y, focus_pos.z]);
+            }
+            self.traffic_sim.step(world_dt, map, &self.obstacle_scratch);
         }
-        self.traffic_sim.step(dt, map, &self.obstacle_scratch);
 
-        // 4a. Step dismounted ghost-coasting road traffic vehicle (if any).
+        // 4a. Step dismounted ghost-coasting road traffic vehicle (if any) on `world_dt`.
         let mut finish_coasting_idx = None;
-        if let Some((t_idx, ref mut coast_motion, ref mut coast_pose)) = self.coasting_traffic {
+        if world_dt > 0.0
+            && let Some((t_idx, ref mut coast_motion, ref mut coast_pose)) = self.coasting_traffic
+        {
             if let Some(tv) = self.traffic_sim.vehicles().get(t_idx).cloned() {
                 let t = road_drive_tuning(tv.kind);
                 let prev_y = tv.pos[1];
@@ -2233,8 +2570,8 @@ impl VehicleWorld {
                     &mut yaw,
                     &mut speed,
                     coast_motion,
-                    dt,
-                    elapsed_secs,
+                    world_dt,
+                    world_elapsed_secs,
                     &t,
                     |x, z, y| {
                         sample_land_surface(
@@ -2267,7 +2604,7 @@ impl VehicleWorld {
                     t.half_len_m,
                     t.half_wid_m,
                     BUMPER_RAY_HEIGHT_ROAD_M,
-                    dt,
+                    world_dt,
                 );
                 *coast_pose = DriveStepPose {
                     visual_y_m: pos_v.y + coast_motion.suspension_offset_m,
@@ -2313,8 +2650,8 @@ impl VehicleWorld {
                 &mut yaw,
                 &mut speed,
                 &mut self.hijacked_motion,
-                dt,
-                elapsed_secs,
+                rider_dt,
+                rider_elapsed_secs,
                 throttle,
                 steer,
                 handbrake,
@@ -2350,7 +2687,7 @@ impl VehicleWorld {
                 t.half_len_m,
                 t.half_wid_m,
                 BUMPER_RAY_HEIGHT_ROAD_M,
-                dt,
+                rider_dt,
             ) {
                 result.wall_crash = Some(crash);
             }
@@ -2434,30 +2771,49 @@ impl VehicleWorld {
                     }
                 }
                 if let Some(mut pooled) = reused {
-                    pooled
-                        .body
-                        .set_name(&format!("Traffic_{}_{:02}", v.kind.slug(), v.id));
+                    pooled.body.set_name(&pooled.active_name);
                     pooled.body.set_collision_layer(VEHICLE_COLLISION_LAYER);
                     pooled.body.set_collision_mask(VEHICLE_COLLISION_MASK);
+                    let want_shadow =
+                        compute_vehicle_shadow_enabled(pooled.shadow_enabled, is_mounted, dist_sq);
+                    if want_shadow != pooled.shadow_enabled && pooled.mesh_instance.is_instance_valid()
+                    {
+                        pooled.mesh_instance.set_cast_shadows_setting(if want_shadow {
+                            ShadowCastingSetting::ON
+                        } else {
+                            ShadowCastingSetting::OFF
+                        });
+                        pooled.shadow_enabled = want_shadow;
+                    }
                     if is_finite_vec3(spawn_pos) {
                         pooled.body.set_position(spawn_pos);
                     }
                     if is_finite_vec3(spawn_rot) {
                         pooled.body.set_rotation(spawn_rot);
                     }
+                    pooled.body.reset_physics_interpolation();
                     pooled.body.set_visible(true);
                     *slot = Some(pooled);
                 } else if is_mounted || new_spawns_this_tick < MAX_TRAFFIC_NEW_SPAWNS_PER_TICK {
                     new_spawns_this_tick += 1;
+                    let pool_seq = self.next_traffic_pool_seq;
+                    self.next_traffic_pool_seq = self.next_traffic_pool_seq.wrapping_add(1);
+                    let active_str = format!("Traffic_{}_{:02}", v.kind.slug(), pool_seq);
+                    let parked_str = format!("_ParkedTraffic_{}_{:02}", v.kind.slug(), pool_seq);
                     let (mut body, collider_rid) = make_vehicle_body(
-                        &format!("Traffic_{}_{:02}", v.kind.slug(), v.id),
+                        &active_str,
                         v.kind.collider_half_extents_m(),
                         Some(&self.road_collider_shapes[kind_idx]),
                     );
+                    let cast_shadow = compute_vehicle_shadow_enabled(false, is_mounted, dist_sq);
                     let mut mi = MeshInstance3D::new_alloc();
                     mi.set_name("Mesh");
                     mi.set_mesh(&self.road_meshes[kind_idx]);
-                    mi.set_cast_shadows_setting(ShadowCastingSetting::ON);
+                    mi.set_cast_shadows_setting(if cast_shadow {
+                        ShadowCastingSetting::ON
+                    } else {
+                        ShadowCastingSetting::OFF
+                    });
                     mi.set_visibility_range_end(TRAFFIC_VIS_RANGE_END_M);
                     body.add_child(&mi);
                     if is_finite_vec3(spawn_pos) {
@@ -2467,18 +2823,21 @@ impl VehicleWorld {
                         body.set_rotation(spawn_rot);
                     }
                     self.root.add_child(&body);
-                    *slot = Some(TrafficVisualSlot { body, collider_rid });
+                    *slot = Some(TrafficVisualSlot {
+                        body,
+                        mesh_instance: mi,
+                        shadow_enabled: cast_shadow,
+                        collider_rid,
+                        active_name: StringName::from(&active_str),
+                        parked_name: StringName::from(&parked_str),
+                    });
                 }
             } else if slot.is_some() && !is_mounted && dist_sq > stream_out_sq {
                 if self.traffic_pool[kind_idx].len() < MAX_TRAFFIC_POOL_PER_KIND {
                     if let Some(mut old) = slot.take()
                         && old.body.is_instance_valid()
                     {
-                        old.body.set_name(&format!(
-                            "_ParkedTraffic_{}_{:02}",
-                            v.kind.slug(),
-                            v.id
-                        ));
+                        old.body.set_name(&old.parked_name);
                         old.body.set_visible(false);
                         old.body.set_collision_layer(0);
                         old.body.set_collision_mask(0);
@@ -2497,6 +2856,18 @@ impl VehicleWorld {
 
             if let Some(tv_slot) = slot.as_mut() {
                 if tv_slot.body.is_instance_valid() {
+                    let want_shadow =
+                        compute_vehicle_shadow_enabled(tv_slot.shadow_enabled, is_mounted, dist_sq);
+                    if want_shadow != tv_slot.shadow_enabled
+                        && tv_slot.mesh_instance.is_instance_valid()
+                    {
+                        tv_slot.mesh_instance.set_cast_shadows_setting(if want_shadow {
+                            ShadowCastingSetting::ON
+                        } else {
+                            ShadowCastingSetting::OFF
+                        });
+                        tv_slot.shadow_enabled = want_shadow;
+                    }
                     let custom_pose = if is_mounted {
                         self.hijacked_visual_pose
                     } else if let Some((c_idx, _, c_pose)) = self.coasting_traffic
@@ -2551,22 +2922,26 @@ impl VehicleWorld {
 
     /// Find the nearest mountable hero, showcase, landmark, or autonomous traffic vehicle.
     pub fn find_nearest(&self, pos: Vector3, max_dist: f32) -> Option<(usize, &'static str, f32)> {
+        if !is_finite_vec3(pos) || !max_dist.is_finite() || max_dist < 0.0 {
+            return None;
+        }
+        let max_dist_sq = max_dist * max_dist;
         let mut best: Option<(usize, &'static str, f32)> = None;
         for (i, v) in self.vehicles.iter().enumerate() {
-            let d = (v.pos - pos).length();
-            if d <= max_dist && best.is_none_or(|b| d < b.2) {
-                best = Some((i, v.label, d));
+            let d_sq = (v.pos - pos).length_squared();
+            if d_sq <= max_dist_sq && best.is_none_or(|b| d_sq < b.2) {
+                best = Some((i, v.label, d_sq));
             }
         }
         let hero_count = self.vehicles.len();
         for (i, v) in self.traffic_sim.vehicles().iter().enumerate() {
             let vpos = Vector3::new(v.pos[0], v.pos[1], v.pos[2]);
-            let d = (vpos - pos).length();
-            if d <= max_dist && best.is_none_or(|b| d < b.2) {
-                best = Some((hero_count + i, v.kind.display_name(), d));
+            let d_sq = (vpos - pos).length_squared();
+            if d_sq <= max_dist_sq && best.is_none_or(|b| d_sq < b.2) {
+                best = Some((hero_count + i, v.kind.display_name(), d_sq));
             }
         }
-        best
+        best.map(|(idx, label, d_sq)| (idx, label, d_sq.sqrt()))
     }
 
     /// Free all Godot vehicle nodes cleanly so zero orphan nodes remain on exit or teardown.
@@ -2586,13 +2961,18 @@ impl VehicleWorld {
             }
         }
         for slot in &mut self.rail_festive_banners {
-            if let Some(mut banner_root) = slot.take()
-                && banner_root.is_instance_valid()
-            {
-                banner_root.queue_free();
+            for mut banner_root in slot.drain(..) {
+                if banner_root.is_instance_valid() {
+                    banner_root.queue_free();
+                }
             }
         }
         for v in &mut self.vehicles {
+            for mut car in v.train_cars.drain(..) {
+                if car.body.is_instance_valid() {
+                    car.body.queue_free();
+                }
+            }
             if v.node.is_instance_valid() {
                 v.node.queue_free();
             }
@@ -2648,25 +3028,31 @@ fn sample_land_surface(
     {
         sync_ray_exclude(ray_query, exclude_arr, last_excluded_rid, own_rid);
         let ray_top = prev_y + SURFACE_RAY_TOP_OFFSET_M;
-        let ray_bot = map_y_m.min(base_y_m) - SURFACE_RAY_BOTTOM_OFFSET_M;
+        let ray_bot = prev_y.min(map_y_m).min(base_y_m) - SURFACE_RAY_BOTTOM_OFFSET_M;
         ray_query.set_from(Vector3::new(x, ray_top, z));
         ray_query.set_to(Vector3::new(x, ray_bot, z));
         let hit = space.intersect_ray(&*ray_query);
-        if !hit.is_empty()
+        let is_walkable_body = !hit.is_empty()
             && hit
                 .get("collider")
-                .and_then(|c| c.try_to::<Gd<StaticBody3D>>().ok())
-                .is_some()
+                .and_then(|c| {
+                    c.try_to::<Gd<StaticBody3D>>()
+                        .ok()
+                        .map(|_| ())
+                        .or_else(|| c.try_to::<Gd<AnimatableBody3D>>().ok().map(|_| ()))
+                })
+                .is_some();
+        if is_walkable_body
             && let Some(hit_pos) = hit.get("position").and_then(|v| v.try_to::<Vector3>().ok())
             && let Some(normal) = hit.get("normal").and_then(|v| v.try_to::<Vector3>().ok())
             && hit_pos.is_finite()
             && normal.is_finite()
             && normal.y >= SURFACE_MIN_NORMAL_Y
         {
-            surface_y_m = hit_pos.y.max(base_y_m);
-            if hit_pos.y > base_y_m + SURFACE_STATIC_HEIGHT_EPS_M
-                || normal.y < SURFACE_SLOPE_NORMAL_MAX_Y
-            {
+            let (resolved_y, use_hit_tilt) =
+                resolve_land_surface_hit_y(prev_y, hit_pos.y, base_y_m);
+            surface_y_m = resolved_y;
+            if use_hit_tilt || normal.y < SURFACE_SLOPE_NORMAL_MAX_Y {
                 let (sy, cy) = yaw.sin_cos();
                 let n_fwd = normal.x * sy + normal.z * cy;
                 let n_left = normal.x * cy - normal.z * sy;
@@ -2685,22 +3071,20 @@ fn sample_land_surface(
 
     let (pitch_rad, roll_rad) = pitch_roll_override
         .unwrap_or_else(|| sample_terrain_pitch_roll(map, x, z, yaw, half_len_m, half_wid_m));
-    let water_y_m = if !map.is_land(x, z) {
-        Some(SEA_LEVEL)
-    } else {
-        let (rd, rw, _) = map.river_dist(x, z);
-        if rd < rw + RIVER_WADE_MARGIN_M {
-            Some(map.river_water_y(x, z).max(SEA_LEVEL))
-        } else {
-            None
-        }
-    };
+    let water_y_m = resolve_land_water_y(map, x, z);
     LandSurfaceSample {
         surface_y_m,
         pitch_rad,
         roll_rad,
         water_y_m,
     }
+}
+
+/// Canonical land-vehicle water surface lookup routing ocean, rivers, plunge pools, and all ponds
+/// through [`IslandMap::water_surface_at`].
+fn resolve_land_water_y(map: &IslandMap, x: f32, z: f32) -> Option<f32> {
+    let ws = map.water_surface_at(x, z);
+    (ws.body_kind != WaterBodyKind::None).then_some(ws.surface_y_m)
 }
 
 fn sample_water_surface(
@@ -2712,17 +3096,23 @@ fn sample_water_surface(
     half_wid_m: f32,
     include_river_current: bool,
 ) -> WaterSurfaceSample {
-    let (rd, rw, is_main) = map.river_dist(x, z);
-    let in_river = rd < rw + KAYAK_RIVER_MARGIN_M;
-    let water_y_m = if in_river {
-        map.river_water_y(x, z).max(SEA_LEVEL)
+    let ws = map.water_surface_at(x, z);
+    let ground_y_m = ws.seabed_y_m;
+    let water_y_m = if ws.body_kind != WaterBodyKind::None {
+        ws.surface_y_m
     } else {
-        SEA_LEVEL
+        // Outside any water body: push virtual water below dry ground so watercraft beaches cleanly.
+        SEA_LEVEL.min(ground_y_m - 1.0)
     };
-    let ground_y_m = map.height(x, z);
-    let river_current_dir_xz = if include_river_current && in_river && is_main {
-        let (_, dir) = nearest_point_and_tangent(&map.river_main, x, z);
-        Some(dir)
+    let river_current_dir_xz = if include_river_current && ws.body_kind == WaterBodyKind::River {
+        let fx = ws.flow_vel_xz_mps[0];
+        let fz = ws.flow_vel_xz_mps[1];
+        let flen = fx.hypot(fz);
+        if flen > 1e-4 {
+            Some([fx / flen, fz / flen])
+        } else {
+            None
+        }
     } else {
         None
     };
@@ -2821,6 +3211,50 @@ fn probe_and_resolve_wall(
     *yaw = bounce.new_yaw_rad;
     *speed = bounce.new_speed_mps;
     bounce.crash_speed_mps.map(|impact| (hit_pos, impact))
+}
+
+/// Wrap a trailing rail car's normalized loop parameter behind `loco_t` cleanly into `[0, 1)`.
+#[inline]
+pub fn rail_car_t(loco_t: f32, car_idx: usize, loop_len_m: f32) -> f32 {
+    if !loco_t.is_finite() || !loop_len_m.is_finite() || loop_len_m <= 1.0 {
+        return 0.0;
+    }
+    let offset_t = (car_idx as f32 * TRAIN_CAR_SPACING_M) / loop_len_m;
+    (loco_t - offset_t).rem_euclid(1.0)
+}
+
+/// Pure-Rust MineCart longitudinal speed step with no unconditional forward drift and smooth coast decay.
+#[inline]
+pub fn step_mine_cart_speed(cur_speed: f32, throttle: f32, is_ridden: bool, dt: f32) -> f32 {
+    let safe_speed = if cur_speed.is_finite() { cur_speed } else { 0.0 };
+    let safe_dt = if dt.is_finite() && dt > 0.0 {
+        dt.clamp(0.0, MAX_DT_SECS)
+    } else {
+        return safe_speed;
+    };
+    let safe_throttle = if is_ridden && throttle.is_finite() {
+        throttle.clamp(-1.0, 1.0)
+    } else {
+        0.0
+    };
+    let next = if safe_throttle.abs() >= 0.05 {
+        safe_speed + safe_throttle * 26.0 * safe_dt
+    } else {
+        let decayed = safe_speed * (-3.2 * safe_dt).exp();
+        if decayed.abs() < 0.05 { 0.0 } else { decayed }
+    };
+    next.clamp(-10.0, 28.0)
+}
+
+/// Pure-Rust dual-dt resolver isolating the ridden vehicle step from `world_dt` (freeze/slow-mo).
+#[inline]
+pub fn resolve_vehicle_step_dt(is_ridden: bool, rider_dt: f32, world_dt: f32) -> f32 {
+    let raw = if is_ridden { rider_dt } else { world_dt };
+    if raw.is_finite() && raw > 0.0 {
+        sanitize_vehicle_dt(raw)
+    } else {
+        0.0
+    }
 }
 
 fn rail_surface_y(map: &IslandMap, x: f32, z: f32) -> f32 {
@@ -3008,5 +3442,106 @@ mod tests {
                 assert!(roll_sway_rad.is_finite() && roll_sway_rad == 0.0);
             }
         }
+    }
+
+    #[test]
+    fn vehicle_water_queries_match_canonical_water_surface_at_across_ocean_rivers_ponds_and_land() {
+        let map = IslandMap::new();
+
+        // 1. All 3 freshwater ponds are recognized for both land vehicles and watercraft.
+        for p in &map.ponds {
+            let expected = map.water_surface_at(p.x, p.z);
+            assert_eq!(expected.body_kind, WaterBodyKind::Pond, "pond {}", p.slug);
+            let land_wy = resolve_land_water_y(&map, p.x, p.z);
+            assert_eq!(land_wy, Some(expected.surface_y_m), "land pond {}", p.slug);
+            let wc = sample_water_surface(&map, p.x, p.z, 0.0, 1.4, 0.45, true);
+            assert!(
+                (wc.water_y_m - expected.surface_y_m).abs() < 1e-4,
+                "watercraft pond {} water_y mismatch: {} vs {}",
+                p.slug,
+                wc.water_y_m,
+                expected.surface_y_m
+            );
+            assert!(
+                wc.river_current_dir_xz.is_none(),
+                "still pond {} should have no river current",
+                p.slug
+            );
+        }
+
+        // 2. River main yields exact canonical water height and unit downstream current.
+        let (uk_pos, _) =
+            river_kayak_spawn(&map, UPPER_KAYAK_SEARCH_XZ[0], UPPER_KAYAK_SEARCH_XZ[1]);
+        let r_exp = map.water_surface_at(uk_pos.x, uk_pos.z);
+        assert_eq!(r_exp.body_kind, WaterBodyKind::River);
+        assert_eq!(resolve_land_water_y(&map, uk_pos.x, uk_pos.z), Some(r_exp.surface_y_m));
+        let wc_r = sample_water_surface(&map, uk_pos.x, uk_pos.z, 0.0, 1.4, 0.45, true);
+        assert!((wc_r.water_y_m - r_exp.surface_y_m).abs() < 1e-4);
+        let dir = wc_r
+            .river_current_dir_xz
+            .expect("kayak in river_main should receive unit downstream current");
+        assert!((dir[0].hypot(dir[1]) - 1.0).abs() < 1e-4);
+
+        // 3. Open bay ocean yields SEA_LEVEL with no river current.
+        let (sb_pos, _) = harbor_speedboat_spawn(&map);
+        let o_exp = map.water_surface_at(sb_pos.x, sb_pos.z);
+        assert_eq!(o_exp.body_kind, WaterBodyKind::Ocean);
+        assert_eq!(resolve_land_water_y(&map, sb_pos.x, sb_pos.z), Some(SEA_LEVEL));
+        let wc_o = sample_water_surface(&map, sb_pos.x, sb_pos.z, 0.0, 2.2, 0.95, true);
+        assert!((wc_o.water_y_m - SEA_LEVEL).abs() < 1e-4);
+        assert!(wc_o.river_current_dir_xz.is_none());
+
+        // 4. Dry inland landmark ground returns None for land wading and beaches watercraft below ground.
+        let orchard = LandmarkId::AppleOrchardMarket.spec();
+        assert_eq!(resolve_land_water_y(&map, orchard.x, orchard.z), None);
+        let wc_dry = sample_water_surface(&map, orchard.x, orchard.z, 0.0, 1.4, 0.45, true);
+        assert!(wc_dry.water_y_m < wc_dry.ground_y_m);
+        assert!(wc_dry.river_current_dir_xz.is_none());
+    }
+
+    #[test]
+    fn vehicle_shadow_visibility_hysteresis_and_cave_underpass_floor_resolution() {
+        // Unified shadow hysteresis (44 m enable / 50 m disable; always ON while mounted).
+        assert!(compute_vehicle_shadow_enabled(false, false, 42.0 * 42.0));
+        assert!(!compute_vehicle_shadow_enabled(true, false, 52.0 * 52.0));
+        assert!(compute_vehicle_shadow_enabled(true, false, 47.0 * 47.0));
+        assert!(!compute_vehicle_shadow_enabled(false, false, 47.0 * 47.0));
+        assert!(compute_vehicle_shadow_enabled(false, true, 200.0 * 200.0));
+
+        // Visibility hysteresis for parked road/showcase vehicles (225/235 m) and trains (425/445 m).
+        assert!(compute_vehicle_visible(false, false, false, 220.0 * 220.0));
+        assert!(!compute_vehicle_visible(true, false, false, 240.0 * 240.0));
+        assert!(compute_vehicle_visible(true, false, false, 230.0 * 230.0));
+        assert!(!compute_vehicle_visible(false, false, false, 230.0 * 230.0));
+        assert!(compute_vehicle_visible(false, true, false, 900.0 * 900.0));
+        assert!(compute_vehicle_visible(false, false, true, 400.0 * 400.0));
+        assert!(!compute_vehicle_visible(true, false, true, 460.0 * 460.0));
+
+        // Exterior bridge above terrain adopts hit_y and tilts to deck.
+        assert_eq!(resolve_land_surface_hit_y(10.0, 12.0, 8.0), (12.0, true));
+        // Cave floor underneath high mountain roof stays on cave floor instead of snapping to roof!
+        assert_eq!(resolve_land_surface_hit_y(5.0, 5.1, 28.0), (5.1, true));
+        // Surface-level ground hit below base_y clamps safely to base_y.
+        assert_eq!(resolve_land_surface_hit_y(8.0, 7.9, 8.0), (8.0, false));
+    }
+
+    #[test]
+    fn dual_dt_rail_car_wrap_and_mine_cart_coast_behave_cleanly() {
+        // Dual-dt keeps unmounted traffic frozen during Time Stop while rider advances.
+        assert_eq!(resolve_vehicle_step_dt(false, 1.0 / 60.0, 0.0), 0.0);
+        assert!((resolve_vehicle_step_dt(true, 1.0 / 60.0, 0.0) - (1.0 / 60.0)).abs() < 1e-6);
+        assert!((resolve_vehicle_step_dt(false, 1.0 / 60.0, 0.004) - 0.004).abs() < 1e-6);
+
+        // Trailing rail cars wrap cleanly behind t=0.0 across the loop seam.
+        let c1 = rail_car_t(0.002, 1, 1000.0);
+        assert!(c1 > 0.99 && c1 < 1.0, "expected wrapped c1 near 0.992, got {c1}");
+        assert_eq!(rail_car_t(f32::NAN, 1, 1000.0), 0.0);
+
+        // MineCart stays still at zero throttle and coasts down smoothly when dismounted.
+        assert_eq!(step_mine_cart_speed(0.0, 0.0, true, 1.0 / 60.0), 0.0);
+        let pushed = step_mine_cart_speed(0.0, 1.0, true, 1.0 / 60.0);
+        assert!(pushed > 0.3);
+        let coasted = step_mine_cart_speed(10.0, 0.0, false, 0.05);
+        assert!(coasted < 10.0 && coasted > 0.0);
     }
 }

@@ -5,15 +5,15 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_qg4a8"]
 size = Vector3(3.2, 0.86, 1.16)
 
-[node name="SawBench" type="StaticBody3D" unique_id=569587155]
+[node name="SawBench" type="StaticBody3D" unique_id=1914050421]
 metadata/_edit_group_ = true
 metadata/catalog_id = "saw_bench"
 metadata/catalog_category = "furniture"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=662152748]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1424577754]
 visibility_range_end = 95.0
 mesh = ExtResource("1_qg4a8")
 
-[node name="BedCol" type="CollisionShape3D" parent="." unique_id=1463373716]
+[node name="BedCol" type="CollisionShape3D" parent="." unique_id=797635223]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.43, 0)
 shape = SubResource("BoxShape3D_qg4a8")

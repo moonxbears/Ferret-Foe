@@ -5,15 +5,15 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_aan5r"]
 size = Vector3(2, 0.94, 1.95)
 
-[node name="HayBaleBlock" type="StaticBody3D" unique_id=107314142]
+[node name="HayBaleBlock" type="StaticBody3D" unique_id=801465058]
 metadata/_edit_group_ = true
 metadata/catalog_id = "hay_bale_block"
 metadata/catalog_category = "outdoor"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=103983511]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=5779616]
 visibility_range_end = 120.0
 mesh = ExtResource("1_aan5r")
 
-[node name="BaleCol" type="CollisionShape3D" parent="." unique_id=1999305228]
+[node name="BaleCol" type="CollisionShape3D" parent="." unique_id=1416213992]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.47, 0)
 shape = SubResource("BoxShape3D_aan5r")

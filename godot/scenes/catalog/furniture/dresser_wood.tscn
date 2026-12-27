@@ -5,15 +5,15 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_pkqvm"]
 size = Vector3(1.34, 0.84, 0.5)
 
-[node name="DresserWood" type="StaticBody3D" unique_id=1400848999]
+[node name="DresserWood" type="StaticBody3D" unique_id=2027052919]
 metadata/_edit_group_ = true
 metadata/catalog_id = "dresser_wood"
 metadata/catalog_category = "furniture"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=186253891]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=46816444]
 visibility_range_end = 95.0
 mesh = ExtResource("1_pkqvm")
 
-[node name="BodyCol" type="CollisionShape3D" parent="." unique_id=522083756]
+[node name="BodyCol" type="CollisionShape3D" parent="." unique_id=1721101653]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 shape = SubResource("BoxShape3D_pkqvm")

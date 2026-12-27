@@ -10,7 +10,7 @@ bounce = 0.26
 [sub_resource type="BoxShape3D" id="BoxShape3D_4vm5w"]
 size = Vector3(0.64, 0.88, 0.6)
 
-[node name="Prop_LawnChair" type="RigidBody3D" unique_id=23506769]
+[node name="Prop_LawnChair" type="RigidBody3D" unique_id=516121234]
 mass = 3.6
 physics_material_override = SubResource("PhysicsMaterial_sh7lp")
 linear_damp = 0.16
@@ -18,12 +18,12 @@ angular_damp = 0.26
 metadata/prop_kind = "lawn_chair"
 metadata/_edit_group_ = true
 
-[node name="Collision" type="CollisionShape3D" parent="." unique_id=1751736465]
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1069163074]
 shape = SubResource("BoxShape3D_4vm5w")
 
-[node name="Visuals" type="Node3D" parent="." unique_id=1998209022]
+[node name="Visuals" type="Node3D" parent="." unique_id=2006013252]
 
-[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=1892608985]
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=607946256]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.44, 0)
 material_override = ExtResource("1_t2fv3")
 cast_shadow = 0

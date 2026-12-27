@@ -5,15 +5,15 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_uu4ox"]
 size = Vector3(1.25, 1.2, 2.4)
 
-[node name="FortCannon" type="StaticBody3D" unique_id=206649827]
+[node name="FortCannon" type="StaticBody3D" unique_id=108127338]
 metadata/_edit_group_ = true
 metadata/catalog_id = "fort_cannon"
 metadata/catalog_category = "outdoor"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1874888450]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=233070874]
 visibility_range_end = 320.0
 mesh = ExtResource("1_uu4ox")
 
-[node name="CarriageCol" type="CollisionShape3D" parent="." unique_id=1815379689]
+[node name="CarriageCol" type="CollisionShape3D" parent="." unique_id=1149453159]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
 shape = SubResource("BoxShape3D_uu4ox")

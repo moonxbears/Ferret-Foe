@@ -8,19 +8,19 @@ size = Vector3(2.06, 0.2, 0.84)
 [sub_resource type="BoxShape3D" id="BoxShape3D_hlddt"]
 size = Vector3(2.06, 0.56, 0.16)
 
-[node name="SofaVelvet" type="StaticBody3D" unique_id=1223822887]
+[node name="SofaVelvet" type="StaticBody3D" unique_id=1743033310]
 metadata/_edit_group_ = true
 metadata/catalog_id = "sofa_velvet"
 metadata/catalog_category = "furniture"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=2045561140]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=747449354]
 visibility_range_end = 95.0
 mesh = ExtResource("1_jv8bq")
 
-[node name="BaseCol" type="CollisionShape3D" parent="." unique_id=2135858937]
+[node name="BaseCol" type="CollisionShape3D" parent="." unique_id=980320481]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.02)
 shape = SubResource("BoxShape3D_jv8bq")
 
-[node name="BackCol" type="CollisionShape3D" parent="." unique_id=1013275691]
+[node name="BackCol" type="CollisionShape3D" parent="." unique_id=1875296932]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, -0.34)
 shape = SubResource("BoxShape3D_hlddt")

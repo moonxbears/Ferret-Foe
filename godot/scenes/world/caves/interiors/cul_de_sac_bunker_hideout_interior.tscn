@@ -11,18 +11,24 @@
 [ext_resource type="PackedScene" path="res://scenes/props/prop_can_stack.tscn" id="9_oqb1o"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_aml5b"]
-size = Vector3(6.8, 0.8, 6.8)
+size = Vector3(6.8, 1.36, 5.1000004)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_csnjc"]
-size = Vector3(6.8, 0.8, 6.8)
+size = Vector3(6.8, 1.36, 5.1000004)
 
 [sub_resource type="BoxMesh" id="BoxMesh_cuury"]
-size = Vector3(10.4, 0.8, 8.6)
+size = Vector3(4.6, 0.3, 2.8594406)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_7ggre"]
-size = Vector3(10.4, 0.8, 8.6)
+size = Vector3(4.6, 0.3, 2.8594406)
 
 [sub_resource type="BoxMesh" id="BoxMesh_gjic5"]
+size = Vector3(10.4, 1.36, 8.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qj0tm"]
+size = Vector3(10.4, 1.36, 8.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_f8yxh"]
 size = Vector3(5.6, 0.5, 0.45)
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_lxe3r"]
@@ -41,82 +47,95 @@ bounce = 0.24
 friction = 0.38
 bounce = 0.44
 
-[node name="CaveInterior_CulDeSacBunkerHideout" type="Node3D" unique_id=256135679]
+[node name="CaveInterior_CulDeSacBunkerHideout" type="Node3D" unique_id=399011771]
 
-[node name="Floor_VestibuleAndApron" type="StaticBody3D" parent="." unique_id=179944467]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 5.2)
+[node name="Floor_VestibuleAndApron" type="StaticBody3D" parent="." unique_id=297855946]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.120000005, 4.35)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="Floor_VestibuleAndApron" unique_id=431709798]
+[node name="Mesh" type="MeshInstance3D" parent="Floor_VestibuleAndApron" unique_id=767463832]
 material_override = ExtResource("1_vmt04")
 cast_shadow = 0
 visibility_range_end = 130.0
 mesh = SubResource("BoxMesh_aml5b")
 
-[node name="Collision" type="CollisionShape3D" parent="Floor_VestibuleAndApron" unique_id=1266941668]
+[node name="Collision" type="CollisionShape3D" parent="Floor_VestibuleAndApron" unique_id=964369168]
 shape = SubResource("BoxShape3D_csnjc")
 
-[node name="Floor_MainChamber" type="StaticBody3D" parent="." unique_id=86295416]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, -1.9000001)
+[node name="Floor_EntryRamp" type="StaticBody3D" parent="." unique_id=977857924]
+transform = Transform3D(1, 0, 0, 0, 0.9792125, -0.20283689, 0, 0.20283689, 0.9792125, 0, 0.12311813, 8.219575)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="Floor_MainChamber" unique_id=110550877]
+[node name="Mesh" type="MeshInstance3D" parent="Floor_EntryRamp" unique_id=2049076051]
 material_override = ExtResource("1_vmt04")
 cast_shadow = 0
 visibility_range_end = 130.0
 mesh = SubResource("BoxMesh_cuury")
 
-[node name="Collision" type="CollisionShape3D" parent="Floor_MainChamber" unique_id=554210490]
+[node name="Collision" type="CollisionShape3D" parent="Floor_EntryRamp" unique_id=561989700]
 shape = SubResource("BoxShape3D_7ggre")
 
-[node name="VestibuleArchBeam" type="MeshInstance3D" parent="." unique_id=174564042]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.75, 2)
-material_override = ExtResource("2_d1p0p")
+[node name="Floor_MainChamber" type="StaticBody3D" parent="." unique_id=1667712115]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.120000005, -1.9000001)
+metadata/_edit_group_ = true
+
+[node name="Mesh" type="MeshInstance3D" parent="Floor_MainChamber" unique_id=489485042]
+material_override = ExtResource("1_vmt04")
 cast_shadow = 0
 visibility_range_end = 130.0
 mesh = SubResource("BoxMesh_gjic5")
 
-[node name="InteriorObjects" type="Node3D" parent="." unique_id=542985612]
+[node name="Collision" type="CollisionShape3D" parent="Floor_MainChamber" unique_id=1717582481]
+shape = SubResource("BoxShape3D_qj0tm")
 
-[node name="CellarStorageShelfSteel_01" type="StaticBody3D" parent="InteriorObjects" unique_id=1841922819 instance=ExtResource("3_s7yap")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8, 0, -1.8)
+[node name="VestibuleArchBeam" type="MeshInstance3D" parent="." unique_id=1582587876]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.75, 2)
+material_override = ExtResource("2_d1p0p")
+cast_shadow = 0
+visibility_range_end = 130.0
+mesh = SubResource("BoxMesh_f8yxh")
+
+[node name="InteriorObjects" type="Node3D" parent="." unique_id=1433742199]
+
+[node name="CellarStorageShelfSteel_01" type="StaticBody3D" parent="InteriorObjects" unique_id=1135834298 instance=ExtResource("3_s7yap")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8, 0.56, -1.8)
 metadata/_edit_group_ = true
 metadata/catalog_id = "cellar_storage_shelf_steel"
 metadata/catalog_category = "furniture"
 
-[node name="CellarStorageShelfSteel_02" type="StaticBody3D" parent="InteriorObjects" unique_id=1102503995 instance=ExtResource("3_s7yap")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 0, -1.8)
+[node name="CellarStorageShelfSteel_02" type="StaticBody3D" parent="InteriorObjects" unique_id=1705547103 instance=ExtResource("3_s7yap")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 0.56, -1.8)
 metadata/_edit_group_ = true
 metadata/catalog_id = "cellar_storage_shelf_steel"
 metadata/catalog_category = "furniture"
 
-[node name="RelicPedestalSteel_03" type="StaticBody3D" parent="InteriorObjects" unique_id=1936517834 instance=ExtResource("4_ub20d")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4)
+[node name="RelicPedestalSteel_03" type="StaticBody3D" parent="InteriorObjects" unique_id=206652974 instance=ExtResource("4_ub20d")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, -4)
 metadata/_edit_group_ = true
 metadata/catalog_id = "relic_pedestal_steel"
 metadata/catalog_category = "outdoor"
 
-[node name="SecretRelic" type="Node3D" parent="InteriorObjects" unique_id=1034645551 instance=ExtResource("5_hy3v1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, -4)
+[node name="SecretRelic" type="Node3D" parent="InteriorObjects" unique_id=2105118776 instance=ExtResource("5_hy3v1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.11, -4)
 metadata/_edit_group_ = true
 metadata/catalog_id = "secret_relic"
 metadata/catalog_category = "gags"
 
-[node name="CaveFillLight_01" type="OmniLight3D" parent="." unique_id=530076911]
+[node name="CaveFillLight_01" type="OmniLight3D" parent="." unique_id=1852936088]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0.8)
 light_color = Color(1, 0.76, 0.38, 1)
 light_energy = 2.0
 omni_range = 11.0
 omni_attenuation = 1.15
 
-[node name="CaveFillLight_02" type="OmniLight3D" parent="." unique_id=448849835]
+[node name="CaveFillLight_02" type="OmniLight3D" parent="." unique_id=1262674057]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, -3.7)
 light_color = Color(1, 0.84, 0.42, 1)
 light_energy = 2.7
 omni_range = 8.5
 omni_attenuation = 1.15
 
-[node name="CaveProbe" type="ReflectionProbe" parent="." unique_id=1180205950]
+[node name="CaveProbe" type="ReflectionProbe" parent="." unique_id=878043566]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0.2)
 intensity = 0.65
 size = Vector3(10.6, 5.6, 13.4)
@@ -126,10 +145,10 @@ ambient_mode = 2
 ambient_color = Color(0.08, 0.1, 0.15, 1)
 ambient_color_energy = 0.24
 
-[node name="ChaosProps" type="Node3D" parent="." unique_id=1378431149]
+[node name="ChaosProps" type="Node3D" parent="." unique_id=1227699200]
 
-[node name="TrafficCone_01" type="RigidBody3D" parent="ChaosProps" unique_id=307427976 instance=ExtResource("6_08n30")]
-transform = Transform3D(0.9880196, 0, 0.15432851, 0, 1, 0, -0.15432851, 0, 0.9880196, -2.8, 0.35, 0.6)
+[node name="TrafficCone_01" type="RigidBody3D" parent="ChaosProps" unique_id=651598659 instance=ExtResource("6_08n30")]
+transform = Transform3D(0.9880196, 0, 0.15432851, 0, 1, 0, -0.15432851, 0, 0.9880196, -2.8, 0.90999997, 0.6)
 mass = 1.4
 physics_material_override = SubResource("PhysicsMaterial_lxe3r")
 linear_damp = 0.16
@@ -138,8 +157,8 @@ metadata/prop_kind = "traffic_cone"
 metadata/_edit_group_ = true
 metadata/prop_scale = 0.9718367
 
-[node name="TrashCan_02" type="RigidBody3D" parent="ChaosProps" unique_id=1238128961 instance=ExtResource("7_l2asm")]
-transform = Transform3D(-0.88602495, 0, -0.46363756, 0, 1, 0, 0.46363756, 0, -0.88602495, 2.8, 0.35, 0.6)
+[node name="TrashCan_02" type="RigidBody3D" parent="ChaosProps" unique_id=2044146571 instance=ExtResource("7_l2asm")]
+transform = Transform3D(-0.88602495, 0, -0.46363756, 0, 1, 0, 0.46363756, 0, -0.88602495, 2.8, 0.90999997, 0.6)
 mass = 5.8
 physics_material_override = SubResource("PhysicsMaterial_5gku1")
 linear_damp = 0.12
@@ -148,8 +167,8 @@ metadata/prop_kind = "trash_can"
 metadata/_edit_group_ = true
 metadata/prop_scale = 0.92384833
 
-[node name="Barrel_03" type="RigidBody3D" parent="ChaosProps" unique_id=818027585 instance=ExtResource("8_bcui3")]
-transform = Transform3D(0.5410675, 0, 0.8409792, 0, 1, 0, -0.8409792, 0, 0.5410675, -2.9, 0.35, -3.9)
+[node name="Barrel_03" type="RigidBody3D" parent="ChaosProps" unique_id=545059304 instance=ExtResource("8_bcui3")]
+transform = Transform3D(0.5410675, 0, 0.8409792, 0, 1, 0, -0.8409792, 0, 0.5410675, -2.9, 0.90999997, -3.9)
 mass = 5.5
 physics_material_override = SubResource("PhysicsMaterial_u31um")
 linear_damp = 0.12
@@ -158,8 +177,8 @@ metadata/prop_kind = "barrel"
 metadata/_edit_group_ = true
 metadata/prop_scale = 1.0183432
 
-[node name="CanStack_04" type="RigidBody3D" parent="ChaosProps" unique_id=240859520 instance=ExtResource("9_oqb1o")]
-transform = Transform3D(0.4640926, 0, 0.8857867, 0, 1, 0, -0.8857867, 0, 0.4640926, 2.9, 0.35, -3.9)
+[node name="CanStack_04" type="RigidBody3D" parent="ChaosProps" unique_id=813101050 instance=ExtResource("9_oqb1o")]
+transform = Transform3D(0.4640926, 0, 0.8857867, 0, 1, 0, -0.8857867, 0, 0.4640926, 2.9, 0.90999997, -3.9)
 mass = 2.2
 physics_material_override = SubResource("PhysicsMaterial_pd328")
 linear_damp = 0.12

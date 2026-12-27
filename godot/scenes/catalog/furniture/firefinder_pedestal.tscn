@@ -5,15 +5,15 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_v3gqu"]
 size = Vector3(0.86, 0.96, 0.86)
 
-[node name="FirefinderPedestal" type="StaticBody3D" unique_id=1706848215]
+[node name="FirefinderPedestal" type="StaticBody3D" unique_id=507609777]
 metadata/_edit_group_ = true
 metadata/catalog_id = "firefinder_pedestal"
 metadata/catalog_category = "furniture"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=2024474964]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=299895599]
 visibility_range_end = 75.0
 mesh = ExtResource("1_ewvjb")
 
-[node name="PedestalCol" type="CollisionShape3D" parent="." unique_id=27683693]
+[node name="PedestalCol" type="CollisionShape3D" parent="." unique_id=349825067]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48, 0)
 shape = SubResource("BoxShape3D_v3gqu")

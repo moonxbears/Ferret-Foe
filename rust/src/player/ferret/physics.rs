@@ -23,11 +23,11 @@ pub const JUMP_CUT_DAMP_PER_SEC: f32 = 13.5;
 
 // --- Locomotion & Roller Skates tuning ---
 /// Base walking speed on dry ground.
-pub const WALK_SPEED_MPS: f32 = 12.8;
+pub const WALK_SPEED_MPS: f32 = 10.2;
 /// Base sprinting speed on dry ground.
-pub const SPRINT_SPEED_MPS: f32 = 19.0;
+pub const SPRINT_SPEED_MPS: f32 = 15.2;
 /// Base crouching speed on dry ground.
-pub const CROUCH_SPEED_MPS: f32 = 8.5;
+pub const CROUCH_SPEED_MPS: f32 = 6.8;
 /// Standard floor acceleration rate toward target velocity.
 pub const FLOOR_ACCEL_PER_SEC: f32 = 14.0;
 /// Standard floor deceleration rate when no input is held.
@@ -49,21 +49,21 @@ pub const SKATE_CARVE_DOT_THRESHOLD: f32 = 0.65;
 /// Speed threshold above which carving turns preserve momentum.
 pub const SKATE_CARVE_MIN_SPEED_MPS: f32 = 4.0;
 /// Hard horizontal speed cap while skating (including downhill boosts).
-pub const SKATE_MAX_SPEED_MPS: f32 = 34.0;
+pub const SKATE_MAX_SPEED_MPS: f32 = 28.0;
 
 // --- Crouch-slide tuning ---
 /// Minimum floor horizontal speed required to trigger a ferret belly-slide burst.
-pub const SLIDE_MIN_SPEED_MPS: f32 = 11.0;
+pub const SLIDE_MIN_SPEED_MPS: f32 = 8.8;
 /// Instant horizontal speed burst added when initiating a crouch-slide.
-pub const SLIDE_BURST_IMPULSE_MPS: f32 = 6.5;
+pub const SLIDE_BURST_IMPULSE_MPS: f32 = 5.2;
 /// Maximum horizontal speed reachable via crouch-slide burst.
-pub const SLIDE_MAX_SPEED_MPS: f32 = 32.0;
+pub const SLIDE_MAX_SPEED_MPS: f32 = 25.6;
 /// Low friction decay rate during a crouch-slide.
 pub const SLIDE_DRAG_PER_SEC: f32 = 1.85;
 /// Subtle steering acceleration while belly-sliding.
 pub const SLIDE_STEER_ACCEL_PER_SEC: f32 = 3.6;
 /// Speed below which an active crouch-slide ends cleanly.
-pub const SLIDE_EXIT_SPEED_MPS: f32 = 4.2;
+pub const SLIDE_EXIT_SPEED_MPS: f32 = 3.4;
 /// Minimum cooldown between consecutive crouch-slide bursts.
 pub const SLIDE_COOLDOWN_SECS: f32 = 0.45;
 
@@ -95,17 +95,17 @@ pub const WATER_SPLASH_MIN_FALL_SPEED_MPS: f32 = 1.8;
 /// Initial downward dive velocity when holding Crouch at the surface.
 pub const WATER_DIVE_INIT_SPEED_MPS: f32 = 5.4;
 /// Base horizontal swimming speed on the water surface.
-pub const WATER_SURFACE_SWIM_MPS: f32 = 8.4;
+pub const WATER_SURFACE_SWIM_MPS: f32 = 6.7;
 /// Sprinting horizontal swimming speed on the water surface.
-pub const WATER_SURFACE_SPRINT_MPS: f32 = 12.6;
+pub const WATER_SURFACE_SPRINT_MPS: f32 = 10.1;
 /// Base 3D swimming speed while underwater.
-pub const WATER_UNDERWATER_SWIM_MPS: f32 = 9.2;
+pub const WATER_UNDERWATER_SWIM_MPS: f32 = 7.4;
 /// Otter-torpedo underwater sprint speed multiplier.
 pub const WATER_TORPEDO_BOOST_MULT: f32 = 1.55;
 /// Vertical dive speed when holding Crouch underwater.
-pub const WATER_DIVE_SPEED_MPS: f32 = 7.4;
+pub const WATER_DIVE_SPEED_MPS: f32 = 6.0;
 /// Vertical ascend speed when holding Jump underwater.
-pub const WATER_ASCEND_SPEED_MPS: f32 = 7.6;
+pub const WATER_ASCEND_SPEED_MPS: f32 = 6.1;
 /// Absolute camera forward Y deadzone before pitch blends into underwater vertical steering.
 pub const WATER_CAM_PITCH_DEADZONE: f32 = 0.18;
 /// Hard 3D speed cap for normal and boosted swimming.
@@ -259,7 +259,7 @@ impl JumpState {
             let mut vx = current_vel[0] + pop_dir[0] * AIR_FLIP_FWD_POP_MPS;
             let mut vz = current_vel[2] + pop_dir[1] * AIR_FLIP_FWD_POP_MPS;
             let hlen = (vx * vx + vz * vz).sqrt();
-            if hlen > AIR_FLIP_MAX_SPEED_MPS && hlen > 1.0e-5 {
+            if hlen > AIR_FLIP_MAX_SPEED_MPS {
                 let s = AIR_FLIP_MAX_SPEED_MPS / hlen;
                 vx *= s;
                 vz *= s;
@@ -373,7 +373,7 @@ pub fn step_horiz_velocity(inp: HorizStepInput) -> [f32; 2] {
         let mut vx = inp.current_xz[0] * drag + inp.input_xz[0] * SLIDE_STEER_ACCEL_PER_SEC * dt;
         let mut vz = inp.current_xz[1] * drag + inp.input_xz[1] * SLIDE_STEER_ACCEL_PER_SEC * dt;
         let s = len_xz([vx, vz]);
-        if s > SLIDE_MAX_SPEED_MPS && s > 1.0e-5 {
+        if s > SLIDE_MAX_SPEED_MPS {
             let k = SLIDE_MAX_SPEED_MPS / s;
             vx *= k;
             vz *= k;
@@ -430,7 +430,7 @@ pub fn step_horiz_velocity(inp: HorizStepInput) -> [f32; 2] {
         }
 
         let final_speed = len_xz([vx, vz]);
-        if final_speed > SKATE_MAX_SPEED_MPS && final_speed > 1.0e-5 {
+        if final_speed > SKATE_MAX_SPEED_MPS {
             let k = SKATE_MAX_SPEED_MPS / final_speed;
             vx *= k;
             vz *= k;
@@ -761,19 +761,10 @@ pub fn compute_ragdoll_water_buoyancy_vel(
     Some(clamp_ragdoll_linear_vel([vx, vy, vz]))
 }
 
-/// Clamp a 3D vector's Euclidean length to `max_len`, zeroing non-finite inputs safely.
+/// Clamp a 3D vector's Euclidean length to `max_len`, delegating to the canonical physics helper.
+#[inline]
 pub fn clamp_vec3_len(v: [f32; 3], max_len: f32) -> [f32; 3] {
-    if !v[0].is_finite() || !v[1].is_finite() || !v[2].is_finite() || !max_len.is_finite() {
-        return [0.0, 0.0, 0.0];
-    }
-    let cap = max_len.max(0.0);
-    let len_sq = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
-    if len_sq > cap * cap && len_sq > 1.0e-12 {
-        let s = cap / len_sq.sqrt();
-        [v[0] * s, v[1] * s, v[2] * s]
-    } else {
-        v
-    }
+    crate::physics::tuning::clamp_vec3_len(v, max_len)
 }
 
 /// Clamp a ragdoll body's linear velocity to [`RAGDOLL_MAX_LINEAR_SPEED_MPS`].
@@ -792,7 +783,7 @@ pub fn compute_recovery_velocity(pelvis_vel: [f32; 3]) -> [f32; 3] {
     let mut hx = safe[0] * RAGDOLL_RECOVERY_HORIZ_KEEP_FRAC;
     let mut hz = safe[2] * RAGDOLL_RECOVERY_HORIZ_KEEP_FRAC;
     let hlen = len_xz([hx, hz]);
-    if hlen > RAGDOLL_RECOVERY_MAX_HORIZ_MPS && hlen > 1.0e-5 {
+    if hlen > RAGDOLL_RECOVERY_MAX_HORIZ_MPS {
         let s = RAGDOLL_RECOVERY_MAX_HORIZ_MPS / hlen;
         hx *= s;
         hz *= s;

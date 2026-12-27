@@ -9,7 +9,7 @@ bounce = 0.85
 [sub_resource type="SphereShape3D" id="SphereShape3D_dqnmv"]
 radius = 0.42
 
-[node name="Prop_Balloon" type="RigidBody3D" unique_id=104888588]
+[node name="Prop_Balloon" type="RigidBody3D" unique_id=1720769325]
 mass = 0.4
 physics_material_override = SubResource("PhysicsMaterial_7ok16")
 gravity_scale = 0.12
@@ -18,12 +18,12 @@ angular_damp = 0.45
 metadata/prop_kind = "balloon"
 metadata/_edit_group_ = true
 
-[node name="Collision" type="CollisionShape3D" parent="." unique_id=895673555]
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=166407796]
 shape = SubResource("SphereShape3D_dqnmv")
 
-[node name="Visuals" type="Node3D" parent="." unique_id=1023801152]
+[node name="Visuals" type="Node3D" parent="." unique_id=854866737]
 
-[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=270499196]
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=1732814000]
 cast_shadow = 0
 visibility_range_end = 85.0
 mesh = ExtResource("1_7ok16")

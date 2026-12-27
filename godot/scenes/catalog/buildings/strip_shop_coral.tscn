@@ -32,7 +32,7 @@ size = Vector3(0.35, 5.2, 11.5)
 [sub_resource type="BoxShape3D" id="BoxShape3D_vdg7l"]
 size = Vector3(4.2, 1.9999998, 0.35)
 
-[node name="StripShopCoral" type="Node3D" unique_id=1999048240]
+[node name="StripShopCoral" type="Node3D" unique_id=933241133]
 metadata/_edit_group_ = true
 metadata/catalog_id = "strip_shop_coral"
 metadata/catalog_category = "buildings"
@@ -44,50 +44,50 @@ metadata/floor_scene_paths = PackedStringArray("res://scenes/world/interiors/str
 metadata/footprint_radius_m = 8.867074
 metadata/allow_interior_lights = true
 
-[node name="ShellMesh" type="MeshInstance3D" parent="." unique_id=1744079304]
+[node name="ShellMesh" type="MeshInstance3D" parent="." unique_id=36009124]
 visibility_range_end = 285.0
 mesh = ExtResource("1_1s01h")
 
-[node name="ShellCollision" type="StaticBody3D" parent="." unique_id=1456122598]
+[node name="ShellCollision" type="StaticBody3D" parent="." unique_id=365391712]
 
-[node name="Floor" type="CollisionShape3D" parent="ShellCollision" unique_id=311737023]
+[node name="Floor" type="CollisionShape3D" parent="ShellCollision" unique_id=2117868317]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
 shape = SubResource("BoxShape3D_1s01h")
 
-[node name="Roof" type="CollisionShape3D" parent="ShellCollision" unique_id=1757548356]
+[node name="Roof" type="CollisionShape3D" parent="ShellCollision" unique_id=1867977814]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.3799996, 0)
 shape = SubResource("BoxShape3D_3awj4")
 
-[node name="FrontWallLeft" type="CollisionShape3D" parent="ShellCollision" unique_id=1908601265]
+[node name="FrontWallLeft" type="CollisionShape3D" parent="ShellCollision" unique_id=844068055]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.425, 2.6, 5.75)
 shape = SubResource("BoxShape3D_1fkfb")
 
-[node name="FrontWallRight" type="CollisionShape3D" parent="ShellCollision" unique_id=1098333827]
+[node name="FrontWallRight" type="CollisionShape3D" parent="ShellCollision" unique_id=919528248]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.425, 2.6, 5.75)
 shape = SubResource("BoxShape3D_00pw3")
 
-[node name="BackWall" type="CollisionShape3D" parent="ShellCollision" unique_id=1544771959]
+[node name="BackWall" type="CollisionShape3D" parent="ShellCollision" unique_id=880517368]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -5.75)
 shape = SubResource("BoxShape3D_8pgdb")
 
-[node name="LeftWallFront" type="CollisionShape3D" parent="ShellCollision" unique_id=196879740]
+[node name="LeftWallFront" type="CollisionShape3D" parent="ShellCollision" unique_id=1858900831]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.75, 2.6, 3.1499999)
 shape = SubResource("BoxShape3D_hsgef")
 
-[node name="LeftWallBack" type="CollisionShape3D" parent="ShellCollision" unique_id=1036389722]
+[node name="LeftWallBack" type="CollisionShape3D" parent="ShellCollision" unique_id=823292304]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.75, 2.6, -3.1499999)
 shape = SubResource("BoxShape3D_ahxle")
 
-[node name="LeftVentLintel" type="CollisionShape3D" parent="ShellCollision" unique_id=528333900]
+[node name="LeftVentLintel" type="CollisionShape3D" parent="ShellCollision" unique_id=215440666]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.75, 3.1249998, 0)
 shape = SubResource("BoxShape3D_ulg5p")
 
-[node name="RightWall" type="CollisionShape3D" parent="ShellCollision" unique_id=1337466714]
+[node name="RightWall" type="CollisionShape3D" parent="ShellCollision" unique_id=1926542478]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.75, 2.6, 0)
 shape = SubResource("BoxShape3D_wrrgs")
 
-[node name="FrontLintel" type="CollisionShape3D" parent="ShellCollision" unique_id=1110436427]
+[node name="FrontLintel" type="CollisionShape3D" parent="ShellCollision" unique_id=946504748]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 5.75)
 shape = SubResource("BoxShape3D_vdg7l")
 
-[node name="InteriorMount" type="Node3D" parent="." unique_id=1317413711]
+[node name="InteriorMount" type="Node3D" parent="." unique_id=350143609]

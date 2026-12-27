@@ -11,23 +11,23 @@ size = Vector3(2.2, 0.12, 0.3)
 [sub_resource type="BoxShape3D" id="BoxShape3D_2gcop"]
 size = Vector3(2.2, 0.12, 0.3)
 
-[node name="PicnicTable" type="StaticBody3D" unique_id=19497524]
+[node name="PicnicTable" type="StaticBody3D" unique_id=1319064949]
 metadata/_edit_group_ = true
 metadata/catalog_id = "picnic_table"
 metadata/catalog_category = "furniture"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=598119238]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=422983447]
 visibility_range_end = 76.0
 mesh = ExtResource("1_4x6b5")
 
-[node name="TableCol" type="CollisionShape3D" parent="." unique_id=2119271253]
+[node name="TableCol" type="CollisionShape3D" parent="." unique_id=1733780678]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.71, 0)
 shape = SubResource("BoxShape3D_4x6b5")
 
-[node name="BenchFrontCol" type="CollisionShape3D" parent="." unique_id=456837632]
+[node name="BenchFrontCol" type="CollisionShape3D" parent="." unique_id=1289245331]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0.72)
 shape = SubResource("BoxShape3D_r2pfv")
 
-[node name="BenchBackCol" type="CollisionShape3D" parent="." unique_id=334837286]
+[node name="BenchBackCol" type="CollisionShape3D" parent="." unique_id=623266741]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, -0.72)
 shape = SubResource("BoxShape3D_2gcop")

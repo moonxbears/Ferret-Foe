@@ -99,6 +99,16 @@ struct CannonballSlot {
     vel: Vector3,
 }
 
+/// Replication metadata emitted by canonical gear ability and detonation entry points so
+/// `app.rs` can broadcast `GameplayNetEvent::AbilityTriggered` and `WorldRadialImpulse`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct AbilityBroadcastEvent {
+    pub gear_idx: u16,
+    pub pos: [f32; 3],
+    pub yaw_rad: f32,
+    pub radial_blast: Option<([f32; 3], f32, f32)>,
+}
+
 /// Pooled, zero-runtime-allocation 3D VFX rig for all active wearable abilities.
 ///
 /// Every `MeshInstance3D` and animated `ShaderMaterial` is cloned once from `MeshCache`,
@@ -160,6 +170,8 @@ pub struct AbilityWorldVfx {
     vfx_time_secs: f32,
     ray_query: Gd<PhysicsRayQueryParameters3D>,
     scratch_npc_hits: Vec<(Option<LandmarkId>, bool)>,
+    pending_mp_events: Vec<AbilityBroadcastEvent>,
+    scratch_splatien_blasts: Vec<([f32; 3], f32, f32)>,
 }
 
 impl AbilityWorldVfx {
@@ -424,6 +436,8 @@ impl AbilityWorldVfx {
             vfx_time_secs: 0.0,
             ray_query,
             scratch_npc_hits: Vec::with_capacity(16),
+            pending_mp_events: Vec::with_capacity(16),
+            scratch_splatien_blasts: Vec::with_capacity(12),
         }
     }
 
@@ -481,8 +495,27 @@ impl AbilityWorldVfx {
         self.bananas.as_ref().map_or(0, BananaPeelPool::live_count)
     }
 
+    /// Drain pending outbound multiplayer ability/blast events into `out` (zero steady-state allocs).
+    pub fn drain_mp_events(&mut self, out: &mut Vec<AbilityBroadcastEvent>) {
+        out.clear();
+        out.append(&mut self.pending_mp_events);
+    }
+
+    /// Clear pending multiplayer ability/blast events (e.g. when offline or disconnecting).
+    pub fn clear_mp_events(&mut self) {
+        self.pending_mp_events.clear();
+    }
+
+    fn push_mp_event(&mut self, ev: AbilityBroadcastEvent) {
+        if self.pending_mp_events.len() < 32 {
+            self.pending_mp_events.push(ev);
+        }
+    }
+
     /// Hide all transient world VFX immediately (e.g. on fast-travel teleport).
     pub fn reset(&mut self) {
+        self.pending_mp_events.clear();
+        self.scratch_splatien_blasts.clear();
         self.ring_timer_secs = 0.0;
         self.cannonball_timer_secs = 0.0;
         self.tuba_cone_timer_secs = 0.0;
@@ -885,6 +918,34 @@ impl AbilityWorldVfx {
     }
 }
 
+/// Cancel sustained active-ability state for any wearable no longer in `equipped`, unfreezing
+/// props/NPCs and resetting world time scales immediately if `TimeFreeze` or `BulletTime` ended.
+/// Returns `true` if world time control was cancelled.
+pub fn cancel_active_ability_effects(
+    ferret: &mut FerretAgent,
+    props: &mut PropWorld,
+    npcs: &mut NpcWorld,
+    queue: &mut DeferredTimeStopQueue,
+    vfx: &mut AbilityWorldVfx,
+    equipped: crate::player::gear::GearMask,
+) -> bool {
+    let cancelled_time = ferret.clear_ability_state_for_unequipped(equipped);
+    if cancelled_time {
+        if props.is_time_frozen() || npcs.is_time_frozen() {
+            queue.clear();
+            props.set_time_frozen(false, queue);
+            npcs.set_time_frozen(false, queue);
+        }
+        queue.clear();
+        props.set_time_scale(1.0);
+        npcs.set_time_scale(1.0);
+        if vfx.time_freeze_dome.is_instance_valid() {
+            vfx.time_freeze_dome.set_visible(false);
+        }
+    }
+    cancelled_time
+}
+
 /// Remote-detonate all planted or flying Splatiens in a comic chain-explosion (`[H]` or hold `[V]`).
 #[allow(clippy::too_many_arguments)]
 pub fn detonate_all_splatiens(
@@ -902,6 +963,7 @@ pub fn detonate_all_splatiens(
     let Some(splatiens) = &mut vfx.splatiens else {
         return 0;
     };
+    vfx.scratch_splatien_blasts.clear();
     let count = splatiens.detonate_all(
         ferret,
         props,
@@ -913,10 +975,22 @@ pub fn detonate_all_splatiens(
         camera,
         nearest_landmark,
         &mut vfx.juice,
+        &mut vfx.scratch_splatien_blasts,
     );
     if count > 0 {
-        let center = ferret.pos() + Vector3::new(0.0, 0.4, 0.0);
+        let fpos = ferret.pos();
+        let center = fpos + Vector3::new(0.0, 0.4, 0.0);
         vfx.trigger_ring(center, 7.5, RingPaletteSlot::Purple);
+        for i in 0..vfx.scratch_splatien_blasts.len() {
+            let (b_pos, b_r, b_p) = vfx.scratch_splatien_blasts[i];
+            vfx.push_mp_event(AbilityBroadcastEvent {
+                gear_idx: GearKind::SplatienBlaster as u16,
+                pos: b_pos,
+                yaw_rad: ferret.yaw,
+                radial_blast: Some((b_pos, b_r, b_p)),
+            });
+        }
+        vfx.scratch_splatien_blasts.clear();
     }
     count
 }
@@ -1034,6 +1108,9 @@ pub fn trigger_active_ability(
     nearest_landmark: LandmarkId,
 ) -> Option<AbilityActivation> {
     let active_kind = ferret.gear.active_ability_gear()?;
+    if ferret.mounted_vehicle_idx.is_some() || ferret.is_ragdolled() {
+        return None;
+    }
     let fpos = ferret.pos();
     let fwd = ferret.forward();
     let activation = ferret.ability_state.try_trigger(
@@ -1052,6 +1129,7 @@ pub fn trigger_active_ability(
     let mut prop_hits = 0_usize;
     vfx.scratch_npc_hits.clear();
     let mut startled = 0_usize;
+    let mut mp_blast: Option<([f32; 3], f32, f32)> = None;
 
     match activation.effect {
         AbilityEffectKind::PartyPopper {
@@ -1061,6 +1139,7 @@ pub fn trigger_active_ability(
             let center = fpos + Vector3::new(0.0, 0.5, 0.0);
             prop_hits =
                 props.apply_radial_impulse_with_freeze(center, radius_m, impulse_power, queue);
+            mp_blast = Some(([center.x, center.y, center.z], radius_m, impulse_power));
             vfx.scratch_npc_hits
                 .extend(npcs.trigger_ragdoll_in_radius_with_freeze(
                     center,
@@ -1102,6 +1181,8 @@ pub fn trigger_active_ability(
             );
             apply_ferret_velocity(ferret, arr_to_vec3(dash), false);
             prop_hits = props.apply_radial_impulse_with_freeze(fpos + fwd * 1.0, 3.5, 11.0, queue);
+            let bc = fpos + fwd * 1.0;
+            mp_blast = Some(([bc.x, bc.y, bc.z], 3.5, 11.0));
             vfx.trigger_ring(
                 fpos + Vector3::new(0.0, 0.2, 0.0),
                 4.2,
@@ -1135,6 +1216,7 @@ pub fn trigger_active_ability(
             let power = impulse_power * ferret.gear.attack_impulse_mult().min(2.4);
             let center = fpos + Vector3::new(0.0, 0.55, 0.0);
             prop_hits = props.apply_radial_impulse_with_freeze(center, radius_m, power, queue);
+            mp_blast = Some(([center.x, center.y, center.z], radius_m, power));
             vfx.scratch_npc_hits
                 .extend(npcs.trigger_ragdoll_in_radius_with_freeze(
                     center,
@@ -1181,6 +1263,7 @@ pub fn trigger_active_ability(
             let hit_center = fpos + fwd * 1.3 + Vector3::new(0.0, 0.5, 0.0);
             prop_hits =
                 props.apply_radial_impulse_with_freeze(hit_center, ram_radius_m, ram_power, queue);
+            mp_blast = Some(([hit_center.x, hit_center.y, hit_center.z], ram_radius_m, ram_power));
             vfx.scratch_npc_hits
                 .extend(npcs.trigger_ragdoll_in_radius_with_freeze(
                     hit_center,
@@ -1268,6 +1351,7 @@ pub fn trigger_active_ability(
             let center = fpos + Vector3::new(0.0, 0.35, 0.0);
             prop_hits =
                 props.apply_radial_impulse_with_freeze(center, blast_radius_m, blast_power, queue);
+            mp_blast = Some(([center.x, center.y, center.z], blast_radius_m, blast_power));
             vfx.scratch_npc_hits
                 .extend(npcs.trigger_ragdoll_in_radius_with_freeze(
                     center,
@@ -1480,6 +1564,7 @@ pub fn trigger_active_ability(
                 ));
             prop_hits =
                 props.apply_radial_impulse_with_freeze(center, radius_m * 0.78, panic_power, queue);
+            mp_blast = Some(([center.x, center.y, center.z], radius_m * 0.78, panic_power));
             vfx.trigger_ring(center, radius_m, RingPaletteSlot::Gold);
             vfx.juice
                 .spawn_impact_shockwave(center, VFX_COLOR_SLOT_GOLD, radius_m, 0.52, true);
@@ -1588,6 +1673,7 @@ pub fn trigger_active_ability(
             let center = fpos + Vector3::new(0.0, 0.3, 0.0);
             let aqua = Color::from_rgb(0.45, 0.94, 1.0);
             prop_hits = props.apply_radial_impulse_with_freeze(center, radius_m, prop_power, queue);
+            mp_blast = Some(([center.x, center.y, center.z], radius_m, prop_power));
             vfx.scratch_npc_hits
                 .extend(npcs.trigger_ragdoll_in_radius_with_freeze(
                     center,
@@ -1620,6 +1706,7 @@ pub fn trigger_active_ability(
             ferret.on_gag_launch(bounce);
             let center = fpos + Vector3::new(0.0, 0.35, 0.0);
             prop_hits = props.apply_radial_impulse_with_freeze(center, radius_m, prop_power, queue);
+            mp_blast = Some(([center.x, center.y, center.z], radius_m, prop_power));
             vfx.scratch_npc_hits
                 .extend(npcs.trigger_ragdoll_in_radius_with_freeze(
                     center,
@@ -2146,6 +2233,7 @@ pub fn trigger_active_ability(
                 strike_power_mps,
                 queue,
             );
+            mp_blast = Some(([hit_center.x, hit_center.y, hit_center.z], strike_radius_m, strike_power_mps));
             vfx.scratch_npc_hits
                 .extend(npcs.trigger_ragdoll_in_radius_with_freeze(
                     hit_center,
@@ -2180,6 +2268,7 @@ pub fn trigger_active_ability(
                 lift_vel_mps * 1.25,
                 queue,
             );
+            mp_blast = Some(([center.x, center.y, center.z], radius_m, lift_vel_mps * 1.25));
             vfx.scratch_npc_hits
                 .extend(npcs.trigger_ragdoll_in_radius_with_freeze(
                     center,
@@ -2301,6 +2390,7 @@ pub fn trigger_active_ability(
                 roar_power_mps,
                 queue,
             );
+            mp_blast = Some(([center.x, center.y, center.z], roar_radius_m, roar_power_mps));
             vfx.scratch_npc_hits
                 .extend(npcs.trigger_ragdoll_in_radius_with_freeze(
                     center,
@@ -2586,6 +2676,7 @@ pub fn trigger_active_ability(
                 knockback_power_mps,
                 queue,
             );
+            mp_blast = Some(([center.x, center.y, center.z], knockback_radius_m, knockback_power_mps));
             vfx.scratch_npc_hits
                 .extend(npcs.trigger_ragdoll_in_radius_with_freeze(
                     center,
@@ -2618,6 +2709,7 @@ pub fn trigger_active_ability(
                 stink_power_mps,
                 queue,
             );
+            mp_blast = Some(([center.x, center.y, center.z], stink_radius_m, stink_power_mps));
             vfx.scratch_npc_hits
                 .extend(npcs.trigger_ragdoll_in_radius_with_freeze(
                     center,
@@ -2884,6 +2976,7 @@ pub fn trigger_active_ability(
                 bump_power_mps,
                 queue,
             );
+            mp_blast = Some(([center.x, center.y, center.z], bump_radius_m, bump_power_mps));
             vfx.scratch_npc_hits
                 .extend(npcs.trigger_ragdoll_in_radius_with_freeze(
                     center,
@@ -3299,6 +3392,13 @@ pub fn trigger_active_ability(
     if prop_hits > 0 {
         activities.on_prop_impact(prop_hits as u32);
     }
+
+    vfx.push_mp_event(AbilityBroadcastEvent {
+        gear_idx: active_kind as u16,
+        pos: [fpos.x, fpos.y, fpos.z],
+        yaw_rad: ferret.yaw,
+        radial_blast: mp_blast,
+    });
 
     Some(activation)
 }

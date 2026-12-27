@@ -13,8 +13,8 @@ use crate::world::dressing::{DressingInstance, DressingKind, WorldDressingLayout
 use crate::world::landmarks::LandmarkId;
 use crate::world::map::coastline::channel_center_x;
 use crate::world::map::{
-    District, IslandMap, MEGA_GRID_ANGLE_RAD, MEGA_GRID_PERIOD_M, MEGA_GRID_PHASE_M,
-    URBAN_GRID_ANGLE_RAD, URBAN_GRID_PERIOD_M, URBAN_GRID_PHASE_M, rotate_grid_xz,
+    District, IslandMap, MEGA_GRID_ANGLE_RAD, MEGA_GRID_PERIOD_M, MEGA_GRID_PHASE_M, StreamId,
+    URBAN_GRID_ANGLE_RAD, URBAN_GRID_PERIOD_M, URBAN_GRID_PHASE_M, rotate_grid_xz, stream_spec,
 };
 use rand::Rng;
 use rand::rngs::StdRng;
@@ -1019,9 +1019,9 @@ fn place_frontier_layouts(
         FRONTIER_TARN_DOCK_TARGET,
     );
     let frontier_streams: [(&[[f32; 2]], f32); 3] = [
-        (&map.river_branch_n, 10.0),
-        (&map.river_branch_s, 10.0),
-        (&map.river_main, 22.0),
+        (&map.river_branch_n, stream_spec(StreamId::RiverBranchNorth).wetted_half_w_m),
+        (&map.river_branch_s, stream_spec(StreamId::RiverBranchSouth).wetted_half_w_m),
+        (&map.river_main, stream_spec(StreamId::RiverMain).wetted_half_w_m),
     ];
     place_stream_docks(
         map,
@@ -1160,7 +1160,8 @@ fn place_rural_layouts(
     }
 
     // 4. `river_main` valley fishing jetties.
-    let rural_streams: [(&[[f32; 2]], f32); 1] = [(&map.river_main, 22.0)];
+    let rural_streams: [(&[[f32; 2]], f32); 1] =
+        [(&map.river_main, stream_spec(StreamId::RiverMain).wetted_half_w_m)];
     place_stream_docks(
         map,
         rng,

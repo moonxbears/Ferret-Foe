@@ -5,15 +5,15 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_26d77"]
 size = Vector3(2.4, 1.75, 2.2)
 
-[node name="BoulderGranite" type="StaticBody3D" unique_id=1218781172]
+[node name="BoulderGranite" type="StaticBody3D" unique_id=825014590]
 metadata/_edit_group_ = true
 metadata/catalog_id = "boulder_granite"
 metadata/catalog_category = "foliage"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=2137402838]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1399137636]
 visibility_range_end = 220.0
 mesh = ExtResource("1_26d77")
 
-[node name="BoulderCol" type="CollisionShape3D" parent="." unique_id=42155395]
+[node name="BoulderCol" type="CollisionShape3D" parent="." unique_id=1534954953]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, 0)
 shape = SubResource("BoxShape3D_26d77")

@@ -179,15 +179,19 @@ pub(super) fn build_half_bound_pose(
     gaze_current: [f32; 2],
 ) -> FerretPose {
     let speed_amp = (hspeed / 12.0).clamp(0.45, 1.15);
-    // Warp linear phase asymmetrically: 38% snappy gather, 62% explosive extension & flight.
-    let u = (gait_phase.rem_euclid(TAU)) / TAU;
-    let warped = if u < 0.38 {
-        let g = u / 0.38;
-        PI + g * PI // gather half (c < 0, tucked arched spine)
-    } else {
-        let f = (u - 0.38) / 0.62;
-        f * PI // flight/extension half (c > 0)
-    };
+    // Continuous 4π-periodic warp (2 gait cycles per wrap) so both `sin/cos(warped)` and
+    // `apply_tail_wave`'s `warped * 0.5` stay smooth across u = 0.38 and cycle boundaries.
+    let cycles = gait_phase.rem_euclid(2.0 * TAU) / TAU;
+    let cycle_idx = cycles.floor();
+    let u = cycles - cycle_idx;
+    let warped = cycle_idx * TAU
+        + if u < 0.38 {
+            let g = u / 0.38;
+            PI + g * PI // gather half (c < 0, tucked arched spine)
+        } else {
+            let f = (u - 0.38) / 0.62;
+            TAU + f * PI // flight/extension half (c > 0)
+        };
     // `ext > 0` = extended aerial stretch; `ext < 0` = gathered arched spine coil.
     let ext = (warped - PI * 0.5).cos();
     let push = warped.sin();
@@ -372,7 +376,7 @@ pub(super) fn build_skating_pose(
     gaze_current: [f32; 2],
 ) -> FerretPose {
     let speed_t = (hspeed / 14.0).clamp(0.35, 1.15);
-    let ph = gait_phase * 0.68;
+    let ph = gait_phase;
     let (s, c) = ph.sin_cos();
     let tc = turn_curve.clamp(-0.42, 0.42);
     let carve_abs = (tc.abs() / 0.30).clamp(0.0, 1.0);

@@ -6,90 +6,66 @@
 [ext_resource type="ArrayMesh" path="res://assets/world/networks/rivers/ridge_cascade/ridge_cascade_stream_seg_03.res" id="4_nvutt"]
 [ext_resource type="ArrayMesh" path="res://assets/world/networks/rivers/ridge_cascade/ridge_cascade_stream_seg_04.res" id="5_84st7"]
 [ext_resource type="ArrayMesh" path="res://assets/world/networks/rivers/ridge_cascade/ridge_cascade_stream_seg_05.res" id="6_jjsta"]
+[ext_resource type="ArrayMesh" path="res://assets/world/networks/rivers/ridge_cascade/ridge_cascade_stream_seg_06.res" id="7_75msw"]
 [ext_resource type="Material" path="res://assets/world/materials/water_waterfall.res" id="8_uxc4g"]
 [ext_resource type="ArrayMesh" path="res://assets/world/networks/rivers/ridge_cascade/ridge_cascade_falls_sheet_01.res" id="9_2g8ig"]
-[ext_resource type="ArrayMesh" path="res://assets/world/networks/rivers/ridge_cascade/ridge_cascade_falls_sheet_02.res" id="10_cb7ot"]
-[ext_resource type="ArrayMesh" path="res://assets/world/networks/rivers/ridge_cascade/ridge_cascade_falls_sheet_03.res" id="10_lsyny"]
 [ext_resource type="Material" path="res://assets/world/materials/water_pool.res" id="12_bweef"]
 [ext_resource type="ArrayMesh" path="res://assets/world/networks/rivers/ridge_cascade/ridge_cascade_plunge_pool_01.res" id="13_flewd"]
-[ext_resource type="ArrayMesh" path="res://assets/world/networks/rivers/ridge_cascade/ridge_cascade_plunge_pool_02.res" id="14_8ovoc"]
-[ext_resource type="ArrayMesh" path="res://assets/world/networks/rivers/ridge_cascade/ridge_cascade_plunge_pool_03.res" id="14_t3hva"]
 
-[node name="RidgeCascade" type="Node3D" unique_id=830909987]
+[node name="RidgeCascade" type="Node3D" unique_id=1743907345]
 
-[node name="StreamSeg_01" type="MeshInstance3D" parent="." unique_id=809904643]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -65.19446, 20.376083, -180.9844)
+[node name="StreamSeg_01" type="MeshInstance3D" parent="." unique_id=49641621]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -107.09271, 22.118725, -209.6)
 material_override = ExtResource("1_t3hva")
 cast_shadow = 0
 visibility_range_end = 650.0
 mesh = ExtResource("2_jgwul")
 
-[node name="StreamSeg_02" type="MeshInstance3D" parent="." unique_id=1931937001]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.0805664, 20.076088, -130.56143)
+[node name="StreamSeg_02" type="MeshInstance3D" parent="." unique_id=1583817611]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43.82904, 12.227097, -160.11084)
 material_override = ExtResource("1_t3hva")
 cast_shadow = 0
 visibility_range_end = 650.0
 mesh = ExtResource("3_1dd2u")
 
-[node name="StreamSeg_03" type="MeshInstance3D" parent="." unique_id=1031071424]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 78.736084, 5.274872, -39.930878)
+[node name="StreamSeg_03" type="MeshInstance3D" parent="." unique_id=929000907]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.61859, -15.491489, -69.96542)
 material_override = ExtResource("1_t3hva")
 cast_shadow = 0
 visibility_range_end = 650.0
 mesh = ExtResource("4_nvutt")
 
-[node name="StreamSeg_04" type="MeshInstance3D" parent="." unique_id=877203760]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 101.76184, 0.7811203, 53.98253)
+[node name="StreamSeg_04" type="MeshInstance3D" parent="." unique_id=1055851788]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 95.38226, -19.632244, 35.77057)
 material_override = ExtResource("1_t3hva")
 cast_shadow = 0
 visibility_range_end = 650.0
 mesh = ExtResource("5_84st7")
 
-[node name="StreamSeg_05" type="MeshInstance3D" parent="." unique_id=1086962232]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96.08032, -12.790024, 153.87552)
+[node name="StreamSeg_05" type="MeshInstance3D" parent="." unique_id=953601744]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 121.81854, -26.94114, 149.9573)
 material_override = ExtResource("1_t3hva")
 cast_shadow = 0
 visibility_range_end = 650.0
 mesh = ExtResource("6_jjsta")
 
-[node name="FallsSheet_01" type="MeshInstance3D" parent="." unique_id=1034028736]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.333008, 14.182716, -102.5477)
+[node name="StreamSeg_06" type="MeshInstance3D" parent="." unique_id=1406069837]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 141.83142, -31.476738, 228.45525)
+material_override = ExtResource("1_t3hva")
+cast_shadow = 0
+visibility_range_end = 650.0
+mesh = ExtResource("7_75msw")
+
+[node name="FallsSheet_01" type="MeshInstance3D" parent="." unique_id=1921412964]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6203003, -1.2802734, -130.1236)
 material_override = ExtResource("8_uxc4g")
 cast_shadow = 0
 visibility_range_end = 1400.0
 mesh = ExtResource("9_2g8ig")
 
-[node name="FallsSheet_02" type="MeshInstance3D" parent="." unique_id=1453587097]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 97.312744, -6.325199, 118.867645)
-material_override = ExtResource("8_uxc4g")
-cast_shadow = 0
-visibility_range_end = 1400.0
-mesh = ExtResource("10_cb7ot")
-
-[node name="FallsSheet_03" type="MeshInstance3D" parent="." unique_id=2023563190]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 91.98926, -17.067951, 187.51756)
-material_override = ExtResource("8_uxc4g")
-cast_shadow = 0
-visibility_range_end = 1400.0
-mesh = ExtResource("10_lsyny")
-
-[node name="PlungePool_01" type="MeshInstance3D" parent="." unique_id=1538952892]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.077515, 8.553345, -88.42172)
+[node name="PlungePool_01" type="MeshInstance3D" parent="." unique_id=191989064]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.899109, -14.215204, -113.084564)
 material_override = ExtResource("12_bweef")
 cast_shadow = 0
 visibility_range_end = 650.0
 mesh = ExtResource("13_flewd")
-
-[node name="PlungePool_02" type="MeshInstance3D" parent="." unique_id=2133001652]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96.96753, -11.896233, 142.59665)
-material_override = ExtResource("12_bweef")
-cast_shadow = 0
-visibility_range_end = 650.0
-mesh = ExtResource("14_8ovoc")
-
-[node name="PlungePool_03" type="MeshInstance3D" parent="." unique_id=428803189]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 91.433105, -20.412086, 209.75479)
-material_override = ExtResource("12_bweef")
-cast_shadow = 0
-visibility_range_end = 650.0
-mesh = ExtResource("14_t3hva")

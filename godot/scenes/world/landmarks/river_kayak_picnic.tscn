@@ -198,302 +198,302 @@ bounce = 0.38
 friction = 0.38
 bounce = 0.44
 
-[node name="LM_RiverKayakPicnic" type="Node3D" unique_id=1369269733]
+[node name="LM_RiverKayakPicnic" type="Node3D" unique_id=1742802099]
 
-[node name="BoatHouse" type="Node3D" parent="." unique_id=2052517849]
+[node name="BoatHouse" type="Node3D" parent="." unique_id=2118825258]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -5)
 
-[node name="Floor" type="StaticBody3D" parent="BoatHouse" unique_id=485447147]
+[node name="Floor" type="StaticBody3D" parent="BoatHouse" unique_id=1925671540]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="BoatHouse/Floor" unique_id=1168425063]
+[node name="Mesh" type="MeshInstance3D" parent="BoatHouse/Floor" unique_id=1066348917]
 material_override = ExtResource("1_blgts")
 visibility_range_end = 130.0
 mesh = SubResource("BoxMesh_14yar")
 
-[node name="Collision" type="CollisionShape3D" parent="BoatHouse/Floor" unique_id=191901002]
+[node name="Collision" type="CollisionShape3D" parent="BoatHouse/Floor" unique_id=133304643]
 shape = SubResource("BoxShape3D_uxnho")
 
-[node name="Roof" type="StaticBody3D" parent="BoatHouse" unique_id=2098135819]
+[node name="Roof" type="StaticBody3D" parent="BoatHouse" unique_id=1502632199]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.3799996, 0)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="BoatHouse/Roof" unique_id=1760955153]
+[node name="Mesh" type="MeshInstance3D" parent="BoatHouse/Roof" unique_id=1482889745]
 material_override = ExtResource("7_prmol")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_ts14o")
 
-[node name="Collision" type="CollisionShape3D" parent="BoatHouse/Roof" unique_id=1673082615]
+[node name="Collision" type="CollisionShape3D" parent="BoatHouse/Roof" unique_id=168084316]
 shape = SubResource("BoxShape3D_6cssf")
 
-[node name="FrontWallLeft" type="StaticBody3D" parent="BoatHouse" unique_id=1608611769]
+[node name="FrontWallLeft" type="StaticBody3D" parent="BoatHouse" unique_id=546975573]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3000002, 2.1, 4)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="BoatHouse/FrontWallLeft" unique_id=1280645715]
+[node name="Mesh" type="MeshInstance3D" parent="BoatHouse/FrontWallLeft" unique_id=1772367101]
 material_override = ExtResource("9_maf75")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_rdwhn")
 
-[node name="Collision" type="CollisionShape3D" parent="BoatHouse/FrontWallLeft" unique_id=938151468]
+[node name="Collision" type="CollisionShape3D" parent="BoatHouse/FrontWallLeft" unique_id=920496944]
 shape = SubResource("BoxShape3D_55yw2")
 
-[node name="FrontWallRight" type="StaticBody3D" parent="BoatHouse" unique_id=1992778357]
+[node name="FrontWallRight" type="StaticBody3D" parent="BoatHouse" unique_id=1831383678]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3000002, 2.1, 4)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="BoatHouse/FrontWallRight" unique_id=1395137727]
+[node name="Mesh" type="MeshInstance3D" parent="BoatHouse/FrontWallRight" unique_id=627853627]
 material_override = ExtResource("9_maf75")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_mhugc")
 
-[node name="Collision" type="CollisionShape3D" parent="BoatHouse/FrontWallRight" unique_id=1642417548]
+[node name="Collision" type="CollisionShape3D" parent="BoatHouse/FrontWallRight" unique_id=1836570127]
 shape = SubResource("BoxShape3D_gff4r")
 
-[node name="FrontLintel" type="StaticBody3D" parent="BoatHouse" unique_id=781398105]
+[node name="FrontLintel" type="StaticBody3D" parent="BoatHouse" unique_id=1179110715]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 4)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="BoatHouse/FrontLintel" unique_id=991531768]
+[node name="Mesh" type="MeshInstance3D" parent="BoatHouse/FrontLintel" unique_id=1202436288]
 material_override = ExtResource("9_maf75")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_df0ed")
 
-[node name="Collision" type="CollisionShape3D" parent="BoatHouse/FrontLintel" unique_id=1348507206]
+[node name="Collision" type="CollisionShape3D" parent="BoatHouse/FrontLintel" unique_id=226254218]
 shape = SubResource("BoxShape3D_e2qss")
 
-[node name="BackWall" type="StaticBody3D" parent="BoatHouse" unique_id=403995468]
+[node name="BackWall" type="StaticBody3D" parent="BoatHouse" unique_id=1735541463]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, -4)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="BoatHouse/BackWall" unique_id=751106446]
+[node name="Mesh" type="MeshInstance3D" parent="BoatHouse/BackWall" unique_id=942213321]
 material_override = ExtResource("9_maf75")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_r6mdw")
 
-[node name="Collision" type="CollisionShape3D" parent="BoatHouse/BackWall" unique_id=1897402407]
+[node name="Collision" type="CollisionShape3D" parent="BoatHouse/BackWall" unique_id=83650699]
 shape = SubResource("BoxShape3D_pb3ag")
 
-[node name="LeftWallFront" type="StaticBody3D" parent="BoatHouse" unique_id=172649574]
+[node name="LeftWallFront" type="StaticBody3D" parent="BoatHouse" unique_id=1067727099]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 2.1, 2.275)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="BoatHouse/LeftWallFront" unique_id=1959973168]
+[node name="Mesh" type="MeshInstance3D" parent="BoatHouse/LeftWallFront" unique_id=370354951]
 material_override = ExtResource("9_maf75")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_rl81h")
 
-[node name="Collision" type="CollisionShape3D" parent="BoatHouse/LeftWallFront" unique_id=1310187122]
+[node name="Collision" type="CollisionShape3D" parent="BoatHouse/LeftWallFront" unique_id=332921843]
 shape = SubResource("BoxShape3D_3uxhw")
 
-[node name="LeftWallBack" type="StaticBody3D" parent="BoatHouse" unique_id=453487732]
+[node name="LeftWallBack" type="StaticBody3D" parent="BoatHouse" unique_id=1604589277]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 2.1, -2.275)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="BoatHouse/LeftWallBack" unique_id=915555827]
+[node name="Mesh" type="MeshInstance3D" parent="BoatHouse/LeftWallBack" unique_id=1254509284]
 material_override = ExtResource("9_maf75")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_ruiov")
 
-[node name="Collision" type="CollisionShape3D" parent="BoatHouse/LeftWallBack" unique_id=2133525816]
+[node name="Collision" type="CollisionShape3D" parent="BoatHouse/LeftWallBack" unique_id=569948523]
 shape = SubResource("BoxShape3D_v68or")
 
-[node name="LeftVentLintel" type="StaticBody3D" parent="BoatHouse" unique_id=992763627]
+[node name="LeftVentLintel" type="StaticBody3D" parent="BoatHouse" unique_id=677440514]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 2.625, 0)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="BoatHouse/LeftVentLintel" unique_id=289273812]
+[node name="Mesh" type="MeshInstance3D" parent="BoatHouse/LeftVentLintel" unique_id=510065361]
 material_override = ExtResource("9_maf75")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_auxop")
 
-[node name="Collision" type="CollisionShape3D" parent="BoatHouse/LeftVentLintel" unique_id=1554247860]
+[node name="Collision" type="CollisionShape3D" parent="BoatHouse/LeftVentLintel" unique_id=1065117642]
 shape = SubResource("BoxShape3D_8dc8k")
 
-[node name="RightWall" type="StaticBody3D" parent="BoatHouse" unique_id=1852541805]
+[node name="RightWall" type="StaticBody3D" parent="BoatHouse" unique_id=1805804497]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2.1, 0)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="BoatHouse/RightWall" unique_id=18114458]
+[node name="Mesh" type="MeshInstance3D" parent="BoatHouse/RightWall" unique_id=1080286529]
 material_override = ExtResource("9_maf75")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_4uqdk")
 
-[node name="Collision" type="CollisionShape3D" parent="BoatHouse/RightWall" unique_id=1435558235]
+[node name="Collision" type="CollisionShape3D" parent="BoatHouse/RightWall" unique_id=1059746163]
 shape = SubResource("BoxShape3D_c17y0")
 
-[node name="VentFrame" type="Node3D" parent="BoatHouse" unique_id=914929469]
+[node name="VentFrame" type="Node3D" parent="BoatHouse" unique_id=1204292438]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 0)
 
-[node name="TopTrim" type="MeshInstance3D" parent="BoatHouse/VentFrame" unique_id=1265609705]
+[node name="TopTrim" type="MeshInstance3D" parent="BoatHouse/VentFrame" unique_id=691555081]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1099999, 0)
 material_override = ExtResource("11_14yar")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_s0p35")
 
-[node name="LeftTrim" type="MeshInstance3D" parent="BoatHouse/VentFrame" unique_id=887216854]
+[node name="LeftTrim" type="MeshInstance3D" parent="BoatHouse/VentFrame" unique_id=87174153]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0.61)
 material_override = ExtResource("11_14yar")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_feaoc")
 
-[node name="RightTrim" type="MeshInstance3D" parent="BoatHouse/VentFrame" unique_id=8289805]
+[node name="RightTrim" type="MeshInstance3D" parent="BoatHouse/VentFrame" unique_id=461263327]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, -0.61)
 material_override = ExtResource("11_14yar")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_bii7i")
 
-[node name="ShellTrim" type="Node3D" parent="BoatHouse" unique_id=560574081]
+[node name="ShellTrim" type="Node3D" parent="BoatHouse" unique_id=437068618]
 
-[node name="DoorJambLeft" type="MeshInstance3D" parent="BoatHouse/ShellTrim" unique_id=989072881]
+[node name="DoorJambLeft" type="MeshInstance3D" parent="BoatHouse/ShellTrim" unique_id=1581451095]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7, 1.4, 4)
 material_override = ExtResource("3_6ulu3")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_yoyo1")
 
-[node name="DoorJambRight" type="MeshInstance3D" parent="BoatHouse/ShellTrim" unique_id=13234316]
+[node name="DoorJambRight" type="MeshInstance3D" parent="BoatHouse/ShellTrim" unique_id=46233601]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 1.4, 4)
 material_override = ExtResource("3_6ulu3")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_ko5wc")
 
-[node name="DoorLintel" type="MeshInstance3D" parent="BoatHouse/ShellTrim" unique_id=776012537]
+[node name="DoorLintel" type="MeshInstance3D" parent="BoatHouse/ShellTrim" unique_id=367212171]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9099998, 4)
 material_override = ExtResource("3_6ulu3")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_pfcyb")
 
-[node name="DoorLintelCap" type="MeshInstance3D" parent="BoatHouse/ShellTrim" unique_id=896039834]
+[node name="DoorLintelCap" type="MeshInstance3D" parent="BoatHouse/ShellTrim" unique_id=539542486]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.065, 4)
 material_override = ExtResource("3_6ulu3")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_4mmv5")
 
-[node name="ThresholdStepUpper" type="MeshInstance3D" parent="BoatHouse/ShellTrim" unique_id=1013074805]
+[node name="ThresholdStepUpper" type="MeshInstance3D" parent="BoatHouse/ShellTrim" unique_id=1745207972]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 4.425)
 material_override = ExtResource("6_s0p35")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_2g1iy")
 
-[node name="ThresholdStepLower" type="MeshInstance3D" parent="BoatHouse/ShellTrim" unique_id=2047934590]
+[node name="ThresholdStepLower" type="MeshInstance3D" parent="BoatHouse/ShellTrim" unique_id=1071914593]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 4.895)
 material_override = ExtResource("6_s0p35")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_uddkv")
 
-[node name="CornerPilaster_NW" type="MeshInstance3D" parent="BoatHouse/ShellTrim" unique_id=1567035250]
+[node name="CornerPilaster_NW" type="MeshInstance3D" parent="BoatHouse/ShellTrim" unique_id=2127617734]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.063, 2.1, -4.063)
 material_override = ExtResource("3_6ulu3")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_o1mqq")
 
-[node name="CornerPilaster_NE" type="MeshInstance3D" parent="BoatHouse/ShellTrim" unique_id=461153386]
+[node name="CornerPilaster_NE" type="MeshInstance3D" parent="BoatHouse/ShellTrim" unique_id=1968278195]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.063, 2.1, -4.063)
 material_override = ExtResource("3_6ulu3")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_6efmf")
 
-[node name="CornerPilaster_SW" type="MeshInstance3D" parent="BoatHouse/ShellTrim" unique_id=1659255294]
+[node name="CornerPilaster_SW" type="MeshInstance3D" parent="BoatHouse/ShellTrim" unique_id=571495306]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.063, 2.1, 4.063)
 material_override = ExtResource("3_6ulu3")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_rimww")
 
-[node name="CornerPilaster_SE" type="MeshInstance3D" parent="BoatHouse/ShellTrim" unique_id=151495650]
+[node name="CornerPilaster_SE" type="MeshInstance3D" parent="BoatHouse/ShellTrim" unique_id=245843928]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.063, 2.1, 4.063)
 material_override = ExtResource("3_6ulu3")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_obcnf")
 
-[node name="CorniceFront" type="MeshInstance3D" parent="BoatHouse/ShellTrim" unique_id=1970818215]
+[node name="CorniceFront" type="MeshInstance3D" parent="BoatHouse/ShellTrim" unique_id=1322478300]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1075997, 4.22)
 material_override = ExtResource("3_6ulu3")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_5ovme")
 
-[node name="CorniceBack" type="MeshInstance3D" parent="BoatHouse/ShellTrim" unique_id=2082426305]
+[node name="CorniceBack" type="MeshInstance3D" parent="BoatHouse/ShellTrim" unique_id=2065080611]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.1075997, -4.22)
 material_override = ExtResource("3_6ulu3")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_xqw3h")
 
-[node name="CorniceLeft" type="MeshInstance3D" parent="BoatHouse/ShellTrim" unique_id=1601175011]
+[node name="CorniceLeft" type="MeshInstance3D" parent="BoatHouse/ShellTrim" unique_id=1121396017]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.22, 4.1075997, 0)
 material_override = ExtResource("3_6ulu3")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_k7icb")
 
-[node name="CorniceRight" type="MeshInstance3D" parent="BoatHouse/ShellTrim" unique_id=289914903]
+[node name="CorniceRight" type="MeshInstance3D" parent="BoatHouse/ShellTrim" unique_id=1274553680]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.22, 4.1075997, 0)
 material_override = ExtResource("3_6ulu3")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_3015q")
 
-[node name="CorniceLipFront" type="MeshInstance3D" parent="BoatHouse/ShellTrim" unique_id=122836670]
+[node name="CorniceLipFront" type="MeshInstance3D" parent="BoatHouse/ShellTrim" unique_id=987628848]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.9475996, 4.14)
 material_override = ExtResource("3_6ulu3")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_lfmew")
 
-[node name="CorniceLipBack" type="MeshInstance3D" parent="BoatHouse/ShellTrim" unique_id=969043648]
+[node name="CorniceLipBack" type="MeshInstance3D" parent="BoatHouse/ShellTrim" unique_id=816002144]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.9475996, -4.14)
 material_override = ExtResource("3_6ulu3")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_h3uck")
 
-[node name="CorniceLipLeft" type="MeshInstance3D" parent="BoatHouse/ShellTrim" unique_id=1797261245]
+[node name="CorniceLipLeft" type="MeshInstance3D" parent="BoatHouse/ShellTrim" unique_id=647709024]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.14, 3.9475996, 0)
 material_override = ExtResource("3_6ulu3")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_j3udu")
 
-[node name="CorniceLipRight" type="MeshInstance3D" parent="BoatHouse/ShellTrim" unique_id=960747634]
+[node name="CorniceLipRight" type="MeshInstance3D" parent="BoatHouse/ShellTrim" unique_id=1305720600]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.14, 3.9475996, 0)
 material_override = ExtResource("3_6ulu3")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_kd6pe")
 
-[node name="Interior" type="Node3D" parent="BoatHouse" unique_id=991038483]
+[node name="Interior" type="Node3D" parent="BoatHouse" unique_id=2051555085]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0)
 
-[node name="ArchMesh" type="MeshInstance3D" parent="BoatHouse/Interior" unique_id=1764270036]
+[node name="ArchMesh" type="MeshInstance3D" parent="BoatHouse/Interior" unique_id=1737463503]
 cast_shadow = 0
 visibility_range_end = 150.0
 mesh = ExtResource("7_14yar")
 
-[node name="InteriorCollision" type="StaticBody3D" parent="BoatHouse/Interior" unique_id=744663912]
+[node name="InteriorCollision" type="StaticBody3D" parent="BoatHouse/Interior" unique_id=1313982380]
 
-[node name="WallCol_01" type="CollisionShape3D" parent="BoatHouse/Interior/InteriorCollision" unique_id=1661517919]
+[node name="WallCol_01" type="CollisionShape3D" parent="BoatHouse/Interior/InteriorCollision" unique_id=1332473149]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.614125, 0.575, -0.6500001)
 shape = SubResource("BoxShape3D_uv72j")
 
-[node name="WallCol_02" type="CollisionShape3D" parent="BoatHouse/Interior/InteriorCollision" unique_id=2115949769]
+[node name="WallCol_02" type="CollisionShape3D" parent="BoatHouse/Interior/InteriorCollision" unique_id=455039342]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.277125, 0.575, -0.6500001)
 shape = SubResource("BoxShape3D_dntmo")
 
-[node name="InteriorProbe" type="ReflectionProbe" parent="BoatHouse" unique_id=293340184]
+[node name="InteriorProbe" type="ReflectionProbe" parent="BoatHouse" unique_id=373915342]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.418, 0)
 intensity = 0.86
 size = Vector3(9.900001, 4.7599998, 7.9)
@@ -503,7 +503,7 @@ ambient_mode = 2
 ambient_color = Color(1, 0.76, 0.4, 1)
 ambient_color_energy = 0.44
 
-[node name="InteriorFillLight" type="OmniLight3D" parent="BoatHouse" unique_id=1833945119]
+[node name="InteriorFillLight" type="OmniLight3D" parent="BoatHouse" unique_id=823666980]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4575999, 0)
 light_color = Color(1, 0.74, 0.36, 1)
 light_energy = 0.96
@@ -512,7 +512,7 @@ light_specular = 0.12
 omni_range = 9.405001
 omni_attenuation = 0.85
 
-[node name="DoorwayGlowLight" type="OmniLight3D" parent="BoatHouse" unique_id=352940859]
+[node name="DoorwayGlowLight" type="OmniLight3D" parent="BoatHouse" unique_id=621117644]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.256, 3.43)
 light_color = Color(1, 0.74, 0.3, 1)
 light_energy = 1.85
@@ -522,161 +522,161 @@ distance_fade_begin = 55.0
 distance_fade_length = 18.0
 omni_range = 9.5
 
-[node name="BoatHouseObjects" type="Node3D" parent="." unique_id=65344476]
+[node name="BoatHouseObjects" type="Node3D" parent="." unique_id=1911447306]
 
-[node name="KayakRack_01" type="StaticBody3D" parent="BoatHouseObjects" unique_id=1608319614 instance=ExtResource("8_uxnho")]
+[node name="KayakRack_01" type="StaticBody3D" parent="BoatHouseObjects" unique_id=2145549238 instance=ExtResource("8_uxnho")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.74375, 0.24, -7.8)
 metadata/_edit_group_ = true
 metadata/catalog_id = "kayak_rack"
 metadata/catalog_category = "furniture"
 
-[node name="StoredKayakYellow_02" type="Node3D" parent="BoatHouseObjects" unique_id=1753889022 instance=ExtResource("9_ts14o")]
+[node name="StoredKayakYellow_02" type="Node3D" parent="BoatHouseObjects" unique_id=859485865 instance=ExtResource("9_ts14o")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.74375, 0.78000003, -7.8)
 metadata/_edit_group_ = true
 metadata/catalog_id = "stored_kayak_yellow"
 metadata/catalog_category = "decor"
 
-[node name="StoredKayakCoral_03" type="Node3D" parent="BoatHouseObjects" unique_id=1474159271 instance=ExtResource("10_6cssf")]
+[node name="StoredKayakCoral_03" type="Node3D" parent="BoatHouseObjects" unique_id=2065739088 instance=ExtResource("10_6cssf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.74375, 1.42, -7.8)
 metadata/_edit_group_ = true
 metadata/catalog_id = "stored_kayak_coral"
 metadata/catalog_category = "decor"
 
-[node name="CheckoutCounterWood_04" type="StaticBody3D" parent="BoatHouseObjects" unique_id=917520151 instance=ExtResource("11_rdwhn")]
+[node name="CheckoutCounterWood_04" type="StaticBody3D" parent="BoatHouseObjects" unique_id=953461278 instance=ExtResource("11_rdwhn")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.09375, 0.24, -3.85)
 metadata/_edit_group_ = true
 metadata/catalog_id = "checkout_counter_wood"
 metadata/catalog_category = "furniture"
 
-[node name="PosRegister_05" type="Node3D" parent="BoatHouseObjects" unique_id=105154669 instance=ExtResource("12_55yw2")]
+[node name="PosRegister_05" type="Node3D" parent="BoatHouseObjects" unique_id=1609718470 instance=ExtResource("12_55yw2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6237497, 1.18, -3.99)
 metadata/_edit_group_ = true
 metadata/catalog_id = "pos_register"
 metadata/catalog_category = "electronics"
 
-[node name="StorageRack_06" type="StaticBody3D" parent="BoatHouseObjects" unique_id=276991501 instance=ExtResource("13_mhugc")]
+[node name="StorageRack_06" type="StaticBody3D" parent="BoatHouseObjects" unique_id=1474583015 instance=ExtResource("13_mhugc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.09375, 0.24, -8.1)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_rack"
 metadata/catalog_category = "furniture"
 
-[node name="StorageBoxCardboard_07" type="Node3D" parent="BoatHouseObjects" unique_id=287569160 instance=ExtResource("14_gff4r")]
+[node name="StorageBoxCardboard_07" type="Node3D" parent="BoatHouseObjects" unique_id=2056797655 instance=ExtResource("14_gff4r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5637503, 0.47, -8.08)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_box_cardboard"
 metadata/catalog_category = "decor"
 
-[node name="StorageCrateWood_08" type="Node3D" parent="BoatHouseObjects" unique_id=1373388337 instance=ExtResource("15_df0ed")]
+[node name="StorageCrateWood_08" type="Node3D" parent="BoatHouseObjects" unique_id=951283090 instance=ExtResource("15_df0ed")]
 transform = Transform3D(0.990216, 0, 0.13954312, 0, 1, 0, -0.13954312, 0, 0.990216, -6.9137497, 0.47, -8.12)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_crate_wood"
 metadata/catalog_category = "decor"
 
-[node name="StorageDrumSteel_09" type="Node3D" parent="BoatHouseObjects" unique_id=508578831 instance=ExtResource("16_e2qss")]
+[node name="StorageDrumSteel_09" type="Node3D" parent="BoatHouseObjects" unique_id=914559103 instance=ExtResource("16_e2qss")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.46375, 0.47, -8.1)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_drum_steel"
 metadata/catalog_category = "decor"
 
-[node name="StorageBoxCardboard_10" type="Node3D" parent="BoatHouseObjects" unique_id=1529208047 instance=ExtResource("14_gff4r")]
+[node name="StorageBoxCardboard_10" type="Node3D" parent="BoatHouseObjects" unique_id=1186836372 instance=ExtResource("14_gff4r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4137497, 1.11, -8.1)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_box_cardboard"
 metadata/catalog_category = "decor"
 
-[node name="StorageBoxCardboard_11" type="Node3D" parent="BoatHouseObjects" unique_id=1348947969 instance=ExtResource("14_gff4r")]
+[node name="StorageBoxCardboard_11" type="Node3D" parent="BoatHouseObjects" unique_id=817195070 instance=ExtResource("14_gff4r")]
 transform = Transform3D(0.9950042, 0, -0.09983342, 0, 1, 0, 0.09983342, 0, 0.9950042, -6.69375, 1.11, -8.08)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_box_cardboard"
 metadata/catalog_category = "decor"
 
-[node name="StorageCrateWood_12" type="Node3D" parent="BoatHouseObjects" unique_id=1394785405 instance=ExtResource("15_df0ed")]
+[node name="StorageCrateWood_12" type="Node3D" parent="BoatHouseObjects" unique_id=1351659256 instance=ExtResource("15_df0ed")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.69375, 1.75, -8.1)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_crate_wood"
 metadata/catalog_category = "decor"
 
-[node name="WallMenuBoard_13" type="Node3D" parent="BoatHouseObjects" unique_id=142893386 instance=ExtResource("17_r6mdw")]
+[node name="WallMenuBoard_13" type="Node3D" parent="BoatHouseObjects" unique_id=48554686 instance=ExtResource("17_r6mdw")]
 transform = Transform3D(1.3333334, 0, 0, 0, 1, 0, 0, 0, 1, -10, 2.02, -8.622)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_menu_board"
 metadata/catalog_category = "decor"
 
-[node name="WallMenuBoard_14" type="Node3D" parent="BoatHouseObjects" unique_id=321613422 instance=ExtResource("17_r6mdw")]
+[node name="WallMenuBoard_14" type="Node3D" parent="BoatHouseObjects" unique_id=43538888 instance=ExtResource("17_r6mdw")]
 transform = Transform3D(-4.2497184e-08, 0, -1, 0, 1, 0, 0.97222227, 0, -4.371139e-08, -5.378, 2.02, -7.075)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_menu_board"
 metadata/catalog_category = "decor"
 
-[node name="WelcomeMatRug_15" type="Node3D" parent="BoatHouseObjects" unique_id=715524568 instance=ExtResource("18_pb3ag")]
+[node name="WelcomeMatRug_15" type="Node3D" parent="BoatHouseObjects" unique_id=204910528 instance=ExtResource("18_pb3ag")]
 transform = Transform3D(2.2, 0, 0, 0, 1, 0, 0, 0, 0.86, -10, 0.255, -1.94)
 metadata/_edit_group_ = true
 metadata/catalog_id = "welcome_mat_rug"
 metadata/catalog_category = "decor"
 
-[node name="CeilingLantern_16" type="Node3D" parent="BoatHouseObjects" unique_id=82101826 instance=ExtResource("19_rl81h")]
+[node name="CeilingLantern_16" type="Node3D" parent="BoatHouseObjects" unique_id=1817703424 instance=ExtResource("19_rl81h")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.74375, 4.1699996, -6.825)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_lantern"
 metadata/catalog_category = "lighting"
 
-[node name="CeilingLantern_17" type="Node3D" parent="BoatHouseObjects" unique_id=229330423 instance=ExtResource("19_rl81h")]
+[node name="CeilingLantern_17" type="Node3D" parent="BoatHouseObjects" unique_id=343550452 instance=ExtResource("19_rl81h")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.74375, 4.1699996, -3.1749997)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_lantern"
 metadata/catalog_category = "lighting"
 
-[node name="CeilingLantern_18" type="Node3D" parent="BoatHouseObjects" unique_id=1066357849 instance=ExtResource("19_rl81h")]
+[node name="CeilingLantern_18" type="Node3D" parent="BoatHouseObjects" unique_id=833561144 instance=ExtResource("19_rl81h")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.09375, 4.1699996, -3.5)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_lantern"
 metadata/catalog_category = "lighting"
 
-[node name="CeilingLantern_19" type="Node3D" parent="BoatHouseObjects" unique_id=1460074986 instance=ExtResource("19_rl81h")]
+[node name="CeilingLantern_19" type="Node3D" parent="BoatHouseObjects" unique_id=1863134368 instance=ExtResource("19_rl81h")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.09375, 4.1699996, -7.15)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_lantern"
 metadata/catalog_category = "lighting"
 
-[node name="LaunchDock" type="StaticBody3D" parent="." unique_id=1845842595]
+[node name="LaunchDock" type="StaticBody3D" parent="." unique_id=963751892]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.4, 2)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="LaunchDock" unique_id=2071749509]
+[node name="Mesh" type="MeshInstance3D" parent="LaunchDock" unique_id=2032546928]
 material_override = ExtResource("3_6ulu3")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_wcq0l")
 
-[node name="Collision" type="CollisionShape3D" parent="LaunchDock" unique_id=1622373980]
+[node name="Collision" type="CollisionShape3D" parent="LaunchDock" unique_id=1292070626]
 shape = SubResource("BoxShape3D_ywfks")
 
-[node name="DockSpringboard" type="StaticBody3D" parent="." unique_id=209014664 instance=ExtResource("20_3uxhw")]
+[node name="DockSpringboard" type="StaticBody3D" parent="." unique_id=481257785 instance=ExtResource("20_3uxhw")]
 transform = Transform3D(0.74999994, 0, 0, 0, 1, 0, 0, 0, 0.74999994, 10, 0.7, 2)
 metadata/_edit_group_ = true
 metadata/catalog_id = "trampoline_pad"
 metadata/catalog_category = "gags"
 
-[node name="PicnicTable_01" type="StaticBody3D" parent="." unique_id=19497524 instance=ExtResource("21_ruiov")]
+[node name="PicnicTable_01" type="StaticBody3D" parent="." unique_id=1319064949 instance=ExtResource("21_ruiov")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 8)
 metadata/_edit_group_ = true
 metadata/catalog_id = "picnic_table"
 metadata/catalog_category = "furniture"
 
-[node name="PicnicTable_02" type="StaticBody3D" parent="." unique_id=982563220 instance=ExtResource("21_ruiov")]
+[node name="PicnicTable_02" type="StaticBody3D" parent="." unique_id=1226241321 instance=ExtResource("21_ruiov")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
 metadata/_edit_group_ = true
 metadata/catalog_id = "picnic_table"
 metadata/catalog_category = "furniture"
 
-[node name="HoardDen" type="Node3D" parent="." unique_id=801616731 instance=ExtResource("22_v68or")]
+[node name="HoardDen" type="Node3D" parent="." unique_id=192169073 instance=ExtResource("22_v68or")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.28, -5.2)
 metadata/_edit_group_ = true
 metadata/catalog_id = "hoard_den"
 metadata/catalog_category = "gags"
 
-[node name="ChaosProps" type="Node3D" parent="." unique_id=782924020]
+[node name="ChaosProps" type="Node3D" parent="." unique_id=2091332164]
 
-[node name="CoffeeCup_01" type="RigidBody3D" parent="ChaosProps" unique_id=1308514598 instance=ExtResource("9_serrd")]
+[node name="CoffeeCup_01" type="RigidBody3D" parent="ChaosProps" unique_id=1777315378 instance=ExtResource("9_serrd")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1.3, 8)
 mass = 0.8
 physics_material_override = SubResource("PhysicsMaterial_18gqo")
@@ -685,7 +685,7 @@ angular_damp = 0.18
 metadata/prop_kind = "coffee_cup"
 metadata/_edit_group_ = true
 
-[node name="Barrel_02" type="RigidBody3D" parent="ChaosProps" unique_id=818027585 instance=ExtResource("10_pg1ga")]
+[node name="Barrel_02" type="RigidBody3D" parent="ChaosProps" unique_id=545059304 instance=ExtResource("10_pg1ga")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.8, 1.5)
 mass = 5.5
 physics_material_override = SubResource("PhysicsMaterial_u31um")
@@ -694,7 +694,7 @@ angular_damp = 0.26
 metadata/prop_kind = "barrel"
 metadata/_edit_group_ = true
 
-[node name="BeachBall_03" type="RigidBody3D" parent="ChaosProps" unique_id=1226391620 instance=ExtResource("11_x1sos")]
+[node name="BeachBall_03" type="RigidBody3D" parent="ChaosProps" unique_id=1277996775 instance=ExtResource("11_x1sos")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.1, 8.5)
 mass = 0.6
 physics_material_override = SubResource("PhysicsMaterial_fgiy7")
@@ -705,7 +705,7 @@ metadata/prop_kind = "beach_ball"
 metadata/_edit_group_ = true
 metadata/prop_scale = 1.25
 
-[node name="PicnicBasket_04" type="RigidBody3D" parent="ChaosProps" unique_id=373799128 instance=ExtResource("12_pg1ga")]
+[node name="PicnicBasket_04" type="RigidBody3D" parent="ChaosProps" unique_id=409812789 instance=ExtResource("12_pg1ga")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 8)
 mass = 2.8
 physics_material_override = SubResource("PhysicsMaterial_w1503")
@@ -714,7 +714,7 @@ angular_damp = 0.22
 metadata/prop_kind = "picnic_basket"
 metadata/_edit_group_ = true
 
-[node name="TrashCan_05" type="RigidBody3D" parent="ChaosProps" unique_id=1238128961 instance=ExtResource("13_x1sos")]
+[node name="TrashCan_05" type="RigidBody3D" parent="ChaosProps" unique_id=2044146571 instance=ExtResource("13_x1sos")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 0.6, 8)
 mass = 5.8
 physics_material_override = SubResource("PhysicsMaterial_5gku1")
@@ -723,7 +723,7 @@ angular_damp = 0.22
 metadata/prop_kind = "trash_can"
 metadata/_edit_group_ = true
 
-[node name="SoccerBall_06" type="RigidBody3D" parent="ChaosProps" unique_id=964366895 instance=ExtResource("14_hav26")]
+[node name="SoccerBall_06" type="RigidBody3D" parent="ChaosProps" unique_id=159757087 instance=ExtResource("14_hav26")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.6, 10.5)
 mass = 0.7
 physics_material_override = SubResource("PhysicsMaterial_8hn22")
@@ -734,7 +734,7 @@ metadata/prop_kind = "soccer_ball"
 metadata/_edit_group_ = true
 metadata/prop_scale = 1.1
 
-[node name="PizzaBox_07" type="RigidBody3D" parent="ChaosProps" unique_id=844016231 instance=ExtResource("15_gqa1g")]
+[node name="PizzaBox_07" type="RigidBody3D" parent="ChaosProps" unique_id=1351751638 instance=ExtResource("15_gqa1g")]
 transform = Transform3D(0.9553365, 0, 0.29552022, 0, 1, 0, -0.29552022, 0, 0.9553365, -5.2, 1.3, 8.4)
 mass = 1.2
 physics_material_override = SubResource("PhysicsMaterial_uqd6k")
@@ -743,7 +743,7 @@ angular_damp = 0.22
 metadata/prop_kind = "pizza_box"
 metadata/_edit_group_ = true
 
-[node name="Barrel_08" type="RigidBody3D" parent="ChaosProps" unique_id=1669348890 instance=ExtResource("10_pg1ga")]
+[node name="Barrel_08" type="RigidBody3D" parent="ChaosProps" unique_id=401787172 instance=ExtResource("10_pg1ga")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.24375, 0.74, -3.8)
 mass = 5.5
 physics_material_override = SubResource("PhysicsMaterial_u31um")
@@ -752,7 +752,7 @@ angular_damp = 0.26
 metadata/prop_kind = "barrel"
 metadata/_edit_group_ = true
 
-[node name="CoffeeCup_09" type="RigidBody3D" parent="ChaosProps" unique_id=1149322917 instance=ExtResource("9_serrd")]
+[node name="CoffeeCup_09" type="RigidBody3D" parent="ChaosProps" unique_id=2082823291 instance=ExtResource("9_serrd")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.53375, 1.3599999, -3.79)
 mass = 0.8
 physics_material_override = SubResource("PhysicsMaterial_18gqo")
@@ -761,7 +761,7 @@ angular_damp = 0.18
 metadata/prop_kind = "coffee_cup"
 metadata/_edit_group_ = true
 
-[node name="CanStack_10" type="RigidBody3D" parent="ChaosProps" unique_id=240859520 instance=ExtResource("35_ko5wc")]
+[node name="CanStack_10" type="RigidBody3D" parent="ChaosProps" unique_id=813101050 instance=ExtResource("35_ko5wc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.49375, 2.09, -8.1)
 mass = 2.2
 physics_material_override = SubResource("PhysicsMaterial_pd328")

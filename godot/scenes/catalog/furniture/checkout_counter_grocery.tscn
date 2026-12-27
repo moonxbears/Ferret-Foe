@@ -5,15 +5,15 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_qcjey"]
 size = Vector3(2.4, 0.9, 0.8)
 
-[node name="CheckoutCounterGrocery" type="StaticBody3D" unique_id=814903650]
+[node name="CheckoutCounterGrocery" type="StaticBody3D" unique_id=1941598519]
 metadata/_edit_group_ = true
 metadata/catalog_id = "checkout_counter_grocery"
 metadata/catalog_category = "furniture"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1028836930]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=294658060]
 visibility_range_end = 95.0
 mesh = ExtResource("1_0tswq")
 
-[node name="CounterCol" type="CollisionShape3D" parent="." unique_id=2144447589]
+[node name="CounterCol" type="CollisionShape3D" parent="." unique_id=20449150]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
 shape = SubResource("BoxShape3D_qcjey")

@@ -293,17 +293,20 @@ pub struct UnderwaterController {
     post_rect: Gd<ColorRect>,
     post_mat: Option<Gd<ShaderMaterial>>,
     post_visible: bool,
+    prewarm_active: bool,
     last_shader_uf: f32,
     last_shader_waterline: f32,
     last_shader_depth: f32,
     last_shader_wet_lens: f32,
     last_shader_sun_x: f32,
+    global_uf_param: StringName,
     last_global_uf: f32,
 
     motes_node: Gd<MultiMeshInstance3D>,
     motes_mm: Gd<MultiMesh>,
     mote_offsets: [[f32; 3]; MOTE_COUNT],
     mote_scales: [f32; MOTE_COUNT],
+    mote_buffer: PackedFloat32Array,
     motes_visible: bool,
 
     audio_bus_idx: Option<i32>,
@@ -380,10 +383,10 @@ impl UnderwaterController {
                 if len.is_finite() && len > 1e-4 {
                     [to_sun.x / len, to_sun.z / len]
                 } else {
-                    [-0.64, -0.77]
+                    [0.64, 0.77]
                 }
             })
-            .unwrap_or([-0.64, -0.77]);
+            .unwrap_or([0.64, 0.77]);
 
         // Fullscreen post-process CanvasLayer behind HUD (`layer = -1` vs HudLayer default `0`).
         let mut layer = CanvasLayer::new_alloc();
@@ -445,24 +448,32 @@ impl UnderwaterController {
 
         let mut mote_offsets = [[0.0_f32; 3]; MOTE_COUNT];
         let mut mote_scales = [MOTE_MIN_SCALE_M; MOTE_COUNT];
-        for i in 0..MOTE_COUNT {
-            let idx = i as u32;
-            mote_offsets[i] = initial_mote_offset(idx);
-            mote_scales[i] = mote_scale(idx);
-            let tint = if i % 3 == 0 {
-                Color::from_rgba(0.84, 0.98, 1.0, 0.72)
-            } else {
-                Color::from_rgba(0.45, 0.92, 0.98, 0.56)
-            };
-            motes_mm.set_instance_color(i as i32, tint);
-            motes_mm.set_instance_transform(
-                i as i32,
-                Transform3D::new(Basis::from_scale(Vector3::ZERO), Vector3::ZERO),
-            );
+        let mut mote_buffer = PackedFloat32Array::new();
+        mote_buffer.resize(MOTE_COUNT * 16);
+        {
+            let slice = mote_buffer.as_mut_slice();
+            for i in 0..MOTE_COUNT {
+                let idx = i as u32;
+                mote_offsets[i] = initial_mote_offset(idx);
+                mote_scales[i] = mote_scale(idx);
+                let tint = if i % 3 == 0 {
+                    [0.84_f32, 0.98, 1.0, 0.72]
+                } else {
+                    [0.45_f32, 0.92, 0.98, 0.56]
+                };
+                let base = i * 16;
+                slice[base + 12] = tint[0];
+                slice[base + 13] = tint[1];
+                slice[base + 14] = tint[2];
+                slice[base + 15] = tint[3];
+            }
         }
+        motes_mm.set_buffer(&mote_buffer);
 
         let mut motes_node = MultiMeshInstance3D::new_alloc();
         motes_node.set_name("UnderwaterMotes");
+        motes_node
+            .set_physics_interpolation_mode(godot::classes::node::PhysicsInterpolationMode::OFF);
         motes_node.set_multimesh(&motes_mm);
         motes_node.set_material_override(mats.material(MaterialKey::ParticleUnshaded));
         motes_node.set_cast_shadows_setting(ShadowCastingSetting::OFF);
@@ -489,16 +500,19 @@ impl UnderwaterController {
             post_rect,
             post_mat,
             post_visible: false,
+            prewarm_active: false,
             last_shader_uf: -1.0,
             last_shader_waterline: f32::NAN,
             last_shader_depth: -1.0,
             last_shader_wet_lens: -1.0,
             last_shader_sun_x: -1.0,
+            global_uf_param: StringName::from("g_underwater_factor"),
             last_global_uf: -1.0,
             motes_node,
             motes_mm,
             mote_offsets,
             mote_scales,
+            mote_buffer,
             motes_visible: false,
             audio_bus_idx,
             audio_effect_idx,
@@ -555,7 +569,7 @@ impl UnderwaterController {
         if self.last_global_uf != 0.0 {
             self.last_global_uf = 0.0;
             godot::classes::RenderingServer::singleton()
-                .global_shader_parameter_set("g_underwater_factor", &0.0_f32.to_variant());
+                .global_shader_parameter_set(&self.global_uf_param, &0.0_f32.to_variant());
         }
 
         if let Some(bus_idx) = self.audio_bus_idx.take() {
@@ -633,13 +647,35 @@ impl UnderwaterController {
         self.wet_lens_amount = blend.wet_lens_amount;
 
         self.update_global_shader_param(blend.underwater_factor);
-        let sun_x = self.current_sun_screen_x();
-        self.update_post_overlay(&blend, sun_x);
+        self.update_post_overlay(&blend);
         self.update_environment(&blend);
         self.update_motes(dt, cam_pos, water_surface_y_m, blend.underwater_factor);
         self.update_audio_muffle(blend.underwater_factor, blend.audio_cutoff_hz);
 
         self.underwater_factor
+    }
+
+    /// Temporarily force-renders the neutral zero-alpha `underwater_post.gdshader` `ColorRect`
+    /// during startup shader prewarm so first submersion triggers zero mid-game shader compiles.
+    pub fn set_prewarm_active(&mut self, active: bool) {
+        self.prewarm_active = active;
+        if !self.post_rect.is_instance_valid() {
+            return;
+        }
+        let should_show = self.post_mat.is_some()
+            && (active
+                || self.underwater_factor > SHADER_DIRTY_EPS
+                || self.wet_lens_amount > SHADER_DIRTY_EPS);
+        if self.post_visible != should_show {
+            self.post_visible = should_show;
+            self.post_rect.set_visible(should_show);
+        }
+    }
+
+    /// Borrow the `underwater_post.gdshader` `ShaderMaterial` for startup prewarming.
+    #[inline]
+    pub fn prewarm_post_material(&self) -> Option<Gd<ShaderMaterial>> {
+        self.post_mat.clone()
     }
 
     /// Current smoothed underwater blend factor in `[0.0, 1.0]`.
@@ -673,24 +709,25 @@ impl UnderwaterController {
         }
         self.last_global_uf = uf;
         godot::classes::RenderingServer::singleton()
-            .global_shader_parameter_set("g_underwater_factor", &uf.to_variant());
+            .global_shader_parameter_set(&self.global_uf_param, &uf.to_variant());
     }
 
-    fn update_post_overlay(&mut self, blend: &UnderwaterBlendState, sun_screen_x: f32) {
+    fn update_post_overlay(&mut self, blend: &UnderwaterBlendState) {
         if !self.post_rect.is_instance_valid() {
             self.post_visible = false;
             return;
         }
-        let should_show = self.post_mat.is_some()
-            && (blend.underwater_factor > SHADER_DIRTY_EPS
-                || blend.wet_lens_amount > SHADER_DIRTY_EPS);
+        let active_blend = blend.underwater_factor > SHADER_DIRTY_EPS
+            || blend.wet_lens_amount > SHADER_DIRTY_EPS;
+        let should_show = self.post_mat.is_some() && (self.prewarm_active || active_blend);
         if self.post_visible != should_show {
             self.post_visible = should_show;
             self.post_rect.set_visible(should_show);
         }
-        if !should_show {
+        if !active_blend {
             return;
         }
+        let sun_screen_x = self.current_sun_screen_x();
         let Some(ref mut mat) = self.post_mat else {
             return;
         };
@@ -796,36 +833,54 @@ impl UnderwaterController {
         }
         let scale_mult = underwater_factor.clamp(0.0, 1.0);
         let max_rel_y = water_surface_y_m - MOTE_SURFACE_MARGIN_M - cam_pos.y;
-        let hidden_xf = Transform3D::new(Basis::from_scale(Vector3::ZERO), Vector3::ZERO);
         if self.motes_node.is_inside_tree() {
             self.motes_node.set_global_position(cam_pos);
         } else {
             self.motes_node.set_position(cam_pos);
         }
 
-        for i in 0..MOTE_COUNT {
-            let next = step_mote_offset(self.mote_offsets[i], dt, i as u32);
-            self.mote_offsets[i] = next;
-            let rx = wrap_torus(next[0] - cam_pos.x, MOTE_CUBE_SIZE_M);
-            let ry = wrap_torus(next[1] - cam_pos.y, MOTE_CUBE_SIZE_M);
-            let rz = wrap_torus(next[2] - cam_pos.z, MOTE_CUBE_SIZE_M);
-            if ry > max_rel_y {
-                self.motes_mm.set_instance_transform(i as i32, hidden_xf);
-                continue;
+        {
+            let slice = self.mote_buffer.as_mut_slice();
+            for i in 0..MOTE_COUNT {
+                let next = step_mote_offset(self.mote_offsets[i], dt, i as u32);
+                self.mote_offsets[i] = next;
+                let rx = wrap_torus(next[0] - cam_pos.x, MOTE_CUBE_SIZE_M);
+                let ry = wrap_torus(next[1] - cam_pos.y, MOTE_CUBE_SIZE_M);
+                let rz = wrap_torus(next[2] - cam_pos.z, MOTE_CUBE_SIZE_M);
+                let base = i * 16;
+                if ry > max_rel_y {
+                    slice[base..base + 12].fill(0.0);
+                } else {
+                    let s = self.mote_scales[i] * scale_mult;
+                    slice[base] = s;
+                    slice[base + 1] = 0.0;
+                    slice[base + 2] = 0.0;
+                    slice[base + 3] = rx;
+                    slice[base + 4] = 0.0;
+                    slice[base + 5] = s;
+                    slice[base + 6] = 0.0;
+                    slice[base + 7] = ry;
+                    slice[base + 8] = 0.0;
+                    slice[base + 9] = 0.0;
+                    slice[base + 10] = s;
+                    slice[base + 11] = rz;
+                }
             }
-            let s = self.mote_scales[i] * scale_mult;
-            let xf = Transform3D::new(
-                Basis::from_scale(Vector3::new(s, s, s)),
-                Vector3::new(rx, ry, rz),
-            );
-            self.motes_mm.set_instance_transform(i as i32, xf);
         }
+        self.motes_mm.set_buffer(&self.mote_buffer);
     }
 
     fn update_audio_muffle(&mut self, underwater_factor: f32, cutoff_hz: f32) {
         let (Some(bus_idx), Some(eff_idx)) = (self.audio_bus_idx, self.audio_effect_idx) else {
             return;
         };
+        let should_bypass = underwater_factor < AUDIO_BYPASS_THRESHOLD;
+        let need_toggle = self.last_audio_bypassed != should_bypass;
+        let need_cutoff = !should_bypass
+            && (cutoff_hz - self.last_audio_cutoff_hz).abs() > AUDIO_DIRTY_CUTOFF_EPS_HZ;
+        if !need_toggle && !need_cutoff {
+            return;
+        }
         let mut server = AudioServer::singleton();
         if bus_idx < 0
             || bus_idx >= server.get_bus_count()
@@ -834,14 +889,11 @@ impl UnderwaterController {
         {
             return;
         }
-        let should_bypass = underwater_factor < AUDIO_BYPASS_THRESHOLD;
-        if self.last_audio_bypassed != should_bypass {
+        if need_toggle {
             self.last_audio_bypassed = should_bypass;
             server.set_bus_effect_enabled(bus_idx, eff_idx, !should_bypass);
         }
-        if !should_bypass
-            && (cutoff_hz - self.last_audio_cutoff_hz).abs() > AUDIO_DIRTY_CUTOFF_EPS_HZ
-        {
+        if need_cutoff {
             self.last_audio_cutoff_hz = cutoff_hz;
             if let Some(mut lpf) = server
                 .get_bus_effect(bus_idx, eff_idx)

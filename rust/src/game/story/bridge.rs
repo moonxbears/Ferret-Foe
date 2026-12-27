@@ -42,6 +42,8 @@ pub struct StoryRuntime {
     triggers: StoryTriggerEvaluator,
     dirty: bool,
     automated_run: bool,
+    is_script_run: bool,
+    mp_save_isolated: bool,
 }
 
 impl StoryRuntime {
@@ -66,11 +68,21 @@ impl StoryRuntime {
             }
             StoryState::new_onboarding(cli.skip_cinematics)
         } else {
-            let (loaded_state, _loaded, warnings) = load_story_from_user_dir();
-            for warning in warnings {
-                godot_warn!("story_save.cfg: {warning}");
+            match load_story_from_user_dir() {
+                Ok(Some((loaded_state, warnings))) => {
+                    for warning in warnings {
+                        godot_warn!("story_save.cfg: {warning}");
+                    }
+                    loaded_state
+                }
+                Ok(None) => StoryState::new_onboarding(cli.skip_cinematics),
+                Err(err) => {
+                    godot_error!(
+                        "story_save.cfg load failed: {err}; starting fresh onboarding state"
+                    );
+                    StoryState::new_onboarding(cli.skip_cinematics)
+                }
             }
-            loaded_state
         };
 
         if cli.skip_cinematics {
@@ -98,6 +110,8 @@ impl StoryRuntime {
             triggers: StoryTriggerEvaluator::new(),
             dirty,
             automated_run,
+            is_script_run: false,
+            mp_save_isolated: false,
         }
     }
 
@@ -390,6 +404,69 @@ impl StoryRuntime {
         self.triggers.unlock_wave_progress(&self.state)
     }
 
+    /// Updates `skip_cinematics` preference and marks the story state dirty when changed.
+    pub fn set_skip_cinematics(&mut self, skip: bool) {
+        if self.state.skip_cinematics != skip {
+            self.state.skip_cinematics = skip;
+            self.dirty = true;
+        }
+    }
+
+    /// Enables or disables script-run persistence protection (matching autosave behavior).
+    pub fn set_script_run(&mut self, is_script_run: bool) {
+        self.is_script_run = is_script_run;
+    }
+
+    /// Isolates `user://story_save.cfg` writes while connected to a multiplayer session.
+    pub fn set_mp_save_isolated(&mut self, isolated: bool) {
+        self.mp_save_isolated = isolated;
+    }
+
+    /// Returns `true` when disk writes to `user://story_save.cfg` must be skipped.
+    #[inline]
+    pub const fn is_persistence_blocked(&self) -> bool {
+        self.automated_run || self.is_script_run || self.mp_save_isolated
+    }
+
+    /// Exports a cloned [`StoryState`] snapshot for Host-to-Client multiplayer replication.
+    pub fn export_sync_state(&self) -> StoryState {
+        self.state.clone()
+    }
+
+    /// Applies an authoritative Host [`StoryState`] mirror on a Client without writing SP saves.
+    pub fn apply_remote_sync_state(&mut self, state: StoryState) {
+        self.replace_state(state, false);
+    }
+
+    /// Replaces the live [`StoryState`] (e.g. when loading a save slot), clears transient PA/event
+    /// queues, reconciles `hoard_den_stage`, and optionally persists `user://story_save.cfg`.
+    pub fn replace_state(&mut self, mut state: StoryState, sync_legacy_file: bool) {
+        state.reconcile_hoard_den_stage();
+        self.state = state;
+        self.pa.reset_all();
+        self.triggers.reset_timers();
+        self.events.clear();
+        if sync_legacy_file && !self.is_persistence_blocked() {
+            if let Err(err) = save_story_to_user_dir(&self.state) {
+                godot_error!("Story save sync on load failed: {err}");
+                self.dirty = true;
+            } else {
+                self.dirty = false;
+            }
+        } else {
+            self.dirty = false;
+        }
+    }
+
+    /// Resets live story progression to a fresh `Onboarding` run without deleting manual save slots.
+    pub fn reset_for_new_game(&mut self, skip_cinematics: bool) {
+        self.state = StoryState::new_onboarding(skip_cinematics);
+        self.pa.reset_all();
+        self.triggers.reset_timers();
+        self.events.clear();
+        self.dirty = false;
+    }
+
     /// Flush dirty story state immediately to `user://story_save.cfg` (skipped in automated runs).
     pub fn flush_save(&mut self) {
         self.shutdown();
@@ -466,9 +543,9 @@ impl StoryRuntime {
             .is_some_and(|spec| self.state.is_trigger_fired(spec.bit_index))
     }
 
-    /// Flush dirty state to disk on `exit_tree` unless running in automated smoke/bench mode.
+    /// Flush dirty state to disk on `exit_tree` unless running in automated/script/MP-isolated mode.
     pub fn shutdown(&mut self) {
-        if !self.dirty || self.automated_run {
+        if !self.dirty || self.is_persistence_blocked() {
             return;
         }
         if let Err(err) = save_story_to_user_dir(&self.state) {
@@ -562,13 +639,28 @@ impl StoryRuntime {
         true
     }
 
+    /// Explicitly persist the live [`StoryState`] to `user://story_save.cfg` for headless
+    /// verification scripts that back up and restore the file (bypasses `is_script_run` guard).
+    pub fn debug_flush_story_save(&mut self) -> bool {
+        if let Err(err) = save_story_to_user_dir(&self.state) {
+            godot_error!("debug_flush_story_save failed: {err}");
+            return false;
+        }
+        self.dirty = false;
+        true
+    }
+
     /// Reload `user://story_save.cfg` from disk and return load status, warnings, and summary.
     pub fn debug_reload_story_save(&mut self) -> VarDictionary {
-        let (loaded_state, loaded, warnings) = load_story_from_user_dir();
-        if loaded {
-            self.state = loaded_state;
-            self.dirty = false;
-        }
+        let (loaded, warnings) = match load_story_from_user_dir() {
+            Ok(Some((loaded_state, warnings))) => {
+                self.state = loaded_state;
+                self.dirty = false;
+                (true, warnings)
+            }
+            Ok(None) => (false, Vec::new()),
+            Err(err) => (false, vec![err]),
+        };
         let mut dict = VarDictionary::new();
         dict.set("loaded", loaded);
         let mut warn_array = Array::<GString>::new();

@@ -6,77 +6,77 @@
 [ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/north_highway_turnaround/north_highway_turnaround_orange_rim.res" id="4_0iw52"]
 [ext_resource type="PackedScene" path="res://scenes/catalog/outdoor/granite_bollard.tscn" id="5_v7fm7"]
 
-[node name="NorthHighwayTurnaround" type="Node3D" unique_id=488143512]
+[node name="NorthHighwayTurnaround" type="Node3D" unique_id=507375365]
 
-[node name="AsphaltDisc" type="MeshInstance3D" parent="." unique_id=2105775827]
+[node name="AsphaltDisc" type="MeshInstance3D" parent="." unique_id=1611277897]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1190567, 0)
 material_override = ExtResource("1_v7fm7")
 cast_shadow = 0
 mesh = ExtResource("2_njna0")
 
-[node name="OrangeRim" type="MeshInstance3D" parent="." unique_id=105670624]
+[node name="OrangeRim" type="MeshInstance3D" parent="." unique_id=1450378694]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.26878405, 0)
 material_override = ExtResource("3_34pqm")
 cast_shadow = 0
 mesh = ExtResource("4_0iw52")
 
-[node name="Bollards" type="Node3D" parent="." unique_id=599087764]
+[node name="Bollards" type="Node3D" parent="." unique_id=459802924]
 
-[node name="Bollard_01" type="StaticBody3D" parent="Bollards" unique_id=1266739472 instance=ExtResource("5_v7fm7")]
+[node name="Bollard_01" type="StaticBody3D" parent="Bollards" unique_id=1384007702 instance=ExtResource("5_v7fm7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.349976, 0.07205963, 0)
 metadata/_edit_group_ = true
 metadata/catalog_id = "granite_bollard"
 metadata/catalog_category = "outdoor"
 
-[node name="Bollard_02" type="StaticBody3D" parent="Bollards" unique_id=431761320 instance=ExtResource("5_v7fm7")]
+[node name="Bollard_02" type="StaticBody3D" parent="Bollards" unique_id=1163576292 instance=ExtResource("5_v7fm7")]
 transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, 11.561462, 0.067747116, 6.674988)
 metadata/_edit_group_ = true
 metadata/catalog_id = "granite_bollard"
 metadata/catalog_category = "outdoor"
 
-[node name="Bollard_03" type="StaticBody3D" parent="Bollards" unique_id=228338192 instance=ExtResource("5_v7fm7")]
+[node name="Bollard_03" type="StaticBody3D" parent="Bollards" unique_id=1076579724 instance=ExtResource("5_v7fm7")]
 transform = Transform3D(-0.50000006, 0, 0.8660254, 0, 1, 0, -0.8660254, 0, -0.50000006, -6.674988, 0.059650898, 11.561462)
 metadata/_edit_group_ = true
 metadata/catalog_id = "granite_bollard"
 metadata/catalog_category = "outdoor"
 
-[node name="Bollard_04" type="StaticBody3D" parent="Bollards" unique_id=1481169252 instance=ExtResource("5_v7fm7")]
+[node name="Bollard_04" type="StaticBody3D" parent="Bollards" unique_id=1830849496 instance=ExtResource("5_v7fm7")]
 transform = Transform3D(-0.8660254, 0, 0.50000006, 0, 1, 0, -0.50000006, 0, -0.8660254, -11.561462, 0.06783438, 6.674988)
 metadata/_edit_group_ = true
 metadata/catalog_id = "granite_bollard"
 metadata/catalog_category = "outdoor"
 
-[node name="Bollard_05" type="StaticBody3D" parent="Bollards" unique_id=1870763935 instance=ExtResource("5_v7fm7")]
+[node name="Bollard_05" type="StaticBody3D" parent="Bollards" unique_id=1600304475 instance=ExtResource("5_v7fm7")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -13.349976, 0.06757307, 0)
 metadata/_edit_group_ = true
 metadata/catalog_id = "granite_bollard"
 metadata/catalog_category = "outdoor"
 
-[node name="Bollard_06" type="StaticBody3D" parent="Bollards" unique_id=746663211 instance=ExtResource("5_v7fm7")]
+[node name="Bollard_06" type="StaticBody3D" parent="Bollards" unique_id=265461804 instance=ExtResource("5_v7fm7")]
 transform = Transform3D(-0.8660254, 0, -0.49999997, 0, 1, 0, 0.49999997, 0, -0.8660254, -11.561462, 0.06870031, -6.674988)
 metadata/_edit_group_ = true
 metadata/catalog_id = "granite_bollard"
 metadata/catalog_category = "outdoor"
 
-[node name="Bollard_07" type="StaticBody3D" parent="Bollards" unique_id=1967015303 instance=ExtResource("5_v7fm7")]
+[node name="Bollard_07" type="StaticBody3D" parent="Bollards" unique_id=391302354 instance=ExtResource("5_v7fm7")]
 transform = Transform3D(-0.4999999, 0, -0.86602545, 0, 1, 0, 0.86602545, 0, -0.4999999, -6.674988, 0.0686388, -11.561462)
 metadata/_edit_group_ = true
 metadata/catalog_id = "granite_bollard"
 metadata/catalog_category = "outdoor"
 
-[node name="Bollard_08" type="StaticBody3D" parent="Bollards" unique_id=2023260834 instance=ExtResource("5_v7fm7")]
+[node name="Bollard_08" type="StaticBody3D" parent="Bollards" unique_id=501780310 instance=ExtResource("5_v7fm7")]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 0, 0.07152319, -13.349976)
 metadata/_edit_group_ = true
 metadata/catalog_id = "granite_bollard"
 metadata/catalog_category = "outdoor"
 
-[node name="Bollard_09" type="StaticBody3D" parent="Bollards" unique_id=1748263151 instance=ExtResource("5_v7fm7")]
+[node name="Bollard_09" type="StaticBody3D" parent="Bollards" unique_id=827864723 instance=ExtResource("5_v7fm7")]
 transform = Transform3D(0.4999999, 0, -0.86602545, 0, 1, 0, 0.86602545, 0, 0.4999999, 6.674988, 0.06896734, -11.561462)
 metadata/_edit_group_ = true
 metadata/catalog_id = "granite_bollard"
 metadata/catalog_category = "outdoor"
 
-[node name="Bollard_10" type="StaticBody3D" parent="Bollards" unique_id=1377629902 instance=ExtResource("5_v7fm7")]
+[node name="Bollard_10" type="StaticBody3D" parent="Bollards" unique_id=901964591 instance=ExtResource("5_v7fm7")]
 transform = Transform3D(0.86602557, 0, -0.49999976, 0, 1, 0, 0.49999976, 0, 0.86602557, 11.561462, 0.06896782, -6.674988)
 metadata/_edit_group_ = true
 metadata/catalog_id = "granite_bollard"

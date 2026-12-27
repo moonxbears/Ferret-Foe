@@ -215,543 +215,543 @@ bounce = 0.35
 friction = 0.54
 bounce = 0.24
 
-[node name="LM_Aquarium" type="Node3D" unique_id=1668161985]
+[node name="LM_Aquarium" type="Node3D" unique_id=1299205736]
 
-[node name="AquariumHall" type="Node3D" parent="." unique_id=722112251]
+[node name="AquariumHall" type="Node3D" parent="." unique_id=1798984489]
 
-[node name="Floor" type="StaticBody3D" parent="AquariumHall" unique_id=468608134]
+[node name="Floor" type="StaticBody3D" parent="AquariumHall" unique_id=524634613]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="AquariumHall/Floor" unique_id=1154100469]
+[node name="Mesh" type="MeshInstance3D" parent="AquariumHall/Floor" unique_id=60755899]
 material_override = ExtResource("1_cpgd7")
 visibility_range_end = 130.0
 mesh = SubResource("BoxMesh_cae57")
 
-[node name="Collision" type="CollisionShape3D" parent="AquariumHall/Floor" unique_id=2051996587]
+[node name="Collision" type="CollisionShape3D" parent="AquariumHall/Floor" unique_id=1761961755]
 shape = SubResource("BoxShape3D_k5qmd")
 
-[node name="Roof" type="StaticBody3D" parent="AquariumHall" unique_id=344543777]
+[node name="Roof" type="StaticBody3D" parent="AquariumHall" unique_id=1149871073]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.58, 0)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="AquariumHall/Roof" unique_id=1833552091]
+[node name="Mesh" type="MeshInstance3D" parent="AquariumHall/Roof" unique_id=2105647623]
 material_override = ExtResource("3_462bl")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_0c6i8")
 
-[node name="Collision" type="CollisionShape3D" parent="AquariumHall/Roof" unique_id=1668842301]
+[node name="Collision" type="CollisionShape3D" parent="AquariumHall/Roof" unique_id=2059261682]
 shape = SubResource("BoxShape3D_3dgrp")
 
-[node name="FrontWallLeft" type="StaticBody3D" parent="AquariumHall" unique_id=712630703]
+[node name="FrontWallLeft" type="StaticBody3D" parent="AquariumHall" unique_id=1530483485]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.75, 3.2, 9)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="AquariumHall/FrontWallLeft" unique_id=1001760347]
+[node name="Mesh" type="MeshInstance3D" parent="AquariumHall/FrontWallLeft" unique_id=456015106]
 material_override = ExtResource("7_ly4gm")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_rwj25")
 
-[node name="Collision" type="CollisionShape3D" parent="AquariumHall/FrontWallLeft" unique_id=853574056]
+[node name="Collision" type="CollisionShape3D" parent="AquariumHall/FrontWallLeft" unique_id=522335634]
 shape = SubResource("BoxShape3D_605y5")
 
-[node name="FrontWallRight" type="StaticBody3D" parent="AquariumHall" unique_id=227106178]
+[node name="FrontWallRight" type="StaticBody3D" parent="AquariumHall" unique_id=377176882]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.75, 3.2, 9)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="AquariumHall/FrontWallRight" unique_id=961411034]
+[node name="Mesh" type="MeshInstance3D" parent="AquariumHall/FrontWallRight" unique_id=1075862904]
 material_override = ExtResource("7_ly4gm")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_8heei")
 
-[node name="Collision" type="CollisionShape3D" parent="AquariumHall/FrontWallRight" unique_id=1639443965]
+[node name="Collision" type="CollisionShape3D" parent="AquariumHall/FrontWallRight" unique_id=87976851]
 shape = SubResource("BoxShape3D_0b08o")
 
-[node name="FrontLintel" type="StaticBody3D" parent="AquariumHall" unique_id=100206294]
+[node name="FrontLintel" type="StaticBody3D" parent="AquariumHall" unique_id=1140914016]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 9)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="AquariumHall/FrontLintel" unique_id=368982009]
+[node name="Mesh" type="MeshInstance3D" parent="AquariumHall/FrontLintel" unique_id=752243414]
 material_override = ExtResource("7_ly4gm")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_v1uge")
 
-[node name="Collision" type="CollisionShape3D" parent="AquariumHall/FrontLintel" unique_id=181825313]
+[node name="Collision" type="CollisionShape3D" parent="AquariumHall/FrontLintel" unique_id=2061715580]
 shape = SubResource("BoxShape3D_guo15")
 
-[node name="BackWall" type="StaticBody3D" parent="AquariumHall" unique_id=287072618]
+[node name="BackWall" type="StaticBody3D" parent="AquariumHall" unique_id=1779916774]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -9)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="AquariumHall/BackWall" unique_id=563117913]
+[node name="Mesh" type="MeshInstance3D" parent="AquariumHall/BackWall" unique_id=1424859818]
 material_override = ExtResource("7_ly4gm")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_uhkwa")
 
-[node name="Collision" type="CollisionShape3D" parent="AquariumHall/BackWall" unique_id=887470191]
+[node name="Collision" type="CollisionShape3D" parent="AquariumHall/BackWall" unique_id=2002674983]
 shape = SubResource("BoxShape3D_1mdlu")
 
-[node name="LeftWallFront" type="StaticBody3D" parent="AquariumHall" unique_id=1501702585]
+[node name="LeftWallFront" type="StaticBody3D" parent="AquariumHall" unique_id=1958285624]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 3.2, 4.775)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="AquariumHall/LeftWallFront" unique_id=176071817]
+[node name="Mesh" type="MeshInstance3D" parent="AquariumHall/LeftWallFront" unique_id=1639235016]
 material_override = ExtResource("7_ly4gm")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_cnn8f")
 
-[node name="Collision" type="CollisionShape3D" parent="AquariumHall/LeftWallFront" unique_id=844573511]
+[node name="Collision" type="CollisionShape3D" parent="AquariumHall/LeftWallFront" unique_id=450684568]
 shape = SubResource("BoxShape3D_lbec1")
 
-[node name="LeftWallBack" type="StaticBody3D" parent="AquariumHall" unique_id=435957271]
+[node name="LeftWallBack" type="StaticBody3D" parent="AquariumHall" unique_id=1890516885]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 3.2, -4.775)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="AquariumHall/LeftWallBack" unique_id=2065666768]
+[node name="Mesh" type="MeshInstance3D" parent="AquariumHall/LeftWallBack" unique_id=1721811237]
 material_override = ExtResource("7_ly4gm")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_3k1ce")
 
-[node name="Collision" type="CollisionShape3D" parent="AquariumHall/LeftWallBack" unique_id=229313336]
+[node name="Collision" type="CollisionShape3D" parent="AquariumHall/LeftWallBack" unique_id=137423929]
 shape = SubResource("BoxShape3D_nhgu5")
 
-[node name="LeftVentLintel" type="StaticBody3D" parent="AquariumHall" unique_id=1238987373]
+[node name="LeftVentLintel" type="StaticBody3D" parent="AquariumHall" unique_id=1336514941]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 3.7250001, 0)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="AquariumHall/LeftVentLintel" unique_id=1967324701]
+[node name="Mesh" type="MeshInstance3D" parent="AquariumHall/LeftVentLintel" unique_id=1226963217]
 material_override = ExtResource("7_ly4gm")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_wgi2b")
 
-[node name="Collision" type="CollisionShape3D" parent="AquariumHall/LeftVentLintel" unique_id=1539352823]
+[node name="Collision" type="CollisionShape3D" parent="AquariumHall/LeftVentLintel" unique_id=225831496]
 shape = SubResource("BoxShape3D_e5c4w")
 
-[node name="RightWall" type="StaticBody3D" parent="AquariumHall" unique_id=653818946]
+[node name="RightWall" type="StaticBody3D" parent="AquariumHall" unique_id=751952529]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 3.2, 0)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="AquariumHall/RightWall" unique_id=1927133002]
+[node name="Mesh" type="MeshInstance3D" parent="AquariumHall/RightWall" unique_id=1512343627]
 material_override = ExtResource("7_ly4gm")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_4in6k")
 
-[node name="Collision" type="CollisionShape3D" parent="AquariumHall/RightWall" unique_id=84114470]
+[node name="Collision" type="CollisionShape3D" parent="AquariumHall/RightWall" unique_id=2072215674]
 shape = SubResource("BoxShape3D_6nl7g")
 
-[node name="VentFrame" type="Node3D" parent="AquariumHall" unique_id=611412617]
+[node name="VentFrame" type="Node3D" parent="AquariumHall" unique_id=1286250756]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, 0)
 
-[node name="TopTrim" type="MeshInstance3D" parent="AquariumHall/VentFrame" unique_id=1189836202]
+[node name="TopTrim" type="MeshInstance3D" parent="AquariumHall/VentFrame" unique_id=441822816]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1099999, 0)
 material_override = ExtResource("9_wxho5")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_hcwtt")
 
-[node name="LeftTrim" type="MeshInstance3D" parent="AquariumHall/VentFrame" unique_id=313767760]
+[node name="LeftTrim" type="MeshInstance3D" parent="AquariumHall/VentFrame" unique_id=705722340]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0.61)
 material_override = ExtResource("9_wxho5")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_ay1r1")
 
-[node name="RightTrim" type="MeshInstance3D" parent="AquariumHall/VentFrame" unique_id=2124995607]
+[node name="RightTrim" type="MeshInstance3D" parent="AquariumHall/VentFrame" unique_id=415133389]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, -0.61)
 material_override = ExtResource("9_wxho5")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_f1ed0")
 
-[node name="ShellTrim" type="Node3D" parent="AquariumHall" unique_id=89913381]
+[node name="ShellTrim" type="Node3D" parent="AquariumHall" unique_id=56134727]
 
-[node name="DoorJambLeft" type="MeshInstance3D" parent="AquariumHall/ShellTrim" unique_id=829403208]
+[node name="DoorJambLeft" type="MeshInstance3D" parent="AquariumHall/ShellTrim" unique_id=570748546]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 1.8, 9)
 material_override = ExtResource("13_8igg1")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_8igg1")
 
-[node name="DoorJambRight" type="MeshInstance3D" parent="AquariumHall/ShellTrim" unique_id=1811403323]
+[node name="DoorJambRight" type="MeshInstance3D" parent="AquariumHall/ShellTrim" unique_id=809163530]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 1.8, 9)
 material_override = ExtResource("13_8igg1")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_1ikci")
 
-[node name="DoorLintel" type="MeshInstance3D" parent="AquariumHall/ShellTrim" unique_id=1082522642]
+[node name="DoorLintel" type="MeshInstance3D" parent="AquariumHall/ShellTrim" unique_id=1715022523]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.7099998, 9)
 material_override = ExtResource("13_8igg1")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_yqt1u")
 
-[node name="DoorLintelCap" type="MeshInstance3D" parent="AquariumHall/ShellTrim" unique_id=223111393]
+[node name="DoorLintelCap" type="MeshInstance3D" parent="AquariumHall/ShellTrim" unique_id=1610896747]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.865, 9)
 material_override = ExtResource("13_8igg1")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_52td5")
 
-[node name="ThresholdStepUpper" type="MeshInstance3D" parent="AquariumHall/ShellTrim" unique_id=381118385]
+[node name="ThresholdStepUpper" type="MeshInstance3D" parent="AquariumHall/ShellTrim" unique_id=101030557]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 9.45)
 material_override = ExtResource("6_10j5r")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_3xenk")
 
-[node name="ThresholdStepLower" type="MeshInstance3D" parent="AquariumHall/ShellTrim" unique_id=1827869218]
+[node name="ThresholdStepLower" type="MeshInstance3D" parent="AquariumHall/ShellTrim" unique_id=687239133]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 9.919999)
 material_override = ExtResource("6_10j5r")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_nlw2i")
 
-[node name="CornerPilaster_NW" type="MeshInstance3D" parent="AquariumHall/ShellTrim" unique_id=1238502428]
+[node name="CornerPilaster_NW" type="MeshInstance3D" parent="AquariumHall/ShellTrim" unique_id=1486955850]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.072, 3.2, -9.072)
 material_override = ExtResource("13_8igg1")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_tbk2u")
 
-[node name="CornerPilaster_NE" type="MeshInstance3D" parent="AquariumHall/ShellTrim" unique_id=1557627396]
+[node name="CornerPilaster_NE" type="MeshInstance3D" parent="AquariumHall/ShellTrim" unique_id=1758388386]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.072, 3.2, -9.072)
 material_override = ExtResource("13_8igg1")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_jhmps")
 
-[node name="CornerPilaster_SW" type="MeshInstance3D" parent="AquariumHall/ShellTrim" unique_id=19110512]
+[node name="CornerPilaster_SW" type="MeshInstance3D" parent="AquariumHall/ShellTrim" unique_id=1309374489]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.072, 3.2, 9.072)
 material_override = ExtResource("13_8igg1")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_ag87v")
 
-[node name="CornerPilaster_SE" type="MeshInstance3D" parent="AquariumHall/ShellTrim" unique_id=838140035]
+[node name="CornerPilaster_SE" type="MeshInstance3D" parent="AquariumHall/ShellTrim" unique_id=1108161610]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.072, 3.2, 9.072)
 material_override = ExtResource("13_8igg1")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_stld4")
 
-[node name="CorniceFront" type="MeshInstance3D" parent="AquariumHall/ShellTrim" unique_id=1929368576]
+[node name="CorniceFront" type="MeshInstance3D" parent="AquariumHall/ShellTrim" unique_id=1439033052]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.3076, 9.22)
 material_override = ExtResource("9_6nl7g")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_c73e1")
 
-[node name="CorniceBack" type="MeshInstance3D" parent="AquariumHall/ShellTrim" unique_id=176725509]
+[node name="CorniceBack" type="MeshInstance3D" parent="AquariumHall/ShellTrim" unique_id=2008163674]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.3076, -9.22)
 material_override = ExtResource("9_6nl7g")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_xetae")
 
-[node name="CorniceLeft" type="MeshInstance3D" parent="AquariumHall/ShellTrim" unique_id=629818027]
+[node name="CorniceLeft" type="MeshInstance3D" parent="AquariumHall/ShellTrim" unique_id=674151995]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.22, 6.3076, 0)
 material_override = ExtResource("9_6nl7g")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_74bn0")
 
-[node name="CorniceRight" type="MeshInstance3D" parent="AquariumHall/ShellTrim" unique_id=1867337314]
+[node name="CorniceRight" type="MeshInstance3D" parent="AquariumHall/ShellTrim" unique_id=1696332268]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.22, 6.3076, 0)
 material_override = ExtResource("9_6nl7g")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_6iqxm")
 
-[node name="CorniceLipFront" type="MeshInstance3D" parent="AquariumHall/ShellTrim" unique_id=764242427]
+[node name="CorniceLipFront" type="MeshInstance3D" parent="AquariumHall/ShellTrim" unique_id=696941273]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.1476, 9.14)
 material_override = ExtResource("9_6nl7g")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_0uaxk")
 
-[node name="CorniceLipBack" type="MeshInstance3D" parent="AquariumHall/ShellTrim" unique_id=2035255946]
+[node name="CorniceLipBack" type="MeshInstance3D" parent="AquariumHall/ShellTrim" unique_id=1619937698]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.1476, -9.14)
 material_override = ExtResource("9_6nl7g")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_3exgr")
 
-[node name="CorniceLipLeft" type="MeshInstance3D" parent="AquariumHall/ShellTrim" unique_id=2053024580]
+[node name="CorniceLipLeft" type="MeshInstance3D" parent="AquariumHall/ShellTrim" unique_id=716843199]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.14, 6.1476, 0)
 material_override = ExtResource("9_6nl7g")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_5h7di")
 
-[node name="CorniceLipRight" type="MeshInstance3D" parent="AquariumHall/ShellTrim" unique_id=1810263238]
+[node name="CorniceLipRight" type="MeshInstance3D" parent="AquariumHall/ShellTrim" unique_id=2102154206]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.14, 6.1476, 0)
 material_override = ExtResource("9_6nl7g")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_65t0d")
 
-[node name="Interior" type="Node3D" parent="AquariumHall" unique_id=1311306715]
+[node name="Interior" type="Node3D" parent="AquariumHall" unique_id=219790322]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0)
 
-[node name="ArchMesh" type="MeshInstance3D" parent="AquariumHall/Interior" unique_id=1336253958]
+[node name="ArchMesh" type="MeshInstance3D" parent="AquariumHall/Interior" unique_id=1422160783]
 cast_shadow = 0
 visibility_range_end = 150.0
 mesh = ExtResource("8_0o2xr")
 
-[node name="InteriorCollision" type="StaticBody3D" parent="AquariumHall/Interior" unique_id=1078908441]
+[node name="InteriorCollision" type="StaticBody3D" parent="AquariumHall/Interior" unique_id=1104326219]
 
-[node name="WallCol_01" type="CollisionShape3D" parent="AquariumHall/Interior/InteriorCollision" unique_id=1149562100]
+[node name="WallCol_01" type="CollisionShape3D" parent="AquariumHall/Interior/InteriorCollision" unique_id=370499070]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.665001, 3.0800002, -4.8)
 shape = SubResource("BoxShape3D_10j5r")
 
-[node name="WallCol_02" type="CollisionShape3D" parent="AquariumHall/Interior/InteriorCollision" unique_id=795379045]
+[node name="WallCol_02" type="CollisionShape3D" parent="AquariumHall/Interior/InteriorCollision" unique_id=1750566547]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0770006, 3.0800002, -4.8)
 shape = SubResource("BoxShape3D_0yaym")
 
-[node name="WallCol_03" type="CollisionShape3D" parent="AquariumHall/Interior/InteriorCollision" unique_id=1511549806]
+[node name="WallCol_03" type="CollisionShape3D" parent="AquariumHall/Interior/InteriorCollision" unique_id=1850929627]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6320004, 4.405, -4.8)
 shape = SubResource("BoxShape3D_c30wv")
 
-[node name="WallCol_04" type="CollisionShape3D" parent="AquariumHall/Interior/InteriorCollision" unique_id=1346230921]
+[node name="WallCol_04" type="CollisionShape3D" parent="AquariumHall/Interior/InteriorCollision" unique_id=1042111952]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.665001, 3.0800002, -4.8)
 shape = SubResource("BoxShape3D_ysel7")
 
-[node name="WallCol_05" type="CollisionShape3D" parent="AquariumHall/Interior/InteriorCollision" unique_id=1316370672]
+[node name="WallCol_05" type="CollisionShape3D" parent="AquariumHall/Interior/InteriorCollision" unique_id=937526577]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6320004, 4.405, -4.8)
 shape = SubResource("BoxShape3D_ljynr")
 
-[node name="AquariumHallObjects" type="Node3D" parent="." unique_id=1222811762]
+[node name="AquariumHallObjects" type="Node3D" parent="." unique_id=1972840476]
 
-[node name="RetailGondola_01" type="StaticBody3D" parent="AquariumHallObjects" unique_id=283395550 instance=ExtResource("9_cae57")]
+[node name="RetailGondola_01" type="StaticBody3D" parent="AquariumHallObjects" unique_id=284122111 instance=ExtResource("9_cae57")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -8.950001, 0.24, 5.446)
 metadata/_edit_group_ = true
 metadata/catalog_id = "retail_gondola"
 metadata/catalog_category = "furniture"
 
-[node name="RetailEndcap_02" type="StaticBody3D" parent="AquariumHallObjects" unique_id=1083643194 instance=ExtResource("10_k5qmd")]
+[node name="RetailEndcap_02" type="StaticBody3D" parent="AquariumHallObjects" unique_id=1951487377 instance=ExtResource("10_k5qmd")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.950001, 0.24, 6.696)
 metadata/_edit_group_ = true
 metadata/catalog_id = "retail_endcap"
 metadata/catalog_category = "furniture"
 
-[node name="RetailEndcap_03" type="StaticBody3D" parent="AquariumHallObjects" unique_id=295171320 instance=ExtResource("10_k5qmd")]
+[node name="RetailEndcap_03" type="StaticBody3D" parent="AquariumHallObjects" unique_id=1321520894 instance=ExtResource("10_k5qmd")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -8.950001, 0.24, 4.196)
 metadata/_edit_group_ = true
 metadata/catalog_id = "retail_endcap"
 metadata/catalog_category = "furniture"
 
-[node name="RetailGondola_04" type="StaticBody3D" parent="AquariumHallObjects" unique_id=1641018802 instance=ExtResource("9_cae57")]
+[node name="RetailGondola_04" type="StaticBody3D" parent="AquariumHallObjects" unique_id=791774323 instance=ExtResource("9_cae57")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6.6500006, 0.24, 5.446)
 metadata/_edit_group_ = true
 metadata/catalog_id = "retail_gondola"
 metadata/catalog_category = "furniture"
 
-[node name="RetailEndcap_05" type="StaticBody3D" parent="AquariumHallObjects" unique_id=1765582014 instance=ExtResource("10_k5qmd")]
+[node name="RetailEndcap_05" type="StaticBody3D" parent="AquariumHallObjects" unique_id=1724323543 instance=ExtResource("10_k5qmd")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6500006, 0.24, 6.696)
 metadata/_edit_group_ = true
 metadata/catalog_id = "retail_endcap"
 metadata/catalog_category = "furniture"
 
-[node name="RetailEndcap_06" type="StaticBody3D" parent="AquariumHallObjects" unique_id=25309822 instance=ExtResource("10_k5qmd")]
+[node name="RetailEndcap_06" type="StaticBody3D" parent="AquariumHallObjects" unique_id=1306249666 instance=ExtResource("10_k5qmd")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -6.6500006, 0.24, 4.196)
 metadata/_edit_group_ = true
 metadata/catalog_id = "retail_endcap"
 metadata/catalog_category = "furniture"
 
-[node name="RetailGondola_07" type="StaticBody3D" parent="AquariumHallObjects" unique_id=1864154264 instance=ExtResource("9_cae57")]
+[node name="RetailGondola_07" type="StaticBody3D" parent="AquariumHallObjects" unique_id=1407932646 instance=ExtResource("9_cae57")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.3500004, 0.24, 5.446)
 metadata/_edit_group_ = true
 metadata/catalog_id = "retail_gondola"
 metadata/catalog_category = "furniture"
 
-[node name="RetailEndcap_08" type="StaticBody3D" parent="AquariumHallObjects" unique_id=291303268 instance=ExtResource("10_k5qmd")]
+[node name="RetailEndcap_08" type="StaticBody3D" parent="AquariumHallObjects" unique_id=1477683325 instance=ExtResource("10_k5qmd")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3500004, 0.24, 6.696)
 metadata/_edit_group_ = true
 metadata/catalog_id = "retail_endcap"
 metadata/catalog_category = "furniture"
 
-[node name="RetailEndcap_09" type="StaticBody3D" parent="AquariumHallObjects" unique_id=1409814904 instance=ExtResource("10_k5qmd")]
+[node name="RetailEndcap_09" type="StaticBody3D" parent="AquariumHallObjects" unique_id=378092286 instance=ExtResource("10_k5qmd")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -4.3500004, 0.24, 4.196)
 metadata/_edit_group_ = true
 metadata/catalog_id = "retail_endcap"
 metadata/catalog_category = "furniture"
 
-[node name="ChilledCoolerCase_10" type="StaticBody3D" parent="AquariumHallObjects" unique_id=1697073146 instance=ExtResource("11_0c6i8")]
+[node name="ChilledCoolerCase_10" type="StaticBody3D" parent="AquariumHallObjects" unique_id=113957052 instance=ExtResource("11_0c6i8")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -10.08, 0.24, 6.8500004)
 metadata/_edit_group_ = true
 metadata/catalog_id = "chilled_cooler_case"
 metadata/catalog_category = "appliances"
 
-[node name="ChilledCoolerCase_11" type="StaticBody3D" parent="AquariumHallObjects" unique_id=229910425 instance=ExtResource("11_0c6i8")]
+[node name="ChilledCoolerCase_11" type="StaticBody3D" parent="AquariumHallObjects" unique_id=373813724 instance=ExtResource("11_0c6i8")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4720006, 0.24, 2.4120002)
 metadata/_edit_group_ = true
 metadata/catalog_id = "chilled_cooler_case"
 metadata/catalog_category = "appliances"
 
-[node name="ReceptionDeskStandard_12" type="StaticBody3D" parent="AquariumHallObjects" unique_id=1923733887 instance=ExtResource("12_3dgrp")]
+[node name="ReceptionDeskStandard_12" type="StaticBody3D" parent="AquariumHallObjects" unique_id=814381339 instance=ExtResource("12_3dgrp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5720005, 0.24, 4.8960004)
 metadata/_edit_group_ = true
 metadata/catalog_id = "reception_desk_standard"
 metadata/catalog_category = "furniture"
 
-[node name="ComputerMonitor_13" type="Node3D" parent="AquariumHallObjects" unique_id=946764893 instance=ExtResource("13_rwj25")]
+[node name="ComputerMonitor_13" type="Node3D" parent="AquariumHallObjects" unique_id=69282116 instance=ExtResource("13_rwj25")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 6.2720003, 1.18, 4.7160006)
 metadata/_edit_group_ = true
 metadata/catalog_id = "computer_monitor"
 metadata/catalog_category = "electronics"
 
-[node name="ComputerMonitor_14" type="Node3D" parent="AquariumHallObjects" unique_id=1009788094 instance=ExtResource("13_rwj25")]
+[node name="ComputerMonitor_14" type="Node3D" parent="AquariumHallObjects" unique_id=1088697968 instance=ExtResource("13_rwj25")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 6.8720007, 1.18, 4.7160006)
 metadata/_edit_group_ = true
 metadata/catalog_id = "computer_monitor"
 metadata/catalog_category = "electronics"
 
-[node name="ArmchairFabric_15" type="StaticBody3D" parent="AquariumHallObjects" unique_id=1403360038 instance=ExtResource("14_605y5")]
+[node name="ArmchairFabric_15" type="StaticBody3D" parent="AquariumHallObjects" unique_id=1647982170 instance=ExtResource("14_605y5")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 9.88, 0.24, 7.7500005)
 metadata/_edit_group_ = true
 metadata/catalog_id = "armchair_fabric"
 metadata/catalog_category = "furniture"
 
-[node name="FloorPlanterTerracotta_16" type="StaticBody3D" parent="AquariumHallObjects" unique_id=431359638 instance=ExtResource("15_8heei")]
+[node name="FloorPlanterTerracotta_16" type="StaticBody3D" parent="AquariumHallObjects" unique_id=1664824720 instance=ExtResource("15_8heei")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.144, 0.24, 2.492)
 metadata/_edit_group_ = true
 metadata/catalog_id = "floor_planter_terracotta"
 metadata/catalog_category = "foliage"
 
-[node name="CommuterBench_17" type="StaticBody3D" parent="AquariumHallObjects" unique_id=123696165 instance=ExtResource("16_0b08o")]
+[node name="CommuterBench_17" type="StaticBody3D" parent="AquariumHallObjects" unique_id=1808192318 instance=ExtResource("16_0b08o")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 9.200001, 0.24, -1.454)
 metadata/_edit_group_ = true
 metadata/catalog_id = "commuter_bench"
 metadata/catalog_category = "furniture"
 
-[node name="MuseumDisplayCaseMarble_18" type="StaticBody3D" parent="AquariumHallObjects" unique_id=25025487 instance=ExtResource("17_v1uge")]
+[node name="MuseumDisplayCaseMarble_18" type="StaticBody3D" parent="AquariumHallObjects" unique_id=749821436 instance=ExtResource("17_v1uge")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 9.75, 0.24, 0.69200003)
 metadata/_edit_group_ = true
 metadata/catalog_id = "museum_display_case_marble"
 metadata/catalog_category = "furniture"
 
-[node name="PumpTurbine_19" type="StaticBody3D" parent="AquariumHallObjects" unique_id=426161474 instance=ExtResource("18_guo15")]
+[node name="PumpTurbine_19" type="StaticBody3D" parent="AquariumHallObjects" unique_id=1339972519 instance=ExtResource("18_guo15")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.450001, 0.24, -7.4500003)
 metadata/_edit_group_ = true
 metadata/catalog_id = "pump_turbine"
 metadata/catalog_category = "furniture"
 
-[node name="PumpTurbine_20" type="StaticBody3D" parent="AquariumHallObjects" unique_id=744276487 instance=ExtResource("18_guo15")]
+[node name="PumpTurbine_20" type="StaticBody3D" parent="AquariumHallObjects" unique_id=318466427 instance=ExtResource("18_guo15")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.450001, 0.24, -7.4500003)
 metadata/_edit_group_ = true
 metadata/catalog_id = "pump_turbine"
 metadata/catalog_category = "furniture"
 
-[node name="WallMenuBoard_21" type="Node3D" parent="AquariumHallObjects" unique_id=142893386 instance=ExtResource("19_uhkwa")]
+[node name="WallMenuBoard_21" type="Node3D" parent="AquariumHallObjects" unique_id=48554686 instance=ExtResource("19_uhkwa")]
 transform = Transform3D(1.3333334, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.02, -8.5720005)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_menu_board"
 metadata/catalog_category = "decor"
 
-[node name="WallMenuBoard_22" type="Node3D" parent="AquariumHallObjects" unique_id=997210195 instance=ExtResource("19_uhkwa")]
+[node name="WallMenuBoard_22" type="Node3D" parent="AquariumHallObjects" unique_id=276390440 instance=ExtResource("19_uhkwa")]
 transform = Transform3D(-5.099662e-08, 0, -1, 0, 1, 0, 1.1666666, 0, -4.371139e-08, 10.5720005, 2.02, -6.6250005)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_menu_board"
 metadata/catalog_category = "decor"
 
-[node name="WallArtPortrait03_23" type="Node3D" parent="AquariumHallObjects" unique_id=264100200 instance=ExtResource("20_cae57")]
+[node name="WallArtPortrait03_23" type="Node3D" parent="AquariumHallObjects" unique_id=35875293 instance=ExtResource("20_cae57")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.665001, 1.97, -4.7200003)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_art_portrait_03"
 metadata/catalog_category = "decor"
 
-[node name="WallSconceBrass_24" type="Node3D" parent="AquariumHallObjects" unique_id=522464405 instance=ExtResource("20_1mdlu")]
+[node name="WallSconceBrass_24" type="Node3D" parent="AquariumHallObjects" unique_id=249347093 instance=ExtResource("20_1mdlu")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.665001, 2.5, -4.7200003)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallSconceBrass_25" type="Node3D" parent="AquariumHallObjects" unique_id=835288798 instance=ExtResource("20_1mdlu")]
+[node name="WallSconceBrass_25" type="Node3D" parent="AquariumHallObjects" unique_id=1865062545 instance=ExtResource("20_1mdlu")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0770006, 2.1, -4.7200003)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallArtPortrait01_26" type="Node3D" parent="AquariumHallObjects" unique_id=29195125 instance=ExtResource("22_k5qmd")]
+[node name="WallArtPortrait01_26" type="Node3D" parent="AquariumHallObjects" unique_id=2086161033 instance=ExtResource("22_k5qmd")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.665001, 1.97, -4.7200003)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_art_portrait_01"
 metadata/catalog_category = "decor"
 
-[node name="WallSconceBrass_27" type="Node3D" parent="AquariumHallObjects" unique_id=611129777 instance=ExtResource("20_1mdlu")]
+[node name="WallSconceBrass_27" type="Node3D" parent="AquariumHallObjects" unique_id=1255933116 instance=ExtResource("20_1mdlu")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.665001, 2.5, -4.7200003)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WelcomeMatOffice_28" type="Node3D" parent="AquariumHallObjects" unique_id=602403682 instance=ExtResource("21_cnn8f")]
+[node name="WelcomeMatOffice_28" type="Node3D" parent="AquariumHallObjects" unique_id=249630351 instance=ExtResource("21_cnn8f")]
 transform = Transform3D(2.2, 0, 0, 0, 1, 0, 0, 0, 0.86, 0, 0.255, 8.01)
 metadata/_edit_group_ = true
 metadata/catalog_id = "welcome_mat_office"
 metadata/catalog_category = "decor"
 
-[node name="CeilingRecessedSteel_29" type="Node3D" parent="AquariumHallObjects" unique_id=881462831 instance=ExtResource("22_lbec1")]
+[node name="CeilingRecessedSteel_29" type="Node3D" parent="AquariumHallObjects" unique_id=278104996 instance=ExtResource("22_lbec1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.586, 6.37, 5.2460003)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_recessed_steel"
 metadata/catalog_category = "lighting"
 
-[node name="CeilingRecessedSteel_30" type="Node3D" parent="AquariumHallObjects" unique_id=297726954 instance=ExtResource("22_lbec1")]
+[node name="CeilingRecessedSteel_30" type="Node3D" parent="AquariumHallObjects" unique_id=884281496 instance=ExtResource("22_lbec1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5580006, 6.37, 5.2460003)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_recessed_steel"
 metadata/catalog_category = "lighting"
 
-[node name="CeilingRecessedSteel_31" type="Node3D" parent="AquariumHallObjects" unique_id=1325308641 instance=ExtResource("22_lbec1")]
+[node name="CeilingRecessedSteel_31" type="Node3D" parent="AquariumHallObjects" unique_id=575796319 instance=ExtResource("22_lbec1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.558, 6.37, 5.2460003)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_recessed_steel"
 metadata/catalog_category = "lighting"
 
-[node name="CeilingRecessedSteel_32" type="Node3D" parent="AquariumHallObjects" unique_id=865926689 instance=ExtResource("22_lbec1")]
+[node name="CeilingRecessedSteel_32" type="Node3D" parent="AquariumHallObjects" unique_id=660091014 instance=ExtResource("22_lbec1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.586, 6.37, 5.2460003)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_recessed_steel"
 metadata/catalog_category = "lighting"
 
-[node name="CeilingRecessedSteel_33" type="Node3D" parent="AquariumHallObjects" unique_id=480768782 instance=ExtResource("22_lbec1")]
+[node name="CeilingRecessedSteel_33" type="Node3D" parent="AquariumHallObjects" unique_id=1893948099 instance=ExtResource("22_lbec1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7166667, 6.37, -1.454)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_recessed_steel"
 metadata/catalog_category = "lighting"
 
-[node name="CeilingRecessedSteel_34" type="Node3D" parent="AquariumHallObjects" unique_id=108491233 instance=ExtResource("22_lbec1")]
+[node name="CeilingRecessedSteel_34" type="Node3D" parent="AquariumHallObjects" unique_id=746582999 instance=ExtResource("22_lbec1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 6.37, -1.454)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_recessed_steel"
 metadata/catalog_category = "lighting"
 
-[node name="CeilingRecessedSteel_35" type="Node3D" parent="AquariumHallObjects" unique_id=1361175957 instance=ExtResource("22_lbec1")]
+[node name="CeilingRecessedSteel_35" type="Node3D" parent="AquariumHallObjects" unique_id=411291754 instance=ExtResource("22_lbec1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4166656, 6.37, -1.454)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_recessed_steel"
 metadata/catalog_category = "lighting"
 
-[node name="CeilingRecessedSteel_36" type="Node3D" parent="AquariumHallObjects" unique_id=1770969665 instance=ExtResource("22_lbec1")]
+[node name="CeilingRecessedSteel_36" type="Node3D" parent="AquariumHallObjects" unique_id=471385700 instance=ExtResource("22_lbec1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7166667, 6.37, -6.7000003)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_recessed_steel"
 metadata/catalog_category = "lighting"
 
-[node name="CeilingRecessedSteel_37" type="Node3D" parent="AquariumHallObjects" unique_id=862670482 instance=ExtResource("22_lbec1")]
+[node name="CeilingRecessedSteel_37" type="Node3D" parent="AquariumHallObjects" unique_id=218811268 instance=ExtResource("22_lbec1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 6.37, -6.7000003)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_recessed_steel"
 metadata/catalog_category = "lighting"
 
-[node name="CeilingRecessedSteel_38" type="Node3D" parent="AquariumHallObjects" unique_id=567369614 instance=ExtResource("22_lbec1")]
+[node name="CeilingRecessedSteel_38" type="Node3D" parent="AquariumHallObjects" unique_id=1831022792 instance=ExtResource("22_lbec1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4166656, 6.37, -6.7000003)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_recessed_steel"
 metadata/catalog_category = "lighting"
 
-[node name="InteriorProbe" type="ReflectionProbe" parent="." unique_id=1536502138]
+[node name="InteriorProbe" type="ReflectionProbe" parent="." unique_id=1598345853]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 0)
 intensity = 0.95
 size = Vector3(22, 8, 18)
@@ -761,41 +761,41 @@ ambient_mode = 2
 ambient_color = Color(1, 0.82, 0.5, 1)
 ambient_color_energy = 0.48
 
-[node name="InteriorFillLight" type="OmniLight3D" parent="." unique_id=347163751]
+[node name="InteriorFillLight" type="OmniLight3D" parent="." unique_id=631925166]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 0)
 light_color = Color(1, 0.82, 0.5, 1)
 light_energy = 1.35
 omni_range = 20.9
 
-[node name="MainTankGlass" type="StaticBody3D" parent="." unique_id=1689709317]
+[node name="MainTankGlass" type="StaticBody3D" parent="." unique_id=321970663]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, -2.5)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="MainTankGlass" unique_id=1643415584]
+[node name="Mesh" type="MeshInstance3D" parent="MainTankGlass" unique_id=526150209]
 material_override = ExtResource("5_14xq7")
 cast_shadow = 0
 visibility_range_end = 130.0
 mesh = SubResource("BoxMesh_4u0q7")
 
-[node name="Collision" type="CollisionShape3D" parent="MainTankGlass" unique_id=520162069]
+[node name="Collision" type="CollisionShape3D" parent="MainTankGlass" unique_id=75973670]
 shape = SubResource("BoxShape3D_eedbd")
 
-[node name="MainTankWater" type="MeshInstance3D" parent="." unique_id=1538947474]
+[node name="MainTankWater" type="MeshInstance3D" parent="." unique_id=552353620]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, -2.5)
 material_override = ExtResource("11_lb3fu")
 cast_shadow = 0
 visibility_range_end = 130.0
 mesh = SubResource("BoxMesh_gi5a7")
 
-[node name="HoardDen" type="Node3D" parent="." unique_id=801616731 instance=ExtResource("25_3k1ce")]
+[node name="HoardDen" type="Node3D" parent="." unique_id=192169073 instance=ExtResource("25_3k1ce")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 0.28, -5.8)
 metadata/_edit_group_ = true
 metadata/catalog_id = "hoard_den"
 metadata/catalog_category = "gags"
 
-[node name="ChaosProps" type="Node3D" parent="." unique_id=658067760]
+[node name="ChaosProps" type="Node3D" parent="." unique_id=1880865598]
 
-[node name="FloppyFish_01" type="RigidBody3D" parent="ChaosProps" unique_id=35282655 instance=ExtResource("8_vhkhn")]
+[node name="FloppyFish_01" type="RigidBody3D" parent="ChaosProps" unique_id=90173879 instance=ExtResource("8_vhkhn")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 1.2, 2)
 mass = 1.5
 physics_material_override = SubResource("PhysicsMaterial_a3820")
@@ -805,7 +805,7 @@ metadata/prop_kind = "floppy_fish"
 metadata/_edit_group_ = true
 metadata/prop_scale = 1.3
 
-[node name="FloppyFish_02" type="RigidBody3D" parent="ChaosProps" unique_id=576004412 instance=ExtResource("8_vhkhn")]
+[node name="FloppyFish_02" type="RigidBody3D" parent="ChaosProps" unique_id=354027847 instance=ExtResource("8_vhkhn")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4000001, 1.2, 2)
 mass = 1.5
 physics_material_override = SubResource("PhysicsMaterial_a3820")
@@ -815,7 +815,7 @@ metadata/prop_kind = "floppy_fish"
 metadata/_edit_group_ = true
 metadata/prop_scale = 1.3
 
-[node name="FloppyFish_03" type="RigidBody3D" parent="ChaosProps" unique_id=1948951819 instance=ExtResource("8_vhkhn")]
+[node name="FloppyFish_03" type="RigidBody3D" parent="ChaosProps" unique_id=114224583 instance=ExtResource("8_vhkhn")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1999998, 1.2, 2)
 mass = 1.5
 physics_material_override = SubResource("PhysicsMaterial_a3820")
@@ -825,7 +825,7 @@ metadata/prop_kind = "floppy_fish"
 metadata/_edit_group_ = true
 metadata/prop_scale = 1.3
 
-[node name="FloppyFish_04" type="RigidBody3D" parent="ChaosProps" unique_id=164715997 instance=ExtResource("8_vhkhn")]
+[node name="FloppyFish_04" type="RigidBody3D" parent="ChaosProps" unique_id=283884981 instance=ExtResource("8_vhkhn")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7999997, 1.2, 2)
 mass = 1.5
 physics_material_override = SubResource("PhysicsMaterial_a3820")
@@ -835,7 +835,7 @@ metadata/prop_kind = "floppy_fish"
 metadata/_edit_group_ = true
 metadata/prop_scale = 1.3
 
-[node name="FloppyFish_05" type="RigidBody3D" parent="ChaosProps" unique_id=1118994308 instance=ExtResource("8_vhkhn")]
+[node name="FloppyFish_05" type="RigidBody3D" parent="ChaosProps" unique_id=1283059754 instance=ExtResource("8_vhkhn")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 1.2, 4.4)
 mass = 1.5
 physics_material_override = SubResource("PhysicsMaterial_a3820")
@@ -845,7 +845,7 @@ metadata/prop_kind = "floppy_fish"
 metadata/_edit_group_ = true
 metadata/prop_scale = 1.3
 
-[node name="FloppyFish_06" type="RigidBody3D" parent="ChaosProps" unique_id=338280836 instance=ExtResource("8_vhkhn")]
+[node name="FloppyFish_06" type="RigidBody3D" parent="ChaosProps" unique_id=1763102645 instance=ExtResource("8_vhkhn")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4000001, 1.2, 4.4)
 mass = 1.5
 physics_material_override = SubResource("PhysicsMaterial_a3820")
@@ -855,7 +855,7 @@ metadata/prop_kind = "floppy_fish"
 metadata/_edit_group_ = true
 metadata/prop_scale = 1.3
 
-[node name="FloppyFish_07" type="RigidBody3D" parent="ChaosProps" unique_id=399504832 instance=ExtResource("8_vhkhn")]
+[node name="FloppyFish_07" type="RigidBody3D" parent="ChaosProps" unique_id=438638123 instance=ExtResource("8_vhkhn")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1999998, 1.2, 4.4)
 mass = 1.5
 physics_material_override = SubResource("PhysicsMaterial_a3820")
@@ -865,7 +865,7 @@ metadata/prop_kind = "floppy_fish"
 metadata/_edit_group_ = true
 metadata/prop_scale = 1.3
 
-[node name="FloppyFish_08" type="RigidBody3D" parent="ChaosProps" unique_id=249564514 instance=ExtResource("8_vhkhn")]
+[node name="FloppyFish_08" type="RigidBody3D" parent="ChaosProps" unique_id=942093118 instance=ExtResource("8_vhkhn")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7999997, 1.2, 4.4)
 mass = 1.5
 physics_material_override = SubResource("PhysicsMaterial_a3820")
@@ -875,7 +875,7 @@ metadata/prop_kind = "floppy_fish"
 metadata/_edit_group_ = true
 metadata/prop_scale = 1.3
 
-[node name="TrashCan_09" type="RigidBody3D" parent="ChaosProps" unique_id=1238128961 instance=ExtResource("9_wmn2a")]
+[node name="TrashCan_09" type="RigidBody3D" parent="ChaosProps" unique_id=2044146571 instance=ExtResource("9_wmn2a")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0.6, 11)
 mass = 5.8
 physics_material_override = SubResource("PhysicsMaterial_5gku1")
@@ -884,7 +884,7 @@ angular_damp = 0.22
 metadata/prop_kind = "trash_can"
 metadata/_edit_group_ = true
 
-[node name="Suitcase_10" type="RigidBody3D" parent="ChaosProps" unique_id=694299045 instance=ExtResource("10_yfq6w")]
+[node name="Suitcase_10" type="RigidBody3D" parent="ChaosProps" unique_id=200484320 instance=ExtResource("10_yfq6w")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.5, 11.2)
 mass = 6.2
 physics_material_override = SubResource("PhysicsMaterial_7mma7")
@@ -893,7 +893,7 @@ angular_damp = 0.28
 metadata/prop_kind = "suitcase"
 metadata/_edit_group_ = true
 
-[node name="BeachBall_11" type="RigidBody3D" parent="ChaosProps" unique_id=1226391620 instance=ExtResource("11_c8ucf")]
+[node name="BeachBall_11" type="RigidBody3D" parent="ChaosProps" unique_id=1277996775 instance=ExtResource("11_c8ucf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.1, 11.8)
 mass = 0.6
 physics_material_override = SubResource("PhysicsMaterial_fgiy7")
@@ -904,7 +904,7 @@ metadata/prop_kind = "beach_ball"
 metadata/_edit_group_ = true
 metadata/prop_scale = 1.15
 
-[node name="CanStack_12" type="RigidBody3D" parent="ChaosProps" unique_id=240859520 instance=ExtResource("46_4gfd6")]
+[node name="CanStack_12" type="RigidBody3D" parent="ChaosProps" unique_id=813101050 instance=ExtResource("46_4gfd6")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -8.950001, 2.3999999, 5.446)
 mass = 2.2
 physics_material_override = SubResource("PhysicsMaterial_pd328")
@@ -913,7 +913,7 @@ angular_damp = 0.18
 metadata/prop_kind = "can_stack"
 metadata/_edit_group_ = true
 
-[node name="CanStack_13" type="RigidBody3D" parent="ChaosProps" unique_id=1095310515 instance=ExtResource("46_4gfd6")]
+[node name="CanStack_13" type="RigidBody3D" parent="ChaosProps" unique_id=1098762090 instance=ExtResource("46_4gfd6")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6.6500006, 2.3999999, 5.446)
 mass = 2.2
 physics_material_override = SubResource("PhysicsMaterial_pd328")
@@ -922,7 +922,7 @@ angular_damp = 0.18
 metadata/prop_kind = "can_stack"
 metadata/_edit_group_ = true
 
-[node name="CanStack_14" type="RigidBody3D" parent="ChaosProps" unique_id=1277639000 instance=ExtResource("46_4gfd6")]
+[node name="CanStack_14" type="RigidBody3D" parent="ChaosProps" unique_id=63842920 instance=ExtResource("46_4gfd6")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.3500004, 2.3999999, 5.446)
 mass = 2.2
 physics_material_override = SubResource("PhysicsMaterial_pd328")
@@ -931,7 +931,7 @@ angular_damp = 0.18
 metadata/prop_kind = "can_stack"
 metadata/_edit_group_ = true
 
-[node name="CoffeeCup_15" type="RigidBody3D" parent="ChaosProps" unique_id=1308514598 instance=ExtResource("48_w8jfw")]
+[node name="CoffeeCup_15" type="RigidBody3D" parent="ChaosProps" unique_id=1777315378 instance=ExtResource("48_w8jfw")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.3320007, 1.54, 5.116)
 mass = 0.8
 physics_material_override = SubResource("PhysicsMaterial_18gqo")
@@ -940,7 +940,7 @@ angular_damp = 0.18
 metadata/prop_kind = "coffee_cup"
 metadata/_edit_group_ = true
 
-[node name="ModelShip_16" type="RigidBody3D" parent="ChaosProps" unique_id=610954293 instance=ExtResource("49_ool71")]
+[node name="ModelShip_16" type="RigidBody3D" parent="ChaosProps" unique_id=1899555086 instance=ExtResource("49_ool71")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 9.75, 1.3199999, 0.69200003)
 mass = 2.8
 physics_material_override = SubResource("PhysicsMaterial_n7nm4")
@@ -949,7 +949,7 @@ angular_damp = 0.22
 metadata/prop_kind = "model_ship"
 metadata/_edit_group_ = true
 
-[node name="Barrel_17" type="RigidBody3D" parent="ChaosProps" unique_id=818027585 instance=ExtResource("50_f1qg3")]
+[node name="Barrel_17" type="RigidBody3D" parent="ChaosProps" unique_id=545059304 instance=ExtResource("50_f1qg3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.74, -6.1000004)
 mass = 5.5
 physics_material_override = SubResource("PhysicsMaterial_u31um")

@@ -4,7 +4,7 @@
 
 use crate::game::story::events::CameraBeatKind;
 use crate::physics::godot_math::{is_finite_vec3, safe_look_at_from_position};
-use crate::physics::tuning::CAMERA_COLLISION_MASK;
+use crate::physics::tuning::{CAMERA_COLLISION_MASK, wrap_angle_rad};
 use crate::player::camera_director::{CameraBeatRequest, CameraDirector, DirectorMode};
 use godot::classes::{Camera3D, Node3D, PhysicsRayQueryParameters3D};
 use godot::prelude::*;
@@ -17,6 +17,11 @@ const STICK_LOOK_YAW_RATE_RAD_S: f32 = 2.6;
 const STICK_LOOK_PITCH_RATE_RAD_S: f32 = 1.9;
 const WALL_CLEARANCE_M: f32 = 0.35;
 const MIN_HIT_DIST_M: f32 = 0.8;
+const CLOSE_WALL_MIN_HIT_M: f32 = 0.05;
+const CLOSE_WALL_CLEARANCE_M: f32 = 0.12;
+const CLOSE_WALL_ARM_FLOOR_M: f32 = 0.20;
+const FOV_WRITE_EPS_DEG: f32 = 1.0e-4;
+const DIRECTOR_NATURAL_EXIT_BLEND_THRESH: f32 = 0.05;
 const ARM_PULL_IN_RATE_PER_SEC: f32 = 22.0;
 const ARM_SPRING_BACK_RATE_PER_SEC: f32 = 6.5;
 const TARGET_FOLLOW_RATE_PER_SEC: f32 = 12.0;
@@ -28,8 +33,8 @@ const DRY_MIN_PITCH_RAD: f32 = -0.35;
 const UNDERWATER_MIN_PITCH_RAD: f32 = -0.85;
 const MAX_PITCH_RAD: f32 = 1.15;
 const PITCH_EMERGE_SMOOTH_RATE_PER_SEC: f32 = 6.0;
-const FOV_SPEED_MIN_MPS: f32 = 8.0;
-const FOV_SPEED_MAX_MPS: f32 = 32.0;
+const FOV_SPEED_MIN_MPS: f32 = 6.4;
+const FOV_SPEED_MAX_MPS: f32 = 26.0;
 const FOV_SMOOTH_RATE_PER_SEC: f32 = 6.0;
 const FOV_PUNCH_MIN_DEG: f32 = -8.0;
 const FOV_PUNCH_MAX_DEG: f32 = 14.0;
@@ -58,9 +63,15 @@ pub struct OrbitCamera {
     current_distance_m: f32,
     ray_target_arm_m: f32,
     current_fov_deg: f32,
+    last_written_fov_deg: f32,
+    user_fov_offset_deg: f32,
+    shake_enabled: bool,
     shake_phase_rad: f32,
     director: CameraDirector,
     last_director_active: bool,
+    last_director_blend: f32,
+    last_soft_yaw_bias_rad: f32,
+    last_soft_pitch_bias_rad: f32,
     last_written_cam_pos: Vector3,
     last_written_look_target: Vector3,
     exit_blend_alpha: f32,
@@ -68,6 +79,8 @@ pub struct OrbitCamera {
     exit_look_target: Vector3,
     ray_query: Gd<PhysicsRayQueryParameters3D>,
     last_excluded_rid: Option<Rid>,
+    last_excluded_rids: Vec<Rid>,
+    explicit_exclude_active: bool,
     exclude_arr: Array<Rid>,
 }
 
@@ -78,6 +91,7 @@ impl OrbitCamera {
         cam.set_fov(BASE_FOV_DEG);
         cam.set_near(0.12);
         cam.set_far(3800.0); // Never clip across the 4.0 km master island!
+        cam.set_physics_interpolation_mode(godot::classes::node::PhysicsInterpolationMode::OFF);
         cam.make_current();
         parent.add_child(&cam);
 
@@ -99,9 +113,15 @@ impl OrbitCamera {
             current_distance_m: DEFAULT_ARM_DISTANCE_M,
             ray_target_arm_m: DEFAULT_ARM_DISTANCE_M,
             current_fov_deg: BASE_FOV_DEG,
+            last_written_fov_deg: BASE_FOV_DEG,
+            user_fov_offset_deg: 0.0,
+            shake_enabled: true,
             shake_phase_rad: 0.0,
             director: CameraDirector::new(),
             last_director_active: false,
+            last_director_blend: 0.0,
+            last_soft_yaw_bias_rad: 0.0,
+            last_soft_pitch_bias_rad: 0.0,
             last_written_cam_pos: smooth_target,
             last_written_look_target: smooth_target,
             exit_blend_alpha: 0.0,
@@ -109,8 +129,39 @@ impl OrbitCamera {
             exit_look_target: smooth_target,
             ray_query,
             last_excluded_rid: None,
+            last_excluded_rids: Vec::with_capacity(8),
+            explicit_exclude_active: false,
             exclude_arr: Array::new(),
         }
+    }
+
+    /// Explicitly configure multiple RIDs to exclude from the spring-arm collision raycast
+    /// (for example, all passenger cars of a mounted `RailTrain`). Passing an empty slice clears
+    /// the explicit list and restores single-RID exclusion via `update_collision_ray`.
+    /// Zero per-frame heap allocations when the slice matches the cached list.
+    pub fn set_excluded_rids(&mut self, rids: &[Rid]) {
+        if rids.is_empty() {
+            if self.explicit_exclude_active {
+                self.explicit_exclude_active = false;
+                self.last_excluded_rids.clear();
+                self.last_excluded_rid = None;
+                self.exclude_arr.clear();
+                self.ray_query.set_exclude(&self.exclude_arr);
+            }
+            return;
+        }
+        self.explicit_exclude_active = true;
+        if self.last_excluded_rids.as_slice() == rids {
+            return;
+        }
+        self.last_excluded_rids.clear();
+        self.last_excluded_rids.extend_from_slice(rids);
+        self.exclude_arr.clear();
+        for &rid in rids {
+            self.exclude_arr.push(rid);
+        }
+        self.ray_query.set_exclude(&self.exclude_arr);
+        self.last_excluded_rid = None;
     }
 
     /// Toggle underwater camera pitch bounds (wider upward look for Snell's window) and softer FOV.
@@ -148,7 +199,7 @@ impl OrbitCamera {
         if !self.pitch.is_finite() {
             self.pitch = 0.28;
         }
-        self.yaw -= rel.x * 0.0038;
+        self.yaw = wrap_angle_rad(self.yaw - rel.x * 0.0038);
         self.pitch = (self.pitch + rel.y * 0.0034).clamp(self.min_pitch_rad(), MAX_PITCH_RAD);
     }
 
@@ -172,7 +223,13 @@ impl OrbitCamera {
         if !sx.is_finite() || !sy.is_finite() {
             return;
         }
-        self.yaw -= sx * STICK_LOOK_YAW_RATE_RAD_S * sens * dt_safe;
+        if !self.yaw.is_finite() {
+            self.yaw = 0.0;
+        }
+        if !self.pitch.is_finite() {
+            self.pitch = 0.28;
+        }
+        self.yaw = wrap_angle_rad(self.yaw - sx * STICK_LOOK_YAW_RATE_RAD_S * sens * dt_safe);
         self.pitch = (self.pitch + sy * STICK_LOOK_PITCH_RATE_RAD_S * sens * dt_safe)
             .clamp(self.min_pitch_rad(), MAX_PITCH_RAD);
     }
@@ -204,8 +261,25 @@ impl OrbitCamera {
         self.distance = ZOOM_PRESETS_M[next_idx];
     }
 
+    /// Sets the user-configured base vertical FOV in degrees (clamped to `58.0..=80.0`).
+    pub fn set_base_fov_deg(&mut self, base_fov_deg: f32) {
+        if !base_fov_deg.is_finite() {
+            return;
+        }
+        let clamped = base_fov_deg.clamp(58.0, 80.0);
+        self.user_fov_offset_deg = clamped - BASE_FOV_DEG;
+    }
+
+    /// Enables or disables camera trauma shake (immediately clearing active shake when disabled).
+    pub fn set_shake_enabled(&mut self, enabled: bool) {
+        self.shake_enabled = enabled;
+        if !enabled {
+            self.shake = 0.0;
+        }
+    }
+
     pub fn add_shake(&mut self, amt: f32) {
-        if !amt.is_finite() {
+        if !self.shake_enabled || !amt.is_finite() {
             return;
         }
         self.shake = (self.shake + amt).clamp(0.0, 1.0);
@@ -349,6 +423,7 @@ impl OrbitCamera {
             self.exit_blend_alpha = 1.0;
         }
         self.last_director_active = false;
+        self.last_director_blend = 0.0;
     }
 
     /// Step the fixed `60 Hz` Jolt spring-arm collision query and cache `ray_target_arm_m`.
@@ -375,11 +450,14 @@ impl OrbitCamera {
         if !self.distance.is_finite() {
             self.distance = DEFAULT_ARM_DISTANCE_M;
         }
-        let cp = self.pitch.cos();
+        let view_yaw = self.yaw + self.last_soft_yaw_bias_rad;
+        let view_pitch =
+            (self.pitch + self.last_soft_pitch_bias_rad).clamp(self.min_pitch_rad(), MAX_PITCH_RAD);
+        let cp = view_pitch.cos();
         let arm_dir = Vector3::new(
-            self.yaw.sin() * cp,
-            self.pitch.sin(),
-            self.yaw.cos() * cp,
+            view_yaw.sin() * cp,
+            view_pitch.sin(),
+            view_yaw.cos() * cp,
         );
         let ray_origin = if is_finite_vec3(self.smooth_target)
             && self.smooth_target.length_squared() > 1.0e-4
@@ -394,10 +472,10 @@ impl OrbitCamera {
         if !is_finite_vec3(desired_pos) {
             return;
         }
-        let full_arm_len = (desired_pos - ray_origin).length().max(MIN_HIT_DIST_M);
+        let full_arm_len = (desired_pos - ray_origin).length().max(CLOSE_WALL_ARM_FLOOR_M);
 
         // Only mutate the cached exclude array when `excluded_rid` changes (zero per-frame allocs).
-        if self.last_excluded_rid != excluded_rid {
+        if !self.explicit_exclude_active && self.last_excluded_rid != excluded_rid {
             self.exclude_arr.clear();
             if let Some(rid) = excluded_rid {
                 self.exclude_arr.push(rid);
@@ -416,11 +494,10 @@ impl OrbitCamera {
             let hit = space.intersect_ray(&self.ray_query);
             if let Some(hit_pos) = hit.get("position")
                 && let Ok(hp) = hit_pos.try_to::<Vector3>()
+                && is_finite_vec3(hp)
             {
                 let d = (hp - ray_origin).length();
-                if d < full_arm_len && d > MIN_HIT_DIST_M {
-                    target_arm_m = (d - WALL_CLEARANCE_M).max(MIN_HIT_DIST_M);
-                }
+                target_arm_m = resolve_spring_arm_hit_m(d, full_arm_len);
             }
         }
         self.ray_target_arm_m = target_arm_m;
@@ -496,19 +573,20 @@ impl OrbitCamera {
             self.smooth_target = next_smooth;
         }
 
-        let view_yaw = self.yaw
-            + if dir_out.soft_yaw_bias_rad.is_finite() {
-                dir_out.soft_yaw_bias_rad
-            } else {
-                0.0
-            };
-        let view_pitch = (self.pitch
-            + if dir_out.soft_pitch_bias_rad.is_finite() {
-                dir_out.soft_pitch_bias_rad
-            } else {
-                0.0
-            })
-        .clamp(self.min_pitch_rad(), MAX_PITCH_RAD);
+        let soft_yaw_bias = if dir_out.soft_yaw_bias_rad.is_finite() {
+            dir_out.soft_yaw_bias_rad
+        } else {
+            0.0
+        };
+        let soft_pitch_bias = if dir_out.soft_pitch_bias_rad.is_finite() {
+            dir_out.soft_pitch_bias_rad
+        } else {
+            0.0
+        };
+        self.last_soft_yaw_bias_rad = soft_yaw_bias;
+        self.last_soft_pitch_bias_rad = soft_pitch_bias;
+        let view_yaw = self.yaw + soft_yaw_bias;
+        let view_pitch = (self.pitch + soft_pitch_bias).clamp(self.min_pitch_rad(), MAX_PITCH_RAD);
         let cp = view_pitch.cos();
         let arm_dir = Vector3::new(
             view_yaw.sin() * cp,
@@ -518,10 +596,13 @@ impl OrbitCamera {
         let desired_pos =
             self.smooth_target + arm_dir * self.distance + Vector3::new(0.0, 0.35, 0.0);
         let desired_ray = desired_pos - self.smooth_target;
-        let full_arm_len = desired_ray.length().max(MIN_HIT_DIST_M);
+        let full_arm_len = desired_ray.length().max(CLOSE_WALL_ARM_FLOOR_M);
         let ray_dir = desired_ray / full_arm_len;
 
-        let target_arm_m = self.ray_target_arm_m.min(full_arm_len).max(MIN_HIT_DIST_M);
+        let target_arm_m = self
+            .ray_target_arm_m
+            .min(full_arm_len)
+            .max(CLOSE_WALL_ARM_FLOOR_M);
         let arm_rate = if target_arm_m < self.current_distance_m {
             ARM_PULL_IN_RATE_PER_SEC
         } else {
@@ -545,24 +626,34 @@ impl OrbitCamera {
                 cam_pos = cam_pos.lerp(ov_pos_v, b);
                 look_target = look_target.lerp(ov_look_v, b);
                 self.last_director_active = b > 0.01;
+                self.last_director_blend = b;
                 self.exit_blend_alpha = 0.0;
             }
-        } else if self.exit_blend_alpha > 1.0e-3 {
-            let decay = (-DIRECTOR_EXIT_BLEND_RATE_PER_SEC * dt_safe).exp();
-            self.exit_blend_alpha *= decay;
-            if self.exit_blend_alpha <= 1.0e-3 {
-                self.exit_blend_alpha = 0.0;
-            } else if is_finite_vec3(self.exit_cam_pos) && is_finite_vec3(self.exit_look_target) {
-                cam_pos = cam_pos.lerp(self.exit_cam_pos, self.exit_blend_alpha);
-                look_target = look_target.lerp(self.exit_look_target, self.exit_blend_alpha);
-            }
-            self.last_director_active = false;
         } else {
+            if self.last_director_active
+                && self.last_director_blend > DIRECTOR_NATURAL_EXIT_BLEND_THRESH
+            {
+                self.capture_exit_blend();
+            }
+            if self.exit_blend_alpha > 1.0e-3 {
+                let decay = (-DIRECTOR_EXIT_BLEND_RATE_PER_SEC * dt_safe).exp();
+                self.exit_blend_alpha *= decay;
+                if self.exit_blend_alpha <= 1.0e-3 {
+                    self.exit_blend_alpha = 0.0;
+                } else if is_finite_vec3(self.exit_cam_pos)
+                    && is_finite_vec3(self.exit_look_target)
+                {
+                    cam_pos = cam_pos.lerp(self.exit_cam_pos, self.exit_blend_alpha);
+                    look_target = look_target.lerp(self.exit_look_target, self.exit_blend_alpha);
+                }
+            }
             self.last_director_active = false;
+            self.last_director_blend = 0.0;
         }
 
-        // Dynamic speed FOV + spring-damped FOV punch + Mode 1 gentle punch / Modes 2..=5 override.
+        // Dynamic speed FOV + user base offset + spring-damped FOV punch + Mode 1 gentle punch / Modes 2..=5 override.
         let gameplay_fov = compute_target_fov_deg(speed_mps, self.is_underwater, self.fov_punch_deg)
+            + self.user_fov_offset_deg
             + self.director.soft_fov_punch_deg();
         let target_fov = match dir_out.fov_target_deg {
             Some(beat_fov) if beat_fov.is_finite() => {
@@ -581,8 +672,10 @@ impl OrbitCamera {
         self.current_fov_deg =
             (self.current_fov_deg + (target_fov - self.current_fov_deg) * fov_alpha)
                 .clamp(FOV_TOTAL_MIN_DEG, FOV_TOTAL_MAX_DEG);
-        if cam_ready {
+        if cam_ready && (self.current_fov_deg - self.last_written_fov_deg).abs() > FOV_WRITE_EPS_DEG
+        {
             self.camera.set_fov(self.current_fov_deg);
+            self.last_written_fov_deg = self.current_fov_deg;
         }
         self.fov_punch_deg = step_fov_punch(self.fov_punch_deg, dt_safe);
 
@@ -627,6 +720,25 @@ impl OrbitCamera {
     ) {
         self.update_collision_ray(dt, target_pos, world_host, excluded_rid);
         self.step_visual_pose(dt, target_pos, speed_mps);
+    }
+}
+
+/// Pure-Rust spring-arm wall pull-in distance: preserves `WALL_CLEARANCE_M` (`0.35 m`) in open
+/// spaces (`>= MIN_HIT_DIST_M + WALL_CLEARANCE_M`), and for tight vents/corners closer than
+/// `1.15 m` pulls strictly in front of the wall (`hit_dist_m - CLOSE_WALL_CLEARANCE_M`), floored
+/// safely above the `0.12 m` near plane at `CLOSE_WALL_ARM_FLOOR_M` (`0.20 m`).
+fn resolve_spring_arm_hit_m(hit_dist_m: f32, full_arm_len: f32) -> f32 {
+    if !full_arm_len.is_finite() || full_arm_len <= 0.0 {
+        return CLOSE_WALL_ARM_FLOOR_M;
+    }
+    if hit_dist_m.is_finite() && hit_dist_m < full_arm_len && hit_dist_m > CLOSE_WALL_MIN_HIT_M {
+        let normal = hit_dist_m - WALL_CLEARANCE_M;
+        let tight = (hit_dist_m - CLOSE_WALL_CLEARANCE_M)
+            .max(CLOSE_WALL_ARM_FLOOR_M)
+            .min(MIN_HIT_DIST_M);
+        normal.max(tight)
+    } else {
+        full_arm_len
     }
 }
 
@@ -754,5 +866,26 @@ mod tests {
         assert!((FOV_TOTAL_MIN_DEG - 50.0).abs() < 1e-4);
         assert!(50.0_f32.clamp(FOV_TOTAL_MIN_DEG, FOV_TOTAL_MAX_DEG) == 50.0);
         assert!(45.0_f32.clamp(FOV_TOTAL_MIN_DEG, FOV_TOTAL_MAX_DEG) == 50.0);
+    }
+
+    #[test]
+    fn spring_arm_pulls_in_on_tight_walls_and_vents_below_min_hit_dist() {
+        // Normal wall at 3.0 m pulls in by WALL_CLEARANCE_M.
+        assert!((resolve_spring_arm_hit_m(3.0, 6.2) - (3.0 - WALL_CLEARANCE_M)).abs() < 1e-5);
+        // Continuous transition right at MIN_HIT_DIST_M + WALL_CLEARANCE_M = 1.15 m.
+        assert!((resolve_spring_arm_hit_m(1.15, 6.2) - MIN_HIT_DIST_M).abs() < 1e-5);
+        // Tight vent/corner wall at 0.35 m MUST stay strictly in front of the wall (< 0.35 m)
+        // and outside the 0.12 m near plane (>= CLOSE_WALL_ARM_FLOOR_M = 0.20 m)!
+        let tight_35 = resolve_spring_arm_hit_m(0.35, 6.2);
+        assert!(
+            tight_35 >= CLOSE_WALL_ARM_FLOOR_M && tight_35 < 0.35,
+            "camera clipped behind 0.35 m wall: arm={tight_35}"
+        );
+        assert!((tight_35 - (0.35 - CLOSE_WALL_CLEARANCE_M)).abs() < 1e-5);
+        // Ultra-tight hit at 0.22 m clamps cleanly to CLOSE_WALL_ARM_FLOOR_M (< 0.22 m).
+        assert!((resolve_spring_arm_hit_m(0.22, 6.2) - CLOSE_WALL_ARM_FLOOR_M).abs() < 1e-5);
+        // Degenerate origin-touching hit (<= 0.05 m) or non-finite falls back safely.
+        assert!((resolve_spring_arm_hit_m(0.01, 6.2) - 6.2).abs() < 1e-5);
+        assert!((resolve_spring_arm_hit_m(f32::NAN, 6.2) - 6.2).abs() < 1e-5);
     }
 }

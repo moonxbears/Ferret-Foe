@@ -43,6 +43,160 @@ pub const SKATE_PARK_BARRICADE_GAP_W_M: f32 = 6.4;
 /// Local staging position for the Skate-Park Kid just behind the south approach.
 pub const SKATE_PARK_KID_LOCAL_M: [f32; 3] = [-2.2, 0.24, 9.8];
 
+/// Pure-Rust recessed swimming pool basin dimensions for `CulDeSacsPools`.
+/// Keeps the outer `14.0 x 10.0 m` patio deck footprint and `0.28 m` deck walk height intact while
+/// enclosing `PoolWater` strictly below a hollow `0.42 m` marble coping wall (`0.16 m` freeboard).
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct CulDeSacPoolBasinSpec {
+    center_xz_m: [f32; 2],
+    outer_w_m: f32,
+    outer_d_m: f32,
+    inner_w_m: f32,
+    inner_d_m: f32,
+    deck_top_y_m: f32,
+    coping_width_m: f32,
+    coping_top_y_m: f32,
+    floor_top_y_m: f32,
+    water_top_y_m: f32,
+}
+
+const CULDESAC_POOL_SPEC: CulDeSacPoolBasinSpec = CulDeSacPoolBasinSpec {
+    center_xz_m: [0.0, 19.0],
+    outer_w_m: 14.0,
+    outer_d_m: 10.0,
+    inner_w_m: 10.4,
+    inner_d_m: 6.4,
+    deck_top_y_m: 0.28,
+    coping_width_m: 0.36,
+    coping_top_y_m: 0.42,
+    floor_top_y_m: 0.06,
+    water_top_y_m: 0.26,
+};
+
+fn build_culdesac_recessed_pool(
+    root: &mut Gd<Node3D>,
+    marble: &Gd<Material>,
+    tile_liner: &Gd<Material>,
+    pool_mat: &Gd<Material>,
+) {
+    let p = CULDESAC_POOL_SPEC;
+    let [cx, cz] = p.center_xz_m;
+    let coping_outer_w = p.inner_w_m + p.coping_width_m * 2.0;
+    let coping_outer_d = p.inner_d_m + p.coping_width_m * 2.0;
+    let apron_z_m = (p.outer_d_m - coping_outer_d) * 0.5;
+    let apron_x_m = (p.outer_w_m - coping_outer_w) * 0.5;
+
+    let mut deck = Node3D::new_alloc();
+    deck.set_name("PoolDeck");
+    deck.set_position(Vector3::new(cx, 0.0, cz));
+
+    // Recessed tile basin floor inside the hollow coping cavity.
+    add_box_part(
+        &mut deck,
+        "PoolFloor",
+        Vector3::new(0.0, p.floor_top_y_m * 0.5, 0.0),
+        Vector3::new(p.inner_w_m + 0.2, p.floor_top_y_m, p.inner_d_m + 0.2),
+        Vector3::ZERO,
+        tile_liner,
+        false,
+        true,
+        VIS_RANGE_BUILDING_M,
+    );
+
+    // 4-sided marble patio deck aprons surrounding the coping curb (top y = 0.28 m).
+    let deck_y = p.deck_top_y_m * 0.5;
+    let z_apron_off = (coping_outer_d + apron_z_m) * 0.5;
+    let x_apron_off = (coping_outer_w + apron_x_m) * 0.5;
+    for (name, pos, size) in [
+        (
+            "DeckNorth",
+            Vector3::new(0.0, deck_y, -z_apron_off),
+            Vector3::new(p.outer_w_m, p.deck_top_y_m, apron_z_m),
+        ),
+        (
+            "DeckSouth",
+            Vector3::new(0.0, deck_y, z_apron_off),
+            Vector3::new(p.outer_w_m, p.deck_top_y_m, apron_z_m),
+        ),
+        (
+            "DeckWest",
+            Vector3::new(-x_apron_off, deck_y, 0.0),
+            Vector3::new(apron_x_m, p.deck_top_y_m, coping_outer_d),
+        ),
+        (
+            "DeckEast",
+            Vector3::new(x_apron_off, deck_y, 0.0),
+            Vector3::new(apron_x_m, p.deck_top_y_m, coping_outer_d),
+        ),
+    ] {
+        add_box_part(
+            &mut deck,
+            name,
+            pos,
+            size,
+            Vector3::ZERO,
+            marble,
+            false,
+            true,
+            VIS_RANGE_BUILDING_M,
+        );
+    }
+
+    // 4-sided raised hollow marble coping walls containing PoolWater (top y = 0.42 m).
+    let coping_y = p.coping_top_y_m * 0.5;
+    let coping_z_off = (p.inner_d_m + p.coping_width_m) * 0.5;
+    let coping_x_off = (p.inner_w_m + p.coping_width_m) * 0.5;
+    for (name, pos, size) in [
+        (
+            "CopingNorth",
+            Vector3::new(0.0, coping_y, -coping_z_off),
+            Vector3::new(coping_outer_w, p.coping_top_y_m, p.coping_width_m),
+        ),
+        (
+            "CopingSouth",
+            Vector3::new(0.0, coping_y, coping_z_off),
+            Vector3::new(coping_outer_w, p.coping_top_y_m, p.coping_width_m),
+        ),
+        (
+            "CopingWest",
+            Vector3::new(-coping_x_off, coping_y, 0.0),
+            Vector3::new(p.coping_width_m, p.coping_top_y_m, p.inner_d_m),
+        ),
+        (
+            "CopingEast",
+            Vector3::new(coping_x_off, coping_y, 0.0),
+            Vector3::new(p.coping_width_m, p.coping_top_y_m, p.inner_d_m),
+        ),
+    ] {
+        add_box_part(
+            &mut deck,
+            name,
+            pos,
+            size,
+            Vector3::ZERO,
+            marble,
+            true,
+            true,
+            VIS_RANGE_BUILDING_M,
+        );
+    }
+    root.add_child(&deck);
+
+    // Water volume recessed cleanly inside the hollow cavity strictly below both coping & deck.
+    let water_h = p.water_top_y_m - p.floor_top_y_m;
+    add_box_part(
+        root,
+        "PoolWater",
+        Vector3::new(cx, p.floor_top_y_m + water_h * 0.5, cz),
+        Vector3::new(p.inner_w_m + 0.04, water_h, p.inner_d_m + 0.04),
+        Vector3::ZERO,
+        pool_mat,
+        false,
+        false,
+        VIS_RANGE_INTERIOR_M,
+    );
+}
+
 fn add_socket_marker(parent: &mut Gd<Node3D>, name: &str, local_pos: Vector3) {
     let mut marker = Node3D::new_alloc();
     marker.set_name(name);
@@ -505,28 +659,8 @@ pub fn build_suburban_static(
                 root.add_child(&lamp);
             }
 
-            add_box_part(
-                &mut root,
-                "PoolDeck",
-                Vector3::new(0.0, 0.14, 19.0),
-                Vector3::new(14.0, 0.28, 10.0),
-                Vector3::ZERO,
-                &marble,
-                false,
-                true,
-                VIS_RANGE_BUILDING_M,
-            );
-            add_box_part(
-                &mut root,
-                "PoolWater",
-                Vector3::new(0.0, 0.18, 19.0),
-                Vector3::new(10.5, 0.36, 7.0),
-                Vector3::ZERO,
-                &pool_mat,
-                false,
-                false,
-                VIS_RANGE_INTERIOR_M,
-            );
+            let pool_liner = mat_ref(mats, MaterialKey::BathroomTile);
+            build_culdesac_recessed_pool(&mut root, &marble, &pool_liner, &pool_mat);
             add_trampoline_pad(
                 &mut root,
                 "BackyardTrampoline",
@@ -1086,5 +1220,46 @@ pub fn collect_suburban_spawns(
             pos: wpos(hoard_local),
         },
         spinners,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn culdesac_pool_water_sits_strictly_recessed_inside_hollow_coping_rim() {
+        let p = CULDESAC_POOL_SPEC;
+        let coping_outer_w = p.inner_w_m + p.coping_width_m * 2.0;
+        let coping_outer_d = p.inner_d_m + p.coping_width_m * 2.0;
+        assert!(coping_outer_w < p.outer_w_m, "coping exceeds deck width");
+        assert!(coping_outer_d < p.outer_d_m, "coping exceeds deck depth");
+        assert!(
+            p.water_top_y_m > p.floor_top_y_m + 0.15,
+            "pool water depth too shallow"
+        );
+        assert!(
+            p.coping_top_y_m - p.water_top_y_m >= 0.14,
+            "pool water ({:.2}m) must sit >= 0.14 m below coping top ({:.2}m)",
+            p.water_top_y_m,
+            p.coping_top_y_m
+        );
+        assert!(
+            p.water_top_y_m < p.deck_top_y_m,
+            "pool water ({:.2}m) must sit below surrounding patio deck ({:.2}m)",
+            p.water_top_y_m,
+            p.deck_top_y_m
+        );
+        // Tourist NPC stands on the NW deck apron at (-6.2, 0.28, 14.8) strictly outside coping curb.
+        let nx = (-6.2_f32 - p.center_xz_m[0]).abs();
+        let nz = (14.8_f32 - p.center_xz_m[1]).abs();
+        assert!(
+            nx <= p.outer_w_m * 0.5 && nz <= p.outer_d_m * 0.5,
+            "deck apron must support NW tourist"
+        );
+        assert!(
+            nx > coping_outer_w * 0.5 || nz > coping_outer_d * 0.5,
+            "NW tourist must stand outside raised coping curb"
+        );
     }
 }

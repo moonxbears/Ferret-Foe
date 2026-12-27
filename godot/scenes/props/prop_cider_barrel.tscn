@@ -10,7 +10,7 @@ bounce = 0.22
 height = 0.96
 radius = 0.44
 
-[node name="Prop_CiderBarrel" type="RigidBody3D" unique_id=1567208167]
+[node name="Prop_CiderBarrel" type="RigidBody3D" unique_id=1578609328]
 mass = 9.0
 physics_material_override = SubResource("PhysicsMaterial_bdoj5")
 linear_damp = 0.12
@@ -18,11 +18,11 @@ angular_damp = 0.28
 metadata/prop_kind = "cider_barrel"
 metadata/_edit_group_ = true
 
-[node name="Collision" type="CollisionShape3D" parent="." unique_id=481827704]
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=387319775]
 shape = SubResource("CylinderShape3D_6s03w")
 
-[node name="Visuals" type="Node3D" parent="." unique_id=1368097240]
+[node name="Visuals" type="Node3D" parent="." unique_id=1168392875]
 
-[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=2096308213]
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=636965844]
 visibility_range_end = 85.0
 mesh = ExtResource("1_bdoj5")

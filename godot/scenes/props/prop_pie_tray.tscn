@@ -11,7 +11,7 @@ bounce = 0.36
 height = 0.18
 radius = 0.3
 
-[node name="Prop_PieTray" type="RigidBody3D" unique_id=715072821]
+[node name="Prop_PieTray" type="RigidBody3D" unique_id=1048732947]
 mass = 1.5
 physics_material_override = SubResource("PhysicsMaterial_nyond")
 linear_damp = 0.16
@@ -19,12 +19,12 @@ angular_damp = 0.24
 metadata/prop_kind = "pie_tray"
 metadata/_edit_group_ = true
 
-[node name="Collision" type="CollisionShape3D" parent="." unique_id=1942438325]
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=694723708]
 shape = SubResource("CylinderShape3D_5opb2")
 
-[node name="Visuals" type="Node3D" parent="." unique_id=1818740222]
+[node name="Visuals" type="Node3D" parent="." unique_id=1534948773]
 
-[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=2001280381]
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=604712806]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.09, 0)
 material_override = ExtResource("1_nyond")
 cast_shadow = 0

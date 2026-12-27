@@ -5,15 +5,15 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_lbqtr"]
 size = Vector3(1.15, 1.2, 1.15)
 
-[node name="MuseumPedestal" type="StaticBody3D" unique_id=1506417618]
+[node name="MuseumPedestal" type="StaticBody3D" unique_id=1585261535]
 metadata/_edit_group_ = true
 metadata/catalog_id = "museum_pedestal"
 metadata/catalog_category = "furniture"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=182482073]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=2129644759]
 visibility_range_end = 95.0
 mesh = ExtResource("1_lbqtr")
 
-[node name="PedestalCol" type="CollisionShape3D" parent="." unique_id=175739286]
+[node name="PedestalCol" type="CollisionShape3D" parent="." unique_id=465856005]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
 shape = SubResource("BoxShape3D_lbqtr")

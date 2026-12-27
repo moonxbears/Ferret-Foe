@@ -21,6 +21,7 @@ use crate::game::activities::trophies_rings::{
     TROPHY_PICKUP_RADIUS_M, TROPHY_REWARD_POINTS,
 };
 use crate::game::activities::{MedalTier, WorldActivitiesLayout, dist_sq_3d};
+use crate::game::save::ActivitySaveData;
 use crate::world::caves::{SECRET_SITE_COUNT, SecretSiteId, SecretSiteKind};
 
 const NOTIFICATION_QUEUE_CAPACITY: usize = 32;
@@ -1177,6 +1178,83 @@ impl ActivityTracker {
         }
 
         pinned
+    }
+
+    /// Resets all trophies, stunt rings, secrets, medals, races, tasks, and active event state.
+    pub fn reset(&mut self) {
+        self.trophies_found = [false; GOLDEN_TROPHY_COUNT];
+        self.rings_cleared = [false; STUNT_RING_COUNT];
+        self.secrets_discovered = [false; SECRET_SITE_COUNT];
+        self.secret_relics_found = [false; SECRET_SITE_COUNT];
+        self.challenge_medals = [MedalTier::None; CHALLENGE_COUNT];
+        self.race_records = [RaceRecord::default(); RACE_COUNT];
+        self.tasks = [TaskState::default(); TASK_COUNT];
+        self.active = None;
+        self.task_vehicle_dist_frac_m = 0.0;
+        self.task_air_time_frac_secs = 0.0;
+        self.notifications.clear();
+        self.bump_revision();
+    }
+
+    /// Snapshots all persistent activity progress for multi-slot saving.
+    pub fn to_save_data(&self) -> ActivitySaveData {
+        let mut challenge_medals = [0_u8; CHALLENGE_COUNT];
+        for (dst, src) in challenge_medals.iter_mut().zip(self.challenge_medals.iter()) {
+            *dst = src.rank();
+        }
+        let mut race_medals = [0_u8; RACE_COUNT];
+        let mut race_best_times_secs = [None; RACE_COUNT];
+        for idx in 0..RACE_COUNT {
+            race_medals[idx] = self.race_records[idx].medal().rank();
+            race_best_times_secs[idx] = self.race_records[idx].best_time_secs;
+        }
+        let mut task_progress = [0_u32; TASK_COUNT];
+        let mut task_completed = [false; TASK_COUNT];
+        for idx in 0..TASK_COUNT {
+            task_progress[idx] = self.tasks[idx].progress;
+            task_completed[idx] = self.tasks[idx].completed;
+        }
+        ActivitySaveData {
+            trophies_found: self.trophies_found,
+            rings_cleared: self.rings_cleared,
+            secrets_discovered: self.secrets_discovered,
+            secret_relics_found: self.secret_relics_found,
+            challenge_medals,
+            race_medals,
+            race_best_times_secs,
+            task_progress,
+            task_completed,
+        }
+    }
+
+    /// Restores persistent activity progress from a save snapshot and clears active event timers.
+    pub fn apply_save_data(&mut self, data: &ActivitySaveData) {
+        self.trophies_found = data.trophies_found;
+        self.rings_cleared = data.rings_cleared;
+        self.secrets_discovered = data.secrets_discovered;
+        self.secret_relics_found = data.secret_relics_found;
+        for (dst, &rank) in self.challenge_medals.iter_mut().zip(data.challenge_medals.iter()) {
+            *dst = MedalTier::from_rank(rank);
+        }
+        for idx in 0..RACE_COUNT {
+            let medal = MedalTier::from_rank(data.race_medals[idx]);
+            self.race_records[idx] = RaceRecord {
+                best_medal: medal.is_earned().then_some(medal),
+                best_time_secs: data.race_best_times_secs[idx]
+                    .filter(|t| t.is_finite() && *t >= 0.0),
+            };
+        }
+        for idx in 0..TASK_COUNT {
+            self.tasks[idx] = TaskState {
+                progress: data.task_progress[idx],
+                completed: data.task_completed[idx],
+            };
+        }
+        self.active = None;
+        self.task_vehicle_dist_frac_m = 0.0;
+        self.task_air_time_frac_secs = 0.0;
+        self.notifications.clear();
+        self.bump_revision();
     }
 
     // ---- Internal helpers ----

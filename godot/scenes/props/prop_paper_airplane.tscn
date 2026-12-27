@@ -10,7 +10,7 @@ bounce = 0.18
 [sub_resource type="BoxShape3D" id="BoxShape3D_fiye5"]
 size = Vector3(0.54, 0.14, 0.62)
 
-[node name="Prop_PaperAirplane" type="RigidBody3D" unique_id=1849943748]
+[node name="Prop_PaperAirplane" type="RigidBody3D" unique_id=478289752]
 mass = 0.25
 physics_material_override = SubResource("PhysicsMaterial_s5ykx")
 gravity_scale = 0.34
@@ -19,12 +19,12 @@ angular_damp = 0.42
 metadata/prop_kind = "paper_airplane"
 metadata/_edit_group_ = true
 
-[node name="Collision" type="CollisionShape3D" parent="." unique_id=1883635847]
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1797737389]
 shape = SubResource("BoxShape3D_fiye5")
 
-[node name="Visuals" type="Node3D" parent="." unique_id=966411012]
+[node name="Visuals" type="Node3D" parent="." unique_id=1816457910]
 
-[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=410505246]
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=206571948]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, 0)
 material_override = ExtResource("1_ndrov")
 cast_shadow = 0

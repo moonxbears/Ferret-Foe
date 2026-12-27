@@ -5,15 +5,15 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_ypaav"]
 size = Vector3(2.2, 1.15, 5.8)
 
-[node name="SailboatMoored" type="StaticBody3D" unique_id=1176485314]
+[node name="SailboatMoored" type="StaticBody3D" unique_id=255341898]
 metadata/_edit_group_ = true
 metadata/catalog_id = "sailboat_moored"
 metadata/catalog_category = "outdoor"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1932827020]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=268053330]
 visibility_range_end = 380.0
 mesh = ExtResource("1_ypaav")
 
-[node name="HullCol" type="CollisionShape3D" parent="." unique_id=478335153]
+[node name="HullCol" type="CollisionShape3D" parent="." unique_id=1543474052]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.575, 0)
 shape = SubResource("BoxShape3D_ypaav")

@@ -65,6 +65,9 @@ pub struct DeferredPropImpulse {
     pub linear_impulse: [f32; 3],
     pub torque_impulse: [f32; 3],
     pub hit_count: u32,
+    /// True when any queued impulse originated from a remote multiplayer peer (`WorldRadialImpulse`),
+    /// so releasing Time Stop suppresses local `ImpactEvent` scoring/rebroadcast on that prop.
+    pub from_remote: bool,
 }
 
 /// Accumulated ragdoll launch payload queued on a single frozen NPC until Time Stop releases.
@@ -111,6 +114,27 @@ impl DeferredTimeStopQueue {
         lin_imp: [f32; 3],
         torque_imp: [f32; 3],
     ) {
+        self.record_prop_impulse_inner(prop_rid_id, lin_imp, torque_imp, false);
+    }
+
+    /// Record or accumulate a remote-origin impulse on a frozen prop so releasing Time Stop
+    /// applies the launch without triggering duplicate local chaos scoring/rebroadcast.
+    pub fn record_remote_prop_impulse(
+        &mut self,
+        prop_rid_id: u64,
+        lin_imp: [f32; 3],
+        torque_imp: [f32; 3],
+    ) {
+        self.record_prop_impulse_inner(prop_rid_id, lin_imp, torque_imp, true);
+    }
+
+    fn record_prop_impulse_inner(
+        &mut self,
+        prop_rid_id: u64,
+        lin_imp: [f32; 3],
+        torque_imp: [f32; 3],
+        from_remote: bool,
+    ) {
         let safe_lin = clamp_vec3_len(lin_imp, DEFERRED_PROP_MAX_LINEAR_IMPULSE_NS);
         let safe_torque = clamp_vec3_len(torque_imp, DEFERRED_PROP_MAX_TORQUE_IMPULSE_NMS);
         if vec3_len_sq(safe_lin) <= ZERO_VEC_LEN_SQ_EPS
@@ -128,6 +152,7 @@ impl DeferredTimeStopQueue {
                 DEFERRED_PROP_MAX_TORQUE_IMPULSE_NMS,
             );
             entry.hit_count = entry.hit_count.saturating_add(1);
+            entry.from_remote |= from_remote;
             return;
         }
         self.props.push(DeferredPropImpulse {
@@ -135,6 +160,7 @@ impl DeferredTimeStopQueue {
             linear_impulse: safe_lin,
             torque_impulse: safe_torque,
             hit_count: 1,
+            from_remote,
         });
     }
 
@@ -392,6 +418,23 @@ mod tests {
         assert!(q.is_empty());
         assert_eq!(q.props.capacity(), initial_prop_cap);
         assert_eq!(q.npcs.capacity(), initial_npc_cap);
+    }
+
+    #[test]
+    fn remote_prop_impulse_sets_and_preserves_from_remote_flag() {
+        let mut q = DeferredTimeStopQueue::new();
+        q.record_prop_impulse(10, [4.0, 1.0, 0.0], [0.0; 3]);
+        assert!(!q.props()[0].from_remote);
+
+        q.record_remote_prop_impulse(10, [3.0, 2.0, 0.0], [0.5, 0.0, 0.0]);
+        assert!(q.props()[0].from_remote);
+        assert_eq!(q.props()[0].hit_count, 2);
+
+        q.record_prop_impulse(10, [1.0, 0.0, 0.0], [0.0; 3]);
+        assert!(
+            q.props()[0].from_remote,
+            "subsequent local hit must not clear remote suppression flag"
+        );
     }
 
     #[test]

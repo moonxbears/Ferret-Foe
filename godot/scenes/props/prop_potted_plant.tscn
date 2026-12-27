@@ -10,7 +10,7 @@ bounce = 0.2
 height = 0.84
 radius = 0.32
 
-[node name="Prop_PottedPlant" type="RigidBody3D" unique_id=306032562]
+[node name="Prop_PottedPlant" type="RigidBody3D" unique_id=261291709]
 mass = 3.6
 physics_material_override = SubResource("PhysicsMaterial_fxka1")
 linear_damp = 0.14
@@ -18,12 +18,12 @@ angular_damp = 0.32
 metadata/prop_kind = "potted_plant"
 metadata/_edit_group_ = true
 
-[node name="Collision" type="CollisionShape3D" parent="." unique_id=1955984595]
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1844321961]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
 shape = SubResource("CylinderShape3D_uovo5")
 
-[node name="Visuals" type="Node3D" parent="." unique_id=1916474837]
+[node name="Visuals" type="Node3D" parent="." unique_id=326842841]
 
-[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=295015123]
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=1350284204]
 visibility_range_end = 85.0
 mesh = ExtResource("1_fxka1")

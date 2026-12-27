@@ -364,9 +364,9 @@ bounce = 0.25
 friction = 0.42
 bounce = 0.36
 
-[node name="LM_CityArtMuseum" type="Node3D" unique_id=1381965260]
+[node name="LM_CityArtMuseum" type="Node3D" unique_id=1327762002]
 
-[node name="InteriorProbe" type="ReflectionProbe" parent="." unique_id=2085293321]
+[node name="InteriorProbe" type="ReflectionProbe" parent="." unique_id=575565810]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, 0.5)
 intensity = 0.95
 size = Vector3(28, 12.2, 22)
@@ -376,112 +376,112 @@ ambient_mode = 2
 ambient_color = Color(1, 0.82, 0.5, 1)
 ambient_color_energy = 0.48
 
-[node name="InteriorFillLight" type="OmniLight3D" parent="." unique_id=1785701575]
+[node name="InteriorFillLight" type="OmniLight3D" parent="." unique_id=2043559688]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, 0.5)
 light_color = Color(1, 0.82, 0.5, 1)
 light_energy = 1.8
 omni_range = 26.6
 
-[node name="VaultAlcove" type="Node3D" parent="." unique_id=1200178617]
+[node name="VaultAlcove" type="Node3D" parent="." unique_id=919564623]
 
-[node name="VaultFloor" type="StaticBody3D" parent="VaultAlcove" unique_id=1117142880]
+[node name="VaultFloor" type="StaticBody3D" parent="VaultAlcove" unique_id=1716358232]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, -13.4)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="VaultAlcove/VaultFloor" unique_id=1914522954]
+[node name="Mesh" type="MeshInstance3D" parent="VaultAlcove/VaultFloor" unique_id=1211868368]
 material_override = ExtResource("1_1gnks")
 cast_shadow = 0
 visibility_range_end = 130.0
 mesh = SubResource("BoxMesh_emjby")
 
-[node name="Collision" type="CollisionShape3D" parent="VaultAlcove/VaultFloor" unique_id=1620462065]
+[node name="Collision" type="CollisionShape3D" parent="VaultAlcove/VaultFloor" unique_id=426186193]
 shape = SubResource("BoxShape3D_84c0d")
 
-[node name="VaultRoof" type="StaticBody3D" parent="VaultAlcove" unique_id=947311701]
+[node name="VaultRoof" type="StaticBody3D" parent="VaultAlcove" unique_id=2047533127]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.55, -13.4)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="VaultAlcove/VaultRoof" unique_id=1600398439]
+[node name="Mesh" type="MeshInstance3D" parent="VaultAlcove/VaultRoof" unique_id=1720115939]
 material_override = ExtResource("1_1gnks")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_vum88")
 
-[node name="Collision" type="CollisionShape3D" parent="VaultAlcove/VaultRoof" unique_id=1983668929]
+[node name="Collision" type="CollisionShape3D" parent="VaultAlcove/VaultRoof" unique_id=1142233555]
 shape = SubResource("BoxShape3D_1gnks")
 
-[node name="VaultBackWall" type="StaticBody3D" parent="VaultAlcove" unique_id=1504476750]
+[node name="VaultBackWall" type="StaticBody3D" parent="VaultAlcove" unique_id=413716503]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -15.6)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="VaultAlcove/VaultBackWall" unique_id=333260071]
+[node name="Mesh" type="MeshInstance3D" parent="VaultAlcove/VaultBackWall" unique_id=1181772329]
 material_override = ExtResource("12_c6oq0")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_fhire")
 
-[node name="Collision" type="CollisionShape3D" parent="VaultAlcove/VaultBackWall" unique_id=1912455396]
+[node name="Collision" type="CollisionShape3D" parent="VaultAlcove/VaultBackWall" unique_id=1779072577]
 shape = SubResource("BoxShape3D_c4ioc")
 
-[node name="VaultWestWall" type="StaticBody3D" parent="VaultAlcove" unique_id=1688364393]
+[node name="VaultWestWall" type="StaticBody3D" parent="VaultAlcove" unique_id=313379063]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 3.2, -13.4)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="VaultAlcove/VaultWestWall" unique_id=764697763]
+[node name="Mesh" type="MeshInstance3D" parent="VaultAlcove/VaultWestWall" unique_id=761652468]
 material_override = ExtResource("12_c6oq0")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_nwhla")
 
-[node name="Collision" type="CollisionShape3D" parent="VaultAlcove/VaultWestWall" unique_id=767257765]
+[node name="Collision" type="CollisionShape3D" parent="VaultAlcove/VaultWestWall" unique_id=726228666]
 shape = SubResource("BoxShape3D_jufpd")
 
-[node name="VaultEastWallLower" type="StaticBody3D" parent="VaultAlcove" unique_id=987396987]
+[node name="VaultEastWallLower" type="StaticBody3D" parent="VaultAlcove" unique_id=1433376650]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 1.8, -13.4)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="VaultAlcove/VaultEastWallLower" unique_id=1423143981]
+[node name="Mesh" type="MeshInstance3D" parent="VaultAlcove/VaultEastWallLower" unique_id=97659796]
 material_override = ExtResource("12_c6oq0")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_oyqlf")
 
-[node name="Collision" type="CollisionShape3D" parent="VaultAlcove/VaultEastWallLower" unique_id=1780792350]
+[node name="Collision" type="CollisionShape3D" parent="VaultAlcove/VaultEastWallLower" unique_id=1774452537]
 shape = SubResource("BoxShape3D_bsxfn")
 
-[node name="VaultEastWallFront" type="StaticBody3D" parent="VaultAlcove" unique_id=962389982]
+[node name="VaultEastWallFront" type="StaticBody3D" parent="VaultAlcove" unique_id=573248387]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 5, -11.7)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="VaultAlcove/VaultEastWallFront" unique_id=1136441537]
+[node name="Mesh" type="MeshInstance3D" parent="VaultAlcove/VaultEastWallFront" unique_id=2034142005]
 material_override = ExtResource("12_c6oq0")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_0cgoh")
 
-[node name="Collision" type="CollisionShape3D" parent="VaultAlcove/VaultEastWallFront" unique_id=1687425920]
+[node name="Collision" type="CollisionShape3D" parent="VaultAlcove/VaultEastWallFront" unique_id=436540335]
 shape = SubResource("BoxShape3D_ifo8d")
 
-[node name="VaultEastWallBack" type="StaticBody3D" parent="VaultAlcove" unique_id=1855145191]
+[node name="VaultEastWallBack" type="StaticBody3D" parent="VaultAlcove" unique_id=322647920]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 5, -15.1)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="VaultAlcove/VaultEastWallBack" unique_id=189950090]
+[node name="Mesh" type="MeshInstance3D" parent="VaultAlcove/VaultEastWallBack" unique_id=993964164]
 material_override = ExtResource("12_c6oq0")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_2rp62")
 
-[node name="Collision" type="CollisionShape3D" parent="VaultAlcove/VaultEastWallBack" unique_id=1305090618]
+[node name="Collision" type="CollisionShape3D" parent="VaultAlcove/VaultEastWallBack" unique_id=356698418]
 shape = SubResource("BoxShape3D_uxf0w")
 
-[node name="VaultEastWallTop" type="StaticBody3D" parent="VaultAlcove" unique_id=157593392]
+[node name="VaultEastWallTop" type="StaticBody3D" parent="VaultAlcove" unique_id=38398387]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 6, -13.4)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="VaultAlcove/VaultEastWallTop" unique_id=1424682318]
+[node name="Mesh" type="MeshInstance3D" parent="VaultAlcove/VaultEastWallTop" unique_id=817555550]
 material_override = ExtResource("12_c6oq0")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_c6oq0")
 
-[node name="Collision" type="CollisionShape3D" parent="VaultAlcove/VaultEastWallTop" unique_id=1192761979]
+[node name="Collision" type="CollisionShape3D" parent="VaultAlcove/VaultEastWallTop" unique_id=1565629980]
 shape = SubResource("BoxShape3D_y6mo5")
 
-[node name="InteriorProbe" type="ReflectionProbe" parent="VaultAlcove" unique_id=2058318873]
+[node name="InteriorProbe" type="ReflectionProbe" parent="VaultAlcove" unique_id=1073101181]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -13.4)
 intensity = 0.95
 size = Vector3(4.8, 5.4, 4.2)
@@ -491,757 +491,757 @@ ambient_mode = 2
 ambient_color = Color(1, 0.82, 0.5, 1)
 ambient_color_energy = 0.48
 
-[node name="InteriorFillLight" type="OmniLight3D" parent="VaultAlcove" unique_id=1470398622]
+[node name="InteriorFillLight" type="OmniLight3D" parent="VaultAlcove" unique_id=1754457918]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -13.4)
 light_color = Color(1, 0.82, 0.5, 1)
 light_energy = 1.1
 omni_range = 5.13
 
-[node name="VaultPhotoPedestal" type="StaticBody3D" parent="VaultAlcove" unique_id=1506417618 instance=ExtResource("7_gbi0m")]
+[node name="VaultPhotoPedestal" type="StaticBody3D" parent="VaultAlcove" unique_id=1585261535 instance=ExtResource("7_gbi0m")]
 transform = Transform3D(1, 0, 0, 0, 0.6333333, 0, 0, 0, 1, 0, 0.28, -13.6)
 metadata/_edit_group_ = true
 metadata/catalog_id = "museum_pedestal"
 metadata/catalog_category = "furniture"
 
-[node name="MuseumAirVentDuct" type="Node3D" parent="." unique_id=1075600801]
+[node name="MuseumAirVentDuct" type="Node3D" parent="." unique_id=165514035]
 
-[node name="EastIntake_Floor" type="StaticBody3D" parent="MuseumAirVentDuct" unique_id=541096654]
+[node name="EastIntake_Floor" type="StaticBody3D" parent="MuseumAirVentDuct" unique_id=1286597865]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 12.75, 0.40999997, 0)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="MuseumAirVentDuct/EastIntake_Floor" unique_id=409859258]
+[node name="Mesh" type="MeshInstance3D" parent="MuseumAirVentDuct/EastIntake_Floor" unique_id=1884069408]
 material_override = ExtResource("4_emjby")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_grxxu")
 
-[node name="Collision" type="CollisionShape3D" parent="MuseumAirVentDuct/EastIntake_Floor" unique_id=1570269189]
+[node name="Collision" type="CollisionShape3D" parent="MuseumAirVentDuct/EastIntake_Floor" unique_id=1520551202]
 shape = SubResource("BoxShape3D_tkuu2")
 
-[node name="EastIntake_Ceiling" type="StaticBody3D" parent="MuseumAirVentDuct" unique_id=1243594245]
+[node name="EastIntake_Ceiling" type="StaticBody3D" parent="MuseumAirVentDuct" unique_id=2071572781]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 12.75, 2.5900002, 0)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="MuseumAirVentDuct/EastIntake_Ceiling" unique_id=2121957851]
+[node name="Mesh" type="MeshInstance3D" parent="MuseumAirVentDuct/EastIntake_Ceiling" unique_id=1092696339]
 material_override = ExtResource("4_emjby")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_y1hh1")
 
-[node name="Collision" type="CollisionShape3D" parent="MuseumAirVentDuct/EastIntake_Ceiling" unique_id=1893229158]
+[node name="Collision" type="CollisionShape3D" parent="MuseumAirVentDuct/EastIntake_Ceiling" unique_id=559194107]
 shape = SubResource("BoxShape3D_cjoql")
 
-[node name="EastIntake_LeftWall" type="StaticBody3D" parent="MuseumAirVentDuct" unique_id=392974652]
+[node name="EastIntake_LeftWall" type="StaticBody3D" parent="MuseumAirVentDuct" unique_id=510087384]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 13.7495, 1.5, -1.09)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="MuseumAirVentDuct/EastIntake_LeftWall" unique_id=1060911276]
+[node name="Mesh" type="MeshInstance3D" parent="MuseumAirVentDuct/EastIntake_LeftWall" unique_id=874290092]
 material_override = ExtResource("4_emjby")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_1skq2")
 
-[node name="Collision" type="CollisionShape3D" parent="MuseumAirVentDuct/EastIntake_LeftWall" unique_id=781892151]
+[node name="Collision" type="CollisionShape3D" parent="MuseumAirVentDuct/EastIntake_LeftWall" unique_id=783344632]
 shape = SubResource("BoxShape3D_hx07i")
 
-[node name="EastIntake_RightWall" type="StaticBody3D" parent="MuseumAirVentDuct" unique_id=804547361]
+[node name="EastIntake_RightWall" type="StaticBody3D" parent="MuseumAirVentDuct" unique_id=2034018470]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 12.75, 1.5, 1.09)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="MuseumAirVentDuct/EastIntake_RightWall" unique_id=1596218727]
+[node name="Mesh" type="MeshInstance3D" parent="MuseumAirVentDuct/EastIntake_RightWall" unique_id=1767410936]
 material_override = ExtResource("4_emjby")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_ecsjt")
 
-[node name="Collision" type="CollisionShape3D" parent="MuseumAirVentDuct/EastIntake_RightWall" unique_id=229594215]
+[node name="Collision" type="CollisionShape3D" parent="MuseumAirVentDuct/EastIntake_RightWall" unique_id=1965424634]
 shape = SubResource("BoxShape3D_fdaun")
 
-[node name="EastWallLowTube_Floor" type="StaticBody3D" parent="MuseumAirVentDuct" unique_id=374521548]
+[node name="EastWallLowTube_Floor" type="StaticBody3D" parent="MuseumAirVentDuct" unique_id=1089532228]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 12, 0.40999997, -6.7)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="MuseumAirVentDuct/EastWallLowTube_Floor" unique_id=382503412]
+[node name="Mesh" type="MeshInstance3D" parent="MuseumAirVentDuct/EastWallLowTube_Floor" unique_id=25629707]
 material_override = ExtResource("4_emjby")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_bis62")
 
-[node name="Collision" type="CollisionShape3D" parent="MuseumAirVentDuct/EastWallLowTube_Floor" unique_id=884184128]
+[node name="Collision" type="CollisionShape3D" parent="MuseumAirVentDuct/EastWallLowTube_Floor" unique_id=808258054]
 shape = SubResource("BoxShape3D_cj05y")
 
-[node name="EastWallLowTube_Ceiling" type="StaticBody3D" parent="MuseumAirVentDuct" unique_id=422028064]
+[node name="EastWallLowTube_Ceiling" type="StaticBody3D" parent="MuseumAirVentDuct" unique_id=1885915101]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 12, 2.5900002, -5.7005005)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="MuseumAirVentDuct/EastWallLowTube_Ceiling" unique_id=1548942639]
+[node name="Mesh" type="MeshInstance3D" parent="MuseumAirVentDuct/EastWallLowTube_Ceiling" unique_id=1388943433]
 material_override = ExtResource("4_emjby")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_3ffr1")
 
-[node name="Collision" type="CollisionShape3D" parent="MuseumAirVentDuct/EastWallLowTube_Ceiling" unique_id=1682103488]
+[node name="Collision" type="CollisionShape3D" parent="MuseumAirVentDuct/EastWallLowTube_Ceiling" unique_id=625001685]
 shape = SubResource("BoxShape3D_hhrtf")
 
-[node name="EastWallLowTube_LeftWall" type="StaticBody3D" parent="MuseumAirVentDuct" unique_id=755314920]
+[node name="EastWallLowTube_LeftWall" type="StaticBody3D" parent="MuseumAirVentDuct" unique_id=1350686052]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 13.09, 1.5, -7.6995)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="MuseumAirVentDuct/EastWallLowTube_LeftWall" unique_id=894688096]
+[node name="Mesh" type="MeshInstance3D" parent="MuseumAirVentDuct/EastWallLowTube_LeftWall" unique_id=1236003102]
 material_override = ExtResource("4_emjby")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_70tim")
 
-[node name="Collision" type="CollisionShape3D" parent="MuseumAirVentDuct/EastWallLowTube_LeftWall" unique_id=923647209]
+[node name="Collision" type="CollisionShape3D" parent="MuseumAirVentDuct/EastWallLowTube_LeftWall" unique_id=160446543]
 shape = SubResource("BoxShape3D_0qs57")
 
-[node name="EastWallLowTube_RightWall" type="StaticBody3D" parent="MuseumAirVentDuct" unique_id=2121512897]
+[node name="EastWallLowTube_RightWall" type="StaticBody3D" parent="MuseumAirVentDuct" unique_id=2030895810]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 10.91, 1.5, -5.7005005)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="MuseumAirVentDuct/EastWallLowTube_RightWall" unique_id=1666888767]
+[node name="Mesh" type="MeshInstance3D" parent="MuseumAirVentDuct/EastWallLowTube_RightWall" unique_id=1809668210]
 material_override = ExtResource("4_emjby")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_k78vj")
 
-[node name="Collision" type="CollisionShape3D" parent="MuseumAirVentDuct/EastWallLowTube_RightWall" unique_id=102818006]
+[node name="Collision" type="CollisionShape3D" parent="MuseumAirVentDuct/EastWallLowTube_RightWall" unique_id=951134567]
 shape = SubResource("BoxShape3D_jbf5q")
 
-[node name="NorthVaultClimb_Floor" type="StaticBody3D" parent="MuseumAirVentDuct" unique_id=1453335779]
+[node name="NorthVaultClimb_Floor" type="StaticBody3D" parent="MuseumAirVentDuct" unique_id=2129501904]
 transform = Transform3D(-4.371139e-08, 0.28069532, -0.9597969, 0, 0.9597969, 0.28069532, 1, 1.2269582e-08, -4.1954056e-08, 12.613382, 0.47741064, -13.4)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="MuseumAirVentDuct/NorthVaultClimb_Floor" unique_id=1014639789]
+[node name="Mesh" type="MeshInstance3D" parent="MuseumAirVentDuct/NorthVaultClimb_Floor" unique_id=1235216435]
 material_override = ExtResource("4_emjby")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_067o3")
 
-[node name="Collision" type="CollisionShape3D" parent="MuseumAirVentDuct/NorthVaultClimb_Floor" unique_id=249924904]
+[node name="Collision" type="CollisionShape3D" parent="MuseumAirVentDuct/NorthVaultClimb_Floor" unique_id=537759808]
 shape = SubResource("BoxShape3D_2fy8b")
 
-[node name="NorthVaultClimb_Floor_2" type="StaticBody3D" parent="MuseumAirVentDuct" unique_id=136285761]
+[node name="NorthVaultClimb_Floor_2" type="StaticBody3D" parent="MuseumAirVentDuct" unique_id=365428026]
 transform = Transform3D(-4.371139e-08, 0.28069532, -0.9597969, 0, 0.9597969, 0.28069532, 1, 1.2269582e-08, -4.1954056e-08, 6.5475206, 2.251389, -13.4)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="MuseumAirVentDuct/NorthVaultClimb_Floor_2" unique_id=1689799812]
+[node name="Mesh" type="MeshInstance3D" parent="MuseumAirVentDuct/NorthVaultClimb_Floor_2" unique_id=1154606389]
 material_override = ExtResource("4_emjby")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_2iwc1")
 
-[node name="Collision" type="CollisionShape3D" parent="MuseumAirVentDuct/NorthVaultClimb_Floor_2" unique_id=1525572104]
+[node name="Collision" type="CollisionShape3D" parent="MuseumAirVentDuct/NorthVaultClimb_Floor_2" unique_id=1742471103]
 shape = SubResource("BoxShape3D_divlt")
 
-[node name="NorthVaultClimb_Ceiling" type="StaticBody3D" parent="MuseumAirVentDuct" unique_id=2128017144]
+[node name="NorthVaultClimb_Ceiling" type="StaticBody3D" parent="MuseumAirVentDuct" unique_id=1427054949]
 transform = Transform3D(-4.371139e-08, 0.28069532, -0.9597969, 0, 0.9597969, 0.28069532, 1, 1.2269582e-08, -4.1954056e-08, 8.005958, 4.096179, -13.4)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="MuseumAirVentDuct/NorthVaultClimb_Ceiling" unique_id=202014448]
+[node name="Mesh" type="MeshInstance3D" parent="MuseumAirVentDuct/NorthVaultClimb_Ceiling" unique_id=632292555]
 material_override = ExtResource("4_emjby")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_d5bs2")
 
-[node name="Collision" type="CollisionShape3D" parent="MuseumAirVentDuct/NorthVaultClimb_Ceiling" unique_id=1985274871]
+[node name="Collision" type="CollisionShape3D" parent="MuseumAirVentDuct/NorthVaultClimb_Ceiling" unique_id=757157819]
 shape = SubResource("BoxShape3D_yfiki")
 
-[node name="NorthVaultClimb_LeftWall" type="StaticBody3D" parent="MuseumAirVentDuct" unique_id=271629017]
+[node name="NorthVaultClimb_LeftWall" type="StaticBody3D" parent="MuseumAirVentDuct" unique_id=950905233]
 transform = Transform3D(-4.371139e-08, 0.28069532, -0.9597969, 0, 0.9597969, 0.28069532, 1, 1.2269582e-08, -4.1954056e-08, 7.7, 3.0500002, -14.49)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="MuseumAirVentDuct/NorthVaultClimb_LeftWall" unique_id=757360073]
+[node name="Mesh" type="MeshInstance3D" parent="MuseumAirVentDuct/NorthVaultClimb_LeftWall" unique_id=423678755]
 material_override = ExtResource("4_emjby")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_m6vlb")
 
-[node name="Collision" type="CollisionShape3D" parent="MuseumAirVentDuct/NorthVaultClimb_LeftWall" unique_id=638909748]
+[node name="Collision" type="CollisionShape3D" parent="MuseumAirVentDuct/NorthVaultClimb_LeftWall" unique_id=782784125]
 shape = SubResource("BoxShape3D_oyr72")
 
-[node name="NorthVaultClimb_RightWall" type="StaticBody3D" parent="MuseumAirVentDuct" unique_id=1951196054]
+[node name="NorthVaultClimb_RightWall" type="StaticBody3D" parent="MuseumAirVentDuct" unique_id=991150015]
 transform = Transform3D(-4.371139e-08, 0.28069532, -0.9597969, 0, 0.9597969, 0.28069532, 1, 1.2269582e-08, -4.1954056e-08, 6.7005, 3.3423066, -12.309999)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="MuseumAirVentDuct/NorthVaultClimb_RightWall" unique_id=342206942]
+[node name="Mesh" type="MeshInstance3D" parent="MuseumAirVentDuct/NorthVaultClimb_RightWall" unique_id=208217166]
 material_override = ExtResource("4_emjby")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_jtp45")
 
-[node name="Collision" type="CollisionShape3D" parent="MuseumAirVentDuct/NorthVaultClimb_RightWall" unique_id=1572819225]
+[node name="Collision" type="CollisionShape3D" parent="MuseumAirVentDuct/NorthVaultClimb_RightWall" unique_id=1301104426]
 shape = SubResource("BoxShape3D_3u7d3")
 
-[node name="MuseumVentFan" type="Node3D" parent="MuseumAirVentDuct" unique_id=1442682424]
+[node name="MuseumVentFan" type="Node3D" parent="MuseumAirVentDuct" unique_id=367754860]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.2, 1.5, 0)
 
-[node name="HubCore" type="MeshInstance3D" parent="MuseumAirVentDuct/MuseumVentFan" unique_id=25832337]
+[node name="HubCore" type="MeshInstance3D" parent="MuseumAirVentDuct/MuseumVentFan" unique_id=704332152]
 transform = Transform3D(-1.6365544e-08, 0.18, 1.6365544e-08, 0, -7.86805e-09, 0.3744, 0.3744, 7.86805e-09, 7.153606e-16, 0, 0, 0)
 material_override = ExtResource("5_84c0d")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = ExtResource("6_vum88")
 
-[node name="Blade_01" type="MeshInstance3D" parent="MuseumAirVentDuct/MuseumVentFan" unique_id=833265738]
+[node name="Blade_01" type="MeshInstance3D" parent="MuseumAirVentDuct/MuseumVentFan" unique_id=1942209072]
 transform = Transform3D(8.3781465e-08, 0.041789908, 0.06364997, -2.1751966e-08, -0.016691426, 0.15935884, 0.6708, -5.7607203e-09, -2.7822282e-09, 0, 0, -0.39)
 material_override = ExtResource("5_84c0d")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = ExtResource("7_1gnks")
 
-[node name="Blade_02" type="MeshInstance3D" parent="MuseumAirVentDuct/MuseumVentFan" unique_id=1642633239]
+[node name="Blade_02" type="MeshInstance3D" parent="MuseumAirVentDuct/MuseumVentFan" unique_id=981739635]
 transform = Transform3D(-1.7129793e-08, -0.041789908, 0.06364995, 0.6708, -1.9670126e-09, -6.965797e-09, 3.6163456e-08, 0.016691422, 0.15935884, 0, 0.39, 1.704744e-08)
 material_override = ExtResource("5_84c0d")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = ExtResource("7_1gnks")
 
-[node name="Blade_03" type="MeshInstance3D" parent="MuseumAirVentDuct/MuseumVentFan" unique_id=1201352118]
+[node name="Blade_03" type="MeshInstance3D" parent="MuseumAirVentDuct/MuseumVentFan" unique_id=898566040]
 transform = Transform3D(-2.5611075e-07, 0.041789908, 0.06364997, -5.8643206e-08, 0.016691426, -0.15935884, -0.6708, -1.7414555e-08, -1.0369896e-08, 0, -3.409488e-08, 0.39)
 material_override = ExtResource("5_84c0d")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = ExtResource("7_1gnks")
 
-[node name="Blade_04" type="MeshInstance3D" parent="MuseumAirVentDuct/MuseumVentFan" unique_id=968851298]
+[node name="Blade_04" type="MeshInstance3D" parent="MuseumAirVentDuct/MuseumVentFan" unique_id=1821205329]
 transform = Transform3D(-4.4275865e-08, -0.041789908, 0.06364996, -0.6708, 3.3974057e-09, 1.9003352e-09, -2.5683557e-08, -0.016691424, -0.15935884, 0, -0.39, -4.6507034e-09)
 material_override = ExtResource("5_84c0d")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = ExtResource("7_1gnks")
 
-[node name="VentFanBounce_MuseumVentFan" type="Area3D" parent="MuseumAirVentDuct" unique_id=872910258]
+[node name="VentFanBounce_MuseumVentFan" type="Area3D" parent="MuseumAirVentDuct" unique_id=1146564870]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.2, 1.5, 0)
 monitorable = false
 
-[node name="Collision" type="CollisionShape3D" parent="MuseumAirVentDuct/VentFanBounce_MuseumVentFan" unique_id=601449916]
+[node name="Collision" type="CollisionShape3D" parent="MuseumAirVentDuct/VentFanBounce_MuseumVentFan" unique_id=1958282438]
 shape = SubResource("SphereShape3D_iptem")
 
-[node name="VaultBreakawayGrateFrame" type="Node3D" parent="MuseumAirVentDuct" unique_id=187366268]
+[node name="VaultBreakawayGrateFrame" type="Node3D" parent="MuseumAirVentDuct" unique_id=1451502358]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.48, -11)
 
-[node name="TopRail" type="MeshInstance3D" parent="MuseumAirVentDuct/VaultBreakawayGrateFrame" unique_id=748438013]
+[node name="TopRail" type="MeshInstance3D" parent="MuseumAirVentDuct/VaultBreakawayGrateFrame" unique_id=1397871563]
 transform = Transform3D(2.52, 0, 0, 0, 0.12, 0, 0, 0, 0.28, 0, 1.1400001, 0)
 material_override = ExtResource("4_emjby")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = ExtResource("7_1gnks")
 
-[node name="BottomRail" type="MeshInstance3D" parent="MuseumAirVentDuct/VaultBreakawayGrateFrame" unique_id=881247671]
+[node name="BottomRail" type="MeshInstance3D" parent="MuseumAirVentDuct/VaultBreakawayGrateFrame" unique_id=1951453223]
 transform = Transform3D(2.52, 0, 0, 0, 0.12, 0, 0, 0, 0.28, 0, -1.1400001, 0)
 material_override = ExtResource("4_emjby")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = ExtResource("7_1gnks")
 
-[node name="LeftRail" type="MeshInstance3D" parent="MuseumAirVentDuct/VaultBreakawayGrateFrame" unique_id=308329706]
+[node name="LeftRail" type="MeshInstance3D" parent="MuseumAirVentDuct/VaultBreakawayGrateFrame" unique_id=810794808]
 transform = Transform3D(0.12, 0, 0, 0, 2.4, 0, 0, 0, 0.28, -1.26, 0, 0)
 material_override = ExtResource("4_emjby")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = ExtResource("7_1gnks")
 
-[node name="RightRail" type="MeshInstance3D" parent="MuseumAirVentDuct/VaultBreakawayGrateFrame" unique_id=1804167800]
+[node name="RightRail" type="MeshInstance3D" parent="MuseumAirVentDuct/VaultBreakawayGrateFrame" unique_id=1449120086]
 transform = Transform3D(0.12, 0, 0, 0, 2.4, 0, 0, 0, 0.28, 1.26, 0, 0)
 material_override = ExtResource("4_emjby")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = ExtResource("7_1gnks")
 
-[node name="MuseumArchitecture" type="Node3D" parent="." unique_id=306522957]
+[node name="MuseumArchitecture" type="Node3D" parent="." unique_id=1847686796]
 
-[node name="GalleryFloor" type="StaticBody3D" parent="MuseumArchitecture" unique_id=1987843749]
+[node name="GalleryFloor" type="StaticBody3D" parent="MuseumArchitecture" unique_id=1280878349]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/GalleryFloor" unique_id=246907483]
+[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/GalleryFloor" unique_id=1615036092]
 material_override = ExtResource("6_oyqlf")
 cast_shadow = 0
 visibility_range_end = 130.0
 mesh = SubResource("BoxMesh_2rx0y")
 
-[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/GalleryFloor" unique_id=163863559]
+[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/GalleryFloor" unique_id=508315452]
 shape = SubResource("BoxShape3D_s3wlc")
 
-[node name="GalleryRoof" type="StaticBody3D" parent="MuseumArchitecture" unique_id=1609677737]
+[node name="GalleryRoof" type="StaticBody3D" parent="MuseumArchitecture" unique_id=298505097]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.2, 0)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/GalleryRoof" unique_id=276436524]
+[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/GalleryRoof" unique_id=1419267294]
 material_override = ExtResource("1_1gnks")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_m5nkl")
 
-[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/GalleryRoof" unique_id=1720736995]
+[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/GalleryRoof" unique_id=610341399]
 shape = SubResource("BoxShape3D_6y16x")
 
-[node name="WestWall" type="StaticBody3D" parent="MuseumArchitecture" unique_id=279465850]
+[node name="WestWall" type="StaticBody3D" parent="MuseumArchitecture" unique_id=1299164256]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 5.6, 0)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/WestWall" unique_id=476885156]
+[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/WestWall" unique_id=470880154]
 material_override = ExtResource("12_c6oq0")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_md3sd")
 
-[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/WestWall" unique_id=339383055]
+[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/WestWall" unique_id=1973979519]
 shape = SubResource("BoxShape3D_esky3")
 
-[node name="EastWallFront" type="StaticBody3D" parent="MuseumArchitecture" unique_id=1089490429]
+[node name="EastWallFront" type="StaticBody3D" parent="MuseumArchitecture" unique_id=4178838]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 5.6, 7)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/EastWallFront" unique_id=534385620]
+[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/EastWallFront" unique_id=1374193100]
 material_override = ExtResource("12_c6oq0")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_3eesu")
 
-[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/EastWallFront" unique_id=393914958]
+[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/EastWallFront" unique_id=1080495644]
 shape = SubResource("BoxShape3D_bnvsd")
 
-[node name="EastWallBack" type="StaticBody3D" parent="MuseumArchitecture" unique_id=2076705057]
+[node name="EastWallBack" type="StaticBody3D" parent="MuseumArchitecture" unique_id=209591907]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 5.6, -7)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/EastWallBack" unique_id=582811191]
+[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/EastWallBack" unique_id=476118239]
 material_override = ExtResource("12_c6oq0")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_6maun")
 
-[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/EastWallBack" unique_id=1296105916]
+[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/EastWallBack" unique_id=1386999501]
 shape = SubResource("BoxShape3D_27ufh")
 
-[node name="EastVentLintel" type="StaticBody3D" parent="MuseumArchitecture" unique_id=1709297927]
+[node name="EastVentLintel" type="StaticBody3D" parent="MuseumArchitecture" unique_id=281406835]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 8.2, 0)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/EastVentLintel" unique_id=905667473]
+[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/EastVentLintel" unique_id=110991158]
 material_override = ExtResource("12_c6oq0")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_bqq1w")
 
-[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/EastVentLintel" unique_id=1536828525]
+[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/EastVentLintel" unique_id=832377397]
 shape = SubResource("BoxShape3D_ikn54")
 
-[node name="BackWallWest" type="StaticBody3D" parent="MuseumArchitecture" unique_id=509934999]
+[node name="BackWallWest" type="StaticBody3D" parent="MuseumArchitecture" unique_id=1778105928]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6, 5.6, -11)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/BackWallWest" unique_id=509049685]
+[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/BackWallWest" unique_id=2018201846]
 material_override = ExtResource("12_c6oq0")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_5dhvf")
 
-[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/BackWallWest" unique_id=137935547]
+[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/BackWallWest" unique_id=890606167]
 shape = SubResource("BoxShape3D_2fxxg")
 
-[node name="BackWallVaultLintel" type="StaticBody3D" parent="MuseumArchitecture" unique_id=1055363364]
+[node name="BackWallVaultLintel" type="StaticBody3D" parent="MuseumArchitecture" unique_id=932062098]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.95, -11)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/BackWallVaultLintel" unique_id=601412036]
+[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/BackWallVaultLintel" unique_id=1509709484]
 material_override = ExtResource("12_c6oq0")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_s2qja")
 
-[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/BackWallVaultLintel" unique_id=1986623425]
+[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/BackWallVaultLintel" unique_id=390453427]
 shape = SubResource("BoxShape3D_87xbm")
 
-[node name="BackWallCenter" type="StaticBody3D" parent="MuseumArchitecture" unique_id=1701203703]
+[node name="BackWallCenter" type="StaticBody3D" parent="MuseumArchitecture" unique_id=776262918]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1, 5.6, -11)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/BackWallCenter" unique_id=94729015]
+[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/BackWallCenter" unique_id=2081957897]
 material_override = ExtResource("12_c6oq0")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_x37vo")
 
-[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/BackWallCenter" unique_id=799066632]
+[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/BackWallCenter" unique_id=600228257]
 shape = SubResource("BoxShape3D_s5vx3")
 
-[node name="BackWallVentSill" type="StaticBody3D" parent="MuseumArchitecture" unique_id=2101739864]
+[node name="BackWallVentSill" type="StaticBody3D" parent="MuseumArchitecture" unique_id=1362464137]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.25, -11)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/BackWallVentSill" unique_id=372813534]
+[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/BackWallVentSill" unique_id=929191391]
 material_override = ExtResource("12_c6oq0")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_8gwql")
 
-[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/BackWallVentSill" unique_id=2087262107]
+[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/BackWallVentSill" unique_id=451696460]
 shape = SubResource("BoxShape3D_h327g")
 
-[node name="BackWallVentLintel" type="StaticBody3D" parent="MuseumArchitecture" unique_id=1759130332]
+[node name="BackWallVentLintel" type="StaticBody3D" parent="MuseumArchitecture" unique_id=809995420]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 6.85, -11)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/BackWallVentLintel" unique_id=190694788]
+[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/BackWallVentLintel" unique_id=302777849]
 material_override = ExtResource("12_c6oq0")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_bnv6w")
 
-[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/BackWallVentLintel" unique_id=738930656]
+[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/BackWallVentLintel" unique_id=968866756]
 shape = SubResource("BoxShape3D_7q5nf")
 
-[node name="BackWallEast" type="StaticBody3D" parent="MuseumArchitecture" unique_id=1591808591]
+[node name="BackWallEast" type="StaticBody3D" parent="MuseumArchitecture" unique_id=1368945969]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 5.6, -11)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/BackWallEast" unique_id=328402859]
+[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/BackWallEast" unique_id=1816527823]
 material_override = ExtResource("12_c6oq0")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_3510f")
 
-[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/BackWallEast" unique_id=1986993692]
+[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/BackWallEast" unique_id=823210275]
 shape = SubResource("BoxShape3D_o77yi")
 
-[node name="EastVentWallLeft" type="StaticBody3D" parent="MuseumArchitecture" unique_id=1639898537]
+[node name="EastVentWallLeft" type="StaticBody3D" parent="MuseumArchitecture" unique_id=817301153]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 2.6, 2.09)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/EastVentWallLeft" unique_id=1455650540]
+[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/EastVentWallLeft" unique_id=1692239993]
 material_override = ExtResource("12_c6oq0")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_ssen2")
 
-[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/EastVentWallLeft" unique_id=1317122067]
+[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/EastVentWallLeft" unique_id=2096522605]
 shape = SubResource("BoxShape3D_kcdsm")
 
-[node name="EastVentWallRight" type="StaticBody3D" parent="MuseumArchitecture" unique_id=795300507]
+[node name="EastVentWallRight" type="StaticBody3D" parent="MuseumArchitecture" unique_id=222010668]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 2.6, -2.09)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/EastVentWallRight" unique_id=41080230]
+[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/EastVentWallRight" unique_id=1800051011]
 material_override = ExtResource("12_c6oq0")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_vvvfm")
 
-[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/EastVentWallRight" unique_id=348523778]
+[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/EastVentWallRight" unique_id=917650374]
 shape = SubResource("BoxShape3D_q17d1")
 
-[node name="EastVentWallSill" type="StaticBody3D" parent="MuseumArchitecture" unique_id=1607807718]
+[node name="EastVentWallSill" type="StaticBody3D" parent="MuseumArchitecture" unique_id=1730811474]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.25, 0)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/EastVentWallSill" unique_id=393370573]
+[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/EastVentWallSill" unique_id=446637101]
 material_override = ExtResource("12_c6oq0")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_tu1pa")
 
-[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/EastVentWallSill" unique_id=1055464761]
+[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/EastVentWallSill" unique_id=2128284003]
 shape = SubResource("BoxShape3D_0wkcp")
 
-[node name="EastVentWallTop" type="StaticBody3D" parent="MuseumArchitecture" unique_id=1994617378]
+[node name="EastVentWallTop" type="StaticBody3D" parent="MuseumArchitecture" unique_id=2082578343]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 3.85, 0)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/EastVentWallTop" unique_id=1417773090]
+[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/EastVentWallTop" unique_id=343781008]
 material_override = ExtResource("12_c6oq0")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_bpgsw")
 
-[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/EastVentWallTop" unique_id=697093438]
+[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/EastVentWallTop" unique_id=1812557093]
 shape = SubResource("BoxShape3D_2nyns")
 
-[node name="EastIntakeTrimTop" type="MeshInstance3D" parent="MuseumArchitecture" unique_id=1231945333]
+[node name="EastIntakeTrimTop" type="MeshInstance3D" parent="MuseumArchitecture" unique_id=2111010515]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.12, 2.58, 0)
 material_override = ExtResource("4_emjby")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_ffvxv")
 
-[node name="EastIntakeTrimBottom" type="MeshInstance3D" parent="MuseumArchitecture" unique_id=1727936022]
+[node name="EastIntakeTrimBottom" type="MeshInstance3D" parent="MuseumArchitecture" unique_id=645850308]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.12, 0.42, 0)
 material_override = ExtResource("4_emjby")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_a3qd5")
 
-[node name="EastIntakeTrimNorth" type="MeshInstance3D" parent="MuseumArchitecture" unique_id=1941756104]
+[node name="EastIntakeTrimNorth" type="MeshInstance3D" parent="MuseumArchitecture" unique_id=1372767366]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.12, 1.5, -1.08)
 material_override = ExtResource("4_emjby")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_kqg63")
 
-[node name="EastIntakeTrimSouth" type="MeshInstance3D" parent="MuseumArchitecture" unique_id=210596390]
+[node name="EastIntakeTrimSouth" type="MeshInstance3D" parent="MuseumArchitecture" unique_id=905417389]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.12, 1.5, 1.08)
 material_override = ExtResource("4_emjby")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_cu1p8")
 
-[node name="EastVentRamp" type="StaticBody3D" parent="MuseumArchitecture" unique_id=516032922]
+[node name="EastVentRamp" type="StaticBody3D" parent="MuseumArchitecture" unique_id=2132898667]
 transform = Transform3D(-4.371139e-08, 0.11535383, -0.99332446, 0, 0.99332446, 0.11535383, 1, 5.042276e-09, -4.341959e-08, 15.85, 0.18, 0)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/EastVentRamp" unique_id=1086923982]
+[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/EastVentRamp" unique_id=1520474077]
 material_override = ExtResource("4_emjby")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_x0qgm")
 
-[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/EastVentRamp" unique_id=970242141]
+[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/EastVentRamp" unique_id=1127448981]
 shape = SubResource("BoxShape3D_rcigw")
 
-[node name="EastVentEndCap" type="StaticBody3D" parent="MuseumArchitecture" unique_id=1296521010]
+[node name="EastVentEndCap" type="StaticBody3D" parent="MuseumArchitecture" unique_id=1457447868]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 1.5, -14.49)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/EastVentEndCap" unique_id=1547386693]
+[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/EastVentEndCap" unique_id=1619585528]
 material_override = ExtResource("4_emjby")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_wh1vf")
 
-[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/EastVentEndCap" unique_id=555117266]
+[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/EastVentEndCap" unique_id=226299560]
 shape = SubResource("BoxShape3D_tbanv")
 
-[node name="FrontFacadeLeft" type="StaticBody3D" parent="MuseumArchitecture" unique_id=1736539188]
+[node name="FrontFacadeLeft" type="StaticBody3D" parent="MuseumArchitecture" unique_id=1666756100]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 5.6, 11)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/FrontFacadeLeft" unique_id=1026187069]
+[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/FrontFacadeLeft" unique_id=1976140734]
 material_override = ExtResource("1_1gnks")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_doodw")
 
-[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/FrontFacadeLeft" unique_id=418687504]
+[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/FrontFacadeLeft" unique_id=2144541206]
 shape = SubResource("BoxShape3D_tkfgw")
 
-[node name="FrontFacadeRight" type="StaticBody3D" parent="MuseumArchitecture" unique_id=858020902]
+[node name="FrontFacadeRight" type="StaticBody3D" parent="MuseumArchitecture" unique_id=1781852810]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 5.6, 11)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/FrontFacadeRight" unique_id=1006714463]
+[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/FrontFacadeRight" unique_id=1822657975]
 material_override = ExtResource("1_1gnks")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_jmp7u")
 
-[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/FrontFacadeRight" unique_id=1653530028]
+[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/FrontFacadeRight" unique_id=1016082659]
 shape = SubResource("BoxShape3D_2no38")
 
-[node name="FrontFacadeHeader" type="StaticBody3D" parent="MuseumArchitecture" unique_id=1503776676]
+[node name="FrontFacadeHeader" type="StaticBody3D" parent="MuseumArchitecture" unique_id=139714715]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.099999, 11)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/FrontFacadeHeader" unique_id=926746429]
+[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/FrontFacadeHeader" unique_id=2139538597]
 material_override = ExtResource("1_1gnks")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_626s0")
 
-[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/FrontFacadeHeader" unique_id=906245900]
+[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/FrontFacadeHeader" unique_id=1591625567]
 shape = SubResource("BoxShape3D_3t5g4")
 
-[node name="MullionV_01" type="MeshInstance3D" parent="MuseumArchitecture" unique_id=341138678]
+[node name="MullionV_01" type="MeshInstance3D" parent="MuseumArchitecture" unique_id=1179812032]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 5.6, 11)
 material_override = ExtResource("3_c4ioc")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_kiuo1")
 
-[node name="MullionV_02" type="MeshInstance3D" parent="MuseumArchitecture" unique_id=2002592641]
+[node name="MullionV_02" type="MeshInstance3D" parent="MuseumArchitecture" unique_id=1240633469]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 5.6, 11)
 material_override = ExtResource("3_c4ioc")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_cy2a0")
 
-[node name="MullionV_03" type="MeshInstance3D" parent="MuseumArchitecture" unique_id=1817602799]
+[node name="MullionV_03" type="MeshInstance3D" parent="MuseumArchitecture" unique_id=1001004663]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 5.6, 11)
 material_override = ExtResource("3_c4ioc")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_e25dq")
 
-[node name="MullionV_04" type="MeshInstance3D" parent="MuseumArchitecture" unique_id=1019627688]
+[node name="MullionV_04" type="MeshInstance3D" parent="MuseumArchitecture" unique_id=710475338]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 5.6, 11)
 material_override = ExtResource("3_c4ioc")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_rkb1b")
 
-[node name="MullionH_01" type="MeshInstance3D" parent="MuseumArchitecture" unique_id=1567097795]
+[node name="MullionH_01" type="MeshInstance3D" parent="MuseumArchitecture" unique_id=742581962]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 11)
 material_override = ExtResource("3_c4ioc")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_6ttqp")
 
-[node name="MullionH_02" type="MeshInstance3D" parent="MuseumArchitecture" unique_id=1131730532]
+[node name="MullionH_02" type="MeshInstance3D" parent="MuseumArchitecture" unique_id=133048788]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.2, 11)
 material_override = ExtResource("3_c4ioc")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_yw6o6")
 
-[node name="Column_01" type="StaticBody3D" parent="MuseumArchitecture" unique_id=1800306515 instance=ExtResource("5_7eylr")]
+[node name="Column_01" type="StaticBody3D" parent="MuseumArchitecture" unique_id=1553185952 instance=ExtResource("5_7eylr")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -7.6)
 metadata/_edit_group_ = true
 metadata/catalog_id = "museum_column"
 metadata/catalog_category = "outdoor"
 
-[node name="Column_02" type="StaticBody3D" parent="MuseumArchitecture" unique_id=1625599054 instance=ExtResource("5_7eylr")]
+[node name="Column_02" type="StaticBody3D" parent="MuseumArchitecture" unique_id=1396496516 instance=ExtResource("5_7eylr")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 2.2)
 metadata/_edit_group_ = true
 metadata/catalog_id = "museum_column"
 metadata/catalog_category = "outdoor"
 
-[node name="Column_03" type="StaticBody3D" parent="MuseumArchitecture" unique_id=1249164920 instance=ExtResource("5_7eylr")]
+[node name="Column_03" type="StaticBody3D" parent="MuseumArchitecture" unique_id=592160689 instance=ExtResource("5_7eylr")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 0, -7.6)
 metadata/_edit_group_ = true
 metadata/catalog_id = "museum_column"
 metadata/catalog_category = "outdoor"
 
-[node name="Column_04" type="StaticBody3D" parent="MuseumArchitecture" unique_id=1414672196 instance=ExtResource("5_7eylr")]
+[node name="Column_04" type="StaticBody3D" parent="MuseumArchitecture" unique_id=1630563339 instance=ExtResource("5_7eylr")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 0, 2.2)
 metadata/_edit_group_ = true
 metadata/catalog_id = "museum_column"
 metadata/catalog_category = "outdoor"
 
-[node name="Column_05" type="StaticBody3D" parent="MuseumArchitecture" unique_id=978211346 instance=ExtResource("5_7eylr")]
+[node name="Column_05" type="StaticBody3D" parent="MuseumArchitecture" unique_id=58842702 instance=ExtResource("5_7eylr")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 0, -7.6)
 metadata/_edit_group_ = true
 metadata/catalog_id = "museum_column"
 metadata/catalog_category = "outdoor"
 
-[node name="Column_06" type="StaticBody3D" parent="MuseumArchitecture" unique_id=440417980 instance=ExtResource("5_7eylr")]
+[node name="Column_06" type="StaticBody3D" parent="MuseumArchitecture" unique_id=431373718 instance=ExtResource("5_7eylr")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 0, 2.2)
 metadata/_edit_group_ = true
 metadata/catalog_id = "museum_column"
 metadata/catalog_category = "outdoor"
 
-[node name="Column_07" type="StaticBody3D" parent="MuseumArchitecture" unique_id=159356047 instance=ExtResource("5_7eylr")]
+[node name="Column_07" type="StaticBody3D" parent="MuseumArchitecture" unique_id=1443253653 instance=ExtResource("5_7eylr")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -7.6)
 metadata/_edit_group_ = true
 metadata/catalog_id = "museum_column"
 metadata/catalog_category = "outdoor"
 
-[node name="Column_08" type="StaticBody3D" parent="MuseumArchitecture" unique_id=2130542634 instance=ExtResource("5_7eylr")]
+[node name="Column_08" type="StaticBody3D" parent="MuseumArchitecture" unique_id=808877541 instance=ExtResource("5_7eylr")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 2.2)
 metadata/_edit_group_ = true
 metadata/catalog_id = "museum_column"
 metadata/catalog_category = "outdoor"
 
-[node name="MezzanineDeck" type="StaticBody3D" parent="MuseumArchitecture" unique_id=1918440845]
+[node name="MezzanineDeck" type="StaticBody3D" parent="MuseumArchitecture" unique_id=1088223284]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 4.5, -5)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/MezzanineDeck" unique_id=1405217691]
+[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/MezzanineDeck" unique_id=1868595410]
 material_override = ExtResource("1_1gnks")
 visibility_range_end = 130.0
 mesh = SubResource("BoxMesh_djt8l")
 
-[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/MezzanineDeck" unique_id=1954364683]
+[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/MezzanineDeck" unique_id=854023054]
 shape = SubResource("BoxShape3D_0ey8m")
 
-[node name="MezzanineRail" type="MeshInstance3D" parent="MuseumArchitecture" unique_id=569973854]
+[node name="MezzanineRail" type="MeshInstance3D" parent="MuseumArchitecture" unique_id=168946160]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 5.2, -5)
 material_override = ExtResource("3_c4ioc")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_l0530")
 
-[node name="MezzanineRamp" type="StaticBody3D" parent="MuseumArchitecture" unique_id=1678668882]
+[node name="MezzanineRamp" type="StaticBody3D" parent="MuseumArchitecture" unique_id=1948756966]
 transform = Transform3D(-1, 4.4206026e-08, -7.5422605e-08, 0, 0.862734, 0.505658, 8.742278e-08, 0.505658, -0.862734, -11.5, 2.39, 4.2000003)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/MezzanineRamp" unique_id=296361380]
+[node name="Mesh" type="MeshInstance3D" parent="MuseumArchitecture/MezzanineRamp" unique_id=192456039]
 material_override = ExtResource("1_1gnks")
 visibility_range_end = 130.0
 mesh = SubResource("BoxMesh_b6i1i")
 
-[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/MezzanineRamp" unique_id=1918614301]
+[node name="Collision" type="CollisionShape3D" parent="MuseumArchitecture/MezzanineRamp" unique_id=932901408]
 shape = SubResource("BoxShape3D_cw8vp")
 
-[node name="MuseumObjects" type="Node3D" parent="." unique_id=1352790352]
+[node name="MuseumObjects" type="Node3D" parent="." unique_id=130274735]
 
-[node name="Painting_01" type="Node3D" parent="MuseumObjects" unique_id=878343823 instance=ExtResource("6_5qbb0")]
+[node name="Painting_01" type="Node3D" parent="MuseumObjects" unique_id=1241477142 instance=ExtResource("6_5qbb0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 3.2, -10.55)
 metadata/_edit_group_ = true
 metadata/catalog_id = "museum_painting"
 metadata/catalog_category = "decor"
 
-[node name="Painting_02" type="Node3D" parent="MuseumObjects" unique_id=1082479681 instance=ExtResource("6_5qbb0")]
+[node name="Painting_02" type="Node3D" parent="MuseumObjects" unique_id=7341208 instance=ExtResource("6_5qbb0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 3.4, -10.55)
 metadata/_edit_group_ = true
 metadata/catalog_id = "museum_painting"
 metadata/catalog_category = "decor"
 
-[node name="Painting_03" type="Node3D" parent="MuseumObjects" unique_id=1103886777 instance=ExtResource("6_5qbb0")]
+[node name="Painting_03" type="Node3D" parent="MuseumObjects" unique_id=2005731923 instance=ExtResource("6_5qbb0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 3.2, -10.55)
 metadata/_edit_group_ = true
 metadata/catalog_id = "museum_painting"
 metadata/catalog_category = "decor"
 
-[node name="Painting_04" type="Node3D" parent="MuseumObjects" unique_id=1550127864 instance=ExtResource("6_5qbb0")]
+[node name="Painting_04" type="Node3D" parent="MuseumObjects" unique_id=932978805 instance=ExtResource("6_5qbb0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 3.4, -10.55)
 metadata/_edit_group_ = true
 metadata/catalog_id = "museum_painting"
 metadata/catalog_category = "decor"
 
-[node name="Painting_05" type="Node3D" parent="MuseumObjects" unique_id=487648256 instance=ExtResource("6_5qbb0")]
+[node name="Painting_05" type="Node3D" parent="MuseumObjects" unique_id=1333145627 instance=ExtResource("6_5qbb0")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -13.55, 3, -3.5)
 metadata/_edit_group_ = true
 metadata/catalog_id = "museum_painting"
 metadata/catalog_category = "decor"
 
-[node name="Painting_06" type="Node3D" parent="MuseumObjects" unique_id=329153465 instance=ExtResource("6_5qbb0")]
+[node name="Painting_06" type="Node3D" parent="MuseumObjects" unique_id=2126425323 instance=ExtResource("6_5qbb0")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -13.55, 3, 3.5)
 metadata/_edit_group_ = true
 metadata/catalog_id = "museum_painting"
 metadata/catalog_category = "decor"
 
-[node name="Pedestal_01" type="StaticBody3D" parent="MuseumObjects" unique_id=1494538622 instance=ExtResource("7_gbi0m")]
+[node name="Pedestal_01" type="StaticBody3D" parent="MuseumObjects" unique_id=369506117 instance=ExtResource("7_gbi0m")]
 transform = Transform3D(1, 0, 0, 0, 1.125, 0, 0, 0, 1, 0, 0.28, 0)
 metadata/_edit_group_ = true
 metadata/catalog_id = "museum_pedestal"
 metadata/catalog_category = "furniture"
 
-[node name="Pedestal_02" type="StaticBody3D" parent="MuseumObjects" unique_id=383405118 instance=ExtResource("7_gbi0m")]
+[node name="Pedestal_02" type="StaticBody3D" parent="MuseumObjects" unique_id=851503933 instance=ExtResource("7_gbi0m")]
 transform = Transform3D(1, 0, 0, 0, 0.95833325, 0, 0, 0, 1, -4.2, 0.28, -1.8)
 metadata/_edit_group_ = true
 metadata/catalog_id = "museum_pedestal"
 metadata/catalog_category = "furniture"
 
-[node name="Pedestal_03" type="StaticBody3D" parent="MuseumObjects" unique_id=2065142840 instance=ExtResource("7_gbi0m")]
+[node name="Pedestal_03" type="StaticBody3D" parent="MuseumObjects" unique_id=595011952 instance=ExtResource("7_gbi0m")]
 transform = Transform3D(1, 0, 0, 0, 0.95833325, 0, 0, 0, 1, 4.4, 0.28, -1.6)
 metadata/_edit_group_ = true
 metadata/catalog_id = "museum_pedestal"
 metadata/catalog_category = "furniture"
 
-[node name="GlassCasePedestal_01" type="StaticBody3D" parent="MuseumObjects" unique_id=1236376618 instance=ExtResource("7_gbi0m")]
+[node name="GlassCasePedestal_01" type="StaticBody3D" parent="MuseumObjects" unique_id=782328261 instance=ExtResource("7_gbi0m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 0.28, 4.4)
 metadata/_edit_group_ = true
 metadata/catalog_id = "museum_pedestal"
 metadata/catalog_category = "furniture"
 
-[node name="GlassCasePedestal_02" type="StaticBody3D" parent="MuseumObjects" unique_id=2048764291 instance=ExtResource("7_gbi0m")]
+[node name="GlassCasePedestal_02" type="StaticBody3D" parent="MuseumObjects" unique_id=200037182 instance=ExtResource("7_gbi0m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0.28, 4.2)
 metadata/_edit_group_ = true
 metadata/catalog_id = "museum_pedestal"
 metadata/catalog_category = "furniture"
 
-[node name="VelvetRope_01" type="Node3D" parent="MuseumObjects" unique_id=63868859 instance=ExtResource("8_uwynb")]
+[node name="VelvetRope_01" type="Node3D" parent="MuseumObjects" unique_id=653982421 instance=ExtResource("8_uwynb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7500001, 0.88, -1.8)
 metadata/_edit_group_ = true
 metadata/catalog_id = "velvet_rope"
 metadata/catalog_category = "decor"
 
-[node name="VelvetRope_02" type="Node3D" parent="MuseumObjects" unique_id=78556095 instance=ExtResource("8_uwynb")]
+[node name="VelvetRope_02" type="Node3D" parent="MuseumObjects" unique_id=1356186964 instance=ExtResource("8_uwynb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0500002, 0.88, -1.8)
 metadata/_edit_group_ = true
 metadata/catalog_id = "velvet_rope"
 metadata/catalog_category = "decor"
 
-[node name="VelvetRope_03" type="Node3D" parent="MuseumObjects" unique_id=107138954 instance=ExtResource("8_uwynb")]
+[node name="VelvetRope_03" type="Node3D" parent="MuseumObjects" unique_id=506426146 instance=ExtResource("8_uwynb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7500001, 0.88, 2.2)
 metadata/_edit_group_ = true
 metadata/catalog_id = "velvet_rope"
 metadata/catalog_category = "decor"
 
-[node name="VelvetRope_04" type="Node3D" parent="MuseumObjects" unique_id=1113579536 instance=ExtResource("8_uwynb")]
+[node name="VelvetRope_04" type="Node3D" parent="MuseumObjects" unique_id=2085149340 instance=ExtResource("8_uwynb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0500002, 0.88, 2.2)
 metadata/_edit_group_ = true
 metadata/catalog_id = "velvet_rope"
 metadata/catalog_category = "decor"
 
-[node name="HoardDen" type="Node3D" parent="." unique_id=801616731 instance=ExtResource("9_2fko4")]
+[node name="HoardDen" type="Node3D" parent="." unique_id=192169073 instance=ExtResource("9_2fko4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 4.7, -8)
 metadata/_edit_group_ = true
 metadata/catalog_id = "hoard_den"
 metadata/catalog_category = "gags"
 
-[node name="ChaosProps" type="Node3D" parent="." unique_id=1014606553]
+[node name="ChaosProps" type="Node3D" parent="." unique_id=19629145]
 
-[node name="BlankWhiteCube_01" type="RigidBody3D" parent="ChaosProps" unique_id=317468184 instance=ExtResource("14_fhire")]
+[node name="BlankWhiteCube_01" type="RigidBody3D" parent="ChaosProps" unique_id=1894976618 instance=ExtResource("14_fhire")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.95, 0)
 mass = 4.8
 physics_material_override = SubResource("PhysicsMaterial_2lh6j")
@@ -1250,7 +1250,7 @@ angular_damp = 0.3
 metadata/prop_kind = "blank_white_cube"
 metadata/_edit_group_ = true
 
-[node name="BlankWhiteCube_02" type="RigidBody3D" parent="ChaosProps" unique_id=1303162984 instance=ExtResource("14_fhire")]
+[node name="BlankWhiteCube_02" type="RigidBody3D" parent="ChaosProps" unique_id=1123417614 instance=ExtResource("14_fhire")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 1.75, -1.8)
 mass = 4.8
 physics_material_override = SubResource("PhysicsMaterial_2lh6j")
@@ -1259,7 +1259,7 @@ angular_damp = 0.3
 metadata/prop_kind = "blank_white_cube"
 metadata/_edit_group_ = true
 
-[node name="BlankWhiteCube_03" type="RigidBody3D" parent="ChaosProps" unique_id=1618683819 instance=ExtResource("14_fhire")]
+[node name="BlankWhiteCube_03" type="RigidBody3D" parent="ChaosProps" unique_id=1744571501 instance=ExtResource("14_fhire")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 1.75, -1.6)
 mass = 4.8
 physics_material_override = SubResource("PhysicsMaterial_2lh6j")
@@ -1268,7 +1268,7 @@ angular_damp = 0.3
 metadata/prop_kind = "blank_white_cube"
 metadata/_edit_group_ = true
 
-[node name="StoryOldPhoto_04" type="RigidBody3D" parent="ChaosProps" unique_id=751197909 instance=ExtResource("15_c4ioc")]
+[node name="StoryOldPhoto_04" type="RigidBody3D" parent="ChaosProps" unique_id=1970552094 instance=ExtResource("15_c4ioc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, -13.6)
 mass = 0.5
 physics_material_override = SubResource("PhysicsMaterial_f2n8i")
@@ -1279,7 +1279,7 @@ metadata/prop_kind = "story_old_photo"
 metadata/story_shiny_id = "old_photo"
 metadata/_edit_group_ = true
 
-[node name="TrafficCone_05" type="RigidBody3D" parent="ChaosProps" unique_id=307427976 instance=ExtResource("16_nwhla")]
+[node name="TrafficCone_05" type="RigidBody3D" parent="ChaosProps" unique_id=651598659 instance=ExtResource("16_nwhla")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 0.4, 12.2)
 mass = 1.4
 physics_material_override = SubResource("PhysicsMaterial_lxe3r")
@@ -1288,7 +1288,7 @@ angular_damp = 0.2
 metadata/prop_kind = "traffic_cone"
 metadata/_edit_group_ = true
 
-[node name="MarbleBust_06" type="RigidBody3D" parent="ChaosProps" unique_id=393108228 instance=ExtResource("12_gbi0m")]
+[node name="MarbleBust_06" type="RigidBody3D" parent="ChaosProps" unique_id=998784632 instance=ExtResource("12_gbi0m")]
 transform = Transform3D(0.9553365, 0, 0.29552022, 0, 1, 0, -0.29552022, 0, 0.9553365, -7.2, 0.8, -4.8)
 mass = 14.0
 physics_material_override = SubResource("PhysicsMaterial_wkyw2")
@@ -1298,7 +1298,7 @@ metadata/prop_kind = "marble_bust"
 metadata/_edit_group_ = true
 metadata/prop_scale = 1.15
 
-[node name="MarbleBust_07" type="RigidBody3D" parent="ChaosProps" unique_id=813674588 instance=ExtResource("12_gbi0m")]
+[node name="MarbleBust_07" type="RigidBody3D" parent="ChaosProps" unique_id=404254331 instance=ExtResource("12_gbi0m")]
 transform = Transform3D(0.9553365, 0, 0.29552022, 0, 1, 0, -0.29552022, 0, 0.9553365, 7.2, 0.8, -4.8)
 mass = 14.0
 physics_material_override = SubResource("PhysicsMaterial_wkyw2")
@@ -1308,7 +1308,7 @@ metadata/prop_kind = "marble_bust"
 metadata/_edit_group_ = true
 metadata/prop_scale = 1.15
 
-[node name="MarbleBust_08" type="RigidBody3D" parent="ChaosProps" unique_id=1468431531 instance=ExtResource("12_gbi0m")]
+[node name="MarbleBust_08" type="RigidBody3D" parent="ChaosProps" unique_id=1975585741 instance=ExtResource("12_gbi0m")]
 transform = Transform3D(0.9553365, 0, 0.29552022, 0, 1, 0, -0.29552022, 0, 0.9553365, -9.2, 5.22, -2.2)
 mass = 14.0
 physics_material_override = SubResource("PhysicsMaterial_wkyw2")
@@ -1318,7 +1318,7 @@ metadata/prop_kind = "marble_bust"
 metadata/_edit_group_ = true
 metadata/prop_scale = 1.15
 
-[node name="VelvetStanchion_09" type="RigidBody3D" parent="ChaosProps" unique_id=1208209017 instance=ExtResource("13_uwynb")]
+[node name="VelvetStanchion_09" type="RigidBody3D" parent="ChaosProps" unique_id=1999707801 instance=ExtResource("13_uwynb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 0.72, -1.8)
 mass = 5.0
 physics_material_override = SubResource("PhysicsMaterial_56lwm")
@@ -1327,7 +1327,7 @@ angular_damp = 0.28
 metadata/prop_kind = "velvet_stanchion"
 metadata/_edit_group_ = true
 
-[node name="VelvetStanchion_10" type="RigidBody3D" parent="ChaosProps" unique_id=304801575 instance=ExtResource("13_uwynb")]
+[node name="VelvetStanchion_10" type="RigidBody3D" parent="ChaosProps" unique_id=900295473 instance=ExtResource("13_uwynb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0.72, -1.8)
 mass = 5.0
 physics_material_override = SubResource("PhysicsMaterial_56lwm")
@@ -1336,7 +1336,7 @@ angular_damp = 0.28
 metadata/prop_kind = "velvet_stanchion"
 metadata/_edit_group_ = true
 
-[node name="VelvetStanchion_11" type="RigidBody3D" parent="ChaosProps" unique_id=2058321058 instance=ExtResource("13_uwynb")]
+[node name="VelvetStanchion_11" type="RigidBody3D" parent="ChaosProps" unique_id=468391257 instance=ExtResource("13_uwynb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 0.72, 2.2)
 mass = 5.0
 physics_material_override = SubResource("PhysicsMaterial_56lwm")
@@ -1345,7 +1345,7 @@ angular_damp = 0.28
 metadata/prop_kind = "velvet_stanchion"
 metadata/_edit_group_ = true
 
-[node name="VelvetStanchion_12" type="RigidBody3D" parent="ChaosProps" unique_id=1632182636 instance=ExtResource("13_uwynb")]
+[node name="VelvetStanchion_12" type="RigidBody3D" parent="ChaosProps" unique_id=876223771 instance=ExtResource("13_uwynb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0.72, 2.2)
 mass = 5.0
 physics_material_override = SubResource("PhysicsMaterial_56lwm")
@@ -1354,7 +1354,7 @@ angular_damp = 0.28
 metadata/prop_kind = "velvet_stanchion"
 metadata/_edit_group_ = true
 
-[node name="GlassCase_13" type="RigidBody3D" parent="ChaosProps" unique_id=1489401508 instance=ExtResource("14_2fko4")]
+[node name="GlassCase_13" type="RigidBody3D" parent="ChaosProps" unique_id=340113943 instance=ExtResource("14_2fko4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 1.83, 4.4)
 mass = 10.0
 physics_material_override = SubResource("PhysicsMaterial_px5l2")
@@ -1363,7 +1363,7 @@ angular_damp = 0.32
 metadata/prop_kind = "glass_case"
 metadata/_edit_group_ = true
 
-[node name="GlassCase_14" type="RigidBody3D" parent="ChaosProps" unique_id=2007675720 instance=ExtResource("14_2fko4")]
+[node name="GlassCase_14" type="RigidBody3D" parent="ChaosProps" unique_id=391424159 instance=ExtResource("14_2fko4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 1.83, 4.2)
 mass = 10.0
 physics_material_override = SubResource("PhysicsMaterial_px5l2")
@@ -1372,7 +1372,7 @@ angular_damp = 0.32
 metadata/prop_kind = "glass_case"
 metadata/_edit_group_ = true
 
-[node name="CoffeeCup_15" type="RigidBody3D" parent="ChaosProps" unique_id=1308514598 instance=ExtResource("15_21iil")]
+[node name="CoffeeCup_15" type="RigidBody3D" parent="ChaosProps" unique_id=1777315378 instance=ExtResource("15_21iil")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 0.55, 3.6)
 mass = 0.8
 physics_material_override = SubResource("PhysicsMaterial_18gqo")
@@ -1381,7 +1381,7 @@ angular_damp = 0.18
 metadata/prop_kind = "coffee_cup"
 metadata/_edit_group_ = true
 
-[node name="CoffeeCup_16" type="RigidBody3D" parent="ChaosProps" unique_id=848094342 instance=ExtResource("15_21iil")]
+[node name="CoffeeCup_16" type="RigidBody3D" parent="ChaosProps" unique_id=1520384344 instance=ExtResource("15_21iil")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0.55, 2.8)
 mass = 0.8
 physics_material_override = SubResource("PhysicsMaterial_18gqo")
@@ -1390,7 +1390,7 @@ angular_damp = 0.18
 metadata/prop_kind = "coffee_cup"
 metadata/_edit_group_ = true
 
-[node name="PottedPlant_17" type="RigidBody3D" parent="ChaosProps" unique_id=306032562 instance=ExtResource("16_0ijh7")]
+[node name="PottedPlant_17" type="RigidBody3D" parent="ChaosProps" unique_id=261291709 instance=ExtResource("16_0ijh7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.8, 0.8, 8.6)
 mass = 3.6
 physics_material_override = SubResource("PhysicsMaterial_fxka1")
@@ -1399,7 +1399,7 @@ angular_damp = 0.32
 metadata/prop_kind = "potted_plant"
 metadata/_edit_group_ = true
 
-[node name="PottedPlant_18" type="RigidBody3D" parent="ChaosProps" unique_id=1174578634 instance=ExtResource("16_0ijh7")]
+[node name="PottedPlant_18" type="RigidBody3D" parent="ChaosProps" unique_id=127434360 instance=ExtResource("16_0ijh7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.8, 0.8, 8.6)
 mass = 3.6
 physics_material_override = SubResource("PhysicsMaterial_fxka1")
@@ -1408,7 +1408,7 @@ angular_damp = 0.32
 metadata/prop_kind = "potted_plant"
 metadata/_edit_group_ = true
 
-[node name="Suitcase_19" type="RigidBody3D" parent="ChaosProps" unique_id=694299045 instance=ExtResource("14_7eylr")]
+[node name="Suitcase_19" type="RigidBody3D" parent="ChaosProps" unique_id=200484320 instance=ExtResource("14_7eylr")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.2, 0.5, 9.2)
 mass = 6.2
 physics_material_override = SubResource("PhysicsMaterial_7mma7")
@@ -1417,7 +1417,7 @@ angular_damp = 0.28
 metadata/prop_kind = "suitcase"
 metadata/_edit_group_ = true
 
-[node name="TrashCan_20" type="RigidBody3D" parent="ChaosProps" unique_id=1238128961 instance=ExtResource("15_5qbb0")]
+[node name="TrashCan_20" type="RigidBody3D" parent="ChaosProps" unique_id=2044146571 instance=ExtResource("15_5qbb0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.4, 0.6, 9.2)
 mass = 5.8
 physics_material_override = SubResource("PhysicsMaterial_5gku1")

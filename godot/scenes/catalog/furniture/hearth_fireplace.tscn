@@ -8,19 +8,19 @@ size = Vector3(2.38, 0.16, 0.88)
 [sub_resource type="BoxShape3D" id="BoxShape3D_f0b1i"]
 size = Vector3(2.24, 1.32, 0.4)
 
-[node name="HearthFireplace" type="StaticBody3D" unique_id=333291537]
+[node name="HearthFireplace" type="StaticBody3D" unique_id=80084156]
 metadata/_edit_group_ = true
 metadata/catalog_id = "hearth_fireplace"
 metadata/catalog_category = "furniture"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1653071627]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1255552872]
 visibility_range_end = 95.0
 mesh = ExtResource("1_v8w6c")
 
-[node name="HearthCol" type="CollisionShape3D" parent="." unique_id=505296261]
+[node name="HearthCol" type="CollisionShape3D" parent="." unique_id=1676301092]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.08)
 shape = SubResource("BoxShape3D_v8w6c")
 
-[node name="FirebackCol" type="CollisionShape3D" parent="." unique_id=475079215]
+[node name="FirebackCol" type="CollisionShape3D" parent="." unique_id=1936533829]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82000005, -0.14)
 shape = SubResource("BoxShape3D_f0b1i")

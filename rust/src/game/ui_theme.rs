@@ -8,16 +8,18 @@
 //! duplicate style helpers exist across UI modules.
 
 use crate::game::ui_art::{
-    PuffyPalette, PuffyShape, make_milky_tray_stylebox, make_puffy_stylebox,
-    make_puffy_stylebox_margins,
+    PuffyPalette, PuffyShape, StickerIcon, make_milky_tray_stylebox, make_puffy_stylebox,
+    make_puffy_stylebox_margins, make_sticker_icon_rect, make_sticker_texture,
 };
-use godot::builtin::{Color, Vector2};
+use godot::builtin::{Color, Side, Variant, Vector2};
 use godot::classes::canvas_item::ClipChildrenMode;
 use godot::classes::control::{FocusMode, MouseFilter};
+use godot::classes::texture_rect::{ExpandMode, StretchMode};
 use godot::classes::{
     Button, ColorRect, Control, Font, Label, Panel, ResourceLoader, ScrollContainer, StyleBox,
-    StyleBoxFlat,
+    StyleBoxFlat, TextureRect,
 };
+use godot::global::{HorizontalAlignment, VerticalAlignment};
 use godot::obj::{Inherits, NewAlloc as _, NewGd as _, Singleton as _};
 use godot::prelude::Gd;
 use std::cell::RefCell;
@@ -428,6 +430,24 @@ pub const MODAL_SHADOW_SIZE_PX: i32 = 18;
 pub const MODAL_SHADOW_OFFSET_Y_PX: f32 = 6.0;
 pub const MODAL_SHADOW_ALPHA: f32 = 0.30;
 
+/// Canonical child node name used by [`attach_button_icon`] on `Button` controls.
+pub const BUTTON_ICON_NODE_NAME: &str = "AttachedStickerIcon";
+/// Default horizontal gap between an attached button icon and its label text.
+pub const BUTTON_ICON_GAP_PX: f32 = 6.0;
+/// Default horizontal gap between an icon pill's sticker and its label text.
+pub const ICON_PILL_GAP_PX: f32 = 6.0;
+/// Default horizontal outer padding inside [`make_icon_pill`] and [`make_icon_header_row`].
+pub const ICON_PILL_PAD_X_PX: f32 = 8.0;
+const BUTTON_ICON_META_KEY: &str = "icon_left_margin_px";
+const BUTTON_STYLE_STATES: [&str; 6] = [
+    "normal",
+    "hover",
+    "pressed",
+    "focus",
+    "disabled",
+    "hover_pressed",
+];
+
 // ---------------------------------------------------------------------------
 // Canonical Font Loaders, Theme Cache & Label Builders
 // ---------------------------------------------------------------------------
@@ -505,6 +525,24 @@ pub fn step_scroll_offset_px(
     } else {
         raw_next
     }
+}
+
+/// Pure-Rust calculation for the left content margin needed so a `Button`'s text never collides
+/// with an attached sticker icon (`left_pad_px + icon_px + gap_px`, guarding non-finite/negative values).
+#[inline]
+pub fn compute_button_icon_margin_px(icon_px: f32, left_pad_px: f32, gap_px: f32) -> f32 {
+    let safe = |v: f32| if v.is_finite() { v.max(0.0) } else { 0.0 };
+    safe(left_pad_px) + safe(icon_px) + safe(gap_px)
+}
+
+/// Pure-Rust calculation for a visual meter bar fill width in pixels (`ratio` clamped to `0.0..=1.0`,
+/// guarding non-finite or negative inputs).
+#[inline]
+pub fn compute_value_bar_width_px(track_w_px: f32, ratio: f32) -> f32 {
+    if !track_w_px.is_finite() || !ratio.is_finite() {
+        return 0.0;
+    }
+    track_w_px.max(0.0) * ratio.clamp(0.0, 1.0)
 }
 
 /// Loads the bundled rounded `Fredoka-Bold.ttf` display font (cached on main thread; `None` on failure).
@@ -783,11 +821,32 @@ pub fn make_progress_bar(
     size: Vector2,
     initial_color: Color,
 ) -> (Gd<Panel>, Gd<ColorRect>) {
-    let radius = (size.y * 0.5).round() as i32;
+    make_value_bar_fill(pos, size, 0.0, initial_color)
+}
+
+/// Builds a rounded candy-coated visual meter track (`ClipChildrenMode::AND_DRAW`) with an inner
+/// fill rect pre-sized to `ratio` (`0.0..=1.0`) and a subtle top glossy highlight stripe.
+pub fn make_value_bar_fill(
+    pos: Vector2,
+    size: Vector2,
+    ratio: f32,
+    fill_color: Color,
+) -> (Gd<Panel>, Gd<ColorRect>) {
+    let safe_w = if size.x.is_finite() {
+        size.x.max(0.0)
+    } else {
+        0.0
+    };
+    let safe_h = if size.y.is_finite() {
+        size.y.max(0.0)
+    } else {
+        0.0
+    };
+    let radius = (safe_h * 0.5).round() as i32;
     let mut track = Panel::new_alloc();
     track.set_mouse_filter(MouseFilter::IGNORE);
     track.set_position(pos);
-    track.set_size(size);
+    track.set_size(Vector2::new(safe_w, safe_h));
     track.set_clip_children_mode(ClipChildrenMode::AND_DRAW);
     track.add_theme_stylebox_override(
         "panel",
@@ -801,11 +860,271 @@ pub fn make_progress_bar(
     );
     let mut fill = ColorRect::new_alloc();
     fill.set_mouse_filter(MouseFilter::IGNORE);
-    fill.set_color(initial_color);
+    fill.set_color(fill_color);
     fill.set_position(Vector2::ZERO);
-    fill.set_size(Vector2::new(0.0, size.y));
+    fill.set_size(Vector2::new(compute_value_bar_width_px(safe_w, ratio), safe_h));
+
+    // Soft glossy top sheen across the filled segment for a molded candy-meter finish.
+    let sheen_h = (safe_h * 0.34).clamp(1.0, 5.0);
+    let mut sheen = ColorRect::new_alloc();
+    sheen.set_mouse_filter(MouseFilter::IGNORE);
+    sheen.set_color(rgba([1.0, 1.0, 1.0], 0.34));
+    sheen.set_anchor(Side::LEFT, 0.0);
+    sheen.set_anchor(Side::RIGHT, 1.0);
+    sheen.set_anchor(Side::TOP, 0.0);
+    sheen.set_anchor(Side::BOTTOM, 0.0);
+    sheen.set_offset(Side::LEFT, 0.0);
+    sheen.set_offset(Side::RIGHT, 0.0);
+    sheen.set_offset(Side::TOP, 1.0);
+    sheen.set_offset(Side::BOTTOM, 1.0 + sheen_h);
+    fill.add_child(&sheen);
+
     track.add_child(&fill);
     (track, fill)
+}
+
+/// Updates an existing visual meter fill rect created by [`make_value_bar_fill`] or
+/// [`make_progress_bar`], clamping `ratio` to `0.0..=1.0`.
+#[inline]
+pub fn set_value_bar_fill(
+    fill: &mut Gd<ColorRect>,
+    track_w_px: f32,
+    ratio: f32,
+    fill_color: Color,
+) {
+    let cur_h = fill.get_size().y;
+    fill.set_color(fill_color);
+    fill.set_size(Vector2::new(compute_value_bar_width_px(track_w_px, ratio), cur_h));
+}
+
+fn ensure_button_left_margin_px(btn: &mut Gd<Button>, min_left_px: f32) {
+    for state in BUTTON_STYLE_STATES {
+        if !btn.has_theme_stylebox_override(state) {
+            continue;
+        }
+        let Some(sb) = btn.get_theme_stylebox(state) else {
+            continue;
+        };
+        if sb.get_content_margin(Side::LEFT) >= min_left_px {
+            continue;
+        }
+        // Duplicate before mutating so shared cached `StyleBox` instances never drift.
+        let mut dup = sb.duplicate_resource();
+        dup.set_content_margin(Side::LEFT, min_left_px);
+        btn.add_theme_stylebox_override(state, &dup);
+    }
+}
+
+/// Re-applies the stored left text margin on any `Button` that has an icon attached via
+/// [`attach_button_icon`]. Called automatically by [`apply_button_styles`] and [`apply_tab_state`].
+pub fn sync_button_icon_margins(btn: &mut Gd<Button>) {
+    if !btn.has_meta(BUTTON_ICON_META_KEY) {
+        return;
+    }
+    let meta = btn.get_meta(BUTTON_ICON_META_KEY);
+    let Ok(margin_f64) = meta.try_to::<f64>() else {
+        return;
+    };
+    let margin_px = margin_f64 as f32;
+    if margin_px.is_finite() && margin_px > 0.0 {
+        ensure_button_left_margin_px(btn, margin_px);
+    }
+}
+
+/// Attaches (or updates in place) a crisp, mouse-ignored, aspect-centered [`StickerIcon`] child
+/// inside `btn` while preserving `btn.get_text()` verbatim and preventing text overlap.
+///
+/// The icon anchors vertically at the button's midpoint so it stays aligned across resizes.
+/// Calling this again on the same button reuses the existing child node and swaps its texture,
+/// size, and left content margin without duplicating nodes or mutating shared cached `StyleBox`es.
+pub fn attach_button_icon(
+    btn: &mut Gd<Button>,
+    icon: StickerIcon,
+    icon_px: f32,
+    left_pad_px: f32,
+) -> Gd<TextureRect> {
+    let safe_icon_px = if icon_px.is_finite() {
+        icon_px.max(1.0)
+    } else {
+        16.0
+    };
+    let safe_left_px = if left_pad_px.is_finite() {
+        left_pad_px.max(0.0)
+    } else {
+        0.0
+    };
+    let half = safe_icon_px * 0.5;
+    let margin_px = compute_button_icon_margin_px(safe_icon_px, safe_left_px, BUTTON_ICON_GAP_PX);
+
+    let mut rect = if let Some(existing) = btn
+        .find_child_ex(BUTTON_ICON_NODE_NAME)
+        .recursive(false)
+        .owned(false)
+        .done()
+        .and_then(|n| n.try_cast::<TextureRect>().ok())
+    {
+        existing
+    } else {
+        let mut created = TextureRect::new_alloc();
+        created.set_name(BUTTON_ICON_NODE_NAME);
+        created.set_mouse_filter(MouseFilter::IGNORE);
+        created.set_expand_mode(ExpandMode::IGNORE_SIZE);
+        created.set_stretch_mode(StretchMode::KEEP_ASPECT_CENTERED);
+        btn.add_child(&created);
+        created
+    };
+
+    rect.set_anchor(Side::LEFT, 0.0);
+    rect.set_anchor(Side::RIGHT, 0.0);
+    rect.set_anchor(Side::TOP, 0.5);
+    rect.set_anchor(Side::BOTTOM, 0.5);
+    rect.set_offset(Side::LEFT, safe_left_px);
+    rect.set_offset(Side::RIGHT, safe_left_px + safe_icon_px);
+    rect.set_offset(Side::TOP, -half);
+    rect.set_offset(Side::BOTTOM, half);
+    if let Some(tex) = make_sticker_texture(icon) {
+        rect.set_texture(&tex);
+    }
+
+    btn.set_meta(BUTTON_ICON_META_KEY, &Variant::from(margin_px as f64));
+    ensure_button_left_margin_px(btn, margin_px);
+    rect
+}
+
+/// Swaps the [`StickerIcon`] texture on a button that already has an icon attached via
+/// [`attach_button_icon`]. Returns `true` if the icon child existed and was updated.
+pub fn update_button_icon(btn: &mut Gd<Button>, icon: StickerIcon) -> bool {
+    let Some(mut rect) = btn
+        .find_child_ex(BUTTON_ICON_NODE_NAME)
+        .recursive(false)
+        .owned(false)
+        .done()
+        .and_then(|n| n.try_cast::<TextureRect>().ok())
+    else {
+        return false;
+    };
+    if let Some(tex) = make_sticker_texture(icon) {
+        rect.set_texture(&tex);
+        true
+    } else {
+        false
+    }
+}
+
+/// Removes an icon child previously attached via [`attach_button_icon`] and clears its metadata.
+pub fn clear_button_icon(btn: &mut Gd<Button>) {
+    if let Some(mut existing) = btn
+        .find_child_ex(BUTTON_ICON_NODE_NAME)
+        .recursive(false)
+        .owned(false)
+        .done()
+    {
+        btn.remove_child(&existing);
+        existing.queue_free();
+    }
+    if btn.has_meta(BUTTON_ICON_META_KEY) {
+        btn.remove_meta(BUTTON_ICON_META_KEY);
+    }
+}
+
+/// Builds a puffy candy-coated pill badge displaying a [`StickerIcon`] and optional rounded text.
+/// When `text` is empty, the sticker icon centers cleanly inside the pill.
+#[allow(clippy::too_many_arguments)]
+pub fn make_icon_pill(
+    pos: Vector2,
+    size: Vector2,
+    icon: StickerIcon,
+    icon_px: f32,
+    text: &str,
+    font_size: i32,
+    pal: PuffyPalette,
+    text_color: Color,
+    warm_outline: bool,
+) -> Gd<Panel> {
+    let shape = if size.y <= 36.0 {
+        PuffyShape::SlimPill
+    } else {
+        PuffyShape::CompactPill
+    };
+    let mut pill = make_styled_panel(pos, size, &make_puffy_stylebox(pal, shape, 0.0));
+    let safe_icon = if icon_px.is_finite() {
+        icon_px.max(1.0)
+    } else {
+        16.0
+    };
+    let iy = (size.y - safe_icon) * 0.5;
+    if text.is_empty() {
+        let ix = (size.x - safe_icon) * 0.5;
+        let icon_rect = make_sticker_icon_rect(
+            icon,
+            Vector2::new(ix, iy),
+            Vector2::new(safe_icon, safe_icon),
+        );
+        pill.add_child(&icon_rect);
+        return pill;
+    }
+
+    let ix = ICON_PILL_PAD_X_PX;
+    let icon_rect = make_sticker_icon_rect(
+        icon,
+        Vector2::new(ix, iy),
+        Vector2::new(safe_icon, safe_icon),
+    );
+    pill.add_child(&icon_rect);
+
+    let lx = ix + safe_icon + ICON_PILL_GAP_PX;
+    let lw = (size.x - lx - ICON_PILL_PAD_X_PX).max(1.0);
+    let mut label = if warm_outline {
+        make_bright_label(text, font_size, text_color)
+    } else {
+        make_bold_label(text, font_size, text_color)
+    };
+    label.set_position(Vector2::new(lx, 0.0));
+    label.set_size(Vector2::new(lw, size.y));
+    label.set_vertical_alignment(VerticalAlignment::CENTER);
+    label.set_horizontal_alignment(HorizontalAlignment::LEFT);
+    label.set_clip_text(true);
+    pill.add_child(&label);
+    pill
+}
+
+/// Builds a mouse-ignored header row with a crisp [`StickerIcon`] aligned next to a bold rounded title.
+pub fn make_icon_header_row(
+    pos: Vector2,
+    size: Vector2,
+    icon: StickerIcon,
+    icon_px: f32,
+    title: &str,
+    font_size: i32,
+    color: Color,
+) -> Gd<Control> {
+    let mut row = Control::new_alloc();
+    row.set_mouse_filter(MouseFilter::IGNORE);
+    row.set_position(pos);
+    row.set_size(size);
+    let safe_icon = if icon_px.is_finite() {
+        icon_px.max(1.0)
+    } else {
+        20.0
+    };
+    let iy = (size.y - safe_icon) * 0.5;
+    let icon_rect = make_sticker_icon_rect(
+        icon,
+        Vector2::new(0.0, iy),
+        Vector2::new(safe_icon, safe_icon),
+    );
+    row.add_child(&icon_rect);
+
+    let lx = safe_icon + ICON_PILL_GAP_PX;
+    let lw = (size.x - lx).max(1.0);
+    let mut label = make_bold_label(title, font_size, color);
+    label.set_position(Vector2::new(lx, 0.0));
+    label.set_size(Vector2::new(lw, size.y));
+    label.set_vertical_alignment(VerticalAlignment::CENTER);
+    label.set_horizontal_alignment(HorizontalAlignment::LEFT);
+    label.set_clip_text(true);
+    row.add_child(&label);
+    row
 }
 
 /// Applies canonical active/inactive tab styling and focus behavior shared by all modals.
@@ -820,12 +1139,114 @@ pub fn apply_tab_state(btn: &mut Gd<Button>, common: &CommonButtonStyles, active
     btn.add_theme_stylebox_override("hover", hover);
     btn.add_theme_color_override("font_color", color);
     btn.add_theme_color_override("font_hover_color", rgb(ESPRESSO_INK_RGB));
+    sync_button_icon_margins(btn);
 }
 
 /// Creates a translucent milky-white rounded tray container `StyleBox`.
 #[inline]
 pub fn make_tray_style(radius: u32, fill_alpha: f32) -> Gd<StyleBox> {
     make_milky_tray_stylebox(radius, fill_alpha, 0.0)
+}
+
+/// Semantic viewport anchor used to translate `1280×720` layout rects into aspect-adaptive
+/// Godot `Control` anchors (`canvas_items` + `expand`) while remaining pixel-identical at `1280×720`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum UiAnchor {
+    TopLeft,
+    TopCenter,
+    TopRight,
+    CenterLeft,
+    Center,
+    CenterRight,
+    BottomLeft,
+    BottomCenter,
+    BottomRight,
+}
+
+impl UiAnchor {
+    /// Returns `(anchor_x, anchor_y)` in `[0.0, 1.0]`.
+    #[inline]
+    pub const fn factors(self) -> (f32, f32) {
+        match self {
+            Self::TopLeft => (0.0, 0.0),
+            Self::TopCenter => (0.5, 0.0),
+            Self::TopRight => (1.0, 0.0),
+            Self::CenterLeft => (0.0, 0.5),
+            Self::Center => (0.5, 0.5),
+            Self::CenterRight => (1.0, 0.5),
+            Self::BottomLeft => (0.0, 1.0),
+            Self::BottomCenter => (0.5, 1.0),
+            Self::BottomRight => (1.0, 1.0),
+        }
+    }
+}
+
+/// Pure-Rust anchor/offset calculation for a `1280×720` base rect `[x0, y0, x1, y1]`.
+/// Returns `(anchor_x, anchor_y, [offset_left, offset_top, offset_right, offset_bottom])`.
+#[inline]
+pub const fn compute_anchored_offsets(rect: [f32; 4], anchor: UiAnchor) -> (f32, f32, [f32; 4]) {
+    let (ax, ay) = anchor.factors();
+    let ref_x = ax * BASE_VIEWPORT_W_PX;
+    let ref_y = ay * BASE_VIEWPORT_H_PX;
+    (
+        ax,
+        ay,
+        [
+            rect[0] - ref_x,
+            rect[1] - ref_y,
+            rect[2] - ref_x,
+            rect[3] - ref_y,
+        ],
+    )
+}
+
+/// Evaluates the resolved viewport rectangle `[left, top, right, bottom]` of a `1280×720` base
+/// rect anchored with `anchor` inside an arbitrary `(viewport_w, viewport_h)` viewport.
+#[inline]
+pub const fn resolve_anchored_rect(
+    rect: [f32; 4],
+    anchor: UiAnchor,
+    viewport_w: f32,
+    viewport_h: f32,
+) -> [f32; 4] {
+    let (ax, ay, off) = compute_anchored_offsets(rect, anchor);
+    [
+        ax * viewport_w + off[0],
+        ay * viewport_h + off[1],
+        ax * viewport_w + off[2],
+        ay * viewport_h + off[3],
+    ]
+}
+
+/// Positions and sizes any Godot `Control` from `[x0, y0, x1, y1]` `1280×720` pixel coordinates
+/// using a responsive viewport [`UiAnchor`]. Pixel-identical at `1280×720`, properly anchored on
+/// 16:10, 21:9, and other `expand` aspect ratios.
+#[inline]
+pub fn set_anchored_rect<T: Inherits<Control>>(ctrl: &mut Gd<T>, rect: [f32; 4], anchor: UiAnchor) {
+    let (ax, ay, off) = compute_anchored_offsets(rect, anchor);
+    let c: &mut Control = ctrl.upcast_mut();
+    c.set_anchor(Side::LEFT, ax);
+    c.set_anchor(Side::RIGHT, ax);
+    c.set_anchor(Side::TOP, ay);
+    c.set_anchor(Side::BOTTOM, ay);
+    c.set_offset(Side::LEFT, off[0]);
+    c.set_offset(Side::TOP, off[1]);
+    c.set_offset(Side::RIGHT, off[2]);
+    c.set_offset(Side::BOTTOM, off[3]);
+}
+
+/// Creates a mouse-ignoring `1280×720` anchor container whose origin shifts cleanly with `anchor`
+/// so child clusters keep their exact `1280×720` coordinates while staying anchored on any aspect.
+pub fn make_anchor_root(name: &str, anchor: UiAnchor) -> Gd<Control> {
+    let mut root = Control::new_alloc();
+    root.set_name(name);
+    root.set_mouse_filter(MouseFilter::IGNORE);
+    set_anchored_rect(
+        &mut root,
+        [0.0, 0.0, BASE_VIEWPORT_W_PX, BASE_VIEWPORT_H_PX],
+        anchor,
+    );
+    root
 }
 
 /// Positions and sizes any Godot `Control` from `[x0, y0, x1, y1]` pixel coordinates.
@@ -896,6 +1317,7 @@ pub fn apply_button_styles(
     btn.add_theme_stylebox_override("focus", focus);
     btn.add_theme_stylebox_override("pressed", pressed);
     btn.add_theme_stylebox_override("disabled", disabled);
+    sync_button_icon_margins(btn);
 }
 
 /// Creates a styled puffy `Button` with full hover, gold focus, pressed, and disabled states.
@@ -1120,5 +1542,57 @@ mod tests {
         assert_eq!(f32_theme_key(0.0), f32_theme_key(-0.0));
         assert_eq!(f32_theme_key(f32::NAN), 0);
         clear_ui_theme_cache();
+    }
+
+    #[test]
+    fn anchored_rects_are_pixel_identical_at_base_viewport_and_adapt_to_ultrawide_and_tall() {
+        let base_rect = [1076.0, 10.0, 1268.0, 128.0];
+        for anchor in [
+            UiAnchor::TopLeft,
+            UiAnchor::TopCenter,
+            UiAnchor::TopRight,
+            UiAnchor::CenterLeft,
+            UiAnchor::Center,
+            UiAnchor::CenterRight,
+            UiAnchor::BottomLeft,
+            UiAnchor::BottomCenter,
+            UiAnchor::BottomRight,
+        ] {
+            let resolved = resolve_anchored_rect(
+                base_rect,
+                anchor,
+                BASE_VIEWPORT_W_PX,
+                BASE_VIEWPORT_H_PX,
+            );
+            assert_eq!(resolved, base_rect, "mismatch at 1280x720 for {anchor:?}");
+        }
+
+        // 21:9 ultrawide (1680x720): TopRight hugs right edge with identical 12 px margin.
+        let right_21_9 = resolve_anchored_rect(base_rect, UiAnchor::TopRight, 1680.0, 720.0);
+        assert_eq!(1680.0 - right_21_9[2], 12.0);
+        assert_eq!(right_21_9[2] - right_21_9[0], 192.0);
+        assert_eq!(right_21_9[1], 10.0);
+
+        // 16:10 tall (1280x800): Center modal stays centered vertically (+40 px) and horizontally.
+        let modal = [300.0, 80.0, 980.0, 640.0];
+        let centered = resolve_anchored_rect(modal, UiAnchor::Center, 1680.0, 800.0);
+        assert_eq!((centered[0] + centered[2]) * 0.5, 840.0);
+        assert_eq!((centered[1] + centered[3]) * 0.5, 400.0);
+    }
+
+    #[test]
+    fn icon_margin_and_value_bar_math_guard_non_finite_and_bounds() {
+        assert_eq!(compute_button_icon_margin_px(20.0, 8.0, 6.0), 34.0);
+        assert_eq!(compute_button_icon_margin_px(-5.0, f32::NAN, f32::INFINITY), 0.0);
+        assert_eq!(compute_button_icon_margin_px(18.0, -4.0, 6.0), 24.0);
+
+        assert_eq!(compute_value_bar_width_px(160.0, 0.0), 0.0);
+        assert_eq!(compute_value_bar_width_px(160.0, 0.5), 80.0);
+        assert_eq!(compute_value_bar_width_px(160.0, 1.0), 160.0);
+        assert_eq!(compute_value_bar_width_px(160.0, 2.5), 160.0);
+        assert_eq!(compute_value_bar_width_px(160.0, -0.5), 0.0);
+        assert_eq!(compute_value_bar_width_px(160.0, f32::NAN), 0.0);
+        assert_eq!(compute_value_bar_width_px(f32::INFINITY, 0.5), 0.0);
+        assert_eq!(compute_value_bar_width_px(-20.0, 0.5), 0.0);
     }
 }

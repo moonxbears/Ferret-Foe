@@ -81,6 +81,36 @@ const DRIFT_SLIP_RECOVER_HZ: f32 = 6.0;
 const GROUND_VY_SMOOTH_HZ: f32 = 18.0;
 const MAX_GROUND_VY_MPS: f32 = 18.0;
 const WATER_BUOYANCY_RATE_HZ: f32 = 6.5;
+const SURFACE_CACHE_TOLERANCE_M: f32 = 0.05;
+
+#[inline]
+fn sanitize_finite(v: f32, fallback: f32) -> f32 {
+    if v.is_finite() { v } else { fallback }
+}
+
+#[inline]
+fn sanitize_land_surface(sample: LandSurfaceSample, fallback_y: f32) -> LandSurfaceSample {
+    LandSurfaceSample {
+        surface_y_m: sanitize_finite(sample.surface_y_m, fallback_y),
+        pitch_rad: sanitize_finite(sample.pitch_rad, 0.0).clamp(-1.2, 1.2),
+        roll_rad: sanitize_finite(sample.roll_rad, 0.0).clamp(-1.2, 1.2),
+        water_y_m: sample.water_y_m.filter(|w| w.is_finite()),
+    }
+}
+
+#[inline]
+fn sanitize_water_surface(sample: WaterSurfaceSample, fallback_y: f32) -> WaterSurfaceSample {
+    let river_current_dir_xz = sample
+        .river_current_dir_xz
+        .filter(|d| d[0].is_finite() && d[1].is_finite());
+    WaterSurfaceSample {
+        ground_y_m: sanitize_finite(sample.ground_y_m, fallback_y),
+        water_y_m: sanitize_finite(sample.water_y_m, fallback_y),
+        river_current_dir_xz,
+        ground_pitch_rad: sanitize_finite(sample.ground_pitch_rad, 0.0).clamp(-1.2, 1.2),
+        ground_roll_rad: sanitize_finite(sample.ground_roll_rad, 0.0).clamp(-1.2, 1.2),
+    }
+}
 
 /// Dynamic per-vehicle motion, suspension, drift, and ghost-coast state.
 #[derive(Debug, Clone, Copy, Default)]
@@ -93,12 +123,16 @@ pub struct VehicleMotionState {
     pub suspension_vel_mps: f32,
     pub ghost_coast_secs: f32,
     pub airborne: bool,
+    pub last_land_surface: Option<LandSurfaceSample>,
+    pub last_water_surface: Option<WaterSurfaceSample>,
+    pub last_surface_xz: [f32; 2],
 }
 
 impl VehicleMotionState {
     /// Arm ghost-coasting after the player dismounts a moving vehicle.
     pub fn arm_ghost_coast(&mut self, current_speed_mps: f32) {
-        if current_speed_mps.abs() > 0.6 {
+        let speed = sanitize_finite(current_speed_mps, 0.0);
+        if speed.abs() > 0.6 {
             self.ghost_coast_secs = GHOST_COAST_DURATION_SECS;
         } else {
             self.ghost_coast_secs = 0.0;
@@ -109,6 +143,50 @@ impl VehicleMotionState {
     #[inline]
     pub fn is_ghost_coasting(&self) -> bool {
         self.ghost_coast_secs > 0.0 || self.airborne
+    }
+
+    /// Return the cached post-step [`LandSurfaceSample`] when `pos_xz` matches the last sampled
+    /// coordinate within [`SURFACE_CACHE_TOLERANCE_M`], halving per-tick Jolt surface raycasts.
+    #[inline]
+    pub fn cached_land_surface(&self, pos_xz: [f32; 2]) -> Option<LandSurfaceSample> {
+        let sample = self.last_land_surface?;
+        if (pos_xz[0] - self.last_surface_xz[0]).abs() <= SURFACE_CACHE_TOLERANCE_M
+            && (pos_xz[1] - self.last_surface_xz[1]).abs() <= SURFACE_CACHE_TOLERANCE_M
+        {
+            Some(sample)
+        } else {
+            None
+        }
+    }
+
+    /// Cache the post-step [`LandSurfaceSample`] for reuse as next tick's pre-step surface check.
+    #[inline]
+    pub fn store_land_surface(&mut self, pos_xz: [f32; 2], sample: LandSurfaceSample) {
+        self.last_land_surface = Some(sample);
+        self.last_water_surface = None;
+        self.last_surface_xz = pos_xz;
+    }
+
+    /// Return the cached post-step [`WaterSurfaceSample`] when `pos_xz` matches the last sampled
+    /// coordinate within [`SURFACE_CACHE_TOLERANCE_M`].
+    #[inline]
+    pub fn cached_water_surface(&self, pos_xz: [f32; 2]) -> Option<WaterSurfaceSample> {
+        let sample = self.last_water_surface?;
+        if (pos_xz[0] - self.last_surface_xz[0]).abs() <= SURFACE_CACHE_TOLERANCE_M
+            && (pos_xz[1] - self.last_surface_xz[1]).abs() <= SURFACE_CACHE_TOLERANCE_M
+        {
+            Some(sample)
+        } else {
+            None
+        }
+    }
+
+    /// Cache the post-step [`WaterSurfaceSample`] for reuse on the next tick.
+    #[inline]
+    pub fn store_water_surface(&mut self, pos_xz: [f32; 2], sample: WaterSurfaceSample) {
+        self.last_water_surface = Some(sample);
+        self.last_land_surface = None;
+        self.last_surface_xz = pos_xz;
     }
 }
 
@@ -237,17 +315,34 @@ pub fn step_land_drive(
     tuning: &LandDriveTuning,
     mut sample_surface: impl FnMut(f32, f32, f32) -> LandSurfaceSample,
 ) -> DriveStepPose {
-    let dt = dt.clamp(MIN_STEP_DT_SECS, MAX_STEP_DT_SECS);
-    let throttle = throttle.clamp(-1.0, 1.0);
-    let steer = steer.clamp(-1.0, 1.0);
+    let dt = sanitize_finite(dt, MIN_STEP_DT_SECS).clamp(MIN_STEP_DT_SECS, MAX_STEP_DT_SECS);
+    let elapsed_secs = sanitize_finite(elapsed_secs, 0.0);
+    let throttle = sanitize_finite(throttle, 0.0).clamp(-1.0, 1.0);
+    let steer = sanitize_finite(steer, 0.0).clamp(-1.0, 1.0);
+    pos[0] = sanitize_finite(pos[0], 0.0);
+    pos[1] = sanitize_finite(pos[1], 0.0);
+    pos[2] = sanitize_finite(pos[2], 0.0);
+    *yaw_rad = wrap_angle_rad(sanitize_finite(*yaw_rad, 0.0));
+    *speed_mps = sanitize_finite(*speed_mps, 0.0);
+    motion.vel_y_mps = sanitize_finite(motion.vel_y_mps, 0.0);
+    motion.visual_pitch_rad = sanitize_finite(motion.visual_pitch_rad, 0.0);
+    motion.visual_roll_rad = sanitize_finite(motion.visual_roll_rad, 0.0);
+    motion.drift_slip_rad = sanitize_finite(motion.drift_slip_rad, 0.0);
+    motion.suspension_offset_m = sanitize_finite(motion.suspension_offset_m, 0.0);
+    motion.suspension_vel_mps = sanitize_finite(motion.suspension_vel_mps, 0.0);
+    motion.ghost_coast_secs = sanitize_finite(motion.ghost_coast_secs, 0.0).max(0.0);
+
     let prev_speed = *speed_mps;
     let prev_y = pos[1];
 
-    // Check water depth at current position before applying propulsion.
-    let pre_surface = sample_surface(pos[0], pos[2], *yaw_rad);
-    let pre_deep_water = pre_surface
-        .water_y_m
-        .is_some_and(|wy| wy - pre_surface.surface_y_m > DEEP_WATER_DEPTH_M);
+    // Reuse previous tick's post-step surface when position matches, halving Jolt raycasts.
+    let pre_surface = motion
+        .cached_land_surface([pos[0], pos[2]])
+        .unwrap_or_else(|| sanitize_land_surface(sample_surface(pos[0], pos[2], *yaw_rad), prev_y));
+    let pre_deep_water = pre_surface.water_y_m.is_some_and(|wy| {
+        wy - pre_surface.surface_y_m > DEEP_WATER_DEPTH_M
+            && (!motion.airborne || pos[1] <= wy + DEEP_WATER_DEPTH_M)
+    });
 
     // 1. Longitudinal speed: throttle, crisp opposite-input braking, dt-invariant coast drag, handbrake.
     let throttle_scale = if pre_deep_water {
@@ -350,15 +445,21 @@ pub fn step_land_drive(
     pos[2] += travel_yaw.cos() * (*speed_mps) * dt;
 
     // 3. Post-step surface sampling, deep water buoyancy, crest airtime & landing bounce.
-    let surface = sample_surface(pos[0], pos[2], *yaw_rad);
+    let surface = sanitize_land_surface(sample_surface(pos[0], pos[2], *yaw_rad), prev_y);
+    motion.store_land_surface([pos[0], pos[2]], surface);
     let in_deep_water = surface
         .water_y_m
         .is_some_and(|wy| wy - surface.surface_y_m > DEEP_WATER_DEPTH_M);
     let ground_target_y = surface.surface_y_m + tuning.ground_offset_m;
+    let water_y = surface.water_y_m.unwrap_or(ground_target_y);
+    let submerged_in_water =
+        in_deep_water && (!motion.airborne || pos[1] <= water_y + DEEP_WATER_DEPTH_M);
     let mut landed_impact_mps = 0.0;
 
-    if in_deep_water {
-        let water_y = surface.water_y_m.unwrap_or(ground_target_y);
+    if submerged_in_water {
+        if motion.airborne {
+            landed_impact_mps = (-motion.vel_y_mps).max(0.0);
+        }
         let bob = (elapsed_secs * 2.4 + pos[0] * 0.07).sin() * 0.08
             + (elapsed_secs * 3.9 + pos[2] * 0.05).cos() * 0.03;
         let float_target_y = (water_y - 0.14 + bob).max(ground_target_y);
@@ -442,7 +543,7 @@ pub fn step_land_drive(
         visual_yaw_rad,
         visual_roll_rad: motion.visual_roll_rad,
         landed_impact_mps,
-        in_deep_water,
+        in_deep_water: submerged_in_water,
     }
 }
 
@@ -462,11 +563,24 @@ pub fn step_water_drive(
     tuning: &WaterDriveTuning,
     mut sample_surface: impl FnMut(f32, f32, f32) -> WaterSurfaceSample,
 ) -> DriveStepPose {
-    let dt = dt.clamp(MIN_STEP_DT_SECS, MAX_STEP_DT_SECS);
-    let throttle = throttle.clamp(-1.0, 1.0);
-    let steer = steer.clamp(-1.0, 1.0);
+    let dt = sanitize_finite(dt, MIN_STEP_DT_SECS).clamp(MIN_STEP_DT_SECS, MAX_STEP_DT_SECS);
+    let elapsed_secs = sanitize_finite(elapsed_secs, 0.0);
+    let throttle = sanitize_finite(throttle, 0.0).clamp(-1.0, 1.0);
+    let steer = sanitize_finite(steer, 0.0).clamp(-1.0, 1.0);
+    pos[0] = sanitize_finite(pos[0], 0.0);
+    pos[1] = sanitize_finite(pos[1], 0.0);
+    pos[2] = sanitize_finite(pos[2], 0.0);
+    *yaw_rad = wrap_angle_rad(sanitize_finite(*yaw_rad, 0.0));
+    *speed_mps = sanitize_finite(*speed_mps, 0.0);
+    motion.visual_pitch_rad = sanitize_finite(motion.visual_pitch_rad, 0.0);
+    motion.visual_roll_rad = sanitize_finite(motion.visual_roll_rad, 0.0);
+    motion.drift_slip_rad = sanitize_finite(motion.drift_slip_rad, 0.0);
+    motion.suspension_offset_m = sanitize_finite(motion.suspension_offset_m, 0.0);
 
-    let pre = sample_surface(pos[0], pos[2], *yaw_rad);
+    let prev_y = pos[1];
+    let pre = motion
+        .cached_water_surface([pos[0], pos[2]])
+        .unwrap_or_else(|| sanitize_water_surface(sample_surface(pos[0], pos[2], *yaw_rad), prev_y));
     let pre_beached = pre.ground_y_m > pre.water_y_m + 0.15;
 
     if throttle.abs() < THROTTLE_DEADZONE {
@@ -509,7 +623,8 @@ pub fn step_water_drive(
     pos[0] += yaw_rad.sin() * (*speed_mps) * dt;
     pos[2] += yaw_rad.cos() * (*speed_mps) * dt;
 
-    let surface = sample_surface(pos[0], pos[2], *yaw_rad);
+    let surface = sanitize_water_surface(sample_surface(pos[0], pos[2], *yaw_rad), prev_y);
+    motion.store_water_surface([pos[0], pos[2]], surface);
     let beached = surface.ground_y_m > surface.water_y_m + 0.15;
 
     // Downstream river current gently pushes kayaks even while coasting/idle.
@@ -576,8 +691,8 @@ pub fn step_ghost_coast(
     tuning: &LandDriveTuning,
     sample_surface: impl FnMut(f32, f32, f32) -> LandSurfaceSample,
 ) -> DriveStepPose {
-    let dt = dt.clamp(MIN_STEP_DT_SECS, MAX_STEP_DT_SECS);
-    motion.ghost_coast_secs = (motion.ghost_coast_secs - dt).max(0.0);
+    let dt = sanitize_finite(dt, MIN_STEP_DT_SECS).clamp(MIN_STEP_DT_SECS, MAX_STEP_DT_SECS);
+    motion.ghost_coast_secs = (sanitize_finite(motion.ghost_coast_secs, 0.0) - dt).max(0.0);
     let pose = step_land_drive(
         pos,
         yaw_rad,
@@ -612,9 +727,22 @@ pub fn resolve_wall_bounce(
     hit_dist_m: f32,
     probe_dist_m: f32,
 ) -> WallBounceResult {
-    let n_len = hit_normal_xz[0].hypot(hit_normal_xz[1]).max(1e-4);
-    let nx = hit_normal_xz[0] / n_len;
-    let nz = hit_normal_xz[1] / n_len;
+    let pos = [
+        sanitize_finite(pos[0], 0.0),
+        sanitize_finite(pos[1], 0.0),
+        sanitize_finite(pos[2], 0.0),
+    ];
+    let speed_mps = sanitize_finite(speed_mps, 0.0);
+    let raw_nx = sanitize_finite(hit_normal_xz[0], 0.0);
+    let raw_nz = sanitize_finite(hit_normal_xz[1], 1.0);
+    let n_len = raw_nx.hypot(raw_nz);
+    let (nx, nz) = if n_len > 1e-4 && n_len.is_finite() {
+        (raw_nx / n_len, raw_nz / n_len)
+    } else {
+        (0.0, 1.0)
+    };
+    let hit_dist_m = sanitize_finite(hit_dist_m, 0.0).max(0.0);
+    let probe_dist_m = sanitize_finite(probe_dist_m, hit_dist_m).max(0.0);
 
     let safe_yaw = wrap_angle_rad(yaw_rad);
     let sign = if speed_mps < 0.0 { -1.0 } else { 1.0 };
@@ -1022,5 +1150,133 @@ mod tests {
         }
         assert!(out.visual_pitch_rad < -0.02, "acceleration should squat nose up (negative X pitch), got {}", out.visual_pitch_rad);
         assert!(out.visual_roll_rad < -0.02, "right turn should lean body left (negative Z roll), got {}", out.visual_roll_rad);
+    }
+
+    #[test]
+    fn airborne_vehicle_over_deep_water_falls_under_gravity_before_buoyancy() {
+        let tuning = test_land_tuning();
+        let dt = 1.0 / 60.0;
+        let mut pos = [0.0, 12.0, 0.0];
+        let mut yaw = 0.0;
+        let mut speed = 15.0;
+        let mut motion = VehicleMotionState {
+            airborne: true,
+            vel_y_mps: 0.0,
+            ..VehicleMotionState::default()
+        };
+        let ocean = |_x: f32, _z: f32, _yaw: f32| LandSurfaceSample {
+            surface_y_m: -5.0,
+            pitch_rad: 0.0,
+            roll_rad: 0.0,
+            water_y_m: Some(0.0),
+        };
+
+        // First few ticks high above water (y ~ 12 m >> 0.45 m) stay airborne and accelerate downward under gravity!
+        let mut out = DriveStepPose::default();
+        for i in 0..15 {
+            out = step_land_drive(
+                &mut pos,
+                &mut yaw,
+                &mut speed,
+                &mut motion,
+                dt,
+                i as f32 * dt,
+                0.0,
+                0.0,
+                false,
+                &tuning,
+                ocean,
+            );
+            assert!(motion.airborne, "should stay airborne while high above ocean at y={}", pos[1]);
+            assert!(!out.in_deep_water);
+            assert!(motion.vel_y_mps < 0.0);
+        }
+
+        // Continuing to fall splashes cleanly into deep water buoyancy with positive splash impact.
+        let mut splash_impact = 0.0_f32;
+        for i in 15..140 {
+            out = step_land_drive(
+                &mut pos,
+                &mut yaw,
+                &mut speed,
+                &mut motion,
+                dt,
+                i as f32 * dt,
+                0.0,
+                0.0,
+                false,
+                &tuning,
+                ocean,
+            );
+            splash_impact = splash_impact.max(out.landed_impact_mps);
+        }
+        assert!(splash_impact > 10.0, "expected splashdown impact, got {splash_impact}");
+        assert!(!motion.airborne && out.in_deep_water);
+        assert!(pos[1].abs() < 0.8, "vehicle should settle near water surface, y={}", pos[1]);
+    }
+
+    #[test]
+    fn land_drive_reuses_cached_pre_surface_and_sanitizes_nan_inputs() {
+        let tuning = test_land_tuning();
+        let dt = 1.0 / 60.0;
+        let mut pos = [0.0, 2.0, 0.0];
+        let mut yaw = 0.0;
+        let mut speed = 10.0;
+        let mut motion = VehicleMotionState::default();
+        let mut sample_calls = 0_usize;
+
+        for i in 0..10 {
+            step_land_drive(
+                &mut pos,
+                &mut yaw,
+                &mut speed,
+                &mut motion,
+                dt,
+                i as f32 * dt,
+                1.0,
+                0.0,
+                false,
+                &tuning,
+                |_x, _z, _yaw| {
+                    sample_calls += 1;
+                    flat_sample(0.0, 0.0, 0.0)
+                },
+            );
+        }
+        // Tick 0 samples pre + post (2 calls); ticks 1..10 reuse cached post-step surface (1 call each) -> 11 total!
+        assert_eq!(sample_calls, 11, "expected 11 surface samples across 10 ticks, got {sample_calls}");
+
+        // Non-finite inputs never poison state.
+        let out = step_land_drive(
+            &mut pos,
+            &mut yaw,
+            &mut speed,
+            &mut motion,
+            f32::NAN,
+            f32::INFINITY,
+            f32::NAN,
+            f32::NEG_INFINITY,
+            false,
+            &tuning,
+            |_x, _z, _yaw| LandSurfaceSample {
+                surface_y_m: f32::NAN,
+                pitch_rad: f32::INFINITY,
+                roll_rad: f32::NAN,
+                water_y_m: Some(f32::NAN),
+            },
+        );
+        assert!(pos[0].is_finite() && pos[1].is_finite() && pos[2].is_finite());
+        assert!(yaw.is_finite() && speed.is_finite() && out.visual_y_m.is_finite());
+
+        let bounce = resolve_wall_bounce(
+            [f32::NAN, 1.0, 2.0],
+            f32::NAN,
+            f32::INFINITY,
+            [f32::NAN, f32::NAN],
+            f32::NAN,
+            f32::INFINITY,
+        );
+        assert!(bounce.new_pos.iter().all(|v| v.is_finite()));
+        assert!(bounce.new_yaw_rad.is_finite() && bounce.new_speed_mps.is_finite());
     }
 }

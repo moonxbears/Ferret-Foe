@@ -5,15 +5,15 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_iqx52"]
 size = Vector3(0.76, 0.1, 0.36)
 
-[node name="StandingMirror" type="StaticBody3D" unique_id=1842800340]
+[node name="StandingMirror" type="StaticBody3D" unique_id=2004403504]
 metadata/_edit_group_ = true
 metadata/catalog_id = "standing_mirror"
 metadata/catalog_category = "furniture"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=801382288]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=377552720]
 visibility_range_end = 75.0
 mesh = ExtResource("1_osxnd")
 
-[node name="BaseCol" type="CollisionShape3D" parent="." unique_id=1015836856]
+[node name="BaseCol" type="CollisionShape3D" parent="." unique_id=1444239702]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
 shape = SubResource("BoxShape3D_iqx52")

@@ -5,15 +5,15 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_r41f2"]
 size = Vector3(0.68, 0.82, 0.68)
 
-[node name="KitchenStove" type="StaticBody3D" unique_id=769278681]
+[node name="KitchenStove" type="StaticBody3D" unique_id=1594428471]
 metadata/_edit_group_ = true
 metadata/catalog_id = "kitchen_stove"
 metadata/catalog_category = "appliances"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=990815130]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1901821189]
 visibility_range_end = 95.0
 mesh = ExtResource("1_r41f2")
 
-[node name="BodyCol" type="CollisionShape3D" parent="." unique_id=775548834]
+[node name="BodyCol" type="CollisionShape3D" parent="." unique_id=1238898493]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.49, 0)
 shape = SubResource("BoxShape3D_r41f2")

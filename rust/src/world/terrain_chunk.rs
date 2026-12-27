@@ -460,7 +460,7 @@ mod tests {
             }
         }
 
-        // Every one of the 27 landmarks must lie inside a baked static tile.
+        // Every one of the 33 landmarks must lie inside a baked static tile.
         for spec in LANDMARKS.iter() {
             let covered = tiles.iter().any(|t| {
                 spec.x >= t.x0

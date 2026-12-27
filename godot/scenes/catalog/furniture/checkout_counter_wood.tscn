@@ -5,15 +5,15 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_v5hf1"]
 size = Vector3(2.2, 0.9, 0.8)
 
-[node name="CheckoutCounterWood" type="StaticBody3D" unique_id=917520151]
+[node name="CheckoutCounterWood" type="StaticBody3D" unique_id=953461278]
 metadata/_edit_group_ = true
 metadata/catalog_id = "checkout_counter_wood"
 metadata/catalog_category = "furniture"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=908529500]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=29776496]
 visibility_range_end = 95.0
 mesh = ExtResource("1_v5hf1")
 
-[node name="CounterCol" type="CollisionShape3D" parent="." unique_id=2101098102]
+[node name="CounterCol" type="CollisionShape3D" parent="." unique_id=474833650]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
 shape = SubResource("BoxShape3D_v5hf1")

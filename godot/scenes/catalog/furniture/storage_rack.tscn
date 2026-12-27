@@ -8,19 +8,19 @@ size = Vector3(1.8, 0.05, 0.68)
 [sub_resource type="BoxShape3D" id="BoxShape3D_pk4t1"]
 size = Vector3(1.8, 0.05, 0.68)
 
-[node name="StorageRack" type="StaticBody3D" unique_id=276991501]
+[node name="StorageRack" type="StaticBody3D" unique_id=1474583015]
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_rack"
 metadata/catalog_category = "furniture"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1803286188]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1410185663]
 visibility_range_end = 95.0
 mesh = ExtResource("1_cma2h")
 
-[node name="BottomShelfCol" type="CollisionShape3D" parent="." unique_id=1197623246]
+[node name="BottomShelfCol" type="CollisionShape3D" parent="." unique_id=1995327058]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.20500001, 0)
 shape = SubResource("BoxShape3D_cma2h")
 
-[node name="TopShelfCol" type="CollisionShape3D" parent="." unique_id=403748046]
+[node name="TopShelfCol" type="CollisionShape3D" parent="." unique_id=237129545]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.025, 0)
 shape = SubResource("BoxShape3D_pk4t1")

@@ -10,7 +10,7 @@ bounce = 0.24
 height = 0.96
 radius = 0.44
 
-[node name="Prop_Barrel" type="RigidBody3D" unique_id=818027585]
+[node name="Prop_Barrel" type="RigidBody3D" unique_id=545059304]
 mass = 5.5
 physics_material_override = SubResource("PhysicsMaterial_u31um")
 linear_damp = 0.12
@@ -18,11 +18,11 @@ angular_damp = 0.26
 metadata/prop_kind = "barrel"
 metadata/_edit_group_ = true
 
-[node name="Collision" type="CollisionShape3D" parent="." unique_id=1970538238]
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1524201627]
 shape = SubResource("CylinderShape3D_07v7k")
 
-[node name="Visuals" type="Node3D" parent="." unique_id=758466838]
+[node name="Visuals" type="Node3D" parent="." unique_id=1021426655]
 
-[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=567047568]
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=1960988670]
 visibility_range_end = 85.0
 mesh = ExtResource("1_u31um")

@@ -5,15 +5,15 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_vx4fe"]
 size = Vector3(3.6, 0.94, 0.86)
 
-[node name="ReceptionDeskGrand" type="StaticBody3D" unique_id=1698341719]
+[node name="ReceptionDeskGrand" type="StaticBody3D" unique_id=598155985]
 metadata/_edit_group_ = true
 metadata/catalog_id = "reception_desk_grand"
 metadata/catalog_category = "furniture"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=221615760]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=139242576]
 visibility_range_end = 95.0
 mesh = ExtResource("1_vx4fe")
 
-[node name="DeskCol" type="CollisionShape3D" parent="." unique_id=1957154361]
+[node name="DeskCol" type="CollisionShape3D" parent="." unique_id=638533526]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.47, 0)
 shape = SubResource("BoxShape3D_vx4fe")

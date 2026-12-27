@@ -3,6 +3,8 @@
 //! Pure-Rust (Godot-free) data specs drive all three building subsystems from a single source of
 //! truth:
 //! - [`exterior_meshes`]: hollow multi-floor exterior `MeshBuffer`s and `ShellCollision` boxes.
+//! - [`elevator`]: continuous vertical elevator hoistway shafts, cutouts, and doorway facades.
+//! - [`elevator_sim`]: fixed-tick elevator cab kinematics, doors, safety sensor, and requests.
 //! - [`stairwell`]: continuous switchback stairwell cores stacked inside the tier intersection.
 //! - [`streaming_policy`]: distance + vertical sliding-window floor streaming scheduler.
 //!
@@ -11,9 +13,13 @@
 //! - `+Z` holds the main ground-floor entrance doorway; `-X` holds the ferret crawl vent at `z = 0`.
 //! - `Y = 0.0` sits at nominal lot terrain grade; plinth skirts sink to `foundation_bottom_y_m`.
 
+pub mod elevator;
+pub mod elevator_sim;
 pub mod exterior_meshes;
 pub mod stairwell;
 pub mod streaming_policy;
+
+pub use elevator::ElevatorCoreSpec;
 
 use crate::world::mesh_batch::MeshBuffer;
 use crate::world::mesh_cache::{DistrictShellCavity, MEGA_BLOCK_CAVITY, URBAN_MIDRISE_CAVITY};
@@ -326,6 +332,8 @@ pub struct MultiFloorBuildingSpec {
     pub tiers: Vec<FloorTierSpec>,
     /// Continuous stairwell core stacked identically through every floor.
     pub stair_core: StairCoreSpec,
+    /// Continuous vertical elevator hoistway core stacked identically through every floor.
+    pub elevator_core: ElevatorCoreSpec,
     /// Whether this building allows dynamic `InteriorFillLight` / `InteriorProbe` activation.
     pub allow_interior_lights: bool,
 }
@@ -497,6 +505,7 @@ fn make_midrise_base(
         ramp_bottom_y_m: c.ramp_bottom_y_m,
         tiers,
         stair_core,
+        elevator_core: ElevatorCoreSpec::from_stair_core(&stair_core),
         allow_interior_lights: true,
     }
 }
@@ -529,6 +538,7 @@ fn make_megablock_base(
         ramp_bottom_y_m: c.ramp_bottom_y_m,
         tiers,
         stair_core,
+        elevator_core: ElevatorCoreSpec::from_stair_core(&stair_core),
         allow_interior_lights: true,
     }
 }
@@ -712,6 +722,7 @@ pub fn skyline_tower_spec(
         ramp_bottom_y_m: hc.ramp_bottom_y_m,
         tiers,
         stair_core,
+        elevator_core: ElevatorCoreSpec::from_stair_core(&stair_core),
         allow_interior_lights: true,
     }
 }

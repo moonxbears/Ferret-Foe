@@ -5,15 +5,15 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_tdkke"]
 size = Vector3(0.84, 1.96, 0.58)
 
-[node name="TicketKiosk" type="StaticBody3D" unique_id=955139266]
+[node name="TicketKiosk" type="StaticBody3D" unique_id=493440453]
 metadata/_edit_group_ = true
 metadata/catalog_id = "ticket_kiosk"
 metadata/catalog_category = "furniture"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=856831047]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1047005405]
 visibility_range_end = 95.0
 mesh = ExtResource("1_tdkke")
 
-[node name="KioskCol" type="CollisionShape3D" parent="." unique_id=641031691]
+[node name="KioskCol" type="CollisionShape3D" parent="." unique_id=214273989]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, 0)
 shape = SubResource("BoxShape3D_tdkke")

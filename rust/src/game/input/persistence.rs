@@ -6,9 +6,10 @@ use crate::game::input::actions::{
 };
 use crate::game::input::bindings::InputProfile;
 use crate::game::input::presets::ControllerPreset;
+use crate::game::input::touch_policy::TouchControlsMode;
+use crate::game::save::atomic_io::write_user_file_atomically;
 use godot::classes::FileAccess;
 use godot::classes::file_access::ModeFlags;
-use godot::global::Error;
 use godot::prelude::GString;
 
 pub const CONTROLS_CONFIG_PATH: &str = "user://controls_config.cfg";
@@ -55,6 +56,7 @@ pub fn serialize_profile(profile: &InputProfile) -> String {
     push_bool(&mut out, "rumble_enabled", s.rumble_enabled);
     push_f32(&mut out, "rumble_strength", s.rumble_strength);
     push_kv(&mut out, "glyph_style", s.glyph_style.id());
+    push_kv(&mut out, "touch_controls_mode", s.touch_controls_mode.id());
     out.push('\n');
 
     write_kbm_section(&mut out, "kbm_primary", profile, true);
@@ -145,6 +147,7 @@ pub fn deserialize_profile(text: &str) -> (InputProfile, Vec<String>) {
     }
 
     profile.settings.clamp();
+    profile.sync_move_stick_bindings();
     enforce_required_nav(&mut profile, &mut warnings);
     profile.bump_revision();
     (profile, warnings)
@@ -212,6 +215,12 @@ fn parse_setting(
         "glyph_style" => match ControllerGlyphStyle::from_id(val) {
             Some(style) => s.glyph_style = style,
             None => warnings.push(format!("line {line_no}: invalid glyph_style '{val}'")),
+        },
+        "touch_controls_mode" => match TouchControlsMode::from_id(val) {
+            Some(mode) => s.touch_controls_mode = mode,
+            None => warnings.push(format!(
+                "line {line_no}: invalid touch_controls_mode '{val}'"
+            )),
         },
         other => warnings.push(format!("line {line_no}: unknown setting '{other}'")),
     }
@@ -305,22 +314,10 @@ fn enforce_required_nav(profile: &mut InputProfile, warnings: &mut Vec<String>) 
     }
 }
 
-/// Write `profile` to `user://controls_config.cfg` using Godot's `FileAccess`.
+/// Atomically write `profile` to `user://controls_config.cfg`.
 pub fn save_profile_to_user_dir(profile: &InputProfile) -> Result<(), String> {
     let content = serialize_profile(profile);
-    let path = GString::from(CONTROLS_CONFIG_PATH);
-    let Some(mut file) = FileAccess::open(&path, ModeFlags::WRITE) else {
-        return Err(format!("failed to open {CONTROLS_CONFIG_PATH} for writing"));
-    };
-    if !file.store_string(&GString::from(content.as_str())) {
-        return Err(format!("failed to write {CONTROLS_CONFIG_PATH}"));
-    }
-    file.flush();
-    let err = file.get_error();
-    if err != Error::OK {
-        return Err(format!("write error on {CONTROLS_CONFIG_PATH}: {err:?}"));
-    }
-    Ok(())
+    write_user_file_atomically(CONTROLS_CONFIG_PATH, &content)
 }
 
 /// Load `user://controls_config.cfg` if present; otherwise return the default profile.

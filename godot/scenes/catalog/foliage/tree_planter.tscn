@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/tree_planter.res" id="1_a3da5"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_a3da5"]
+size = Vector3(2.4, 2.47, 2.4)
+
+[node name="TreePlanter" type="StaticBody3D" unique_id=1620650867]
+metadata/_edit_group_ = true
+metadata/catalog_id = "tree_planter"
+metadata/catalog_category = "foliage"
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=708123820]
+visibility_range_end = 420.0
+mesh = ExtResource("1_a3da5")
+
+[node name="PlanterCol" type="CollisionShape3D" parent="." unique_id=587113387]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.71500003, 0)
+shape = SubResource("BoxShape3D_a3da5")

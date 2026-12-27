@@ -9,37 +9,37 @@
 [ext_resource type="Material" path="res://assets/world/materials/road_stripe_yellow.res" id="7_y0o27"]
 [ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/mega_grid_u_11/mega_grid_u_11_stripe_01.res" id="8_g4mcl"]
 
-[node name="MegaGridU11" type="Node3D" unique_id=712802095]
+[node name="MegaGridU11" type="Node3D" unique_id=1425369425]
 
-[node name="Asphalt" type="Node3D" parent="." unique_id=1112119908]
+[node name="Asphalt" type="Node3D" parent="." unique_id=1353936464]
 
-[node name="Seg_01" type="MeshInstance3D" parent="Asphalt" unique_id=532835732]
+[node name="Seg_01" type="MeshInstance3D" parent="Asphalt" unique_id=676599935]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07899475, 0)
 material_override = ExtResource("1_e2v5m")
 cast_shadow = 0
 mesh = ExtResource("2_we5s4")
 
-[node name="Curbs" type="Node3D" parent="." unique_id=1568052405]
+[node name="Curbs" type="Node3D" parent="." unique_id=1418390963]
 
-[node name="Curb_01" type="MeshInstance3D" parent="Curbs" unique_id=1863844593]
+[node name="Curb_01" type="MeshInstance3D" parent="Curbs" unique_id=1285873956]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00012207031, 0.02653122, 0)
 material_override = ExtResource("3_37hrq")
 cast_shadow = 0
 visibility_range_end = 750.0
 mesh = ExtResource("4_6nqjj")
 
-[node name="BrickSidewalks" type="Node3D" parent="." unique_id=872397822]
+[node name="BrickSidewalks" type="Node3D" parent="." unique_id=605026837]
 
-[node name="Sidewalk_01" type="MeshInstance3D" parent="BrickSidewalks" unique_id=18144448]
+[node name="Sidewalk_01" type="MeshInstance3D" parent="BrickSidewalks" unique_id=1163882978]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00012207031, 0.3240862, 0)
 material_override = ExtResource("5_sxiks")
 cast_shadow = 0
 visibility_range_end = 750.0
 mesh = ExtResource("6_g0k73")
 
-[node name="CenterStripes" type="Node3D" parent="." unique_id=2052958212]
+[node name="CenterStripes" type="Node3D" parent="." unique_id=241268138]
 
-[node name="Stripe_01" type="MeshInstance3D" parent="CenterStripes" unique_id=520052981]
+[node name="Stripe_01" type="MeshInstance3D" parent="CenterStripes" unique_id=345853782]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.91430664, 0.45529175, -1.5214844)
 material_override = ExtResource("7_y0o27")
 cast_shadow = 0

@@ -285,14 +285,14 @@ impl SecondaryMotionState {
             } else {
                 (0.0, 0.0)
             };
-        let slope_rate = (dt * 9.0).min(1.0);
+        let slope_rate = 1.0 - (-9.0 * dt).exp();
         self.slope_pitch_rad += (target_slope_pitch - self.slope_pitch_rad) * slope_rate;
         self.slope_roll_rad += (target_slope_roll - self.slope_roll_rad) * slope_rate;
 
         // Turn curvature filter.
         let safe_turn = finite_or(input.turn_rate_rad_s, 0.0);
         let target_turn = (safe_turn * 0.14).clamp(-MAX_TURN_LEAN_RAD, MAX_TURN_LEAN_RAD);
-        self.turn_curve += (target_turn - self.turn_curve) * (dt * 10.0).min(1.0);
+        self.turn_curve += (target_turn - self.turn_curve) * (1.0 - (-10.0 * dt).exp());
 
         // Landing squash + jump stretch spring (`> 0` squash, `< 0` stretch).
         let landed = finite_or(input.just_landed_speed_mps, 0.0);
@@ -399,7 +399,7 @@ impl SecondaryMotionState {
                 ];
             }
         }
-        let rate = (dt * 10.5).min(1.0);
+        let rate = 1.0 - (-10.5 * dt).exp();
         self.gaze_current[0] += (self.gaze_target[0] - self.gaze_current[0]) * rate;
         self.gaze_current[1] += (self.gaze_target[1] - self.gaze_current[1]) * rate;
     }

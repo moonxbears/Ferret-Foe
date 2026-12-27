@@ -22,6 +22,7 @@ use crate::world::mesh_batch::DEFAULT_CYL_SEGS;
 use crate::world::mesh_cache::MeshCache;
 use godot::classes::{Material, Node3D};
 use godot::prelude::*;
+use std::f32::consts::TAU;
 
 const ROOM_FLOOR_TOP_Y_M: f32 = 0.24;
 #[cfg(test)]
@@ -39,6 +40,104 @@ const PLANETARIUM_DOME_BASE_Y_M: f32 = 7.04;
 const PLANETARIUM_DOME_RADIUS_M: f32 = 8.30;
 const PLANETARIUM_DOME_HEIGHT_M: f32 = 7.40;
 const DOME_RADIAL_SEGS: i32 = 24;
+
+/// Pure-Rust hollow circular basin geometry specification for `FountainSquare`.
+/// Keeps the `r = 8.1 m` exterior footprint clear of `pedestrian_paths` (`r = 11.4 m`) while
+/// opening a true hollow marble bowl (`inner_r = 7.1 m`) so `FountainWater` sits visibly and
+/// strictly below the `1.30 m` basin rim (`0.20 m` freeboard) rather than entombed under a solid cap.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct FountainBasinSpec {
+    outer_r_m: f32,
+    inner_r_m: f32,
+    floor_base_y_m: f32,
+    floor_top_y_m: f32,
+    rim_base_y_m: f32,
+    rim_top_y_m: f32,
+    water_top_y_m: f32,
+    rim_segments: usize,
+}
+
+const FOUNTAIN_BASIN_SPEC: FountainBasinSpec = FountainBasinSpec {
+    outer_r_m: 8.10,
+    inner_r_m: 7.10,
+    floor_base_y_m: 0.24,
+    floor_top_y_m: 0.50,
+    rim_base_y_m: 0.45,
+    rim_top_y_m: 1.30,
+    water_top_y_m: 1.10,
+    rim_segments: 24,
+};
+
+fn build_hollow_fountain_basin(
+    root: &mut Gd<Node3D>,
+    marble: &Gd<Material>,
+    marble_dark: &Gd<Material>,
+    pool_mat: &Gd<Material>,
+) {
+    let f = FOUNTAIN_BASIN_SPEC;
+    let wall_thick = f.outer_r_m - f.inner_r_m;
+    let mid_r = (f.outer_r_m + f.inner_r_m) * 0.5;
+    let wall_h = f.rim_top_y_m - f.rim_base_y_m;
+    let wall_cy = f.rim_base_y_m + wall_h * 0.5;
+    let half_step = std::f32::consts::PI / f.rim_segments as f32;
+    // Slight chord overlap seals outer miter corners cleanly with zero radial gaps.
+    let seg_len = 2.0 * f.outer_r_m * half_step.tan() + 0.08;
+
+    let mut basin = Node3D::new_alloc();
+    basin.set_name("FountainBasin");
+
+    // Recessed solid inner floor slab beneath the water volume.
+    let floor_h = f.floor_top_y_m - f.floor_base_y_m;
+    add_cyl_part(
+        &mut basin,
+        "FountainBasinFloor",
+        Vector3::new(0.0, f.floor_base_y_m + floor_h * 0.5, 0.0),
+        f.outer_r_m - 0.15,
+        f.outer_r_m,
+        floor_h,
+        f.rim_segments as i32,
+        Vector3::ZERO,
+        marble_dark,
+        false,
+        true,
+        VIS_RANGE_BUILDING_M,
+    );
+
+    // 24-segment hollow circular marble rim wall enclosing the water basin.
+    for i in 0..f.rim_segments {
+        let ang = (i as f32 / f.rim_segments as f32) * TAU;
+        let (sa, ca) = ang.sin_cos();
+        add_box_part(
+            &mut basin,
+            &format!("RimWall_{:02}", i + 1),
+            Vector3::new(ca * mid_r, wall_cy, sa * mid_r),
+            Vector3::new(wall_thick, wall_h, seg_len),
+            Vector3::new(0.0, -ang, 0.0),
+            marble,
+            true,
+            true,
+            VIS_RANGE_BUILDING_M,
+        );
+    }
+    root.add_child(&basin);
+
+    // Visible water disc recessed strictly below the 1.30 m marble coping lip and tucked into inner walls.
+    let water_h = f.water_top_y_m - f.floor_top_y_m;
+    add_cyl_part(
+        root,
+        "FountainWater",
+        Vector3::new(0.0, f.floor_top_y_m + water_h * 0.5, 0.0),
+        f.inner_r_m + 0.04,
+        f.inner_r_m + 0.04,
+        water_h,
+        f.rim_segments as i32,
+        Vector3::ZERO,
+        pool_mat,
+        false,
+        false,
+        VIS_RANGE_BUILDING_M,
+    );
+}
 
 fn planetarium_interior_spec() -> InteriorSpec {
     InteriorSpec::new(
@@ -543,8 +642,7 @@ pub fn build_urban_static(
                 add_box_part(&mut root, cname, cpos, csize, Vector3::ZERO, &sidewalk, false, false, VIS_RANGE_BUILDING_M);
             }
             add_cyl_part(&mut root, "FountainBasinCollar", Vector3::new(0.0, 0.32, 0.0), 8.65, 8.85, 0.36, 24, Vector3::ZERO, &sidewalk, false, false, VIS_RANGE_BUILDING_M);
-            add_cyl_part(&mut root, "FountainBasin", Vector3::new(0.0, 0.7, 0.0), 7.8, 8.2, 1.2, 24, Vector3::ZERO, &marble, true, true, VIS_RANGE_BUILDING_M);
-            add_cyl_part(&mut root, "FountainWater", Vector3::new(0.0, 0.85, 0.0), 7.0, 7.0, 0.8, 20, Vector3::ZERO, &pool_mat, false, false, VIS_RANGE_BUILDING_M);
+            build_hollow_fountain_basin(&mut root, &marble, &marble_dark, &pool_mat);
             add_cyl_part(&mut root, "FountainCore", Vector3::new(0.0, 2.5, 0.0), 1.4, 2.0, 3.6, DEFAULT_CYL_SEGS as i32, Vector3::ZERO, &marble_dark, true, true, VIS_RANGE_BUILDING_M);
             for (i, (tx, tz, tyaw)) in [
                 (-13.8_f32, -13.8_f32, 0.78_f32),
@@ -1357,5 +1455,29 @@ mod tests {
         assert!(PLANETARIUM_DOME_RADIUS_M <= PLANETARIUM_HALL_HALF_DEPTH_M);
         assert!(PLANETARIUM_DRUM_Y_M - PLANETARIUM_DRUM_HEIGHT_M * 0.5 >= PLANETARIUM_ROOF_TOP_Y_M - 0.01);
         assert!(PLANETARIUM_DOME_RADIUS_M <= PLANETARIUM_DRUM_R_TOP_M);
+    }
+
+    #[test]
+    fn fountain_square_basin_is_hollow_and_contains_visible_recessed_water() {
+        let f = FOUNTAIN_BASIN_SPEC;
+        assert!(f.rim_segments >= 16);
+        assert!(f.outer_r_m > f.inner_r_m + 0.5, "basin rim wall too thin");
+        assert!(
+            f.outer_r_m <= 8.25,
+            "basin outer radius {:.2}m must stay clear of plaza promenade",
+            f.outer_r_m
+        );
+        assert!(
+            f.water_top_y_m > f.floor_top_y_m + 0.35,
+            "fountain water must sit cleanly above recessed basin floor"
+        );
+        assert!(
+            f.rim_top_y_m - f.water_top_y_m >= 0.15,
+            "fountain water ({:.2}m) must sit strictly below marble rim lip ({:.2}m)",
+            f.water_top_y_m,
+            f.rim_top_y_m
+        );
+        // Inner cavity radius must easily clear FountainCore base (r = 2.0 m) for open visible water ring.
+        assert!(f.inner_r_m > 2.0 + 4.0);
     }
 }

@@ -1,6 +1,6 @@
 ## Headless SceneTree verification suite for canonical water queries, 3D ocean/river/pond swimming,
-## diving, sprint boost, surface breach, camera underwater factor, seabed floor clamp, river drift,
-## and 5-body Jolt ragdoll water buoyancy.
+## diving, sprint boost, surface breach, seabed floor clamp, river drift, all-pond & tributary
+## rendered-surface parity, dry-bank classification, and 5-body Jolt ragdoll water buoyancy.
 ## Usage:
 ##   Godot --headless --path godot --script res://scripts/test_water_underwater.gd
 extends SceneTree
@@ -19,8 +19,13 @@ const EXIT_DRAIN_FRAMES: int = 2
 const OPEN_BAY_XZ: Vector2 = Vector2(1055.0, -135.0)
 const SEA_LEVEL_M: float = 0.0
 const SEABED_MIN_SAFE_Y_M: float = -15.0
-const POND_CENTER_XZ: Vector2 = Vector2(225.0, -195.0)
+const CENTRAL_PARK_POND_XZ: Vector2 = Vector2(225.0, -195.0)
+const ALPINE_TARN_XZ: Vector2 = Vector2(-1285.0, 290.0)
+const SUBURBAN_NORTH_POND_XZ: Vector2 = Vector2(398.0, -618.0)
 const RIVER_MAIN_XZ: Vector2 = Vector2(-415.0, 275.0)
+const DRY_LAND_ORCHARD_XZ: Vector2 = Vector2(-360.0, -140.0)
+const POND_SURFACE_PARITY_TOL_M: float = 0.25
+const RIVER_SURFACE_PARITY_TOL_M: float = 0.45
 
 var _started: bool = false
 var _failures: Array[String] = []
@@ -71,6 +76,87 @@ func _clear_input() -> void:
 	_game.call("debug_clear_input")
 
 
+func _sample_rendered_water_y(body_name: String, xz: Vector2) -> float:
+	var body_node: Node = _game.get_node_or_null("IslandWorld/Rivers/%s" % body_name)
+	if body_node == null:
+		return NAN
+	var best_dist_sq: float = INF
+	var best_y: float = NAN
+	for child in body_node.get_children():
+		if not (child is MeshInstance3D):
+			continue
+		var mi: MeshInstance3D = child as MeshInstance3D
+		var cname: String = String(mi.name)
+		if not (cname.begins_with("StreamSeg_") or cname == "WaterSheet" or cname.begins_with("PlungePool_")):
+			continue
+		var arr_mesh: ArrayMesh = mi.mesh as ArrayMesh
+		if arr_mesh == null or arr_mesh.get_surface_count() == 0:
+			continue
+		var arrays: Array = arr_mesh.surface_get_arrays(0)
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var xf: Transform3D = mi.global_transform
+		var tri_count: int = indices.size() / 3
+		for t in range(tri_count):
+			var a: Vector3 = xf * verts[indices[t * 3]]
+			var b: Vector3 = xf * verts[indices[t * 3 + 1]]
+			var c: Vector3 = xf * verts[indices[t * 3 + 2]]
+			var y_hit: float = _tri_bary_y_xz(a, b, c, xz.x, xz.y)
+			if not is_nan(y_hit):
+				return y_hit
+			var cent: Vector3 = (a + b + c) / 3.0
+			var d_sq: float = Vector2(cent.x - xz.x, cent.z - xz.y).length_squared()
+			if d_sq < best_dist_sq:
+				best_dist_sq = d_sq
+				best_y = cent.y
+	return best_y
+
+
+func _find_stream_mid_sample(body_name: String) -> Vector3:
+	var body_node: Node = _game.get_node_or_null("IslandWorld/Rivers/%s" % body_name)
+	if body_node == null:
+		return Vector3(NAN, NAN, NAN)
+	var segs: Array[MeshInstance3D] = []
+	for child in body_node.get_children():
+		if child is MeshInstance3D and String(child.name).begins_with("StreamSeg_"):
+			segs.append(child as MeshInstance3D)
+	if segs.is_empty():
+		return Vector3(NAN, NAN, NAN)
+	var mid_seg: MeshInstance3D = segs[segs.size() / 2]
+	var arr_mesh: ArrayMesh = mid_seg.mesh as ArrayMesh
+	if arr_mesh == null or arr_mesh.get_surface_count() == 0:
+		return Vector3(NAN, NAN, NAN)
+	var verts: PackedVector3Array = arr_mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	if verts.size() < 4:
+		return Vector3(NAN, NAN, NAN)
+	var xf: Transform3D = mid_seg.global_transform
+	var qmid: int = (verts.size() / 4 / 2) * 4
+	return (
+		(xf * verts[qmid])
+		+ (xf * verts[qmid + 1])
+		+ (xf * verts[qmid + 2])
+		+ (xf * verts[qmid + 3])
+	) * 0.25
+
+
+func _tri_bary_y_xz(a: Vector3, b: Vector3, c: Vector3, wx: float, wz: float) -> float:
+	var v0x: float = b.x - a.x
+	var v0z: float = b.z - a.z
+	var v1x: float = c.x - a.x
+	var v1z: float = c.z - a.z
+	var det: float = v0x * v1z - v1x * v0z
+	if absf(det) < 1.0e-5:
+		return NAN
+	var px: float = wx - a.x
+	var pz: float = wz - a.z
+	var u: float = (px * v1z - v1x * pz) / det
+	var v: float = (v0x * pz - px * v0z) / det
+	var w: float = 1.0 - u - v
+	if u >= -0.02 and v >= -0.02 and w >= -0.02:
+		return w * a.y + u * b.y + v * c.y
+	return NAN
+
+
 func _run_all_checks() -> void:
 	if not ResourceLoader.exists(MAIN_SCENE_PATH):
 		_check(false, "main scene exists", MAIN_SCENE_PATH)
@@ -112,6 +198,9 @@ func _run_all_checks() -> void:
 	await _test_freshwater_pond_swim()
 	await _test_river_current_drift()
 	await _test_ragdoll_water_buoyancy()
+	await _test_all_ponds_and_surface_parity()
+	await _test_tributary_river_and_surface_parity()
+	await _test_dry_banks_return_none()
 
 	_clear_input()
 	_game.queue_free()
@@ -181,7 +270,6 @@ func _test_dive_boost_and_camera_factor() -> void:
 		"factor=%.3f" % cam_uw
 	)
 
-	# Compare normal underwater swim displacement vs sprint boost displacement from same depth.
 	_teleport_pos(Vector3(OPEN_BAY_XZ.x, -4.5, OPEN_BAY_XZ.y))
 	await _step_ticks(12)
 	var p_n0: Vector3 = (_state().get("pos", Vector3.ZERO)) as Vector3
@@ -249,10 +337,11 @@ func _test_seabed_floor_clamp() -> void:
 
 
 func _test_freshwater_pond_swim() -> void:
-	print("\n--- Test 5: Freshwater Pond Swimming ---")
+	print("\n--- Test 5: Freshwater Pond Swimming (Central Park Pond) ---")
 	_clear_input()
-	# Drop gently into Suburban Central Park Pond (225, -195).
-	_teleport_pos(Vector3(POND_CENTER_XZ.x, 22.0, POND_CENTER_XZ.y))
+	var mesh_y: float = _sample_rendered_water_y("SuburbanCentralParkPond", CENTRAL_PARK_POND_XZ)
+	var drop_y: float = (mesh_y + 0.20) if not is_nan(mesh_y) else 12.0
+	_teleport_pos(Vector3(CENTRAL_PARK_POND_XZ.x, drop_y, CENTRAL_PARK_POND_XZ.y))
 	await _step_ticks(65)
 
 	var s_pond: Dictionary = _state()
@@ -267,12 +356,20 @@ func _test_freshwater_pond_swim() -> void:
 		"pond swim floats near elevated pond surface (not sea level)",
 		"pos_y=%.2f surf_y=%.2f" % [pos_pond.y, surf_y]
 	)
+	if not is_nan(mesh_y):
+		_check(
+			absf(surf_y - mesh_y) <= POND_SURFACE_PARITY_TOL_M,
+			"central park pond query matches rendered WaterSheet Y",
+			"query=%.2f mesh=%.2f" % [surf_y, mesh_y]
+		)
 
 
 func _test_river_current_drift() -> void:
-	print("\n--- Test 6: River Current Drift ---")
+	print("\n--- Test 6: River Main Current Drift & Surface Parity ---")
 	_clear_input()
-	_teleport_pos(Vector3(RIVER_MAIN_XZ.x, 5.5, RIVER_MAIN_XZ.y))
+	var mesh_y: float = _sample_rendered_water_y("RiverMain", RIVER_MAIN_XZ)
+	var drop_y: float = (mesh_y + 0.5) if not is_nan(mesh_y) else 5.5
+	_teleport_pos(Vector3(RIVER_MAIN_XZ.x, drop_y, RIVER_MAIN_XZ.y))
 	await _step_ticks(40)
 
 	var s0: Dictionary = _state()
@@ -282,8 +379,13 @@ func _test_river_current_drift() -> void:
 	var surf_y: float = float(s0.get("water_surface_y_m", 0.0))
 	_check(in_water, "river main detects in_water", "pos=%s body=%s surf=%.2f" % [str(pos0), body_kind, surf_y])
 	_check(body_kind == "river", "river main body kind is 'river'", "got=%s" % body_kind)
+	if not is_nan(mesh_y):
+		_check(
+			absf(surf_y - mesh_y) <= RIVER_SURFACE_PARITY_TOL_M,
+			"river main query matches rendered StreamSeg Y",
+			"query=%.2f mesh=%.2f" % [surf_y, mesh_y]
+		)
 
-	# Zero input: river current must drift ferret downstream cleanly.
 	_clear_input()
 	await _step_ticks(RIVER_DRIFT_TICKS)
 	var s1: Dictionary = _state()
@@ -315,6 +417,91 @@ func _test_ragdoll_water_buoyancy() -> void:
 	)
 	_game.call("debug_recover_ferret_ragdoll")
 	await _step_ticks(10)
+
+
+func _test_all_ponds_and_surface_parity() -> void:
+	print("\n--- Test 8: Alpine Tarn & Suburban North Pond Swim + Surface Parity ---")
+	var ponds: Array[Dictionary] = [
+		{"name": "FrontierAlpineTarn", "xz": ALPINE_TARN_XZ},
+		{"name": "SuburbanNorthPond", "xz": SUBURBAN_NORTH_POND_XZ},
+	]
+	for p in ponds:
+		_clear_input()
+		var pname: String = String(p["name"])
+		var xz: Vector2 = p["xz"] as Vector2
+		var mesh_y: float = _sample_rendered_water_y(pname, xz)
+		_check(not is_nan(mesh_y), "%s rendered WaterSheet sampled" % pname, "mesh_y=%.2f" % mesh_y)
+		if is_nan(mesh_y):
+			continue
+		_teleport_pos(Vector3(xz.x, mesh_y + 0.20, xz.y))
+		await _step_ticks(55)
+		var st: Dictionary = _state()
+		var pos: Vector3 = st.get("pos", Vector3.ZERO) as Vector3
+		var in_water: bool = bool(st.get("in_water", false))
+		var body_kind: String = String(st.get("water_body_kind", ""))
+		var surf_y: float = float(st.get("water_surface_y_m", 0.0))
+		_check(in_water, "%s detects in_water" % pname, "pos=%s body=%s surf=%.2f" % [str(pos), body_kind, surf_y])
+		_check(body_kind == "pond", "%s body kind is 'pond'" % pname, "got=%s" % body_kind)
+		_check(
+			absf(pos.y - surf_y) < 1.5,
+			"%s ferret floats near pond surface" % pname,
+			"pos_y=%.2f surf_y=%.2f" % [pos.y, surf_y]
+		)
+		_check(
+			absf(surf_y - mesh_y) <= POND_SURFACE_PARITY_TOL_M,
+			"%s water_surface_at matches rendered WaterSheet Y" % pname,
+			"query=%.2f mesh=%.2f" % [surf_y, mesh_y]
+		)
+
+
+func _test_tributary_river_and_surface_parity() -> void:
+	print("\n--- Test 9: Upper Tributary Swim, Drift & Rendered Surface Parity ---")
+	_clear_input()
+	var mid_pt: Vector3 = _find_stream_mid_sample("RiverBranchNorth")
+	_check(_is_vec3_finite(mid_pt), "RiverBranchNorth midpoint sampled", "pt=%s" % str(mid_pt))
+	if not _is_vec3_finite(mid_pt):
+		return
+	_teleport_pos(Vector3(mid_pt.x, mid_pt.y + 0.4, mid_pt.z))
+	await _step_ticks(35)
+	var s0: Dictionary = _state()
+	var pos0: Vector3 = s0.get("pos", Vector3.ZERO) as Vector3
+	var in_water: bool = bool(s0.get("in_water", false))
+	var body_kind: String = String(s0.get("water_body_kind", ""))
+	var surf_y: float = float(s0.get("water_surface_y_m", 0.0))
+	var rendered_y: float = _sample_rendered_water_y("RiverBranchNorth", Vector2(pos0.x, pos0.z))
+	_check(in_water, "RiverBranchNorth detects in_water", "pos=%s body=%s surf=%.2f" % [str(pos0), body_kind, surf_y])
+	_check(body_kind == "river", "RiverBranchNorth body kind is 'river'", "got=%s" % body_kind)
+	if not is_nan(rendered_y):
+		_check(
+			absf(surf_y - rendered_y) <= RIVER_SURFACE_PARITY_TOL_M,
+			"RiverBranchNorth water_surface_at matches rendered StreamSeg Y",
+			"query=%.2f mesh=%.2f" % [surf_y, rendered_y]
+		)
+
+	_clear_input()
+	await _step_ticks(RIVER_DRIFT_TICKS)
+	var s1: Dictionary = _state()
+	var pos1: Vector3 = s1.get("pos", Vector3.ZERO) as Vector3
+	var drift_xz: float = Vector2(pos1.x - pos0.x, pos1.z - pos0.z).length()
+	_check(
+		_is_vec3_finite(pos1) and drift_xz > 0.35,
+		"zero-input ferret drifts downstream in tributary",
+		"drift_xz=%.2f m from=%s to=%s" % [drift_xz, str(pos0), str(pos1)]
+	)
+
+
+func _test_dry_banks_return_none() -> void:
+	print("\n--- Test 10: Dry Land & Dry Bank Water Query Guard ---")
+	_clear_input()
+	if _game.has_method("debug_teleport_to_xz"):
+		_game.call("debug_teleport_to_xz", DRY_LAND_ORCHARD_XZ.x, DRY_LAND_ORCHARD_XZ.y)
+	else:
+		_teleport_pos(Vector3(DRY_LAND_ORCHARD_XZ.x, 12.0, DRY_LAND_ORCHARD_XZ.y))
+	await _step_ticks(30)
+	var st: Dictionary = _state()
+	var in_water: bool = bool(st.get("in_water", false))
+	var body_kind: String = String(st.get("water_body_kind", ""))
+	_check(not in_water and body_kind == "none", "dry inland site reports not in water", "in_water=%s body=%s" % [str(in_water), body_kind])
 
 
 func _finish() -> void:

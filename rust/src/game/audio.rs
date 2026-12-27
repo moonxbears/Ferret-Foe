@@ -104,10 +104,13 @@ pub enum SfxKind {
     OrchestraHarp = 83,
     SlingshotTwang = 84,
     SnowglobeChime = 85,
+    ElevatorDing = 86,
+    ElevatorDoor = 87,
+    ElevatorButton = 88,
 }
 
 impl SfxKind {
-    pub const COUNT: usize = 86;
+    pub const COUNT: usize = 89;
 
     /// Canonical ordered list matching every `SfxKind` discriminant (`0..COUNT`).
     pub const ALL: [SfxKind; Self::COUNT] = [
@@ -197,6 +200,9 @@ impl SfxKind {
         SfxKind::OrchestraHarp,
         SfxKind::SlingshotTwang,
         SfxKind::SnowglobeChime,
+        SfxKind::ElevatorDing,
+        SfxKind::ElevatorDoor,
+        SfxKind::ElevatorButton,
     ];
 }
 
@@ -312,7 +318,7 @@ fn build_synth(kind: SfxKind, dt: f32) -> SynthSpec {
             Box::new(|t: f32, _| {
                 let u = t / 0.26;
                 let env = (u / 0.08).min(1.0) * (1.0 - u).powf(0.8);
-                let freq = 420.0 + (u * 3.14).sin() * 340.0;
+                let freq = 420.0 + (u * std::f32::consts::PI).sin() * 340.0;
                 ((t * freq * std::f32::consts::TAU).sin()
                     + 0.35 * (t * freq * 1.98 * std::f32::consts::TAU).sin())
                     * env
@@ -2016,6 +2022,9 @@ fn build_synth(kind: SfxKind, dt: f32) -> SynthSpec {
         SfxKind::OrchestraHarp => synth_orchestra_harp(),
         SfxKind::SlingshotTwang => synth_slingshot_twang(dt),
         SfxKind::SnowglobeChime => synth_snowglobe_chime(),
+        SfxKind::ElevatorDing => synth_elevator_ding(),
+        SfxKind::ElevatorDoor => synth_elevator_door(dt),
+        SfxKind::ElevatorButton => synth_elevator_button(dt),
     }
 }
 
@@ -3286,6 +3295,101 @@ fn synth_snowglobe_chime() -> SynthSpec {
     )
 }
 
+fn synth_elevator_ding() -> SynthSpec {
+    // Warm two-tone brass elevator bell chime (E5 -> C5 with soft harmonic overtones).
+    const DURATION_SECS: f32 = 0.72;
+    const TONES: [(f32, f32, f32); 2] = [
+        (0.000, 659.25, 0.52), // E5
+        (0.165, 523.25, 0.56), // C5
+    ];
+    (
+        DURATION_SECS,
+        Box::new(move |t: f32, _| {
+            let mut sum = 0.0_f32;
+            for &(start_secs, freq_hz, amp) in &TONES {
+                let u = t - start_secs;
+                if u < 0.0 {
+                    continue;
+                }
+                let attack = (u / 0.005).min(1.0);
+                let fund = (u * freq_hz * std::f32::consts::TAU).sin() * (-u * 5.2).exp() * 0.70;
+                let warmth =
+                    (u * freq_hz * 1.002 * std::f32::consts::TAU).sin() * (-u * 5.8).exp() * 0.25;
+                let bell =
+                    (u * freq_hz * 2.0 * std::f32::consts::TAU).sin() * (-u * 9.5).exp() * 0.28
+                        + (u * freq_hz * 2.756 * std::f32::consts::TAU).sin()
+                            * (-u * 14.0).exp()
+                            * 0.16;
+                sum += (fund + warmth + bell) * attack * amp;
+            }
+            let tail = ((DURATION_SECS - t) / 0.09).clamp(0.0, 1.0);
+            (sum * 0.90).tanh() * tail * 0.85
+        }),
+    )
+}
+
+fn synth_elevator_door(dt_secs: f32) -> SynthSpec {
+    // Soft pneumatic air slide paired with a muted linear rail glide.
+    const DURATION_SECS: f32 = 0.56;
+    let mut lp_fast = 0.0_f32;
+    let mut lp_slow = 0.0_f32;
+    let mut rail_phase = 0.0_f32;
+    (
+        DURATION_SECS,
+        Box::new(move |t: f32, n: f32| {
+            let u = (t / DURATION_SECS).clamp(0.0, 1.0);
+            let env = (u / 0.12).min(1.0) * ((DURATION_SECS - t) / 0.14).clamp(0.0, 1.0);
+            lp_fast += (n - lp_fast) * (0.16 + 0.08 * (1.0 - u));
+            lp_slow += (n - lp_slow) * 0.035;
+            let hiss = (lp_fast - lp_slow * 0.72) * 0.95;
+
+            let motor_hz = 112.0 + 38.0 * (u * std::f32::consts::PI).sin();
+            rail_phase = (rail_phase + motor_hz * dt_secs * std::f32::consts::TAU)
+                .rem_euclid(std::f32::consts::TAU);
+            let glide = (rail_phase.sin() * 0.30 + (rail_phase * 2.0).sin() * 0.12) * 0.65;
+            let latch = if u > 0.84 {
+                let lu = (u - 0.84) * DURATION_SECS;
+                (lu * 185.0 * std::f32::consts::TAU).sin() * (-lu * 38.0).exp() * 0.38
+            } else {
+                0.0
+            };
+            ((hiss + glide + latch) * env * 0.95).tanh() * 0.78
+        }),
+    )
+}
+
+fn synth_elevator_button(dt_secs: f32) -> SynthSpec {
+    // Crisp tactile push-button snap plus tiny warm feedback pip.
+    const DURATION_SECS: f32 = 0.12;
+    let mut pip_phase = 0.0_f32;
+    (
+        DURATION_SECS,
+        Box::new(move |t: f32, n: f32| {
+            let click = if t < 0.022 {
+                let env = (t / 0.0015).min(1.0) * (-t * 165.0).exp();
+                let body = (t * 1_480.0 * std::f32::consts::TAU).sin() * 0.55
+                    + (t * 2_920.0 * std::f32::consts::TAU).sin() * 0.25
+                    + n * 0.38;
+                body * env * 0.82
+            } else {
+                0.0
+            };
+            let pip = if t >= 0.014 {
+                let u = t - 0.014;
+                let freq_hz = 980.0 + 180.0 * (u / 0.106).min(1.0);
+                pip_phase = (pip_phase + freq_hz * dt_secs * std::f32::consts::TAU)
+                    .rem_euclid(std::f32::consts::TAU);
+                let env = (u / 0.004).min(1.0) * (-u * 32.0).exp();
+                pip_phase.sin() * env * 0.42
+            } else {
+                0.0
+            };
+            let tail = ((DURATION_SECS - t) / 0.02).clamp(0.0, 1.0);
+            ((click + pip) * 0.95).tanh() * tail * 0.84
+        }),
+    )
+}
+
 /// Canonical Godot audio bus name for gameplay SFX and dedicated story/chime voices.
 pub const SFX_BUS_NAME: &str = "SFX";
 
@@ -3349,12 +3453,84 @@ fn teardown_players(players: &mut Vec<Gd<AudioStreamPlayer>>) {
     }
 }
 
+const SFX_BURST_COOLDOWN_SECS: f64 = 0.038;
+const AUDIO_MIN_VOLUME_DB: f32 = -80.0;
+const AUDIO_MAX_VOLUME_DB: f32 = 6.0;
+const AUDIO_FALLBACK_VOLUME_DB: f32 = -6.0;
+
+/// Minimum retrigger interval in seconds for high-frequency burst impact/vocal SFX.
+/// UI clicks, chimes, and one-shot fanfares return `0.0` so intentional cues never drop.
+pub const fn sfx_retrigger_cooldown_secs(kind: SfxKind) -> f64 {
+    match kind {
+        SfxKind::WoodCrash
+        | SfxKind::NpcYelp
+        | SfxKind::ChickenCluck
+        | SfxKind::Splash
+        | SfxKind::BoingSpring
+        | SfxKind::PaintballSplat
+        | SfxKind::BubblePop
+        | SfxKind::MimeGlassBonk
+        | SfxKind::BrickYowch
+        | SfxKind::DominoClack
+        | SfxKind::PinballDing
+        | SfxKind::SlipWhistle
+        | SfxKind::TimeStopTick => SFX_BURST_COOLDOWN_SECS,
+        _ => 0.0,
+    }
+}
+
+/// Sanitizes pitch jitter and gain into finite, safe Godot `AudioStreamPlayer` bounds.
+pub fn sanitize_audio_params(pitch_jitter: f32, volume_db: f32) -> (f32, f32) {
+    let pitch_scale = if pitch_jitter.is_finite() {
+        (1.0 + pitch_jitter).clamp(0.5, 2.0)
+    } else {
+        1.0
+    };
+    let safe_db = if volume_db.is_finite() {
+        volume_db.clamp(AUDIO_MIN_VOLUME_DB, AUDIO_MAX_VOLUME_DB)
+    } else {
+        AUDIO_FALLBACK_VOLUME_DB
+    };
+    (pitch_scale, safe_db)
+}
+
+/// Picks an idle voice first (scanning round-robin from `cursor`), falling back to stealing the
+/// oldest active voice (smallest `play_seq`) so newly triggered cues are never clobbered.
+pub fn pick_voice_slot(is_playing: &[bool], play_seq: &[u64], cursor: usize) -> Option<usize> {
+    let len = is_playing.len();
+    if len == 0 || play_seq.len() != len {
+        return None;
+    }
+    let start = cursor % len;
+    for offset in 0..len {
+        let idx = (start + offset) % len;
+        if !is_playing[idx] {
+            return Some(idx);
+        }
+    }
+    let mut oldest_idx = start;
+    let mut oldest_seq = play_seq[start];
+    for offset in 1..len {
+        let idx = (start + offset) % len;
+        if play_seq[idx] < oldest_seq {
+            oldest_seq = play_seq[idx];
+            oldest_idx = idx;
+        }
+    }
+    Some(oldest_idx)
+}
+
 pub struct AudioBank {
     streams: [Gd<AudioStreamWav>; SfxKind::COUNT],
     players: Vec<Gd<AudioStreamPlayer>>,
+    play_seq: Vec<u64>,
     cursor: usize,
     story_players: Vec<Gd<AudioStreamPlayer>>,
+    story_play_seq: Vec<u64>,
     story_cursor: usize,
+    seq_counter: u64,
+    start_instant: std::time::Instant,
+    last_play_secs: [f64; SfxKind::COUNT],
 }
 
 impl AudioBank {
@@ -3383,9 +3559,14 @@ impl AudioBank {
         Self {
             streams,
             players,
+            play_seq: vec![0; SFX_VOICE_COUNT],
             cursor: 0,
             story_players,
+            story_play_seq: vec![0; STORY_VOICE_COUNT],
             story_cursor: 0,
+            seq_counter: 0,
+            start_instant: std::time::Instant::now(),
+            last_play_secs: [-10.0; SfxKind::COUNT],
         }
     }
 
@@ -3393,15 +3574,34 @@ impl AudioBank {
         if self.players.is_empty() {
             return;
         }
-        let cur = self.cursor;
-        self.cursor = (self.cursor + 1) % self.players.len();
-        let player = &mut self.players[cur];
+        let now_secs = self.start_instant.elapsed().as_secs_f64();
+        let cooldown = sfx_retrigger_cooldown_secs(kind);
+        let kind_idx = kind as usize;
+        if cooldown > 0.0 && now_secs - self.last_play_secs[kind_idx] < cooldown {
+            return;
+        }
+        let mut playing = [false; SFX_VOICE_COUNT];
+        let count = self.players.len().min(SFX_VOICE_COUNT);
+        for (i, p) in self.players.iter().take(count).enumerate() {
+            playing[i] = p.is_instance_valid() && p.is_playing();
+        }
+        let Some(slot) = pick_voice_slot(&playing[..count], &self.play_seq[..count], self.cursor)
+        else {
+            return;
+        };
+        self.cursor = (slot + 1) % count;
+        let player = &mut self.players[slot];
         if !player.is_instance_valid() {
             return;
         }
-        player.set_stream(&self.streams[kind as usize]);
-        player.set_pitch_scale((1.0 + pitch_jitter).clamp(0.5, 2.0));
-        player.set_volume_db(volume_db);
+        self.seq_counter = self.seq_counter.wrapping_add(1);
+        self.play_seq[slot] = self.seq_counter;
+        self.last_play_secs[kind_idx] = now_secs;
+
+        let (pitch_scale, safe_db) = sanitize_audio_params(pitch_jitter, volume_db);
+        player.set_stream(&self.streams[kind_idx]);
+        player.set_pitch_scale(pitch_scale);
+        player.set_volume_db(safe_db);
         player.play();
     }
 
@@ -3410,15 +3610,30 @@ impl AudioBank {
         if self.story_players.is_empty() {
             return;
         }
-        let cur = self.story_cursor;
-        self.story_cursor = (self.story_cursor + 1) % self.story_players.len();
-        let player = &mut self.story_players[cur];
+        let mut playing = [false; STORY_VOICE_COUNT];
+        let count = self.story_players.len().min(STORY_VOICE_COUNT);
+        for (i, p) in self.story_players.iter().take(count).enumerate() {
+            playing[i] = p.is_instance_valid() && p.is_playing();
+        }
+        let Some(slot) = pick_voice_slot(
+            &playing[..count],
+            &self.story_play_seq[..count],
+            self.story_cursor,
+        ) else {
+            return;
+        };
+        self.story_cursor = (slot + 1) % count;
+        let player = &mut self.story_players[slot];
         if !player.is_instance_valid() {
             return;
         }
+        self.seq_counter = self.seq_counter.wrapping_add(1);
+        self.story_play_seq[slot] = self.seq_counter;
+
+        let (pitch_scale, safe_db) = sanitize_audio_params(pitch_jitter, volume_db);
         player.set_stream(&self.streams[kind as usize]);
-        player.set_pitch_scale((1.0 + pitch_jitter).clamp(0.5, 2.0));
-        player.set_volume_db(volume_db);
+        player.set_pitch_scale(pitch_scale);
+        player.set_volume_db(safe_db);
         player.play();
     }
 
@@ -3426,6 +3641,8 @@ impl AudioBank {
     pub fn shutdown(&mut self) {
         teardown_players(&mut self.players);
         teardown_players(&mut self.story_players);
+        self.play_seq.clear();
+        self.story_play_seq.clear();
         self.cursor = 0;
         self.story_cursor = 0;
     }
@@ -3434,6 +3651,30 @@ impl AudioBank {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn voice_allocator_prefers_idle_voices_and_steals_oldest_when_full() {
+        // Busy slot 0, idle slot 1 -> skips busy slot 0 even when cursor == 0.
+        let playing = [true, false, true, false];
+        let seq = [10, 5, 20, 1];
+        assert_eq!(pick_voice_slot(&playing, &seq, 0), Some(1));
+        assert_eq!(pick_voice_slot(&playing, &seq, 2), Some(3));
+
+        // All voices busy -> steals lowest play_seq (slot 3 with seq 4), not cursor 0.
+        let all_busy = [true, true, true, true];
+        let seq_full = [15, 22, 9, 4];
+        assert_eq!(pick_voice_slot(&all_busy, &seq_full, 0), Some(3));
+        assert_eq!(pick_voice_slot(&[], &[], 0), None);
+    }
+
+    #[test]
+    fn sanitize_audio_params_clamps_non_finite_and_extreme_values() {
+        assert_eq!(sanitize_audio_params(f32::NAN, f32::INFINITY), (1.0, AUDIO_FALLBACK_VOLUME_DB));
+        assert_eq!(sanitize_audio_params(5.0, 24.0), (2.0, AUDIO_MAX_VOLUME_DB));
+        assert_eq!(sanitize_audio_params(-5.0, -140.0), (0.5, AUDIO_MIN_VOLUME_DB));
+        assert!(sfx_retrigger_cooldown_secs(SfxKind::WoodCrash) > 0.0);
+        assert_eq!(sfx_retrigger_cooldown_secs(SfxKind::ElevatorButton), 0.0);
+    }
 
     #[test]
     fn all_sfx_synthesize_non_silent_pcm() {
@@ -3660,7 +3901,7 @@ mod tests {
             SfxKind::SnowglobeChime,
         ];
         assert_eq!(pack4_kinds.len(), 23);
-        assert_eq!(SfxKind::COUNT, 86);
+        assert_eq!(SfxKind::COUNT, 89);
 
         let max_clamped_pcm = (PCM_CLAMP_LIMIT * i16::MAX as f32) as u16;
         let mut pack4_pcms: Vec<Vec<i16>> = Vec::with_capacity(pack4_kinds.len());
@@ -3765,5 +4006,47 @@ mod tests {
                 "Pack 4 SFX {pack4:?} matched existing {existing:?}"
             );
         }
+    }
+
+    #[test]
+    fn elevator_sfx_are_finite_audible_and_distinct() {
+        let kinds = [
+            SfxKind::ElevatorDing,
+            SfxKind::ElevatorDoor,
+            SfxKind::ElevatorButton,
+        ];
+        let pcms: Vec<Vec<i16>> = kinds
+            .iter()
+            .map(|&kind| {
+                let raw = synthesize_raw_f32(kind);
+                assert!(
+                    raw.iter().all(|s| s.is_finite()),
+                    "Elevator SFX {kind:?} produced non-finite float samples"
+                );
+                let pcm = synthesize_pcm(kind);
+                assert!(pcm.len() > 2_000, "Elevator SFX {kind:?} too short");
+                let max_abs = pcm.iter().map(|s| s.unsigned_abs()).max().unwrap_or(0);
+                assert!(max_abs > 3_000, "Elevator SFX {kind:?} too quiet: {max_abs}");
+                let last_abs = pcm.last().copied().unwrap_or(0).unsigned_abs();
+                assert!(
+                    last_abs < 1_000,
+                    "Elevator SFX {kind:?} did not fade cleanly at tail: {last_abs}"
+                );
+                pcm
+            })
+            .collect();
+        for i in 0..pcms.len() {
+            for j in (i + 1)..pcms.len() {
+                assert_ne!(
+                    pcms[i], pcms[j],
+                    "Elevator SFX {:?} and {:?} matched",
+                    kinds[i], kinds[j]
+                );
+            }
+        }
+        assert_ne!(
+            synthesize_pcm(SfxKind::ElevatorDing),
+            synthesize_pcm(SfxKind::ToasterDing)
+        );
     }
 }

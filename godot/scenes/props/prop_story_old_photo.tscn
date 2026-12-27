@@ -24,7 +24,7 @@ shader_parameter/roughness_val = null
 [sub_resource type="QuadMesh" id="QuadMesh_rd8db"]
 size = Vector2(0.38, 0.32)
 
-[node name="Prop_StoryOldPhoto" type="RigidBody3D" unique_id=751197909]
+[node name="Prop_StoryOldPhoto" type="RigidBody3D" unique_id=1970552094]
 mass = 0.5
 physics_material_override = SubResource("PhysicsMaterial_f2n8i")
 continuous_cd = true
@@ -34,18 +34,18 @@ metadata/prop_kind = "story_old_photo"
 metadata/story_shiny_id = "old_photo"
 metadata/_edit_group_ = true
 
-[node name="Collision" type="CollisionShape3D" parent="." unique_id=572509132]
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=344543809]
 shape = SubResource("BoxShape3D_pmk1v")
 
-[node name="Visuals" type="Node3D" parent="." unique_id=1115788341]
+[node name="Visuals" type="Node3D" parent="." unique_id=964999372]
 
-[node name="Frame" type="MeshInstance3D" parent="Visuals" unique_id=81262245]
+[node name="Frame" type="MeshInstance3D" parent="Visuals" unique_id=1072786464]
 transform = Transform3D(0.48, 0, 0, 0, 0.42, 0, 0, 0, 0.05, 0, 0, 0)
 material_override = ExtResource("1_b64hy")
 visibility_range_end = 85.0
 mesh = ExtResource("2_f2n8i")
 
-[node name="Print" type="MeshInstance3D" parent="Visuals" unique_id=1635241716]
+[node name="Print" type="MeshInstance3D" parent="Visuals" unique_id=150067811]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.028)
 material_override = SubResource("ShaderMaterial_qhp4f")
 cast_shadow = 0

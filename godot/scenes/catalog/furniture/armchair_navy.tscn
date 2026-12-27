@@ -8,19 +8,19 @@ size = Vector3(0.92, 0.2, 0.82)
 [sub_resource type="BoxShape3D" id="BoxShape3D_3obl5"]
 size = Vector3(0.92, 0.54, 0.15)
 
-[node name="ArmchairNavy" type="StaticBody3D" unique_id=1721363807]
+[node name="ArmchairNavy" type="StaticBody3D" unique_id=1016733302]
 metadata/_edit_group_ = true
 metadata/catalog_id = "armchair_navy"
 metadata/catalog_category = "furniture"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=650109166]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=642228537]
 visibility_range_end = 75.0
 mesh = ExtResource("1_51j4d")
 
-[node name="BaseCol" type="CollisionShape3D" parent="." unique_id=1753509364]
+[node name="BaseCol" type="CollisionShape3D" parent="." unique_id=1262394165]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.02)
 shape = SubResource("BoxShape3D_pnlxd")
 
-[node name="BackCol" type="CollisionShape3D" parent="." unique_id=1902692626]
+[node name="BackCol" type="CollisionShape3D" parent="." unique_id=54577836]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -0.33)
 shape = SubResource("BoxShape3D_3obl5")

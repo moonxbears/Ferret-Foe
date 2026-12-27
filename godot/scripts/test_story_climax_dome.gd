@@ -493,6 +493,9 @@ func _check_beat_8_postgame_sandbox_and_persistence(game_root: Node3D, total_bef
 		])
 		ok = false
 
+	if not bool(game_root.call("debug_flush_story_save")):
+		_fail("debug_flush_story_save() returned false before PostGameSandbox reload check")
+		ok = false
 	var reload_res: Dictionary = _get_dict(game_root, "debug_reload_story_save")
 	if not bool(reload_res.get("loaded", false)):
 		_fail("Expected reload loaded == true for PostGameSandbox persistence, got %s" % str(reload_res))

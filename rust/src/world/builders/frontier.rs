@@ -4,8 +4,9 @@ use crate::world::builders::{
     GagKind, GagTrigger, HoardDenInfo, LandmarkGameplaySpawns, NpcActivity, NpcRole, NpcSpawn,
     PropKind, PropSpawn, SpinnerSpec, VIS_RANGE_BUILDING_M, VIS_RANGE_DETAIL_M, add_box_part,
     add_cached_mesh, add_cyl_part, add_enterable_room, add_enterable_room_with_vis, add_fence_line,
-    add_ramp_part, add_trampoline_pad, add_tree_part, attach_landmark_room_interior,
-    build_hoard_den_node, local_dir_to_world, local_to_world, mat_ref, place_with_companions,
+    add_geyser_pad, add_ramp_part, add_trampoline_pad, add_tree_part,
+    attach_landmark_room_interior, build_hoard_den_node, local_dir_to_world, local_to_world,
+    mat_ref, place_with_companions,
 };
 use crate::world::catalog::companions::{CAMPFIRE_RECIPE, LOG_CABIN_COMPANIONS};
 use crate::world::catalog::{CatalogAssetId, CatalogLibrary, CatalogPlacement};
@@ -14,7 +15,7 @@ use crate::world::interiors::{BuildingArchetype, ExclusionBox, InteriorSpec, gen
 use crate::world::landmarks::LandmarkId;
 use crate::world::materials::{MaterialKey, MaterialPalette};
 use crate::world::mesh_cache::MeshCache;
-use godot::classes::{Material, Node3D};
+use godot::classes::Node3D;
 use godot::prelude::*;
 use std::f32::consts::FRAC_PI_2;
 
@@ -36,7 +37,7 @@ pub const FIRE_LOOKOUT_FOGHORN_SOCKET_LOCAL_M: [f32; 3] = [3.6, FIRE_LOOKOUT_DEC
 pub const FIRE_LOOKOUT_STASH_MOUNT_LOCAL_M: [f32; 3] = [2.4, FIRE_LOOKOUT_CAB_Y_M + ROOM_FLOOR_TOP_Y_M, -2.65];
 /// Local offset of the *Rusty Soup Ladle* resting inside the `LookoutCab` stash alcove.
 pub const FIRE_LOOKOUT_LADLE_LOCAL_M: [f32; 3] = [2.4, FIRE_LOOKOUT_CAB_Y_M + ROOM_FLOOR_TOP_Y_M + 0.62, -2.65];
-/// Local offset of the Lookout Ranger ground staging position behind the treeline dog gate.
+/// Local staging position for the Lookout Ranger ground staging position behind the treeline dog gate.
 pub const FIRE_LOOKOUT_RANGER_LOCAL_M: [f32; 3] = [0.0, 0.0, 9.2];
 /// Local offset of the Stray Dog treeline lurk position beyond the closed dog gate.
 pub const FIRE_LOOKOUT_DOG_START_LOCAL_M: [f32; 3] = [-2.8, 0.0, 18.2];
@@ -44,6 +45,30 @@ pub const FIRE_LOOKOUT_DOG_START_LOCAL_M: [f32; 3] = [-2.8, 0.0, 18.2];
 pub const FIRE_LOOKOUT_DOG_GATE_LOCAL_M: [f32; 3] = [0.0, 0.0, 12.8];
 /// Clear ground-level opening width between `DogGatePost_L` and `DogGatePost_R` (meters).
 pub const FIRE_LOOKOUT_DOG_GATE_GAP_W_M: f32 = 4.6;
+
+/// Pure-Rust layout specification for `ScenicFallsViewpoint` overlook deck and mist launch pad.
+/// Real twin waterfalls (`waterfall_west`, `waterfall_east`) frame the overlook; zero duplicate
+/// cliff/waterfall primitives or floating unrimmed plunge-pool discs are emitted here.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct ScenicFallsOverlookSpec {
+    deck_center_m: [f32; 3],
+    deck_size_m: [f32; 3],
+    foundation_center_m: [f32; 3],
+    foundation_size_m: [f32; 3],
+    geyser_pos_m: [f32; 3],
+    geyser_radius_m: f32,
+    has_standalone_water_sheet: bool,
+}
+
+const SCENIC_FALLS_OVERLOOK: ScenicFallsOverlookSpec = ScenicFallsOverlookSpec {
+    deck_center_m: [0.0, 0.4, 0.0],
+    deck_size_m: [16.0, 0.8, 12.0],
+    foundation_center_m: [0.0, -0.45, 0.0],
+    foundation_size_m: [16.4, 0.9, 12.4],
+    geyser_pos_m: [-10.0, 0.0, -8.5],
+    geyser_radius_m: 1.4,
+    has_standalone_water_sheet: false,
+};
 
 fn attach_fire_lookout_story_mounts(root: &mut Gd<Node3D>, mats: &MaterialPalette) {
     let steel_dark = mat_ref(mats, MaterialKey::SteelDark);
@@ -700,14 +725,41 @@ pub fn build_frontier_static(
         }
         LandmarkId::ScenicFallsViewpoint => {
             let wood_plank = mat_ref(mats, MaterialKey::WoodPlank);
+            let wood_dark = mat_ref(mats, MaterialKey::WoodDark);
             let stone_dark = mat_ref(mats, MaterialKey::StoneDark);
-            let waterfall_mat: Gd<Material> = mats.water_waterfall.clone().upcast();
-            let pool_mat: Gd<Material> = mats.water_pool.clone().upcast();
+            let spec = SCENIC_FALLS_OVERLOOK;
+            add_box_part(
+                &mut root,
+                "DeckFoundation",
+                Vector3::new(
+                    spec.foundation_center_m[0],
+                    spec.foundation_center_m[1],
+                    spec.foundation_center_m[2],
+                ),
+                Vector3::new(
+                    spec.foundation_size_m[0],
+                    spec.foundation_size_m[1],
+                    spec.foundation_size_m[2],
+                ),
+                Vector3::ZERO,
+                &stone_dark,
+                false,
+                true,
+                VIS_RANGE_BUILDING_M,
+            );
             add_box_part(
                 &mut root,
                 "ViewingDeck",
-                Vector3::new(0.0, 0.4, 0.0),
-                Vector3::new(16.0, 0.8, 12.0),
+                Vector3::new(
+                    spec.deck_center_m[0],
+                    spec.deck_center_m[1],
+                    spec.deck_center_m[2],
+                ),
+                Vector3::new(
+                    spec.deck_size_m[0],
+                    spec.deck_size_m[1],
+                    spec.deck_size_m[2],
+                ),
                 Vector3::ZERO,
                 &wood_plank,
                 true,
@@ -721,47 +773,46 @@ pub fn build_frontier_static(
                 Vector3::new(8.0, 0.6, 6.0),
                 catalog,
             )?;
-            for (cliff_name, fall_name, fx, w) in [
-                ("CliffWallWest", "WaterfallWest", -10.0_f32, 7.5_f32),
-                ("CliffWallEast", "WaterfallEast", 10.0_f32, 8.2_f32),
-            ] {
+            add_fence_line(
+                &mut root,
+                "BackRailing",
+                Vector3::new(-8.0, 0.6, -6.0),
+                Vector3::new(8.0, 0.6, -6.0),
+                catalog,
+            )?;
+            for (idx, (px, pz)) in [
+                (-7.75_f32, 5.75_f32),
+                (7.75, 5.75),
+                (-7.75, -5.75),
+                (7.75, -5.75),
+            ]
+            .into_iter()
+            .enumerate()
+            {
                 add_box_part(
                     &mut root,
-                    cliff_name,
-                    Vector3::new(fx, 10.0, -14.0),
-                    Vector3::new(w + 4.0, 24.0, 5.0),
+                    &format!("OverlookPost_{:02}", idx + 1),
+                    Vector3::new(px, 1.35, pz),
+                    Vector3::new(0.42, 2.7, 0.42),
                     Vector3::ZERO,
-                    &stone_dark,
+                    &wood_dark,
                     true,
-                    true,
-                    0.0,
-                );
-                add_box_part(
-                    &mut root,
-                    fall_name,
-                    Vector3::new(fx, 10.5, -10.8),
-                    Vector3::new(w, 22.0, 0.8),
-                    Vector3::ZERO,
-                    &waterfall_mat,
                     false,
-                    false,
-                    0.0,
+                    VIS_RANGE_BUILDING_M,
                 );
             }
-            add_cyl_part(
+            // Recessed stone-collared geyser pad marking the "WATERFALL LAUNCH!" trigger clear of HoardDen.
+            add_geyser_pad(
                 &mut root,
-                "PlungePool",
-                Vector3::new(0.0, 0.12, -8.0),
-                14.0,
-                14.0,
-                0.3,
-                16,
-                Vector3::ZERO,
-                &pool_mat,
-                false,
-                false,
-                VIS_RANGE_BUILDING_M,
-            );
+                "MistLaunchGeyser",
+                Vector3::new(
+                    spec.geyser_pos_m[0],
+                    spec.geyser_pos_m[1],
+                    spec.geyser_pos_m[2],
+                ),
+                spec.geyser_radius_m,
+                catalog,
+            )?;
         }
         LandmarkId::TimberMill => {
             let mut mill = add_enterable_room(
@@ -1154,5 +1205,38 @@ mod tests {
         let camp = collect_frontier_spawns(LandmarkId::PineRidgeCampground, Vector3::ZERO, 0.0);
         let cabin_props = generate_interior(&log_cabin_interior_spec()).prop_slots.len();
         assert!(camp.props.len() >= 12 + 3 * cabin_props);
+    }
+
+    #[test]
+    fn scenic_falls_viewpoint_has_no_floating_plunge_pool_and_clears_hoard_and_deck() {
+        let ov = SCENIC_FALLS_OVERLOOK;
+        assert!(
+            !ov.has_standalone_water_sheet,
+            "ScenicFallsViewpoint must not spawn a floating standalone PlungePool or fake waterfall boxes"
+        );
+        // ViewingDeck top sits at 0.80 m matching pedestrian waypoints, barrels, and story mounts.
+        let deck_top = ov.deck_center_m[1] + ov.deck_size_m[1] * 0.5;
+        assert!((deck_top - 0.80).abs() < 1e-4, "deck_top={deck_top}");
+        assert!(
+            ov.foundation_center_m[1] - ov.foundation_size_m[1] * 0.5 <= -0.8,
+            "deck foundation must skirt below pad"
+        );
+
+        // MistLaunchGeyser sits grounded at y = 0, outside ViewingDeck, and clear of HoardDen.
+        assert_eq!(ov.geyser_pos_m[1], 0.0);
+        let deck_hx = ov.deck_size_m[0] * 0.5;
+        let deck_hz = ov.deck_size_m[2] * 0.5;
+        let dx_deck = (ov.geyser_pos_m[0].abs() - deck_hx).max(0.0);
+        let dz_deck = (ov.geyser_pos_m[2].abs() - deck_hz).max(0.0);
+        assert!(
+            dx_deck.hypot(dz_deck) > ov.geyser_radius_m,
+            "MistLaunchGeyser overlaps ViewingDeck"
+        );
+        let hoard = LandmarkId::ScenicFallsViewpoint.spec().hoard_offset;
+        let hoard_dist = (ov.geyser_pos_m[0] - hoard[0]).hypot(ov.geyser_pos_m[2] - hoard[2]);
+        assert!(
+            hoard_dist > ov.geyser_radius_m + 1.15,
+            "MistLaunchGeyser ({hoard_dist:.2}m) overlaps HoardDen"
+        );
     }
 }

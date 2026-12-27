@@ -5,16 +5,17 @@
 [ext_resource type="Material" path="res://assets/world/materials/gravel_trail.res" id="3_2vx0b"]
 [ext_resource type="ArrayMesh" path="res://assets/world/networks/rivers/suburban_central_park_pond/suburban_central_park_pond_bank_rim.res" id="4_ryt7c"]
 
-[node name="SuburbanCentralParkPond" type="Node3D" unique_id=1196529565]
+[node name="SuburbanCentralParkPond" type="Node3D" unique_id=553553481]
 
-[node name="WaterSheet" type="MeshInstance3D" parent="." unique_id=370137656]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.112579346, -0.34893608, 0.09385681)
+[node name="WaterSheet" type="MeshInstance3D" parent="." unique_id=917386929]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.11254883, -0.67917347, 0)
 material_override = ExtResource("1_34u28")
 cast_shadow = 0
 visibility_range_end = 800.0
 mesh = ExtResource("2_ers2w")
 
-[node name="BankRim" type="MeshInstance3D" parent="." unique_id=1132918974]
+[node name="BankRim" type="MeshInstance3D" parent="." unique_id=250017423]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.09384155)
 material_override = ExtResource("3_2vx0b")
 cast_shadow = 0
 visibility_range_end = 700.0

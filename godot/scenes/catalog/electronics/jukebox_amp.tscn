@@ -5,15 +5,15 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_quv8u"]
 size = Vector3(1.35, 1.75, 0.85)
 
-[node name="JukeboxAmp" type="StaticBody3D" unique_id=69806697]
+[node name="JukeboxAmp" type="StaticBody3D" unique_id=186841220]
 metadata/_edit_group_ = true
 metadata/catalog_id = "jukebox_amp"
 metadata/catalog_category = "electronics"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=310875685]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1214330618]
 visibility_range_end = 120.0
 mesh = ExtResource("1_quv8u")
 
-[node name="JukeboxCol" type="CollisionShape3D" parent="." unique_id=1516273730]
+[node name="JukeboxCol" type="CollisionShape3D" parent="." unique_id=2129302418]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, 0)
 shape = SubResource("BoxShape3D_quv8u")

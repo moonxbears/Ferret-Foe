@@ -26,6 +26,7 @@ const MUTE_VOLUME_DB: f32 = -60.0;
 const MUSIC_BASE_GAIN_DB: f32 = -7.5;
 const PA_DUCK_ELEVATOR_MULT: f32 = 0.30;
 const PA_DUCK_ENSEMBLE_MULT: f32 = 0.35;
+const MENU_DUCK_GAIN_MULT: f32 = 0.55;
 const PCM_CLAMP_LIMIT: f32 = 0.92;
 const BAR_DURATION_SECS: f32 = 2.0;
 const BEAT_DURATION_SECS: f32 = 0.5;
@@ -120,6 +121,19 @@ pub fn compute_stem_weights(
         } else {
             0.0
         };
+    }
+    weights
+}
+
+/// Scales stem target weights softly while the Escape Menu or Main Menu is open.
+pub fn apply_menu_duck(
+    mut weights: [f32; MusicStemKind::COUNT],
+    menu_ducked: bool,
+) -> [f32; MusicStemKind::COUNT] {
+    if menu_ducked {
+        for w in &mut weights {
+            *w = (*w * MENU_DUCK_GAIN_MULT).clamp(0.0, 1.0);
+        }
     }
     weights
 }
@@ -369,6 +383,7 @@ pub struct MusicController {
     players: Vec<Gd<AudioStreamPlayer>>,
     current_weights: [f32; MusicStemKind::COUNT],
     applied_weights: [f32; MusicStemKind::COUNT],
+    menu_ducked: bool,
 }
 
 impl MusicController {
@@ -397,10 +412,16 @@ impl MusicController {
             players,
             current_weights: initial_weights,
             applied_weights: initial_weights,
+            menu_ducked: false,
         }
     }
 
-    /// Smoothly updates all 6 stem gains based on episode moods, celebration, and PA ducking.
+    /// Enables or disables soft pause/menu music ducking without stopping synchronized loops.
+    pub fn set_menu_ducked(&mut self, ducked: bool) {
+        self.menu_ducked = ducked;
+    }
+
+    /// Smoothly updates all 6 stem gains based on episode moods, celebration, and PA/menu ducking.
     pub fn update(
         &mut self,
         dt_secs: f32,
@@ -408,7 +429,10 @@ impl MusicController {
         in_celebration: bool,
         pa_ducking: bool,
     ) {
-        let target = compute_stem_weights(moods, in_celebration, pa_ducking);
+        let target = apply_menu_duck(
+            compute_stem_weights(moods, in_celebration, pa_ducking),
+            self.menu_ducked,
+        );
         step_stem_weights(&mut self.current_weights, &target, dt_secs);
 
         for (idx, player) in self.players.iter_mut().enumerate() {
@@ -460,6 +484,15 @@ mod tests {
         assert!(w_order[MusicStemKind::ElevatorBase.index()] > 0.7);
         assert_eq!(w_order[MusicStemKind::GuitarBounce.index()], 0.0);
         assert_eq!(w_order[MusicStemKind::CrowdCheer.index()], 0.0);
+
+        let w_menu = apply_menu_duck(w_order, true);
+        assert!(
+            (w_menu[MusicStemKind::ElevatorBase.index()]
+                - w_order[MusicStemKind::ElevatorBase.index()] * MENU_DUCK_GAIN_MULT)
+                .abs()
+                < 1e-4
+        );
+        assert_eq!(apply_menu_duck(w_order, false), w_order);
 
         let w_ducked = compute_stem_weights(&order, false, true);
         assert!(

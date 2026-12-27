@@ -53,6 +53,15 @@ const ENTRY_RAMP_LEN_M: f32 = 2.8;
 const ENTRY_RAMP_THICK_M: f32 = 0.30;
 const ENTRY_RAMP_END_Y_M: f32 = -0.02;
 
+// Hollow centerpiece rock-rimmed pool dimensions for WaterfallGrotto & SeaCave main caverns.
+const CAVE_POOL_CENTER_Z_M: f32 = -1.8;
+const CAVE_POOL_INNER_R_M: f32 = 2.40;
+const CAVE_POOL_OUTER_R_M: f32 = 2.95;
+const CAVE_POOL_RIM_HEIGHT_M: f32 = 0.34;
+const CAVE_POOL_BED_HEIGHT_M: f32 = 0.04;
+const CAVE_POOL_WATER_TOP_OFFSET_M: f32 = 0.18;
+const CAVE_POOL_RIM_SEGS: usize = 16;
+
 // `CaveSystem` layout bounds (all inside `exterior_radius_m = 16.0`).
 const CS_PORTAL_Z_M: f32 = 9.5;
 const CS_PORTAL_CLEAR_W_M: f32 = 5.0;
@@ -1476,34 +1485,65 @@ fn build_cave_system_interior(
     let feature_x = -branch_s * 3.8;
     match spec.theme {
         CaveTheme::WaterfallGrotto | CaveTheme::SeaCave => {
+            // Recessed wet stone floor bed beneath the centerpiece pool water.
+            push_cyl(
+                &mut cyls,
+                "CenterpiecePoolBed",
+                [feature_x, fy + CAVE_POOL_BED_HEIGHT_M * 0.5, CAVE_POOL_CENTER_Z_M],
+                CAVE_POOL_INNER_R_M + 0.06,
+                CAVE_POOL_INNER_R_M + 0.06,
+                CAVE_POOL_BED_HEIGHT_M,
+                CAVE_POOL_RIM_SEGS as u8,
+                [0.0, 0.0, 0.0],
+                CaveMaterial::CaveRockDark,
+                false,
+                false,
+                VIS_RANGE_INTERIOR_M,
+            );
+            // Visible water disc recessed strictly below the hollow mossy stone rim (`0.16 m` freeboard).
+            let water_h = CAVE_POOL_WATER_TOP_OFFSET_M - CAVE_POOL_BED_HEIGHT_M;
             push_cyl(
                 &mut cyls,
                 "CenterpiecePool",
-                [feature_x, fy + 0.04, -1.8],
-                2.5,
-                2.6,
-                0.08,
-                14,
+                [
+                    feature_x,
+                    fy + CAVE_POOL_BED_HEIGHT_M + water_h * 0.5,
+                    CAVE_POOL_CENTER_Z_M,
+                ],
+                CAVE_POOL_INNER_R_M + 0.04,
+                CAVE_POOL_INNER_R_M + 0.04,
+                water_h,
+                CAVE_POOL_RIM_SEGS as u8,
                 [0.0, 0.0, 0.0],
                 CaveMaterial::WaterPool,
                 false,
                 false,
                 VIS_RANGE_INTERIOR_M,
             );
-            push_cyl(
-                &mut cyls,
-                "CenterpiecePoolRim",
-                [feature_x, fy + 0.14, -1.8],
-                2.75,
-                2.9,
-                0.22,
-                14,
-                [0.0, 0.0, 0.0],
-                CaveMaterial::CaveRockMoss,
-                false,
-                false,
-                VIS_RANGE_INTERIOR_M,
-            );
+            // 16-segment hollow mossy rock ring enclosing the water pool without capping over it.
+            let wall_thick = CAVE_POOL_OUTER_R_M - CAVE_POOL_INNER_R_M;
+            let mid_r = (CAVE_POOL_OUTER_R_M + CAVE_POOL_INNER_R_M) * 0.5;
+            let seg_len =
+                2.0 * CAVE_POOL_OUTER_R_M * (PI / CAVE_POOL_RIM_SEGS as f32).tan() + 0.06;
+            for seg_i in 0..CAVE_POOL_RIM_SEGS {
+                let ang = (seg_i as f32 / CAVE_POOL_RIM_SEGS as f32) * TAU;
+                let (sa, ca) = ang.sin_cos();
+                push_box(
+                    &mut boxes,
+                    format!("CenterpiecePoolRim_{:02}", seg_i + 1),
+                    [
+                        feature_x + ca * mid_r,
+                        fy + CAVE_POOL_RIM_HEIGHT_M * 0.5,
+                        CAVE_POOL_CENTER_Z_M + sa * mid_r,
+                    ],
+                    [wall_thick, CAVE_POOL_RIM_HEIGHT_M, seg_len],
+                    [0.0, -ang, 0.0],
+                    CaveMaterial::CaveRockMoss,
+                    false,
+                    false,
+                    VIS_RANGE_INTERIOR_M,
+                );
+            }
         }
         CaveTheme::CrystalMine => {
             for j in 0..4 {
@@ -2271,5 +2311,80 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn waterfall_grotto_and_sea_cave_pools_are_visible_and_recessed_below_hollow_rims() {
+        let mut checked = 0usize;
+        for spec in &SECRET_SITES {
+            if spec.kind != SecretSiteKind::CaveSystem
+                || !matches!(spec.theme, CaveTheme::WaterfallGrotto | CaveTheme::SeaCave)
+            {
+                continue;
+            }
+            checked += 1;
+            let intr = generate_cave_interior(spec);
+            let pool = intr
+                .cyls
+                .iter()
+                .find(|c| c.name == "CenterpiecePool")
+                .unwrap_or_else(|| panic!("{:?}: missing CenterpiecePool", spec.id));
+            assert_eq!(pool.material, CaveMaterial::WaterPool);
+            let water_top = pool.center[1] + pool.height_m * 0.5;
+            let water_bot = pool.center[1] - pool.height_m * 0.5;
+            assert!(
+                water_bot >= CAVE_FLOOR_TOP_Y_M,
+                "{:?}: pool bottom {water_bot:.3} below floor",
+                spec.id
+            );
+
+            // Zero solid non-water cylinders may cap over the water surface.
+            for c in &intr.cyls {
+                if c.name == "CenterpiecePool" || c.material == CaveMaterial::WaterPool {
+                    continue;
+                }
+                let c_top = c.center[1] + c.height_m * 0.5;
+                let dist_xz = (c.center[0] - pool.center[0]).hypot(c.center[2] - pool.center[2]);
+                if dist_xz < pool.top_r_m {
+                    assert!(
+                        c_top <= water_bot + 1e-3,
+                        "{:?}: cylinder '{}' (top={c_top:.3}) entombs CenterpiecePool (water={water_bot:.3}..{water_top:.3})",
+                        spec.id,
+                        c.name
+                    );
+                }
+            }
+
+            // Hollow mossy rim segments must surround the pool strictly above water_top.
+            let rim_segs: Vec<&CaveBoxPart> = intr
+                .boxes
+                .iter()
+                .filter(|b| b.name.starts_with("CenterpiecePoolRim_"))
+                .collect();
+            assert_eq!(
+                rim_segs.len(),
+                CAVE_POOL_RIM_SEGS,
+                "{:?}: expected {CAVE_POOL_RIM_SEGS} hollow rim segments",
+                spec.id
+            );
+            for seg in rim_segs {
+                let seg_top = seg.center[1] + seg.size[1] * 0.5;
+                assert!(
+                    seg_top - water_top >= 0.14,
+                    "{:?}: rim '{}' top ({seg_top:.3}) must clear water ({water_top:.3}) by >= 0.14 m",
+                    spec.id,
+                    seg.name
+                );
+                let dist_xz = (seg.center[0] - pool.center[0]).hypot(seg.center[2] - pool.center[2]);
+                let inner_face_r = dist_xz - seg.size[0] * 0.5;
+                assert!(
+                    inner_face_r >= CAVE_POOL_INNER_R_M - 0.02,
+                    "{:?}: rim '{}' intrudes into open pool interior (r={inner_face_r:.3})",
+                    spec.id,
+                    seg.name
+                );
+            }
+        }
+        assert_eq!(checked, 2, "expected TwinFallsGrotto and BasaltTideVault verified");
     }
 }

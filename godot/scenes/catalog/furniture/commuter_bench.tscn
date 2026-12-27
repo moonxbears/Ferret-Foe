@@ -5,15 +5,15 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_j187w"]
 size = Vector3(2.5, 0.1, 0.62)
 
-[node name="CommuterBench" type="StaticBody3D" unique_id=123696165]
+[node name="CommuterBench" type="StaticBody3D" unique_id=1808192318]
 metadata/_edit_group_ = true
 metadata/catalog_id = "commuter_bench"
 metadata/catalog_category = "furniture"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1633391392]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=92168794]
 visibility_range_end = 95.0
 mesh = ExtResource("1_j187w")
 
-[node name="SeatCol" type="CollisionShape3D" parent="." unique_id=1981312485]
+[node name="SeatCol" type="CollisionShape3D" parent="." unique_id=967650376]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45000002, 0)
 shape = SubResource("BoxShape3D_j187w")

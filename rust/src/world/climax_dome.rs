@@ -536,8 +536,11 @@ pub struct ClimaxDomeController {
     console_body: Option<Gd<StaticBody3D>>,
     console_saved_layers: Option<(u32, u32)>,
     shard_nodes: [Option<Gd<MeshInstance3D>>; CLIMAX_SHARD_POOL_CAP],
+    last_shard_visible: [bool; CLIMAX_SHARD_POOL_CAP],
     postgame_root: Option<Gd<Node3D>>,
     last_avalanche_applied: f32,
+    last_drawer_slide_applied: f32,
+    last_sticker_visible: bool,
 }
 
 impl Default for ClimaxDomeController {
@@ -574,8 +577,11 @@ impl ClimaxDomeController {
             console_body: None,
             console_saved_layers: None,
             shard_nodes: [NONE_SHARD; CLIMAX_SHARD_POOL_CAP],
+            last_shard_visible: [false; CLIMAX_SHARD_POOL_CAP],
             postgame_root: None,
             last_avalanche_applied: -1.0,
+            last_drawer_slide_applied: -1.0,
+            last_sticker_visible: false,
         }
     }
 
@@ -618,8 +624,11 @@ impl ClimaxDomeController {
                 console_body: Some(console_body),
                 console_saved_layers: Some(console_saved_layers),
                 shard_nodes,
+                last_shard_visible: [false; CLIMAX_SHARD_POOL_CAP],
                 postgame_root: Some(postgame_root),
                 last_avalanche_applied: -1.0,
+                last_drawer_slide_applied: -1.0,
+                last_sticker_visible: false,
             })
         })();
 
@@ -643,9 +652,11 @@ impl ClimaxDomeController {
         let nose = [nose_world_pos.x, nose_world_pos.y, nose_world_pos.z];
         self.sim.step(dt_secs, self.points.floor_y_m, nose);
 
-        if let Some(drawer) = self.top_drawer.as_mut()
+        if (self.sim.drawer_slide - self.last_drawer_slide_applied).abs() > 1.0e-5
+            && let Some(drawer) = self.top_drawer.as_mut()
             && drawer.is_instance_valid()
         {
+            self.last_drawer_slide_applied = self.sim.drawer_slide;
             let slide_z = self.sim.drawer_slide * CLIMAX_DRAWER_SLIDE_DIST_M;
             drawer.set_position(Vector3::new(0.0, 0.72, 0.16 + slide_z));
         }
@@ -659,12 +670,15 @@ impl ClimaxDomeController {
             self.points.dome_origin.y,
             self.points.dome_origin.z,
         ];
-        if let Some(sticker) = self.loose_sticker.as_mut()
-            && sticker.is_instance_valid()
-        {
-            if let Some(world_pos) = self.sim.current_sticker_world_pos(nose) {
+        if let Some(world_pos) = self.sim.current_sticker_world_pos(nose) {
+            if let Some(sticker) = self.loose_sticker.as_mut()
+                && sticker.is_instance_valid()
+            {
                 let lp = world_to_local_arr(origin, self.points.dome_yaw, world_pos);
-                sticker.set_visible(true);
+                if !self.last_sticker_visible {
+                    sticker.set_visible(true);
+                    self.last_sticker_visible = true;
+                }
                 sticker.set_position(Vector3::new(lp[0], lp[1], lp[2]));
                 let rot_t = match self.sim.sticker_state {
                     StickerFlutterState::Fluttering { elapsed_secs, .. } => {
@@ -673,19 +687,32 @@ impl ClimaxDomeController {
                     _ => 0.0,
                 };
                 sticker.set_rotation(Vector3::new(rot_t * 0.35, rot_t, rot_t * 0.5));
-            } else {
+            }
+        } else if self.last_sticker_visible {
+            self.last_sticker_visible = false;
+            if let Some(sticker) = self.loose_sticker.as_mut()
+                && sticker.is_instance_valid()
+            {
                 sticker.set_visible(false);
             }
         }
 
         for (idx, shard_sim) in self.sim.shards.iter().enumerate() {
+            let was_vis = self.last_shard_visible[idx];
+            if !shard_sim.active && !was_vis {
+                continue;
+            }
             let Some(Some(node)) = self.shard_nodes.get_mut(idx) else {
                 continue;
             };
             if !node.is_instance_valid() {
+                self.last_shard_visible[idx] = false;
                 continue;
             }
-            node.set_visible(shard_sim.active);
+            if was_vis != shard_sim.active {
+                node.set_visible(shard_sim.active);
+                self.last_shard_visible[idx] = shard_sim.active;
+            }
             if shard_sim.active {
                 let lp = world_to_local_arr(origin, self.points.dome_yaw, shard_sim.pos);
                 node.set_position(Vector3::new(lp[0], lp[1], lp[2]));
@@ -754,13 +781,39 @@ impl ClimaxDomeController {
         if vent_dumped {
             self.apply_avalanche_poses();
         }
-        if !drawer_open
-            && let Some(sticker) = self.loose_sticker.as_mut()
-            && sticker.is_instance_valid()
-        {
-            sticker.set_visible(false);
+        if !drawer_open {
+            self.last_sticker_visible = false;
+            if let Some(sticker) = self.loose_sticker.as_mut()
+                && sticker.is_instance_valid()
+            {
+                sticker.set_visible(false);
+            }
         }
         self.step_shards_visual_only();
+    }
+
+    /// Write current Beat 3–8 finale flags into a decoupled world-story sync snapshot.
+    pub fn export_sync_state(
+        &self,
+        out: &mut crate::world::story_overlay::WorldStorySyncSnapshot,
+    ) {
+        out.climax_vent_dumped = self.sim.vent_dumped;
+        out.climax_drawer_open = self.sim.drawer_open;
+        out.climax_console_shattered = self.sim.console_shattered;
+        out.climax_postgame_dressing = self.sim.postgame_dressing;
+    }
+
+    /// Mirror Host-authoritative finale flags from a decoupled world-story sync snapshot.
+    pub fn apply_sync_state(
+        &mut self,
+        snap: &crate::world::story_overlay::WorldStorySyncSnapshot,
+    ) {
+        self.sync_from_story(
+            snap.climax_vent_dumped,
+            snap.climax_drawer_open,
+            snap.climax_console_shattered,
+            snap.climax_postgame_dressing,
+        );
     }
 
     /// Detach and free `ClimaxDomeSetPieces` and all pooled child handles (`0` orphans).

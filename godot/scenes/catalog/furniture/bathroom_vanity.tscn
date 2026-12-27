@@ -5,15 +5,15 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_wvj13"]
 size = Vector3(1.06, 0.76, 0.52)
 
-[node name="BathroomVanity" type="StaticBody3D" unique_id=1833854590]
+[node name="BathroomVanity" type="StaticBody3D" unique_id=292479624]
 metadata/_edit_group_ = true
 metadata/catalog_id = "bathroom_vanity"
 metadata/catalog_category = "furniture"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1306761370]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1340958167]
 visibility_range_end = 75.0
 mesh = ExtResource("1_j6b1v")
 
-[node name="CabinetCol" type="CollisionShape3D" parent="." unique_id=1784275333]
+[node name="CabinetCol" type="CollisionShape3D" parent="." unique_id=1652061710]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45999998, 0)
 shape = SubResource("BoxShape3D_wvj13")

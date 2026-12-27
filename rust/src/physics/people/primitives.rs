@@ -3373,16 +3373,14 @@ pub fn add_glasses(
     let c = rig.head_center;
     let r = rig.head_radius;
 
-    match style {
-        GlassesStyle::RoundWireGlasses
-        | GlassesStyle::ThickRoundGlasses
-        | GlassesStyle::BigRoundSunglasses => {
-            let (lens_r, rim_thick, is_metal, lens_col) = match style {
-                GlassesStyle::RoundWireGlasses => (r * 0.26, r * 0.022, true, COLOR_GLASS_CLEAR),
-                GlassesStyle::ThickRoundGlasses => (r * 0.27, r * 0.040, false, COLOR_GLASS_CLEAR),
-                GlassesStyle::BigRoundSunglasses => (r * 0.32, r * 0.044, false, COLOR_GLASS_SUN),
-                GlassesStyle::ForeheadSunglasses => unreachable!(),
-            };
+    let eye_glasses_spec = match style {
+        GlassesStyle::RoundWireGlasses => Some((r * 0.26, r * 0.022, true, COLOR_GLASS_CLEAR)),
+        GlassesStyle::ThickRoundGlasses => Some((r * 0.27, r * 0.040, false, COLOR_GLASS_CLEAR)),
+        GlassesStyle::BigRoundSunglasses => Some((r * 0.32, r * 0.044, false, COLOR_GLASS_SUN)),
+        GlassesStyle::ForeheadSunglasses => None,
+    };
+
+    if let Some((lens_r, rim_thick, is_metal, lens_col)) = eye_glasses_spec {
             let z_front = c[2] + r * 1.02;
             let eye_y = c[1] + r * 0.08;
             let eye_x = r * 0.35;
@@ -3442,8 +3440,7 @@ pub fn add_glasses(
                 true,
                 frame_color,
             );
-        }
-        GlassesStyle::ForeheadSunglasses => {
+    } else {
             // Cool sunglasses perched jauntily up on the forehead!
             let fy = c[1] + r * 0.64;
             let fz = c[2] + r * 0.78;
@@ -3478,7 +3475,6 @@ pub fn add_glasses(
                 tilt,
                 frame_color,
             );
-        }
     }
     set.pop_bone();
 }

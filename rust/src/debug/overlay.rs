@@ -15,8 +15,8 @@ use crate::game::ui_theme::{
     CYAN_RGB, DANGER_BG_RGB, DANGER_RGB, DEBUG_PANEL_ALPHA, EMERALD_BG_RGB,
     EMERALD_RGB, ESPRESSO_INK_RGB, FONT_BADGE_PX, FONT_CAPTION_PX, GOLD_INK_RGB, GOLD_RGB,
     GPU_MAGENTA_RGB, LIME_INK_RGB, RADIUS_CARD_PX, RADIUS_HUD_SM_PX, RADIUS_MODAL_PX,
-    TEAL_INK_RGB, WARN_BG_RGB, WARN_RGB, make_bold_label, make_box_style, make_cartouche_style,
-    make_label, rgb, rgba, rgba8,
+    TEAL_INK_RGB, UiAnchor, WARN_BG_RGB, WARN_RGB, make_bold_label, make_box_style,
+    make_cartouche_style, make_label, rgb, rgba, rgba8, set_anchored_rect,
 };
 use godot::builtin::{PackedByteArray, Vector2};
 use godot::classes::canvas_item::TextureFilter;
@@ -56,9 +56,9 @@ const OVERLAY_UPDATE_INTERVAL_SECS: f64 = 0.10;
 /// Pre-allocated scratch string capacity for label formatting.
 const FMT_BUF_CAPACITY_BYTES: usize = 512;
 
-/// Non-overlapping compact pill rectangle (`1280x720`, docked below collectibles row, above gadget dock).
+/// Non-overlapping compact pill rectangle (`1280x720`, docked below multiplayer badge, above gadget dock).
 const COMPACT_POS_X: f32 = 958.0;
-const COMPACT_POS_Y: f32 = 164.0;
+const COMPACT_POS_Y: f32 = 196.0;
 const COMPACT_W_PX: f32 = 310.0;
 const COMPACT_H_PX: f32 = 54.0;
 
@@ -68,9 +68,9 @@ const FULL_LEFT_POS_Y: f32 = 92.0;
 const FULL_LEFT_W_PX: f32 = 304.0;
 const FULL_LEFT_H_PX: f32 = 342.0;
 
-/// Non-overlapping full dashboard right card (below collectibles row, above gadget status pill).
+/// Non-overlapping full dashboard right card (below multiplayer badge, above gadget status pill).
 const FULL_RIGHT_POS_X: f32 = 968.0;
-const FULL_RIGHT_POS_Y: f32 = 164.0;
+const FULL_RIGHT_POS_Y: f32 = 196.0;
 const FULL_RIGHT_W_PX: f32 = 300.0;
 const FULL_RIGHT_H_PX: f32 = 276.0;
 
@@ -244,6 +244,7 @@ impl DebugOverlay {
     pub fn new(parent: &mut Gd<Node>) -> Self {
         let mut layer = CanvasLayer::new_alloc();
         layer.set_name("PerfDebugOverlayLayer");
+        layer.set_physics_interpolation_mode(godot::classes::node::PhysicsInterpolationMode::OFF);
         layer.set_layer(OVERLAY_LAYER_INDEX);
         layer.set_visible(false);
         parent.add_child(&layer);
@@ -364,8 +365,16 @@ impl DebugOverlay {
         // === FULL DASHBOARD: RIGHT CARD (GPU + memory + streaming + Jolt 3D) ===
         let mut full_right_panel = Panel::new_alloc();
         full_right_panel.set_mouse_filter(MouseFilter::IGNORE);
-        full_right_panel.set_position(Vector2::new(FULL_RIGHT_POS_X, FULL_RIGHT_POS_Y));
-        full_right_panel.set_size(Vector2::new(FULL_RIGHT_W_PX, FULL_RIGHT_H_PX));
+        set_anchored_rect(
+            &mut full_right_panel,
+            [
+                FULL_RIGHT_POS_X,
+                FULL_RIGHT_POS_Y,
+                FULL_RIGHT_POS_X + FULL_RIGHT_W_PX,
+                FULL_RIGHT_POS_Y + FULL_RIGHT_H_PX,
+            ],
+            UiAnchor::TopRight,
+        );
         full_right_panel.add_theme_stylebox_override(
             "panel",
             &make_cartouche_style(
@@ -829,6 +838,17 @@ impl DebugOverlay {
             ),
         );
     }
+
+    /// Explicitly frees `DebugOverlayLayer` cleanly on teardown (`0` orphans).
+    pub fn shutdown(&mut self) {
+        self.mode = DebugOverlayMode::Off;
+        if self.layer.is_instance_valid() {
+            if let Some(mut parent) = self.layer.get_parent() {
+                parent.remove_child(&self.layer);
+            }
+            self.layer.queue_free();
+        }
+    }
 }
 
 fn write_label(buf: &mut String, label: &mut Gd<Label>, args: fmt::Arguments<'_>) {
@@ -1117,8 +1137,8 @@ mod tests {
     use super::*;
     use crate::game::hud::{
         ABILITY_CLUSTER_RECT_PX, COLLECTIBLES_ROW_RECT_PX, EVENT_BANNER_RECT_PX,
-        GEAR_DOCK_RECT_PX, GEAR_STATUS_RECT_PX, MINI_FRAME_RECT_PX, PROMPT_PANEL_RECT_PX,
-        SCORE_PANEL_RECT_PX,
+        GEAR_DOCK_RECT_PX, GEAR_STATUS_RECT_PX, MINI_FRAME_RECT_PX, MP_BADGE_RECT_PX,
+        PROMPT_PANEL_RECT_PX, SCORE_PANEL_RECT_PX,
     };
     use crate::game::ui_theme::{BASE_VIEWPORT_H_PX, BASE_VIEWPORT_W_PX};
 
@@ -1133,6 +1153,7 @@ mod tests {
             ("EVENT", EVENT_BANNER_RECT_PX),
             ("MINI", MINI_FRAME_RECT_PX),
             ("COLLECTIBLES", COLLECTIBLES_ROW_RECT_PX),
+            ("MP_BADGE", MP_BADGE_RECT_PX),
             ("PROMPT", PROMPT_PANEL_RECT_PX),
             ("ABILITY", ABILITY_CLUSTER_RECT_PX),
             ("GEAR_DOCK", GEAR_DOCK_RECT_PX),

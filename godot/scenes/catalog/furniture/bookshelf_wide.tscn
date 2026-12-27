@@ -8,19 +8,19 @@ size = Vector3(2, 0.14, 0.42)
 [sub_resource type="BoxShape3D" id="BoxShape3D_jxie4"]
 size = Vector3(2, 1.8, 0.06)
 
-[node name="BookshelfWide" type="StaticBody3D" unique_id=898030265]
+[node name="BookshelfWide" type="StaticBody3D" unique_id=1689560292]
 metadata/_edit_group_ = true
 metadata/catalog_id = "bookshelf_wide"
 metadata/catalog_category = "furniture"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1942853942]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=656568334]
 visibility_range_end = 95.0
 mesh = ExtResource("1_k52ig")
 
-[node name="PlinthCol" type="CollisionShape3D" parent="." unique_id=1324212633]
+[node name="PlinthCol" type="CollisionShape3D" parent="." unique_id=2073423187]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
 shape = SubResource("BoxShape3D_k52ig")
 
-[node name="BackCol" type="CollisionShape3D" parent="." unique_id=1382768487]
+[node name="BackCol" type="CollisionShape3D" parent="." unique_id=818887741]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.04, -0.18)
 shape = SubResource("BoxShape3D_jxie4")

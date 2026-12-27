@@ -13,7 +13,7 @@ bounce = 0.22
 height = 0.24
 radius = 0.22
 
-[node name="Prop_StoryCrackedTeacup" type="RigidBody3D" unique_id=130933031]
+[node name="Prop_StoryCrackedTeacup" type="RigidBody3D" unique_id=1325638256]
 mass = 0.7
 physics_material_override = SubResource("PhysicsMaterial_t33vy")
 continuous_cd = true
@@ -23,31 +23,31 @@ metadata/prop_kind = "story_cracked_teacup"
 metadata/story_shiny_id = "cracked_teacup"
 metadata/_edit_group_ = true
 
-[node name="Collision" type="CollisionShape3D" parent="." unique_id=417469421]
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1847144642]
 shape = SubResource("CylinderShape3D_ljcjb")
 
-[node name="Visuals" type="Node3D" parent="." unique_id=1998835875]
+[node name="Visuals" type="Node3D" parent="." unique_id=380458871]
 
-[node name="Saucer" type="MeshInstance3D" parent="Visuals" unique_id=1411254184]
+[node name="Saucer" type="MeshInstance3D" parent="Visuals" unique_id=138881692]
 transform = Transform3D(0.42, 0, 0, 0, 0.04, 0, 0, 0, 0.42, 0, -0.1, 0)
 material_override = ExtResource("1_m8sj2")
 visibility_range_end = 85.0
 mesh = ExtResource("2_32s8o")
 
-[node name="Cup" type="MeshInstance3D" parent="Visuals" unique_id=2033362731]
+[node name="Cup" type="MeshInstance3D" parent="Visuals" unique_id=434960833]
 transform = Transform3D(0.26, 0, 0, 0, 0.18, 0, 0, 0, 0.26, 0, 0.01, 0)
 material_override = ExtResource("1_m8sj2")
 visibility_range_end = 85.0
 mesh = ExtResource("2_32s8o")
 
-[node name="Rim" type="MeshInstance3D" parent="Visuals" unique_id=133206993]
+[node name="Rim" type="MeshInstance3D" parent="Visuals" unique_id=501257705]
 transform = Transform3D(0.28, 0, 0, 0, 0.02, 0, 0, 0, 0.28, 0, 0.1, 0)
 material_override = ExtResource("3_tt86f")
 cast_shadow = 0
 visibility_range_end = 85.0
 mesh = ExtResource("2_32s8o")
 
-[node name="Handle" type="MeshInstance3D" parent="Visuals" unique_id=849999436]
+[node name="Handle" type="MeshInstance3D" parent="Visuals" unique_id=1787039000]
 transform = Transform3D(0.08, 0, 0, 0, 0.11, 0, 0, 0, 0.04, 0.15, 0.01, 0)
 material_override = ExtResource("1_m8sj2")
 cast_shadow = 0

@@ -10,7 +10,7 @@ bounce = 0.32
 height = 0.78
 radius = 0.28
 
-[node name="Prop_MilkCan" type="RigidBody3D" unique_id=115686658]
+[node name="Prop_MilkCan" type="RigidBody3D" unique_id=1474755519]
 mass = 3.0
 physics_material_override = SubResource("PhysicsMaterial_nhg7u")
 linear_damp = 0.12
@@ -18,11 +18,11 @@ angular_damp = 0.24
 metadata/prop_kind = "milk_can"
 metadata/_edit_group_ = true
 
-[node name="Collision" type="CollisionShape3D" parent="." unique_id=1711687479]
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1055186075]
 shape = SubResource("CylinderShape3D_u7j7r")
 
-[node name="Visuals" type="Node3D" parent="." unique_id=1229202022]
+[node name="Visuals" type="Node3D" parent="." unique_id=1723024672]
 
-[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=614661812]
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=1532260464]
 visibility_range_end = 85.0
 mesh = ExtResource("1_nhg7u")

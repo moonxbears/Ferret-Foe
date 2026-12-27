@@ -5,15 +5,15 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_3qrt6"]
 size = Vector3(0.78, 1.8, 0.78)
 
-[node name="ArcadeCabinetBlue" type="StaticBody3D" unique_id=438710739]
+[node name="ArcadeCabinetBlue" type="StaticBody3D" unique_id=545685292]
 metadata/_edit_group_ = true
 metadata/catalog_id = "arcade_cabinet_blue"
 metadata/catalog_category = "electronics"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1781022574]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=732669641]
 visibility_range_end = 95.0
 mesh = ExtResource("1_3qrt6")
 
-[node name="CabinetCol" type="CollisionShape3D" parent="." unique_id=1974752264]
+[node name="CabinetCol" type="CollisionShape3D" parent="." unique_id=2133935203]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("BoxShape3D_3qrt6")

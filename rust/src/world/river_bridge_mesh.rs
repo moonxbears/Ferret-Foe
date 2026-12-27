@@ -7,6 +7,7 @@
 //! `BoxShape3D` colliders. The thin Godot wrapper [`build_river_bridge_scene`] centers the root
 //! node at the bridge midpoint world origin and mounts one `StaticBody3D` for smooth traversal.
 
+use crate::physics::tuning::COLLISION_LAYER_WORLD;
 use crate::world::map::{
     IslandMap, RiverBridgeSpec, RoadCorridorKind, corridor_profile, lerp, smoothstep,
 };
@@ -715,6 +716,8 @@ pub fn build_river_bridge_scene(
 
     let mut body = StaticBody3D::new_alloc();
     body.set_name("BridgeBody");
+    body.set_collision_layer(COLLISION_LAYER_WORLD);
+    body.set_collision_mask(COLLISION_LAYER_WORLD);
     for (i, col) in parts.colliders.iter().enumerate() {
         let mut shape = BoxShape3D::new_gd();
         shape.set_size(Vector3::new(col.size[0], col.size[1], col.size[2]));

@@ -2,6 +2,7 @@
 
 pub mod debug;
 pub mod game;
+pub mod net;
 pub mod physics;
 pub mod player;
 pub mod world;

@@ -491,6 +491,7 @@ impl SplatienPool {
         camera: &mut OrbitCamera,
         nearest_landmark: LandmarkId,
         juice: &mut WorldVfxJuice,
+        out_blasts: &mut Vec<([f32; 3], f32, f32)>,
     ) -> usize {
         let mut detonated = 0_usize;
         let mut total_prop_hits = 0_usize;
@@ -527,6 +528,7 @@ impl SplatienPool {
             }
 
             let p_hits = props.apply_radial_impulse_with_freeze(world_pos, blast_r, blast_p, queue);
+            out_blasts.push(([world_pos.x, world_pos.y, world_pos.z], blast_r, blast_p));
             let n_hits = npcs.trigger_ragdoll_in_radius_with_freeze(
                 world_pos,
                 blast_r,

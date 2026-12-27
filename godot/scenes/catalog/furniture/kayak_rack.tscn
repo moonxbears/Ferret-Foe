@@ -5,15 +5,15 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_e3orm"]
 size = Vector3(2.6, 0.22, 0.78)
 
-[node name="KayakRack" type="StaticBody3D" unique_id=1608319614]
+[node name="KayakRack" type="StaticBody3D" unique_id=2145549238]
 metadata/_edit_group_ = true
 metadata/catalog_id = "kayak_rack"
 metadata/catalog_category = "furniture"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=301938078]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1855270675]
 visibility_range_end = 95.0
 mesh = ExtResource("1_e3orm")
 
-[node name="BaseCol" type="CollisionShape3D" parent="." unique_id=1009154069]
+[node name="BaseCol" type="CollisionShape3D" parent="." unique_id=1834466042]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, 0)
 shape = SubResource("BoxShape3D_e3orm")

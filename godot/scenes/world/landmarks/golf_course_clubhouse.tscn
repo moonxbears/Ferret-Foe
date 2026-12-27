@@ -190,306 +190,306 @@ bounce = 0.36
 friction = 0.28
 bounce = 0.78
 
-[node name="LM_GolfCourseClubhouse" type="Node3D" unique_id=1237924871]
+[node name="LM_GolfCourseClubhouse" type="Node3D" unique_id=1307660004]
 
-[node name="ClubhouseBuilding" type="Node3D" parent="." unique_id=990727855]
+[node name="ClubhouseBuilding" type="Node3D" parent="." unique_id=514184041]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -8)
 
-[node name="Floor" type="StaticBody3D" parent="ClubhouseBuilding" unique_id=1975497412]
+[node name="Floor" type="StaticBody3D" parent="ClubhouseBuilding" unique_id=923222295]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="ClubhouseBuilding/Floor" unique_id=1972345413]
+[node name="Mesh" type="MeshInstance3D" parent="ClubhouseBuilding/Floor" unique_id=583864900]
 material_override = ExtResource("1_ewvhc")
 visibility_range_end = 130.0
 mesh = SubResource("BoxMesh_igdxo")
 
-[node name="Collision" type="CollisionShape3D" parent="ClubhouseBuilding/Floor" unique_id=1482795893]
+[node name="Collision" type="CollisionShape3D" parent="ClubhouseBuilding/Floor" unique_id=1348000973]
 shape = SubResource("BoxShape3D_5cm6f")
 
-[node name="Roof" type="StaticBody3D" parent="ClubhouseBuilding" unique_id=1614188834]
+[node name="Roof" type="StaticBody3D" parent="ClubhouseBuilding" unique_id=1718849469]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.98, 0)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="ClubhouseBuilding/Roof" unique_id=1206652710]
+[node name="Mesh" type="MeshInstance3D" parent="ClubhouseBuilding/Roof" unique_id=345990938]
 material_override = ExtResource("7_6r21s")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_hngk3")
 
-[node name="Collision" type="CollisionShape3D" parent="ClubhouseBuilding/Roof" unique_id=1202833741]
+[node name="Collision" type="CollisionShape3D" parent="ClubhouseBuilding/Roof" unique_id=1677794152]
 shape = SubResource("BoxShape3D_5vy1b")
 
-[node name="FrontWallLeft" type="StaticBody3D" parent="ClubhouseBuilding" unique_id=173391343]
+[node name="FrontWallLeft" type="StaticBody3D" parent="ClubhouseBuilding" unique_id=1850984938]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3999996, 2.4, 5.5)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="ClubhouseBuilding/FrontWallLeft" unique_id=1177338123]
+[node name="Mesh" type="MeshInstance3D" parent="ClubhouseBuilding/FrontWallLeft" unique_id=1933812920]
 material_override = ExtResource("11_igdxo")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_eqxld")
 
-[node name="Collision" type="CollisionShape3D" parent="ClubhouseBuilding/FrontWallLeft" unique_id=77810924]
+[node name="Collision" type="CollisionShape3D" parent="ClubhouseBuilding/FrontWallLeft" unique_id=1739874553]
 shape = SubResource("BoxShape3D_qu38g")
 
-[node name="FrontWallRight" type="StaticBody3D" parent="ClubhouseBuilding" unique_id=1145572571]
+[node name="FrontWallRight" type="StaticBody3D" parent="ClubhouseBuilding" unique_id=628712745]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3999996, 2.4, 5.5)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="ClubhouseBuilding/FrontWallRight" unique_id=167446992]
+[node name="Mesh" type="MeshInstance3D" parent="ClubhouseBuilding/FrontWallRight" unique_id=883955290]
 material_override = ExtResource("11_igdxo")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_7tio2")
 
-[node name="Collision" type="CollisionShape3D" parent="ClubhouseBuilding/FrontWallRight" unique_id=997406788]
+[node name="Collision" type="CollisionShape3D" parent="ClubhouseBuilding/FrontWallRight" unique_id=1009934009]
 shape = SubResource("BoxShape3D_4nhte")
 
-[node name="FrontLintel" type="StaticBody3D" parent="ClubhouseBuilding" unique_id=968501620]
+[node name="FrontLintel" type="StaticBody3D" parent="ClubhouseBuilding" unique_id=1382286294]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.9, 5.5)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="ClubhouseBuilding/FrontLintel" unique_id=94284363]
+[node name="Mesh" type="MeshInstance3D" parent="ClubhouseBuilding/FrontLintel" unique_id=1645526847]
 material_override = ExtResource("11_igdxo")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_ul0dt")
 
-[node name="Collision" type="CollisionShape3D" parent="ClubhouseBuilding/FrontLintel" unique_id=1106474024]
+[node name="Collision" type="CollisionShape3D" parent="ClubhouseBuilding/FrontLintel" unique_id=231344797]
 shape = SubResource("BoxShape3D_a8vbe")
 
-[node name="BackWall" type="StaticBody3D" parent="ClubhouseBuilding" unique_id=1473654647]
+[node name="BackWall" type="StaticBody3D" parent="ClubhouseBuilding" unique_id=1774359155]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, -5.5)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="ClubhouseBuilding/BackWall" unique_id=620028583]
+[node name="Mesh" type="MeshInstance3D" parent="ClubhouseBuilding/BackWall" unique_id=819157701]
 material_override = ExtResource("11_igdxo")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_0b76k")
 
-[node name="Collision" type="CollisionShape3D" parent="ClubhouseBuilding/BackWall" unique_id=353185599]
+[node name="Collision" type="CollisionShape3D" parent="ClubhouseBuilding/BackWall" unique_id=798483893]
 shape = SubResource("BoxShape3D_rd3wa")
 
-[node name="LeftWallFront" type="StaticBody3D" parent="ClubhouseBuilding" unique_id=53463676]
+[node name="LeftWallFront" type="StaticBody3D" parent="ClubhouseBuilding" unique_id=1652403305]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 2.4, 3.0249999)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="ClubhouseBuilding/LeftWallFront" unique_id=1232153171]
+[node name="Mesh" type="MeshInstance3D" parent="ClubhouseBuilding/LeftWallFront" unique_id=717034716]
 material_override = ExtResource("11_igdxo")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_nf2jj")
 
-[node name="Collision" type="CollisionShape3D" parent="ClubhouseBuilding/LeftWallFront" unique_id=520688043]
+[node name="Collision" type="CollisionShape3D" parent="ClubhouseBuilding/LeftWallFront" unique_id=1412140039]
 shape = SubResource("BoxShape3D_lk8pb")
 
-[node name="LeftWallBack" type="StaticBody3D" parent="ClubhouseBuilding" unique_id=2119314720]
+[node name="LeftWallBack" type="StaticBody3D" parent="ClubhouseBuilding" unique_id=550249813]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 2.4, -3.0249999)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="ClubhouseBuilding/LeftWallBack" unique_id=976300944]
+[node name="Mesh" type="MeshInstance3D" parent="ClubhouseBuilding/LeftWallBack" unique_id=1664686943]
 material_override = ExtResource("11_igdxo")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_nm5v7")
 
-[node name="Collision" type="CollisionShape3D" parent="ClubhouseBuilding/LeftWallBack" unique_id=1426775688]
+[node name="Collision" type="CollisionShape3D" parent="ClubhouseBuilding/LeftWallBack" unique_id=947084321]
 shape = SubResource("BoxShape3D_s7uyw")
 
-[node name="LeftVentLintel" type="StaticBody3D" parent="ClubhouseBuilding" unique_id=117501816]
+[node name="LeftVentLintel" type="StaticBody3D" parent="ClubhouseBuilding" unique_id=1045675563]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 2.9250002, 0)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="ClubhouseBuilding/LeftVentLintel" unique_id=733765840]
+[node name="Mesh" type="MeshInstance3D" parent="ClubhouseBuilding/LeftVentLintel" unique_id=1673308601]
 material_override = ExtResource("11_igdxo")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_b0pid")
 
-[node name="Collision" type="CollisionShape3D" parent="ClubhouseBuilding/LeftVentLintel" unique_id=339589912]
+[node name="Collision" type="CollisionShape3D" parent="ClubhouseBuilding/LeftVentLintel" unique_id=1302033077]
 shape = SubResource("BoxShape3D_856i4")
 
-[node name="RightWall" type="StaticBody3D" parent="ClubhouseBuilding" unique_id=272719935]
+[node name="RightWall" type="StaticBody3D" parent="ClubhouseBuilding" unique_id=1975120828]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 2.4, 0)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="ClubhouseBuilding/RightWall" unique_id=424731840]
+[node name="Mesh" type="MeshInstance3D" parent="ClubhouseBuilding/RightWall" unique_id=1921918624]
 material_override = ExtResource("11_igdxo")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_assnk")
 
-[node name="Collision" type="CollisionShape3D" parent="ClubhouseBuilding/RightWall" unique_id=1874611556]
+[node name="Collision" type="CollisionShape3D" parent="ClubhouseBuilding/RightWall" unique_id=1981199887]
 shape = SubResource("BoxShape3D_ln6po")
 
-[node name="VentFrame" type="Node3D" parent="ClubhouseBuilding" unique_id=348926218]
+[node name="VentFrame" type="Node3D" parent="ClubhouseBuilding" unique_id=534394858]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 0)
 
-[node name="TopTrim" type="MeshInstance3D" parent="ClubhouseBuilding/VentFrame" unique_id=2014370397]
+[node name="TopTrim" type="MeshInstance3D" parent="ClubhouseBuilding/VentFrame" unique_id=1319483975]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1099999, 0)
 material_override = ExtResource("13_hngk3")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_v3sld")
 
-[node name="LeftTrim" type="MeshInstance3D" parent="ClubhouseBuilding/VentFrame" unique_id=1285426811]
+[node name="LeftTrim" type="MeshInstance3D" parent="ClubhouseBuilding/VentFrame" unique_id=1134855408]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0.61)
 material_override = ExtResource("13_hngk3")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_e8guc")
 
-[node name="RightTrim" type="MeshInstance3D" parent="ClubhouseBuilding/VentFrame" unique_id=1829257525]
+[node name="RightTrim" type="MeshInstance3D" parent="ClubhouseBuilding/VentFrame" unique_id=196714969]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, -0.61)
 material_override = ExtResource("13_hngk3")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_au85k")
 
-[node name="ShellTrim" type="Node3D" parent="ClubhouseBuilding" unique_id=126803646]
+[node name="ShellTrim" type="Node3D" parent="ClubhouseBuilding" unique_id=1515578794]
 
-[node name="DoorJambLeft" type="MeshInstance3D" parent="ClubhouseBuilding/ShellTrim" unique_id=795570023]
+[node name="DoorJambLeft" type="MeshInstance3D" parent="ClubhouseBuilding/ShellTrim" unique_id=42884035]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 1.5, 5.5)
 material_override = ExtResource("5_nf2jj")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_ghnnf")
 
-[node name="DoorJambRight" type="MeshInstance3D" parent="ClubhouseBuilding/ShellTrim" unique_id=277709912]
+[node name="DoorJambRight" type="MeshInstance3D" parent="ClubhouseBuilding/ShellTrim" unique_id=201306783]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 1.5, 5.5)
 material_override = ExtResource("5_nf2jj")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_tyd5x")
 
-[node name="DoorLintel" type="MeshInstance3D" parent="ClubhouseBuilding/ShellTrim" unique_id=270843960]
+[node name="DoorLintel" type="MeshInstance3D" parent="ClubhouseBuilding/ShellTrim" unique_id=2026011727]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.11, 5.5)
 material_override = ExtResource("5_nf2jj")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_5ydxe")
 
-[node name="DoorLintelCap" type="MeshInstance3D" parent="ClubhouseBuilding/ShellTrim" unique_id=319772929]
+[node name="DoorLintelCap" type="MeshInstance3D" parent="ClubhouseBuilding/ShellTrim" unique_id=312734962]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.265, 5.5)
 material_override = ExtResource("5_nf2jj")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_0f0st")
 
-[node name="ThresholdStepUpper" type="MeshInstance3D" parent="ClubhouseBuilding/ShellTrim" unique_id=1884974325]
+[node name="ThresholdStepUpper" type="MeshInstance3D" parent="ClubhouseBuilding/ShellTrim" unique_id=1203158755]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 5.925)
 material_override = ExtResource("6_yve8m")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_keeoj")
 
-[node name="ThresholdStepLower" type="MeshInstance3D" parent="ClubhouseBuilding/ShellTrim" unique_id=1386372151]
+[node name="ThresholdStepLower" type="MeshInstance3D" parent="ClubhouseBuilding/ShellTrim" unique_id=43947642]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 6.395)
 material_override = ExtResource("6_yve8m")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_0p7vb")
 
-[node name="CornerPilaster_NW" type="MeshInstance3D" parent="ClubhouseBuilding/ShellTrim" unique_id=972859344]
+[node name="CornerPilaster_NW" type="MeshInstance3D" parent="ClubhouseBuilding/ShellTrim" unique_id=1681573355]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.063, 2.4, -5.563)
 material_override = ExtResource("5_nf2jj")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_hh86q")
 
-[node name="CornerPilaster_NE" type="MeshInstance3D" parent="ClubhouseBuilding/ShellTrim" unique_id=1897788943]
+[node name="CornerPilaster_NE" type="MeshInstance3D" parent="ClubhouseBuilding/ShellTrim" unique_id=162949337]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.063, 2.4, -5.563)
 material_override = ExtResource("5_nf2jj")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_ybamd")
 
-[node name="CornerPilaster_SW" type="MeshInstance3D" parent="ClubhouseBuilding/ShellTrim" unique_id=1723167416]
+[node name="CornerPilaster_SW" type="MeshInstance3D" parent="ClubhouseBuilding/ShellTrim" unique_id=282713326]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.063, 2.4, 5.563)
 material_override = ExtResource("5_nf2jj")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_eymcc")
 
-[node name="CornerPilaster_SE" type="MeshInstance3D" parent="ClubhouseBuilding/ShellTrim" unique_id=1597564527]
+[node name="CornerPilaster_SE" type="MeshInstance3D" parent="ClubhouseBuilding/ShellTrim" unique_id=2134634166]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.063, 2.4, 5.563)
 material_override = ExtResource("5_nf2jj")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_vjnvd")
 
-[node name="CorniceFront" type="MeshInstance3D" parent="ClubhouseBuilding/ShellTrim" unique_id=835504106]
+[node name="CorniceFront" type="MeshInstance3D" parent="ClubhouseBuilding/ShellTrim" unique_id=855767266]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.7076, 5.72)
 material_override = ExtResource("5_nf2jj")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_80kmd")
 
-[node name="CorniceBack" type="MeshInstance3D" parent="ClubhouseBuilding/ShellTrim" unique_id=953799709]
+[node name="CorniceBack" type="MeshInstance3D" parent="ClubhouseBuilding/ShellTrim" unique_id=1541416314]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.7076, -5.72)
 material_override = ExtResource("5_nf2jj")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_wb7jf")
 
-[node name="CorniceLeft" type="MeshInstance3D" parent="ClubhouseBuilding/ShellTrim" unique_id=211452760]
+[node name="CorniceLeft" type="MeshInstance3D" parent="ClubhouseBuilding/ShellTrim" unique_id=148026236]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.22, 4.7076, 0)
 material_override = ExtResource("5_nf2jj")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_f6nqb")
 
-[node name="CorniceRight" type="MeshInstance3D" parent="ClubhouseBuilding/ShellTrim" unique_id=385980747]
+[node name="CorniceRight" type="MeshInstance3D" parent="ClubhouseBuilding/ShellTrim" unique_id=2142945283]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.22, 4.7076, 0)
 material_override = ExtResource("5_nf2jj")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_bkf3g")
 
-[node name="CorniceLipFront" type="MeshInstance3D" parent="ClubhouseBuilding/ShellTrim" unique_id=1001477932]
+[node name="CorniceLipFront" type="MeshInstance3D" parent="ClubhouseBuilding/ShellTrim" unique_id=2080942458]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5476003, 5.64)
 material_override = ExtResource("5_nf2jj")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_yve8m")
 
-[node name="CorniceLipBack" type="MeshInstance3D" parent="ClubhouseBuilding/ShellTrim" unique_id=976184271]
+[node name="CorniceLipBack" type="MeshInstance3D" parent="ClubhouseBuilding/ShellTrim" unique_id=912274465]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5476003, -5.64)
 material_override = ExtResource("5_nf2jj")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_lfq01")
 
-[node name="CorniceLipLeft" type="MeshInstance3D" parent="ClubhouseBuilding/ShellTrim" unique_id=1690831600]
+[node name="CorniceLipLeft" type="MeshInstance3D" parent="ClubhouseBuilding/ShellTrim" unique_id=1178393626]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.14, 4.5476003, 0)
 material_override = ExtResource("5_nf2jj")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_3w5j8")
 
-[node name="CorniceLipRight" type="MeshInstance3D" parent="ClubhouseBuilding/ShellTrim" unique_id=827771606]
+[node name="CorniceLipRight" type="MeshInstance3D" parent="ClubhouseBuilding/ShellTrim" unique_id=953567161]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.14, 4.5476003, 0)
 material_override = ExtResource("5_nf2jj")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_lqkph")
 
-[node name="Interior" type="Node3D" parent="ClubhouseBuilding" unique_id=245462108]
+[node name="Interior" type="Node3D" parent="ClubhouseBuilding" unique_id=1568879489]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0)
 
-[node name="ArchMesh" type="MeshInstance3D" parent="ClubhouseBuilding/Interior" unique_id=965041932]
+[node name="ArchMesh" type="MeshInstance3D" parent="ClubhouseBuilding/Interior" unique_id=1405782608]
 cast_shadow = 0
 visibility_range_end = 150.0
 mesh = ExtResource("7_igdxo")
 
-[node name="InteriorCollision" type="StaticBody3D" parent="ClubhouseBuilding/Interior" unique_id=1756318454]
+[node name="InteriorCollision" type="StaticBody3D" parent="ClubhouseBuilding/Interior" unique_id=1595984424]
 
-[node name="WallCol_01" type="CollisionShape3D" parent="ClubhouseBuilding/Interior/InteriorCollision" unique_id=1915626247]
+[node name="WallCol_01" type="CollisionShape3D" parent="ClubhouseBuilding/Interior/InteriorCollision" unique_id=157133758]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.9849997, 2.2800002, -1.75)
 shape = SubResource("BoxShape3D_0vqgt")
 
-[node name="WallCol_02" type="CollisionShape3D" parent="ClubhouseBuilding/Interior/InteriorCollision" unique_id=1493323032]
+[node name="WallCol_02" type="CollisionShape3D" parent="ClubhouseBuilding/Interior/InteriorCollision" unique_id=79982955]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.874, 2.2800002, -1.75)
 shape = SubResource("BoxShape3D_g5v03")
 
-[node name="WallCol_03" type="CollisionShape3D" parent="ClubhouseBuilding/Interior/InteriorCollision" unique_id=2101235741]
+[node name="WallCol_03" type="CollisionShape3D" parent="ClubhouseBuilding/Interior/InteriorCollision" unique_id=328663627]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6050003, -1.75)
 shape = SubResource("BoxShape3D_dae8u")
 
-[node name="InteriorProbe" type="ReflectionProbe" parent="ClubhouseBuilding" unique_id=1953238323]
+[node name="InteriorProbe" type="ReflectionProbe" parent="ClubhouseBuilding" unique_id=1154620282]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7480004, 0)
 intensity = 0.84
 size = Vector3(13.900001, 5.3600006, 10.900001)
@@ -499,7 +499,7 @@ ambient_mode = 2
 ambient_color = Color(1, 0.8, 0.44, 1)
 ambient_color_energy = 0.42
 
-[node name="InteriorFillLight" type="OmniLight3D" parent="ClubhouseBuilding" unique_id=1552456938]
+[node name="InteriorFillLight" type="OmniLight3D" parent="ClubhouseBuilding" unique_id=882399153]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7936003, 0)
 light_color = Color(1, 0.78, 0.42, 1)
 light_energy = 0.88
@@ -508,7 +508,7 @@ light_specular = 0.12
 omni_range = 13.205
 omni_attenuation = 0.85
 
-[node name="DoorwayGlowLight" type="OmniLight3D" parent="ClubhouseBuilding" unique_id=908961314]
+[node name="DoorwayGlowLight" type="OmniLight3D" parent="ClubhouseBuilding" unique_id=2023233971]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 4.9300003)
 light_color = Color(1, 0.74, 0.3, 1)
 light_energy = 1.85
@@ -518,273 +518,273 @@ distance_fade_begin = 55.0
 distance_fade_length = 18.0
 omni_range = 9.5
 
-[node name="ClubhouseBuildingObjects" type="Node3D" parent="." unique_id=545327281]
+[node name="ClubhouseBuildingObjects" type="Node3D" parent="." unique_id=1269081822]
 
-[node name="AreaRug_01" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=822800504 instance=ExtResource("8_5cm6f")]
+[node name="AreaRug_01" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=64423219 instance=ExtResource("8_5cm6f")]
 transform = Transform3D(2.6, 0, 0, 0, 1, 0, 0, 0, 2, -8.49375, 0.255, -6.3)
 metadata/_edit_group_ = true
 metadata/catalog_id = "area_rug"
 metadata/catalog_category = "decor"
 
-[node name="BookshelfMedium_02" type="StaticBody3D" parent="ClubhouseBuildingObjects" unique_id=1615597234 instance=ExtResource("9_hngk3")]
+[node name="BookshelfMedium_02" type="StaticBody3D" parent="ClubhouseBuildingObjects" unique_id=608002429 instance=ExtResource("9_hngk3")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -12.23, 0.24, -6.3)
 metadata/_edit_group_ = true
 metadata/catalog_id = "bookshelf_medium"
 metadata/catalog_category = "furniture"
 
-[node name="CheckoutCounterWood_03" type="StaticBody3D" parent="ClubhouseBuildingObjects" unique_id=917520151 instance=ExtResource("10_5vy1b")]
+[node name="CheckoutCounterWood_03" type="StaticBody3D" parent="ClubhouseBuildingObjects" unique_id=953461278 instance=ExtResource("10_5vy1b")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.84375, 0.24, -6.5)
 metadata/_edit_group_ = true
 metadata/catalog_id = "checkout_counter_wood"
 metadata/catalog_category = "furniture"
 
-[node name="PosRegister_04" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=105154669 instance=ExtResource("11_eqxld")]
+[node name="PosRegister_04" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=1609718470 instance=ExtResource("11_eqxld")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.37375, 1.18, -6.64)
 metadata/_edit_group_ = true
 metadata/catalog_id = "pos_register"
 metadata/catalog_category = "electronics"
 
-[node name="RetailWallShelf_05" type="StaticBody3D" parent="ClubhouseBuildingObjects" unique_id=1896690741 instance=ExtResource("12_qu38g")]
+[node name="RetailWallShelf_05" type="StaticBody3D" parent="ClubhouseBuildingObjects" unique_id=1692527571 instance=ExtResource("12_qu38g")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.17000008, 0.24, -6.3)
 metadata/_edit_group_ = true
 metadata/catalog_id = "retail_wall_shelf"
 metadata/catalog_category = "furniture"
 
-[node name="GarmentRack_06" type="StaticBody3D" parent="ClubhouseBuildingObjects" unique_id=1431000592 instance=ExtResource("13_7tio2")]
+[node name="GarmentRack_06" type="StaticBody3D" parent="ClubhouseBuildingObjects" unique_id=1523024166 instance=ExtResource("13_7tio2")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.7875, 0.24, -6.7)
 metadata/_edit_group_ = true
 metadata/catalog_id = "garment_rack"
 metadata/catalog_category = "furniture"
 
-[node name="GymLocker_07" type="StaticBody3D" parent="ClubhouseBuildingObjects" unique_id=584584250 instance=ExtResource("14_4nhte")]
+[node name="GymLocker_07" type="StaticBody3D" parent="ClubhouseBuildingObjects" unique_id=530865033 instance=ExtResource("14_4nhte")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.639999, 0.24, -12.700001)
 metadata/_edit_group_ = true
 metadata/catalog_id = "gym_locker"
 metadata/catalog_category = "furniture"
 
-[node name="GymLocker_08" type="StaticBody3D" parent="ClubhouseBuildingObjects" unique_id=1261733489 instance=ExtResource("14_4nhte")]
+[node name="GymLocker_08" type="StaticBody3D" parent="ClubhouseBuildingObjects" unique_id=236775162 instance=ExtResource("14_4nhte")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.12, 0.24, -12.700001)
 metadata/_edit_group_ = true
 metadata/catalog_id = "gym_locker"
 metadata/catalog_category = "furniture"
 
-[node name="GymLocker_09" type="StaticBody3D" parent="ClubhouseBuildingObjects" unique_id=1131010527 instance=ExtResource("14_4nhte")]
+[node name="GymLocker_09" type="StaticBody3D" parent="ClubhouseBuildingObjects" unique_id=110597981 instance=ExtResource("14_4nhte")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 0.24, -12.700001)
 metadata/_edit_group_ = true
 metadata/catalog_id = "gym_locker"
 metadata/catalog_category = "furniture"
 
-[node name="GymLocker_10" type="StaticBody3D" parent="ClubhouseBuildingObjects" unique_id=965064483 instance=ExtResource("14_4nhte")]
+[node name="GymLocker_10" type="StaticBody3D" parent="ClubhouseBuildingObjects" unique_id=1016160291 instance=ExtResource("14_4nhte")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.08, 0.24, -12.700001)
 metadata/_edit_group_ = true
 metadata/catalog_id = "gym_locker"
 metadata/catalog_category = "furniture"
 
-[node name="GymLocker_11" type="StaticBody3D" parent="ClubhouseBuildingObjects" unique_id=1561522887 instance=ExtResource("14_4nhte")]
+[node name="GymLocker_11" type="StaticBody3D" parent="ClubhouseBuildingObjects" unique_id=436605849 instance=ExtResource("14_4nhte")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.56, 0.24, -12.700001)
 metadata/_edit_group_ = true
 metadata/catalog_id = "gym_locker"
 metadata/catalog_category = "furniture"
 
-[node name="GymLocker_12" type="StaticBody3D" parent="ClubhouseBuildingObjects" unique_id=1249297377 instance=ExtResource("14_4nhte")]
+[node name="GymLocker_12" type="StaticBody3D" parent="ClubhouseBuildingObjects" unique_id=1725587990 instance=ExtResource("14_4nhte")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.44, 0.24, -12.700001)
 metadata/_edit_group_ = true
 metadata/catalog_id = "gym_locker"
 metadata/catalog_category = "furniture"
 
-[node name="GymLocker_13" type="StaticBody3D" parent="ClubhouseBuildingObjects" unique_id=1299378790 instance=ExtResource("14_4nhte")]
+[node name="GymLocker_13" type="StaticBody3D" parent="ClubhouseBuildingObjects" unique_id=1173409150 instance=ExtResource("14_4nhte")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.92, 0.24, -12.700001)
 metadata/_edit_group_ = true
 metadata/catalog_id = "gym_locker"
 metadata/catalog_category = "furniture"
 
-[node name="GymLocker_14" type="StaticBody3D" parent="ClubhouseBuildingObjects" unique_id=271697138 instance=ExtResource("14_4nhte")]
+[node name="GymLocker_14" type="StaticBody3D" parent="ClubhouseBuildingObjects" unique_id=843520067 instance=ExtResource("14_4nhte")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 0.24, -12.700001)
 metadata/_edit_group_ = true
 metadata/catalog_id = "gym_locker"
 metadata/catalog_category = "furniture"
 
-[node name="GymLocker_15" type="StaticBody3D" parent="ClubhouseBuildingObjects" unique_id=494469518 instance=ExtResource("14_4nhte")]
+[node name="GymLocker_15" type="StaticBody3D" parent="ClubhouseBuildingObjects" unique_id=1919915782 instance=ExtResource("14_4nhte")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.88, 0.24, -12.700001)
 metadata/_edit_group_ = true
 metadata/catalog_id = "gym_locker"
 metadata/catalog_category = "furniture"
 
-[node name="GymLocker_16" type="StaticBody3D" parent="ClubhouseBuildingObjects" unique_id=532981737 instance=ExtResource("14_4nhte")]
+[node name="GymLocker_16" type="StaticBody3D" parent="ClubhouseBuildingObjects" unique_id=132272064 instance=ExtResource("14_4nhte")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3600001, 0.24, -12.700001)
 metadata/_edit_group_ = true
 metadata/catalog_id = "gym_locker"
 metadata/catalog_category = "furniture"
 
-[node name="TowelRack_17" type="StaticBody3D" parent="ClubhouseBuildingObjects" unique_id=920106699 instance=ExtResource("15_ul0dt")]
+[node name="TowelRack_17" type="StaticBody3D" parent="ClubhouseBuildingObjects" unique_id=1421832704 instance=ExtResource("15_ul0dt")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.3499999, 0.24, -11.45)
 metadata/_edit_group_ = true
 metadata/catalog_id = "towel_rack"
 metadata/catalog_category = "furniture"
 
-[node name="WallArtLandscape01_18" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=731196075 instance=ExtResource("16_a8vbe")]
+[node name="WallArtLandscape01_18" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=580447869 instance=ExtResource("16_a8vbe")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2.02, -13.122)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_art_landscape_01"
 metadata/catalog_category = "decor"
 
-[node name="WallSconceBrass_19" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=522464405 instance=ExtResource("17_0b76k")]
+[node name="WallSconceBrass_19" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=249347093 instance=ExtResource("17_0b76k")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.85, 2.1, -13.122)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallSconceBrass_20" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=807507796 instance=ExtResource("17_0b76k")]
+[node name="WallSconceBrass_20" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=927315265 instance=ExtResource("17_0b76k")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.15, 2.1, -13.122)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallArtLandscape03_21" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=422589859 instance=ExtResource("18_rd3wa")]
+[node name="WallArtLandscape03_21" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=1591147538 instance=ExtResource("18_rd3wa")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.6220002, 2.02, -11.375)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_art_landscape_03"
 metadata/catalog_category = "decor"
 
-[node name="WallArtLandscape04_22" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=111543978 instance=ExtResource("19_nf2jj")]
+[node name="WallArtLandscape04_22" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=375613051 instance=ExtResource("19_nf2jj")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.6220002, 2.02, -7.6049995)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_art_landscape_04"
 metadata/catalog_category = "decor"
 
-[node name="WallSconceBrass_23" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=1987188116 instance=ExtResource("17_0b76k")]
+[node name="WallSconceBrass_23" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=742327067 instance=ExtResource("17_0b76k")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.6220002, 2.1, -8.455)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallSconceBrass_24" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=394625450 instance=ExtResource("17_0b76k")]
+[node name="WallSconceBrass_24" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=1559567794 instance=ExtResource("17_0b76k")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.6220002, 2.1, -6.7549996)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallArtLandscape01_25" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=425572640 instance=ExtResource("16_a8vbe")]
+[node name="WallArtLandscape01_25" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=602542927 instance=ExtResource("16_a8vbe")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.6220002, 2.02, -5.1449995)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_art_landscape_01"
 metadata/catalog_category = "decor"
 
-[node name="WallSconceBrass_26" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=1356461112 instance=ExtResource("17_0b76k")]
+[node name="WallSconceBrass_26" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=1751440300 instance=ExtResource("17_0b76k")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.6220002, 2.1, -5.995)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallSconceBrass_27" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=1788731601 instance=ExtResource("17_0b76k")]
+[node name="WallSconceBrass_27" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=1444043911 instance=ExtResource("17_0b76k")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.6220002, 2.1, -4.2949996)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallArtLandscape04_28" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=932714016 instance=ExtResource("19_nf2jj")]
+[node name="WallArtLandscape04_28" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=68776938 instance=ExtResource("19_nf2jj")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -12.622, 2.02, -11.375)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_art_landscape_04"
 metadata/catalog_category = "decor"
 
-[node name="WallArtLandscape01_29" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=925161515 instance=ExtResource("16_a8vbe")]
+[node name="WallArtLandscape01_29" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=1607205002 instance=ExtResource("16_a8vbe")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.985, 2.02, -9.67)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_art_landscape_01"
 metadata/catalog_category = "decor"
 
-[node name="WallSconceBrass_30" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=1838818726 instance=ExtResource("17_0b76k")]
+[node name="WallSconceBrass_30" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=2057437 instance=ExtResource("17_0b76k")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.805, 2.1, -9.67)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallSconceBrass_31" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=1353504889 instance=ExtResource("17_0b76k")]
+[node name="WallSconceBrass_31" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=326391021 instance=ExtResource("17_0b76k")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.164999, 2.1, -9.67)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallArtLandscape02_32" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=1228093083 instance=ExtResource("20_lk8pb")]
+[node name="WallArtLandscape02_32" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=1519693558 instance=ExtResource("20_lk8pb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.126, 2.02, -9.67)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_art_landscape_02"
 metadata/catalog_category = "decor"
 
-[node name="WallSconceBrass_33" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=1044681436 instance=ExtResource("17_0b76k")]
+[node name="WallSconceBrass_33" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=1561444333 instance=ExtResource("17_0b76k")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9459999, 2.1, -9.67)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallSconceBrass_34" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=268496253 instance=ExtResource("17_0b76k")]
+[node name="WallSconceBrass_34" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=377653390 instance=ExtResource("17_0b76k")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3059998, 2.1, -9.67)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WelcomeMatRug_35" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=715524568 instance=ExtResource("21_nm5v7")]
+[node name="WelcomeMatRug_35" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=204910528 instance=ExtResource("21_nm5v7")]
 transform = Transform3D(2.2, 0, 0, 0, 1, 0, 0, 0, 0.86, -6, 0.255, -3.4399996)
 metadata/_edit_group_ = true
 metadata/catalog_id = "welcome_mat_rug"
 metadata/catalog_category = "decor"
 
-[node name="CeilingPendantBrass_36" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=8076981 instance=ExtResource("22_s7uyw")]
+[node name="CeilingPendantBrass_36" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=392376686 instance=ExtResource("22_s7uyw")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.921875, 4.77, -6.3)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_pendant_brass"
 metadata/catalog_category = "lighting"
 
-[node name="CeilingPendantBrass_37" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=483802350 instance=ExtResource("22_s7uyw")]
+[node name="CeilingPendantBrass_37" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=415588549 instance=ExtResource("22_s7uyw")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.415625, 4.77, -6.3)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_pendant_brass"
 metadata/catalog_category = "lighting"
 
-[node name="CeilingPendantBrass_38" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=43533381 instance=ExtResource("22_s7uyw")]
+[node name="CeilingPendantBrass_38" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=478703439 instance=ExtResource("22_s7uyw")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.19375, 4.77, -6.3)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_pendant_brass"
 metadata/catalog_category = "lighting"
 
-[node name="CeilingPendantBrass_39" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=576556801 instance=ExtResource("22_s7uyw")]
+[node name="CeilingPendantBrass_39" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=1512468248 instance=ExtResource("22_s7uyw")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.325, 4.77, -11.45)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_pendant_brass"
 metadata/catalog_category = "lighting"
 
-[node name="CeilingPendantBrass_40" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=1125829774 instance=ExtResource("22_s7uyw")]
+[node name="CeilingPendantBrass_40" type="Node3D" parent="ClubhouseBuildingObjects" unique_id=951759170 instance=ExtResource("22_s7uyw")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6749997, 4.77, -11.45)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_pendant_brass"
 metadata/catalog_category = "lighting"
 
-[node name="PuttingGreen" type="MeshInstance3D" parent="." unique_id=145142457]
+[node name="PuttingGreen" type="MeshInstance3D" parent="." unique_id=1918986558]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.08, 6)
 material_override = ExtResource("9_rilka")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("CylinderMesh_nlhvj")
 
-[node name="GolfFlagstick" type="Node3D" parent="." unique_id=710105471 instance=ExtResource("24_b0pid")]
+[node name="GolfFlagstick" type="Node3D" parent="." unique_id=514187125 instance=ExtResource("24_b0pid")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.16, 6)
 metadata/_edit_group_ = true
 metadata/catalog_id = "golf_flagstick"
 metadata/catalog_category = "decor"
 
-[node name="TieInSocket_CartPath" type="Node3D" parent="." unique_id=1378196899]
+[node name="TieInSocket_CartPath" type="Node3D" parent="." unique_id=339816955]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.08, 12)
 
-[node name="HoardDen" type="Node3D" parent="." unique_id=801616731 instance=ExtResource("25_856i4")]
+[node name="HoardDen" type="Node3D" parent="." unique_id=192169073 instance=ExtResource("25_856i4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.3, -9)
 metadata/_edit_group_ = true
 metadata/catalog_id = "hoard_den"
 metadata/catalog_category = "gags"
 
-[node name="ChaosProps" type="Node3D" parent="." unique_id=176260487]
+[node name="ChaosProps" type="Node3D" parent="." unique_id=543905074]
 
-[node name="GolfBall_01" type="RigidBody3D" parent="ChaosProps" unique_id=1692687414 instance=ExtResource("9_cj5g1")]
+[node name="GolfBall_01" type="RigidBody3D" parent="ChaosProps" unique_id=363708801 instance=ExtResource("9_cj5g1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.6, 6)
 mass = 1.1
 physics_material_override = SubResource("PhysicsMaterial_y8iaj")
@@ -795,7 +795,7 @@ metadata/prop_kind = "golf_ball"
 metadata/_edit_group_ = true
 metadata/prop_scale = 1.5
 
-[node name="GolfBall_02" type="RigidBody3D" parent="ChaosProps" unique_id=452269603 instance=ExtResource("9_cj5g1")]
+[node name="GolfBall_02" type="RigidBody3D" parent="ChaosProps" unique_id=46531017 instance=ExtResource("9_cj5g1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.95, 0.6, 6)
 mass = 1.1
 physics_material_override = SubResource("PhysicsMaterial_y8iaj")
@@ -806,7 +806,7 @@ metadata/prop_kind = "golf_ball"
 metadata/_edit_group_ = true
 metadata/prop_scale = 1.5
 
-[node name="GolfBall_03" type="RigidBody3D" parent="ChaosProps" unique_id=885386905 instance=ExtResource("9_cj5g1")]
+[node name="GolfBall_03" type="RigidBody3D" parent="ChaosProps" unique_id=1414131165 instance=ExtResource("9_cj5g1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.9, 0.6, 6)
 mass = 1.1
 physics_material_override = SubResource("PhysicsMaterial_y8iaj")
@@ -817,7 +817,7 @@ metadata/prop_kind = "golf_ball"
 metadata/_edit_group_ = true
 metadata/prop_scale = 1.5
 
-[node name="GolfBall_04" type="RigidBody3D" parent="ChaosProps" unique_id=1922880958 instance=ExtResource("9_cj5g1")]
+[node name="GolfBall_04" type="RigidBody3D" parent="ChaosProps" unique_id=473520749 instance=ExtResource("9_cj5g1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.48, 1.4000001, 6)
 mass = 1.1
 physics_material_override = SubResource("PhysicsMaterial_y8iaj")
@@ -828,7 +828,7 @@ metadata/prop_kind = "golf_ball"
 metadata/_edit_group_ = true
 metadata/prop_scale = 1.5
 
-[node name="GolfBall_05" type="RigidBody3D" parent="ChaosProps" unique_id=1706786120 instance=ExtResource("9_cj5g1")]
+[node name="GolfBall_05" type="RigidBody3D" parent="ChaosProps" unique_id=1574829623 instance=ExtResource("9_cj5g1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.43, 1.4000001, 6)
 mass = 1.1
 physics_material_override = SubResource("PhysicsMaterial_y8iaj")
@@ -839,7 +839,7 @@ metadata/prop_kind = "golf_ball"
 metadata/_edit_group_ = true
 metadata/prop_scale = 1.5
 
-[node name="GolfBall_06" type="RigidBody3D" parent="ChaosProps" unique_id=54044649 instance=ExtResource("9_cj5g1")]
+[node name="GolfBall_06" type="RigidBody3D" parent="ChaosProps" unique_id=92772403 instance=ExtResource("9_cj5g1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.96, 2.2, 6)
 mass = 1.1
 physics_material_override = SubResource("PhysicsMaterial_y8iaj")
@@ -850,7 +850,7 @@ metadata/prop_kind = "golf_ball"
 metadata/_edit_group_ = true
 metadata/prop_scale = 1.5
 
-[node name="CoffeeCup_07" type="RigidBody3D" parent="ChaosProps" unique_id=1308514598 instance=ExtResource("10_m5rpy")]
+[node name="CoffeeCup_07" type="RigidBody3D" parent="ChaosProps" unique_id=1777315378 instance=ExtResource("10_m5rpy")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.5, 9)
 mass = 0.8
 physics_material_override = SubResource("PhysicsMaterial_18gqo")
@@ -859,7 +859,7 @@ angular_damp = 0.18
 metadata/prop_kind = "coffee_cup"
 metadata/_edit_group_ = true
 
-[node name="CoffeeCup_08" type="RigidBody3D" parent="ChaosProps" unique_id=876508037 instance=ExtResource("10_m5rpy")]
+[node name="CoffeeCup_08" type="RigidBody3D" parent="ChaosProps" unique_id=863642451 instance=ExtResource("10_m5rpy")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.5, 4)
 mass = 0.8
 physics_material_override = SubResource("PhysicsMaterial_18gqo")
@@ -868,7 +868,7 @@ angular_damp = 0.18
 metadata/prop_kind = "coffee_cup"
 metadata/_edit_group_ = true
 
-[node name="TrashCan_09" type="RigidBody3D" parent="ChaosProps" unique_id=1238128961 instance=ExtResource("11_syl8b")]
+[node name="TrashCan_09" type="RigidBody3D" parent="ChaosProps" unique_id=2044146571 instance=ExtResource("11_syl8b")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.6, -1.5)
 mass = 5.8
 physics_material_override = SubResource("PhysicsMaterial_5gku1")
@@ -877,7 +877,7 @@ angular_damp = 0.22
 metadata/prop_kind = "trash_can"
 metadata/_edit_group_ = true
 
-[node name="PieTray_10" type="RigidBody3D" parent="ChaosProps" unique_id=715072821 instance=ExtResource("12_qc8ef")]
+[node name="PieTray_10" type="RigidBody3D" parent="ChaosProps" unique_id=1048732947 instance=ExtResource("12_qc8ef")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.6, -1)
 mass = 1.5
 physics_material_override = SubResource("PhysicsMaterial_nyond")
@@ -886,7 +886,7 @@ angular_damp = 0.24
 metadata/prop_kind = "pie_tray"
 metadata/_edit_group_ = true
 
-[node name="SoccerBall_11" type="RigidBody3D" parent="ChaosProps" unique_id=964366895 instance=ExtResource("13_lucrj")]
+[node name="SoccerBall_11" type="RigidBody3D" parent="ChaosProps" unique_id=159757087 instance=ExtResource("13_lucrj")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0.6, 12)
 mass = 0.7
 physics_material_override = SubResource("PhysicsMaterial_8hn22")
@@ -897,7 +897,7 @@ metadata/prop_kind = "soccer_ball"
 metadata/_edit_group_ = true
 metadata/prop_scale = 1.1
 
-[node name="CoffeeCup_12" type="RigidBody3D" parent="ChaosProps" unique_id=260806849 instance=ExtResource("10_m5rpy")]
+[node name="CoffeeCup_12" type="RigidBody3D" parent="ChaosProps" unique_id=296247915 instance=ExtResource("10_m5rpy")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.28375, 1.3599999, -6.44)
 mass = 0.8
 physics_material_override = SubResource("PhysicsMaterial_18gqo")
@@ -906,7 +906,7 @@ angular_damp = 0.18
 metadata/prop_kind = "coffee_cup"
 metadata/_edit_group_ = true
 
-[node name="GolfBall_13" type="RigidBody3D" parent="ChaosProps" unique_id=1576998347 instance=ExtResource("9_cj5g1")]
+[node name="GolfBall_13" type="RigidBody3D" parent="ChaosProps" unique_id=412367493 instance=ExtResource("9_cj5g1")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.17000008, 2.37, -6.3)
 mass = 1.1
 physics_material_override = SubResource("PhysicsMaterial_y8iaj")
@@ -916,7 +916,7 @@ angular_damp = 0.12
 metadata/prop_kind = "golf_ball"
 metadata/_edit_group_ = true
 
-[node name="GolfBall_14" type="RigidBody3D" parent="ChaosProps" unique_id=2097366884 instance=ExtResource("9_cj5g1")]
+[node name="GolfBall_14" type="RigidBody3D" parent="ChaosProps" unique_id=1133071952 instance=ExtResource("9_cj5g1")]
 transform = Transform3D(0.9800666, 0, 0.19866933, 0, 1, 0, -0.19866933, 0, 0.9800666, -2.54375, 0.54, -5.2)
 mass = 1.1
 physics_material_override = SubResource("PhysicsMaterial_y8iaj")

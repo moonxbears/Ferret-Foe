@@ -7,18 +7,15 @@ use crate::world::map::coastline::{
     ShoreKind, channel_center_x, classify_shore_kind, fbm2, land_mask, landmark_coast_anchors,
     lerp, ridged_fbm, smoothstep,
 };
-use crate::world::map::{District, IslandMap, PondSpec};
+use crate::world::map::{District, IslandMap};
 use std::sync::OnceLock;
 
 const FRONTIER_TERRACE_START_M: f32 = 16.0;
 const FRONTIER_TERRACE_STEP_M: f32 = 7.0;
-const RIVER_MAIN_BED_DEPTH_M: f32 = 2.6;
-const RIVER_TRIB_BED_DEPTH_M: f32 = 1.6;
 const BLUFF_RIDGE_MAX_GAIN_M: f32 = 40.0;
 const MUSEUM_TERRACE_MIN_H_M: f32 = 9.0;
 const EAST_BASE_ELEV_M: f32 = 7.2;
 const LOW_BASIN_DATUM_M: f32 = 4.6;
-const RIVER_MAIN_CONFLUENCE_MIN_Y_M: f32 = 9.8;
 const INLAND_MIN_HEIGHT_M: f32 = 2.8;
 const FRONTIER_MIN_HEIGHT_M: f32 = 6.0;
 const URBAN_LIFT_M: f32 = 1.4;
@@ -134,8 +131,8 @@ const FRONTIER_LANDFORMS: &[LandformSpec] = &[
     LandformSpec { x_m: -940.0, z_m: 700.0, rx_m: 270.0, rz_m: 240.0, yaw_rad: -0.15, gain_m: 24.0, power: 1.75 },
     // Deepened alpine saddles, valleys, and glacial cirque bowls
     LandformSpec { x_m: -1095.0, z_m: -535.0, rx_m: 165.0, rz_m: 145.0, yaw_rad: 0.40, gain_m: -18.0, power: 1.85 }, // Pine Ridge Pass
-    LandformSpec { x_m: -1095.0, z_m: 290.0, rx_m: 175.0, rz_m: 145.0, yaw_rad: -0.35, gain_m: -16.0, power: 1.85 },  // Timber Creek hollow
-    LandformSpec { x_m: -1285.0, z_m: 290.0, rx_m: 165.0, rz_m: 150.0, yaw_rad: 0.22, gain_m: -24.0, power: 2.00 },  // Alpine Tarn cirque
+    LandformSpec { x_m: -1095.0, z_m: 290.0, rx_m: 175.0, rz_m: 145.0, yaw_rad: -0.35, gain_m: -4.0, power: 1.85 },   // Timber Creek upland hollow (drains downhill onto 32m shelf)
+    LandformSpec { x_m: -1285.0, z_m: 290.0, rx_m: 165.0, rz_m: 150.0, yaw_rad: 0.22, gain_m: -5.0, power: 2.00 },   // Alpine Tarn high cirque (~33-35m feeding WaterfallWest)
     LandformSpec { x_m: -1685.0, z_m: 45.0, rx_m: 115.0, rz_m: 165.0, yaw_rad: 0.12, gain_m: -20.0, power: 1.90 },   // Mine Gorge
     // Layered foothills along Frontier/Rural seam (north & south of AppleOrchard -> FireLookout LOS and confluence)
     LandformSpec { x_m: -845.0, z_m: -620.0, rx_m: 165.0, rz_m: 140.0, yaw_rad: 0.35, gain_m: 14.0, power: 1.85 },
@@ -290,18 +287,21 @@ fn raw_height_base(x: f32, z: f32, mask: f32) -> f32 {
     let fine_ridge = (ridged_fbm(x * 0.0052 - 1.8, z * 0.0052 + 3.1, 2) - 0.5) * 9.0;
     let peak_sum = eval_landforms(FRONTIER_LANDFORMS, x, z);
 
-    // Subtle dendritic valley bowl around the Frontier confluence so streams sit in natural ravines.
-    let conf_dx = (x + 1020.0) / 360.0;
-    let conf_dz = (z - 20.0) / 290.0;
-    let conf_bowl = smoothstep(1.15, 0.0, (conf_dx * conf_dx + conf_dz * conf_dz).sqrt()) * 26.0;
+    // Subtle dendritic valley bowl aligned to the Frontier Y-confluence (-910, 48) so streams
+    // sit inside a continuous downhill valley rather than hovering above a displaced northern trough.
+    let conf_dx = (x + 940.0) / 340.0;
+    let conf_dz = (z - 48.0) / 270.0;
+    let conf_bowl = smoothstep(1.15, 0.0, (conf_dx * conf_dx + conf_dz * conf_dz).sqrt()) * 16.0;
 
     let mut frontier_h =
         10.0 + frontier_t * 28.0 + ridge_noise * 32.0 * frontier_t + peak_sum + fine_ridge * frontier_t - conf_bowl;
 
-    // Carve an amphitheater notch along the SW cove waterfall drop (`30 m -> 12 m -> 0 m`).
+    // Carve an amphitheater notch along the SW cove waterfall drop (`31.5 m -> 14 m -> -2.2 m cove`).
     let sw_ledge = sw_waterfall_elevation_override(x, z);
-    if let Some((override_h, weight)) = sw_ledge {
+    let mut sw_cove_t = 0.0_f32;
+    if let Some((override_h, weight, cove_t)) = sw_ledge {
         frontier_h = lerp(frontier_h, override_h, weight);
+        sw_cove_t = cove_t * weight;
     }
 
     // East-facing Rural valley bluff ridge framing the west edge of RedBarnWindmill & Orchard.
@@ -310,13 +310,17 @@ fn raw_height_base(x: f32, z: f32, mask: f32) -> f32 {
     let gentle = eval_east_elevation(x, z);
     let urban_lift = smoothstep(540.0, 720.0, x) * URBAN_LIFT_M;
     let mega_lift = smoothstep(channel_center_x(z) - 20.0, channel_center_x(z) + 60.0, x) * MEGA_LIFT_M;
+    let frontier_floor = lerp(FRONTIER_MIN_HEIGHT_M, SW_WF_COVE_H_M, sw_cove_t);
     let mut h_land = lerp(
         gentle + urban_lift + mega_lift,
-        frontier_h.max(FRONTIER_MIN_HEIGHT_M),
+        frontier_h.max(frontier_floor),
         frontier_t,
     );
 
-    h_land = h_land.max(4.8 + bluff_gain);
+    // Sculpt the bluff ridge outside the SW cove plunge amphitheater.
+    if sw_cove_t < 0.01 {
+        h_land = h_land.max(4.8 + bluff_gain);
+    }
     let bluff_cap_t = smoothstep(-740.0, -880.0, x)
         * smoothstep(-1220.0, -1060.0, x)
         * smoothstep(-580.0, -400.0, z)
@@ -326,18 +330,31 @@ fn raw_height_base(x: f32, z: f32, mask: f32) -> f32 {
         h_land = lerp(h_land, h_land.min(cap_target), bluff_cap_t * 0.86);
     }
 
-    // Keep the LOS valley trough open from Rural Orchard toward FireLookout.
-    let branch_dip = smoothstep(145.0, 32.0, (z - 25.0 + (x + 1020.0) * 0.25).abs());
-    h_land -= branch_dip * smoothstep(-1240.0, -860.0, x) * smoothstep(-740.0, -900.0, x) * 14.0;
-    h_land = h_land.max(INLAND_MIN_HEIGHT_M);
+    // Sculpt a genuine steep rocky cliff escarpment for RidgeCascade along the east-facing bluff
+    // (67+ m east of WildernessLodge so the lodge pad stays completely untouched).
+    let rc_cliff = ridge_cascade_cliff_override(x, z);
+    if let Some((cliff_h, cliff_w)) = rc_cliff {
+        h_land = lerp(h_land, cliff_h, cliff_w);
+    }
 
-    // Gentle layered Frontier contour strata terracing above 16 m.
-    if frontier_t > 0.18 && h_land > FRONTIER_TERRACE_START_M && sw_ledge.is_none() {
+    // Gentle valley depression guiding RiverBranchNorth cleanly down to the Y-confluence (-910, 48).
+    let branch_dip = smoothstep(135.0, 28.0, (z - 48.0 + (x + 910.0) * 0.72).abs());
+    h_land -= branch_dip * smoothstep(-1200.0, -890.0, x) * smoothstep(-780.0, -910.0, x) * 6.0;
+    let land_floor = lerp(INLAND_MIN_HEIGHT_M, SW_WF_COVE_H_M, sw_cove_t);
+    h_land = h_land.max(land_floor);
+
+    // Gentle layered Frontier contour strata terracing above 16 m (skipped on sculpted waterfall cliffs).
+    if frontier_t > 0.18 && h_land > FRONTIER_TERRACE_START_M && sw_ledge.is_none() && rc_cliff.is_none() {
         let terraced = apply_strata_terracing(h_land, FRONTIER_TERRACE_START_M, FRONTIER_TERRACE_STEP_M);
         h_land = lerp(h_land, terraced, frontier_t * 0.36);
     }
 
-    lerp(seabed, h_land, shore_ramp)
+    // Inside the carved SW cove pocket, keep floor strictly submerged beneath SEA_LEVEL (zero shore berm).
+    if sw_cove_t > 0.01 {
+        lerp(lerp(seabed, h_land, shore_ramp), h_land.min(seabed.max(SW_WF_COVE_H_M)), sw_cove_t)
+    } else {
+        lerp(seabed, h_land, shore_ramp)
+    }
 }
 
 /// Dramatic east-facing Rural valley bluff ridge framing west of Red Barn & Orchard.
@@ -350,22 +367,31 @@ fn eval_rural_bluff_ridge(x: f32, z: f32) -> f32 {
     let west_back = smoothstep(ridge_center_x - 220.0, ridge_center_x - 40.0, x);
     let north_fade = smoothstep(-620.0, -390.0, z);
     let south_fade = smoothstep(320.0, 110.0, z);
-    let river_gap = 1.0 - smoothstep(135.0, 42.0, (z + 40.0).abs()) * 0.68;
+    // Align the bluff river pass directly onto the Y-confluence (-910, 48) and RiverBranchSouth.
+    let river_gap = 1.0 - smoothstep(155.0, 48.0, (z - 48.0).abs()) * 0.78;
     let n = fbm2(x * 0.007 + 3.2, z * 0.007 - 1.7, 2) * 0.22 + 0.86;
     east_face * west_back * north_fade * south_fade * river_gap * BLUFF_RIDGE_MAX_GAIN_M * n
 }
 
-const SW_WF_UPPER_START_DZ_M: f32 = -188.0;
-const SW_WF_UPPER_END_DZ_M: f32 = -162.0;
-const SW_WF_LOWER_START_DZ_M: f32 = -66.0;
-const SW_WF_LOWER_END_DZ_M: f32 = -42.0;
-const SW_WF_UPPER_H_M: f32 = 32.0;
-const SW_WF_MID_TOP_H_M: f32 = 14.0;
-const SW_WF_MID_BOT_H_M: f32 = 12.5;
-const SW_WF_COVE_H_M: f32 = 0.2;
+pub(crate) const SW_WF_UPPER_START_DZ_M: f32 = -188.0;
+pub(crate) const SW_WF_UPPER_END_DZ_M: f32 = -162.0;
+pub(crate) const SW_WF_LOWER_START_DZ_M: f32 = -66.0;
+pub(crate) const SW_WF_LOWER_END_DZ_M: f32 = -42.0;
+pub(crate) const SW_WF_UPPER_H_M: f32 = 31.5;
+pub(crate) const SW_WF_MID_TOP_H_M: f32 = 14.0;
+pub(crate) const SW_WF_MID_BOT_H_M: f32 = 12.5;
+const SW_WF_COVE_H_M: f32 = -2.2;
 const SW_WF_BLEND_WEIGHT: f32 = 0.96;
 
-/// Steep S-curve (`smoothstep` composed twice) so SW waterfall escarpment faces cross
+/// Canonical sculpted rocky cliff escarpment for `RidgeCascade` east of `WildernessLodge`.
+pub(crate) const RIDGE_CASCADE_DROP_A_XZ: [f32; 2] = [-1065.0, -358.0];
+pub(crate) const RIDGE_CASCADE_DROP_B_XZ: [f32; 2] = [-955.0, -255.0];
+pub(crate) const RIDGE_CASCADE_CLIFF_START_S_M: f32 = 30.0;
+pub(crate) const RIDGE_CASCADE_CLIFF_END_S_M: f32 = 58.0;
+pub(crate) const RIDGE_CASCADE_CLIFF_TOP_M: f32 = 51.0;
+pub(crate) const RIDGE_CASCADE_CLIFF_BOT_M: f32 = 25.0;
+
+/// Steep S-curve (`smoothstep` composed twice) so waterfall escarpment faces cross
 /// `terrain.gdshader`'s `cliff_normal_threshold` (`0.78`) cleanly on `6.25 m` terrain tiles.
 #[inline]
 fn steep_smoothstep(edge0: f32, edge1: f32, x: f32) -> f32 {
@@ -375,7 +401,7 @@ fn steep_smoothstep(edge0: f32, edge1: f32, x: f32) -> f32 {
 
 /// Canonical two-step rocky cliff profile relative to `wf_cove.z` (shared by terrain and water profile).
 #[inline]
-fn eval_sw_waterfall_ledge_h(dz_rel: f32) -> f32 {
+pub(crate) fn eval_sw_waterfall_ledge_h(dz_rel: f32) -> f32 {
     let upper_to_mid = steep_smoothstep(SW_WF_UPPER_START_DZ_M, SW_WF_UPPER_END_DZ_M, dz_rel);
     let mid_slope = smoothstep(SW_WF_UPPER_END_DZ_M, SW_WF_LOWER_START_DZ_M, dz_rel);
     let mid_to_cove = steep_smoothstep(SW_WF_LOWER_START_DZ_M, SW_WF_LOWER_END_DZ_M, dz_rel);
@@ -385,17 +411,55 @@ fn eval_sw_waterfall_ledge_h(dz_rel: f32) -> f32 {
 }
 
 /// Smooth radial cliff amphitheater aligned strictly to the digitized SW waterfall cove `(-1165, 705)`.
-fn sw_waterfall_elevation_override(x: f32, z: f32) -> Option<(f32, f32)> {
+/// Returns `(override_h, blend_weight, cove_submerge_weight)`.
+fn sw_waterfall_elevation_override(x: f32, z: f32) -> Option<(f32, f32, f32)> {
     let (_, _, _, _, wf_cove) = landmark_coast_anchors();
     let dx = (x - wf_cove[0]) / 235.0;
-    let dz = (z - (wf_cove[1] - 165.0)) / 270.0;
+    let dz = (z - (wf_cove[1] - 155.0)) / 285.0;
     let r = (dx * dx + dz * dz).sqrt();
     if r >= 1.15 {
         return None;
     }
-    let weight = smoothstep(1.15, 0.42, r);
+    let weight = smoothstep(1.15, 0.42, r) * SW_WF_BLEND_WEIGHT;
     let dz_rel = z - wf_cove[1];
-    Some((eval_sw_waterfall_ledge_h(dz_rel), weight * SW_WF_BLEND_WEIGHT))
+    let cove_t = smoothstep(SW_WF_LOWER_START_DZ_M + 4.0, SW_WF_LOWER_END_DZ_M + 2.0, dz_rel)
+        * smoothstep(135.0, 68.0, (x - wf_cove[0]).abs());
+    Some((eval_sw_waterfall_ledge_h(dz_rel), weight, cove_t))
+}
+
+/// Sculpt a localized rocky bluff escarpment along `RidgeCascade`'s east-facing drop segment,
+/// keeping `WildernessLodge` (`(-1020, -240)`, `flatten_radius=36 m`) completely undisturbed.
+fn ridge_cascade_cliff_override(x: f32, z: f32) -> Option<(f32, f32)> {
+    let abx = RIDGE_CASCADE_DROP_B_XZ[0] - RIDGE_CASCADE_DROP_A_XZ[0];
+    let abz = RIDGE_CASCADE_DROP_B_XZ[1] - RIDGE_CASCADE_DROP_A_XZ[1];
+    let len = abx.hypot(abz).max(1.0);
+    let ux = abx / len;
+    let uz = abz / len;
+    let rx = x - RIDGE_CASCADE_DROP_A_XZ[0];
+    let rz = z - RIDGE_CASCADE_DROP_A_XZ[1];
+    let s = rx * ux + rz * uz;
+    if !(-18.0..=len + 18.0).contains(&s) {
+        return None;
+    }
+    let lat = (rx * (-uz) + rz * ux).abs();
+    if lat >= 42.0 {
+        return None;
+    }
+    // Keep strictly clear of WildernessLodge's 36 m pad.
+    if (x + 1020.0).hypot(z + 240.0) < 42.0 {
+        return None;
+    }
+    let s_w = smoothstep(-18.0, 10.0, s) * smoothstep(len + 18.0, len - 18.0, s);
+    let lat_w = smoothstep(42.0, 18.0, lat);
+    let w = s_w * lat_w * 0.94;
+    if w <= 0.001 {
+        return None;
+    }
+    let drop_t = steep_smoothstep(RIDGE_CASCADE_CLIFF_START_S_M, RIDGE_CASCADE_CLIFF_END_S_M, s);
+    let upper_grad = smoothstep(-10.0, RIDGE_CASCADE_CLIFF_START_S_M, s) * 1.5;
+    let lower_grad = smoothstep(RIDGE_CASCADE_CLIFF_END_S_M, len + 12.0, s) * 2.5;
+    let h = lerp(RIDGE_CASCADE_CLIFF_TOP_M - upper_grad, RIDGE_CASCADE_CLIFF_BOT_M - lower_grad, drop_t);
+    Some((h, w))
 }
 
 #[inline]
@@ -420,24 +484,6 @@ fn approx_district_for_height(x: f32, z: f32) -> District {
     }
 }
 
-/// Carve a smooth natural pond basin below `pond.water_y_m` while leaving dry shoreline outside `1.38×` radius.
-pub fn apply_pond_carve(h: f32, x: f32, z: f32, ponds: &[PondSpec]) -> f32 {
-    let mut out = h;
-    for p in ponds {
-        let dx = (x - p.x) / p.rx_m;
-        let dz = (z - p.z) / p.rz_m;
-        let r_sq = dx * dx + dz * dz;
-        if r_sq >= 1.38 * 1.38 {
-            continue;
-        }
-        let r = r_sq.sqrt();
-        let basin_t = smoothstep(1.38, 0.65, r);
-        let floor_y = (p.water_y_m - 1.8).min(out - 0.5);
-        out = lerp(out, floor_y, basin_t);
-    }
-    out
-}
-
 /// Compute unified cached pad elevations for all 33 hero landmarks (including unified Museum/Fountain terrace).
 pub fn compute_landmark_pad_heights(map: &IslandMap) -> [f32; LandmarkId::COUNT] {
     let mut heights = [0.0_f32; LandmarkId::COUNT];
@@ -459,156 +505,6 @@ pub fn compute_landmark_pad_heights(map: &IslandMap) -> [f32; LandmarkId::COUNT]
     heights[mu_idx] = shared_terrace;
     heights[fs_idx] = shared_terrace;
     heights
-}
-
-/// Build strictly monotonically downhill water surface elevations along every river and waterfall polyline.
-pub fn build_river_water_profiles(
-    map: &IslandMap,
-) -> (Vec<f32>, Vec<f32>, Vec<f32>, Vec<f32>, Vec<f32>, Vec<f32>) {
-    // Main river: flows from Y-confluence (~9.8 m min) down to ocean sea level (0.08 m).
-    let mut main_y = Vec::with_capacity(map.river_main.len());
-    for (i, p) in map.river_main.iter().enumerate() {
-        let t = i as f32 / (map.river_main.len().saturating_sub(1).max(1)) as f32;
-        let sample = map.raw_height(p[0], p[1]) - 1.1;
-        let target_min = lerp(RIVER_MAIN_CONFLUENCE_MIN_Y_M, 0.08, t.powf(0.85));
-        main_y.push(sample.max(target_min));
-    }
-    if let Some(last) = main_y.last_mut() {
-        *last = 0.08;
-    }
-    enforce_monotonic_downhill_to_end(&mut main_y, 0.08);
-    let confluence_y = main_y.first().copied().unwrap_or(RIVER_MAIN_CONFLUENCE_MIN_Y_M);
-
-    let branch_n_y = build_tributary_profile(map, &map.river_branch_n, confluence_y, 0.25, 1.0);
-    let branch_s_y = build_tributary_profile(map, &map.river_branch_s, confluence_y, 0.25, 1.0);
-
-    // Ridge cascade waterfall: ties directly into river_branch_n elevation at its foot.
-    let rc_foot = map.ridge_cascade.last().copied().unwrap_or([-1020.0, -80.0]);
-    let foot_y = sample_profile_y_on_polyline(&map.river_branch_n, &branch_n_y, rc_foot[0], rc_foot[1]);
-    let mut ridge_cascade_y = vec![foot_y; map.ridge_cascade.len()];
-    let n_rc = map.ridge_cascade.len();
-    for i in (0..n_rc.saturating_sub(1)).rev() {
-        let p = map.ridge_cascade[i];
-        let raw_y = map.raw_height(p[0], p[1]) - 0.35;
-        ridge_cascade_y[i] = raw_y.max(ridge_cascade_y[i + 1] + 0.15);
-    }
-    if n_rc >= 5 {
-        for i in 0..=8.min(n_rc - 1) {
-            ridge_cascade_y[i] = ridge_cascade_y[i].clamp(44.0, 62.0);
-        }
-        ridge_cascade_y[0] = ridge_cascade_y[0].max(50.0);
-        for i in (0..n_rc - 1).rev() {
-            ridge_cascade_y[i] = ridge_cascade_y[i].max(ridge_cascade_y[i + 1] + 0.12);
-        }
-    }
-
-    // SW waterfall streams tumbling into the new SW cove (-1165, 705).
-    let wf_west_y = build_sw_waterfall_profile(&map.waterfall_west);
-    let wf_east_y = build_sw_waterfall_profile(&map.waterfall_east);
-
-    (main_y, branch_n_y, branch_s_y, wf_west_y, wf_east_y, ridge_cascade_y)
-}
-
-fn build_tributary_profile(
-    map: &IslandMap,
-    pts: &[[f32; 2]],
-    end_y: f32,
-    min_step_m: f32,
-    depth_below_raw_m: f32,
-) -> Vec<f32> {
-    let n = pts.len();
-    let mut ys = vec![end_y; n];
-    for i in (0..n.saturating_sub(1)).rev() {
-        let p = pts[i];
-        let sample = map.raw_height(p[0], p[1]) - depth_below_raw_m;
-        ys[i] = sample.max(ys[i + 1] + min_step_m);
-    }
-    ys
-}
-
-fn build_sw_waterfall_profile(pts: &[[f32; 2]]) -> Vec<f32> {
-    let n = pts.len();
-    let mut ys = vec![0.08_f32; n];
-    if n < 2 {
-        return ys;
-    }
-    let (_, _, _, _, wf_cove) = landmark_coast_anchors();
-    for (i, p) in pts.iter().enumerate() {
-        let dz_rel = p[1] - wf_cove[1];
-        let h = if dz_rel <= SW_WF_UPPER_START_DZ_M {
-            let t = ((dz_rel + 400.0) / (400.0 + SW_WF_UPPER_START_DZ_M)).clamp(0.0, 1.0);
-            lerp(34.0, SW_WF_UPPER_H_M, t)
-        } else if dz_rel <= -5.0 {
-            eval_sw_waterfall_ledge_h(dz_rel)
-        } else {
-            0.08
-        };
-        ys[i] = h;
-    }
-    if let Some(last) = ys.last_mut() {
-        *last = 0.08;
-    }
-    enforce_monotonic_downhill_to_end(&mut ys, 0.08);
-    ys
-}
-
-fn enforce_monotonic_downhill_to_end(ys: &mut [f32], end_y: f32) {
-    if ys.is_empty() {
-        return;
-    }
-    let last = ys.len() - 1;
-    ys[last] = end_y;
-    for i in (0..last).rev() {
-        ys[i] = ys[i].max(ys[i + 1] + 0.01);
-    }
-}
-
-/// Sample water surface Y along a polyline profile using nearest segment projection.
-pub fn sample_profile_y_on_polyline(pts: &[[f32; 2]], ys: &[f32], x: f32, z: f32) -> f32 {
-    if pts.len() < 2 || ys.len() != pts.len() {
-        return ys.first().copied().unwrap_or(0.08);
-    }
-    let mut best_d_sq = f32::MAX;
-    let mut best_y = ys[0];
-    for i in 0..pts.len() - 1 {
-        let a = pts[i];
-        let b = pts[i + 1];
-        let abx = b[0] - a[0];
-        let abz = b[1] - a[1];
-        let len_sq = (abx * abx + abz * abz).max(0.0001);
-        let t = (((x - a[0]) * abx + (z - a[1]) * abz) / len_sq).clamp(0.0, 1.0);
-        let dx = x - (a[0] + abx * t);
-        let dz = z - (a[1] + abz * t);
-        let d_sq = dx * dx + dz * dz;
-        if d_sq < best_d_sq {
-            best_d_sq = d_sq;
-            best_y = lerp(ys[i], ys[i + 1], t);
-        }
-    }
-    best_y
-}
-
-/// Carve riverbeds cleanly below `water_y` while preserving dry banks outside `rw + 14 m`.
-pub fn apply_river_carve(
-    h: f32,
-    rd: f32,
-    rw: f32,
-    is_main: bool,
-    water_y: f32,
-) -> f32 {
-    let bank_outer = rw + 14.0;
-    if rd >= bank_outer {
-        return h;
-    }
-    let carve_t = smoothstep(bank_outer, rw * 0.55, rd);
-    let bed_depth = if is_main {
-        RIVER_MAIN_BED_DEPTH_M
-    } else {
-        RIVER_TRIB_BED_DEPTH_M
-    };
-    let target_bed = (water_y - bed_depth).min(h - 0.65);
-    let bank_floor = if is_main { -1.9 } else { -0.4 };
-    lerp(h, target_bed.max(bank_floor), carve_t)
 }
 
 #[cfg(test)]

@@ -357,6 +357,7 @@ pub struct PaSystem {
     elapsed_secs: f32,
     remaining_secs: f32,
     last_story_active: bool,
+    paused: bool,
     subtitle_buf: String,
     vo_path_buf: String,
 }
@@ -405,8 +406,29 @@ impl PaSystem {
             elapsed_secs: 0.0,
             remaining_secs: 0.0,
             last_story_active: false,
+            paused: false,
             subtitle_buf: String::with_capacity(256),
             vo_path_buf: String::with_capacity(64),
+        }
+    }
+
+    /// Pauses or resumes active PA stream playback without losing elapsed/remaining sync.
+    pub fn set_paused(&mut self, paused: bool) {
+        if self.paused == paused {
+            return;
+        }
+        self.paused = paused;
+        for emitter in &mut self.emitters_3d {
+            if emitter.is_instance_valid() && (emitter.is_playing() || emitter.get_stream_paused())
+            {
+                emitter.set_stream_paused(paused);
+            }
+        }
+        if let Some(player) = self.global_player.as_mut()
+            && player.is_instance_valid()
+            && (player.is_playing() || player.get_stream_paused())
+        {
+            player.set_stream_paused(paused);
         }
     }
 
@@ -418,6 +440,7 @@ impl PaSystem {
         spec: &'static PaLineSpec,
         ferret_pos: [f32; 3],
     ) {
+        self.paused = false;
         self.stop_active_players();
         self.subtitle_buf.clear();
         self.subtitle_buf.push_str(rendered_text);
@@ -482,6 +505,9 @@ impl PaSystem {
         ferret_pos: [f32; 3],
         active_from_story: Option<(PaLineId, &str, &'static PaLineSpec)>,
     ) {
+        if self.paused {
+            return;
+        }
         let safe_dt = if dt_secs.is_finite() && dt_secs > 0.0 {
             dt_secs
         } else {
@@ -568,6 +594,11 @@ impl PaSystem {
         PA_SPEAKERS.len()
     }
 
+    /// Clears any active PA broadcast subtitle and stops active emitters.
+    pub fn reset(&mut self) {
+        self.clear_active();
+    }
+
     /// Stops, detaches, and queues deletion of all 3D emitters and the global 2D player (`0` orphans).
     pub fn shutdown(&mut self) {
         self.clear_active();
@@ -623,19 +654,25 @@ impl PaSystem {
 
     fn stop_active_players(&mut self) {
         for emitter in &mut self.emitters_3d {
-            if emitter.is_instance_valid() && emitter.is_playing() {
-                emitter.stop();
+            if emitter.is_instance_valid() {
+                emitter.set_stream_paused(false);
+                if emitter.is_playing() {
+                    emitter.stop();
+                }
             }
         }
         if let Some(player) = self.global_player.as_mut()
             && player.is_instance_valid()
-            && player.is_playing()
         {
-            player.stop();
+            player.set_stream_paused(false);
+            if player.is_playing() {
+                player.stop();
+            }
         }
     }
 
     fn clear_active(&mut self) {
+        self.paused = false;
         self.stop_active_players();
         self.active_line = None;
         self.active_spec = None;

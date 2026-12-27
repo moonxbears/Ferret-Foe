@@ -10,7 +10,7 @@ bounce = 0.32
 [sub_resource type="BoxShape3D" id="BoxShape3D_pbawm"]
 size = Vector3(0.28, 0.14, 0.88)
 
-[node name="Prop_Skateboard" type="RigidBody3D" unique_id=1436878190]
+[node name="Prop_Skateboard" type="RigidBody3D" unique_id=1556099674]
 mass = 2.6
 physics_material_override = SubResource("PhysicsMaterial_b3s1a")
 linear_damp = 0.08
@@ -18,12 +18,12 @@ angular_damp = 0.2
 metadata/prop_kind = "skateboard"
 metadata/_edit_group_ = true
 
-[node name="Collision" type="CollisionShape3D" parent="." unique_id=1596868933]
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=885563481]
 shape = SubResource("BoxShape3D_pbawm")
 
-[node name="Visuals" type="Node3D" parent="." unique_id=369324458]
+[node name="Visuals" type="Node3D" parent="." unique_id=1038825996]
 
-[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=1881890417]
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=236144202]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.08, 0)
 material_override = ExtResource("1_b3s1a")
 cast_shadow = 0

@@ -8,19 +8,19 @@ size = Vector3(1.75, 0.3, 0.72)
 [sub_resource type="BoxShape3D" id="BoxShape3D_g7ku8"]
 size = Vector3(1.75, 1.72, 0.08)
 
-[node name="ChilledCoolerCase" type="StaticBody3D" unique_id=1697073146]
+[node name="ChilledCoolerCase" type="StaticBody3D" unique_id=113957052]
 metadata/_edit_group_ = true
 metadata/catalog_id = "chilled_cooler_case"
 metadata/catalog_category = "appliances"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=2103646288]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1987602494]
 visibility_range_end = 95.0
 mesh = ExtResource("1_x15dk")
 
-[node name="BaseCol" type="CollisionShape3D" parent="." unique_id=2139559650]
+[node name="BaseCol" type="CollisionShape3D" parent="." unique_id=481232003]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
 shape = SubResource("BoxShape3D_x15dk")
 
-[node name="BackCol" type="CollisionShape3D" parent="." unique_id=236886852]
+[node name="BackCol" type="CollisionShape3D" parent="." unique_id=1746881537]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1600001, -0.32)
 shape = SubResource("BoxShape3D_g7ku8")

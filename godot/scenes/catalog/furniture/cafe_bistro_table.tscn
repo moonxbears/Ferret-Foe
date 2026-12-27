@@ -14,23 +14,23 @@ radius = 0.065
 height = 0.11
 radius = 0.78
 
-[node name="CafeBistroTable" type="StaticBody3D" unique_id=858402434]
+[node name="CafeBistroTable" type="StaticBody3D" unique_id=1199198073]
 metadata/_edit_group_ = true
 metadata/catalog_id = "cafe_bistro_table"
 metadata/catalog_category = "furniture"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=381792246]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=516221911]
 visibility_range_end = 76.0
 mesh = ExtResource("1_c53hg")
 
-[node name="BaseFootCol" type="CollisionShape3D" parent="." unique_id=1691121875]
+[node name="BaseFootCol" type="CollisionShape3D" parent="." unique_id=246666133]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
 shape = SubResource("CylinderShape3D_c53hg")
 
-[node name="PedestalPoleCol" type="CollisionShape3D" parent="." unique_id=2009157606]
+[node name="PedestalPoleCol" type="CollisionShape3D" parent="." unique_id=1100356923]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45499998, 0)
 shape = SubResource("CylinderShape3D_8bptm")
 
-[node name="TabletopCol" type="CollisionShape3D" parent="." unique_id=1146973218]
+[node name="TabletopCol" type="CollisionShape3D" parent="." unique_id=286440588]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.84000003, 0)
 shape = SubResource("CylinderShape3D_ciwfq")

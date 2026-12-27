@@ -2,7 +2,8 @@
 //!
 //! Splits terrain generation cleanly across:
 //! - [`coastline`]: domain-warped organic coves, 5-bastion Star Fort headland, offshore sea stacks, `ShoreKind`, and math utilities.
-//! - [`heightfield`]: Frontier strata terracing, coastal cliffs, Rural bluff ridge, SW twin waterfall amphitheater, and monotonic river water profiles.
+//! - [`heightfield`]: Frontier strata terracing, coastal cliffs, Rural bluff ridge, SW twin waterfall amphitheater, and RidgeCascade cliff escarpment.
+//! - [`hydrology`]: canonical stream cross-sections, monotonic downhill water profiles, waterfall drops/plunge pools, pond rims, and valley-carve + embankment terrain sculpting.
 //! - [`networks`]: Catmull-Rom road/river/rail splines, Suburban cul-de-sac graph, connected angled Urban/Megalopolis grids, flush bridges, and rail stations.
 //! - [`road_spec`]: canonical road corridor cross-sections, layering priorities, shared grid constants, and O(1) CSR spatial-hashed roadbed grading/clearance index.
 //! - [`map_render`]: spatially accelerated master map RGBA and terrain shader SDF control textures.
@@ -10,6 +11,7 @@
 pub mod building_pads;
 pub mod coastline;
 pub mod heightfield;
+pub mod hydrology;
 pub mod map_render;
 pub mod networks;
 pub mod road_spec;
@@ -19,6 +21,10 @@ pub use building_pads::{BuildingPadIndex, BuildingPadSpec};
 pub use coastline::{
     SEA_LEVEL, SEA_STACKS, ShoreKind, WORLD_D, WORLD_HALF_D, WORLD_HALF_W, WORLD_W, lerp, lerp_rgb,
     smoothstep,
+};
+pub use hydrology::{
+    HydrologyIndex, PlungePoolSpec, StreamHydrologySpec, StreamId, WaterfallDropSpec,
+    pond_organic_radius, pond_radius_scale, pond_shape_phase, stream_half_widths_at, stream_spec,
 };
 pub use map_render::{TerrainControlMaps, render_master_map_rgba, render_terrain_control_maps};
 pub use networks::{
@@ -280,11 +286,11 @@ impl Default for WaterSurfaceSample {
     }
 }
 
-const POND_WATER_EDGE_SCALE: f32 = 1.15;
-const RIVER_SURFACE_MARGIN_M: f32 = 4.0;
-const RIVER_MAIN_FLOW_SPEED_MPS: f32 = 2.2;
-const RIVER_TRIB_FLOW_SPEED_MPS: f32 = 3.0;
-const RIVER_MIN_SWIM_DEPTH_M: f32 = 1.35;
+const POND_WATER_EDGE_SCALE: f32 = 1.03;
+const RIVER_SURFACE_EDGE_TOL_M: f32 = 0.85;
+const PLUNGE_POOL_SURFACE_EDGE_TOL_M: f32 = 0.85;
+const PLUNGE_POOL_OUTFLOW_SPEED_MPS: f32 = 1.4;
+const RIVER_MIN_SWIM_DEPTH_M: f32 = hydrology::RIVER_MIN_SWIM_DEPTH_M;
 const OCEAN_MIN_SEABED_Y_M: f32 = -14.2;
 
 /// Structural descriptor for one bay-crossing bridge span.
@@ -410,6 +416,8 @@ pub struct IslandMap {
     pub building_pads: BuildingPadIndex,
     /// Precomputed freshwater ponds & alpine tarn visible on the master atlas.
     pub ponds: Vec<PondSpec>,
+    /// Canonical unified hydrology index (streams, waterfall drops, plunge pools, ponds, valley sculpting).
+    pub hydrology: HydrologyIndex,
     /// Pre-bucketed rail tie placements keyed by `(cx, cz)` terrain chunk coordinates.
     pub rail_tie_buckets: HashMap<(i32, i32), Vec<RailTiePlacement>>,
 }
@@ -462,34 +470,44 @@ impl IslandMap {
             road_corridor: RoadCorridorIndex::empty(),
             building_pads: BuildingPadIndex::empty(),
             ponds: Vec::new(),
+            hydrology: HydrologyIndex::empty(),
             rail_tie_buckets: HashMap::new(),
         };
 
-        map.ponds = ISLAND_PONDS
-            .iter()
-            .map(|&(name, slug, x, z, rx_m, rz_m)| PondSpec {
-                name,
-                slug,
-                x,
-                z,
-                rx_m,
-                rz_m,
-                water_y_m: (map.raw_height(x, z) - 0.5).max(1.2),
-            })
-            .collect();
         map.landmark_pad_heights = heightfield::compute_landmark_pad_heights(&map);
         map.spire_pad_heights = crate::world::districts::SKYLINE_SPIRES
             .iter()
             .map(|&(sx, sz, _, _)| map.raw_height(sx, sz).max(SPIRE_PAD_MIN_H_M))
             .collect();
+        map.ponds = hydrology::compute_pond_specs(ISLAND_PONDS, |x, z| map.height_base_with_pads(x, z));
         let (main_y, branch_n_y, branch_s_y, wf_west_y, wf_east_y, ridge_y) =
-            heightfield::build_river_water_profiles(&map);
+            hydrology::build_all_stream_profiles(
+                &map.river_main,
+                &map.river_branch_n,
+                &map.river_branch_s,
+                &map.waterfall_west,
+                &map.waterfall_east,
+                &map.ridge_cascade,
+                &map.ponds,
+                &|x, z| map.height_base_with_pads(x, z),
+            );
         map.river_main_y = main_y;
         map.river_branch_n_y = branch_n_y;
         map.river_branch_s_y = branch_s_y;
         map.waterfall_west_y = wf_west_y;
         map.waterfall_east_y = wf_east_y;
         map.ridge_cascade_y = ridge_y;
+        map.hydrology = HydrologyIndex::build(
+            [
+                (StreamId::RiverMain, &map.river_main, &map.river_main_y),
+                (StreamId::RiverBranchNorth, &map.river_branch_n, &map.river_branch_n_y),
+                (StreamId::RiverBranchSouth, &map.river_branch_s, &map.river_branch_s_y),
+                (StreamId::WaterfallWest, &map.waterfall_west, &map.waterfall_west_y),
+                (StreamId::WaterfallEast, &map.waterfall_east, &map.waterfall_east_y),
+                (StreamId::RidgeCascade, &map.ridge_cascade, &map.ridge_cascade_y),
+            ],
+            map.ponds.clone(),
+        );
         networks::finalize_river_bridge_heights(&mut map);
         // Build O(1) roadbed grading & clearance index after landmark pads, spire pads, river profiles, and river bridges settle.
         map.road_corridor = networks::build_road_corridor_index(&map);
@@ -577,95 +595,111 @@ impl IslandMap {
 
     /// Distance to nearest river/waterfall centerline, nominal half-width, and whether it is `river_main`.
     pub fn river_dist(&self, x: f32, z: f32) -> (f32, f32, bool) {
-        let (d_sq, rw, is_main, _) = self.nearest_river_stream(x, z);
+        let (d_sq, rw, is_main, _) = self.hydrology.nearest_stream(x, z);
         (d_sq.sqrt(), rw, is_main)
-    }
-
-    /// Return `(dist_sq, half_width, is_main, stream_id)` for the nearest river/waterfall polyline.
-    fn nearest_river_stream(&self, x: f32, z: f32) -> (f32, f32, bool, u8) {
-        let mut best_d_sq = coastline::polyline_dist_sq(&self.river_main, x, z, false);
-        let mut best_w = 22.0;
-        let mut is_main = true;
-        let mut sid = 0_u8;
-
-        for (id, pts, w) in [
-            (1_u8, &self.river_branch_n, 10.0_f32),
-            (2_u8, &self.river_branch_s, 10.0_f32),
-            (3_u8, &self.waterfall_west, 9.0_f32),
-            (4_u8, &self.waterfall_east, 9.0_f32),
-            (5_u8, &self.ridge_cascade, 8.0_f32),
-        ] {
-            let d_sq = coastline::polyline_dist_sq(pts, x, z, false);
-            if d_sq < best_d_sq {
-                best_d_sq = d_sq;
-                best_w = w;
-                is_main = false;
-                sid = id;
-            }
-        }
-        (best_d_sq, best_w, is_main, sid)
-    }
-
-    #[inline]
-    fn river_stream_slice(&self, sid: u8) -> (&[[f32; 2]], &[f32]) {
-        match sid {
-            0 => (&self.river_main, &self.river_main_y),
-            1 => (&self.river_branch_n, &self.river_branch_n_y),
-            2 => (&self.river_branch_s, &self.river_branch_s_y),
-            3 => (&self.waterfall_west, &self.waterfall_west_y),
-            4 => (&self.waterfall_east, &self.waterfall_east_y),
-            _ => (&self.ridge_cascade, &self.ridge_cascade_y),
-        }
     }
 
     /// Monotonic downhill water surface Y for the nearest river or waterfall stream at `(x, z)`.
     pub fn river_water_y(&self, x: f32, z: f32) -> f32 {
-        let (_, _, _, sid) = self.nearest_river_stream(x, z);
-        let (pts, ys) = self.river_stream_slice(sid);
-        heightfield::sample_profile_y_on_polyline(pts, ys, x, z)
+        let (_, _, _, id) = self.hydrology.nearest_stream(x, z);
+        if let Some(entry) = self.hydrology.streams.get(id as usize) {
+            hydrology::project_onto_stream(entry, x, z).1
+        } else {
+            hydrology::RIVER_MOUTH_Y_M
+        }
     }
 
     /// Canonical water query returning surface elevation, downhill current velocity, body kind, and seabed floor.
     pub fn water_surface_at(&self, x: f32, z: f32) -> WaterSurfaceSample {
-        let edge_sq = POND_WATER_EDGE_SCALE * POND_WATER_EDGE_SCALE;
-        for p in &self.ponds {
-            let nx = (x - p.x) / p.rx_m.max(1.0);
-            let nz = (z - p.z) / p.rz_m.max(1.0);
-            if nx * nx + nz * nz <= edge_sq {
+        let terrain_y = self.height(x, z);
+        let mask = self.land_mask(x, z);
+
+        // 1. Freshwater ponds & alpine tarn (AABB pre-check + exact organic boundary + submerged-bed guard).
+        for (idx, p) in self.ponds.iter().enumerate() {
+            if let Some(&aabb) = self.hydrology.pond_aabbs.get(idx) {
+                if !hydrology::aabb_contains(aabb, x, z) {
+                    continue;
+                }
+            }
+            let (q, _) = pond_organic_radius(p, x, z);
+            if q <= POND_WATER_EDGE_SCALE && terrain_y < p.water_y_m + 0.08 {
                 return WaterSurfaceSample {
                     surface_y_m: p.water_y_m,
                     flow_vel_xz_mps: [0.0, 0.0],
                     body_kind: WaterBodyKind::Pond,
-                    seabed_y_m: self.height(x, z),
+                    seabed_y_m: terrain_y.min(p.water_y_m - 0.5),
                 };
             }
         }
 
-        let (d_sq, rw, is_main, sid) = self.nearest_river_stream(x, z);
-        let outer = rw + RIVER_SURFACE_MARGIN_M;
-        if d_sq < outer * outer {
-            let (pts, ys) = self.river_stream_slice(sid);
-            let surface_y_m = SEA_LEVEL.max(heightfield::sample_profile_y_on_polyline(pts, ys, x, z));
-            let tangent = nearest_segment_tangent_xz(pts, x, z);
-            let speed = if is_main {
-                RIVER_MAIN_FLOW_SPEED_MPS
-            } else {
-                RIVER_TRIB_FLOW_SPEED_MPS
-            };
-            return WaterSurfaceSample {
-                surface_y_m,
-                flow_vel_xz_mps: [tangent[0] * speed, tangent[1] * speed],
-                body_kind: WaterBodyKind::River,
-                seabed_y_m: self.height(x, z).min(surface_y_m - RIVER_MIN_SWIM_DEPTH_M),
-            };
+        // 2. Carved inland waterfall plunge pools.
+        for (idx, pool) in self.hydrology.plunge_pools.iter().enumerate() {
+            if pool.is_ocean_pool {
+                continue;
+            }
+            if let Some(&aabb) = self.hydrology.pool_aabbs.get(idx) {
+                if !hydrology::aabb_contains(aabb, x, z) {
+                    continue;
+                }
+            }
+            let r_limit = pool.wetted_radius_m + PLUNGE_POOL_SURFACE_EDGE_TOL_M;
+            let dx = x - pool.cx;
+            let dz = z - pool.cz;
+            if dx * dx + dz * dz <= r_limit * r_limit && terrain_y < pool.water_y_m + 0.08 {
+                return WaterSurfaceSample {
+                    surface_y_m: pool.water_y_m,
+                    flow_vel_xz_mps: [
+                        pool.fwd_xz[0] * PLUNGE_POOL_OUTFLOW_SPEED_MPS,
+                        pool.fwd_xz[1] * PLUNGE_POOL_OUTFLOW_SPEED_MPS,
+                    ],
+                    body_kind: WaterBodyKind::River,
+                    seabed_y_m: terrain_y.min(pool.water_y_m - RIVER_MIN_SWIM_DEPTH_M),
+                };
+            }
         }
 
-        if !self.is_land(x, z) {
+        // 3. Flowing rivers, tributaries, cascades, and waterfall streams (AABB pre-check + multi-stream aware + dry-bank guard).
+        let mut best_stream: Option<(f32, f32, [f32; 2], StreamId)> = None;
+        for entry in &self.hydrology.streams {
+            if !hydrology::aabb_contains(entry.aabb, x, z) {
+                continue;
+            }
+            let (d_sq, wy, frac, tangent) = hydrology::project_onto_stream(entry, x, z);
+            let (wetted_hw, _) = stream_half_widths_at(entry.id, frac);
+            let limit = wetted_hw + RIVER_SURFACE_EDGE_TOL_M;
+            if d_sq < limit * limit {
+                let surface_y_m = SEA_LEVEL.max(wy);
+                if terrain_y < surface_y_m + 0.08 {
+                    let better = match best_stream {
+                        None => true,
+                        Some((best_d_sq, _, _, _)) => d_sq < best_d_sq,
+                    };
+                    if better {
+                        best_stream = Some((d_sq, surface_y_m, tangent, entry.id));
+                    }
+                }
+            }
+        }
+        if let Some((_, surface_y_m, tangent, id)) = best_stream {
+            // Once a coastal outlet has reached open ocean below SEA_LEVEL, classify as Ocean.
+            if !(id.has_ocean_outlet() && surface_y_m <= SEA_LEVEL + 0.05 && mask <= 0.0) {
+                let speed = stream_spec(id).flow_speed_mps;
+                return WaterSurfaceSample {
+                    surface_y_m,
+                    flow_vel_xz_mps: [tangent[0] * speed, tangent[1] * speed],
+                    body_kind: WaterBodyKind::River,
+                    seabed_y_m: terrain_y.min(surface_y_m - RIVER_MIN_SWIM_DEPTH_M),
+                };
+            }
+        }
+
+        // 4. Open ocean, bay channel, and carved submerged coastal coves.
+        if mask <= 0.0 || (mask < 0.10 && terrain_y < SEA_LEVEL - 0.02) {
             return WaterSurfaceSample {
                 surface_y_m: SEA_LEVEL,
                 flow_vel_xz_mps: [0.0, 0.0],
                 body_kind: WaterBodyKind::Ocean,
-                seabed_y_m: self.height(x, z).max(OCEAN_MIN_SEABED_Y_M),
+                seabed_y_m: terrain_y.max(OCEAN_MIN_SEABED_Y_M),
             };
         }
 
@@ -673,7 +707,7 @@ impl IslandMap {
             surface_y_m: SEA_LEVEL,
             flow_vel_xz_mps: [0.0, 0.0],
             body_kind: WaterBodyKind::None,
-            seabed_y_m: self.height(x, z),
+            seabed_y_m: terrain_y,
         }
     }
 
@@ -780,32 +814,20 @@ impl IslandMap {
     pub fn height(&self, x: f32, z: f32) -> f32 {
         let mask = self.land_mask(x, z);
         let base_h = self.raw_height_with_mask(x, z, mask);
-        let (mut h, pad_gate) = self.apply_pad_blends(x, z, mask, base_h);
+        let (h_pads, pad_gate) = self.apply_pad_blends(x, z, mask, base_h);
 
-        // Compute river proximity once so roadbed grading never fills carved river channels or CoveredBridge.
-        let river_info = if mask > 0.04 {
-            let info = self.nearest_river_stream(x, z);
-            Some(info)
-        } else {
-            None
-        };
+        // Unified valley-carve + broad-embankment hydrology pass (multi-stream confluences,
+        // plunge pools, coastal outlets, and pond rims).
+        let mut h = self
+            .hydrology
+            .sculpt_terrain_height(x, z, mask, h_pads, pad_gate);
 
-        // O(1) spatial-hashed roadbed grading: cuts/fills level cross-sections on dry land (including
-        // elevated upland ridges where `land_mask` dips near 0.03), never touching seabed, beaches, or rivers.
+        // O(1) spatial-hashed roadbed & building lot grading: runs strictly outside carved
+        // water channels, dry river bank crests, plunge pool rims, and pond rims.
         if mask > 0.005 && h > 1.5 && pad_gate > 0.001 {
             let coastal_gate = smoothstep(0.005, 0.030, mask).max(smoothstep(3.0, 8.0, h));
-            let river_gate = match river_info {
-                Some((d_sq, rw, _, _)) => {
-                    let outer = rw + 20.0;
-                    if d_sq >= outer * outer {
-                        1.0
-                    } else {
-                        smoothstep(rw + 10.0, outer, d_sq.sqrt())
-                    }
-                }
-                None => 1.0,
-            };
-            let blend_gate = pad_gate * coastal_gate * river_gate;
+            let hydro_gate = self.hydrology.road_and_lot_gate(x, z);
+            let blend_gate = pad_gate * coastal_gate * hydro_gate;
             if blend_gate > 0.001 {
                 h = self.road_corridor.grade_terrain_height(x, z, h, blend_gate);
                 if self.building_pads.has_nearby(x, z) {
@@ -826,30 +848,17 @@ impl IslandMap {
             }
         }
 
-        // Carve river channels below monotonic downhill water surfaces while preserving upland banks.
-        if let Some((d_sq, rw, is_main, sid)) = river_info {
-            let outer = rw + 14.0;
-            if d_sq < outer * outer {
-                let rd = d_sq.sqrt();
-                let (pts, ys) = match sid {
-                    0 => (&self.river_main, &self.river_main_y),
-                    1 => (&self.river_branch_n, &self.river_branch_n_y),
-                    2 => (&self.river_branch_s, &self.river_branch_s_y),
-                    3 => (&self.waterfall_west, &self.waterfall_west_y),
-                    4 => (&self.waterfall_east, &self.waterfall_east_y),
-                    _ => (&self.ridge_cascade, &self.ridge_cascade_y),
-                };
-                let wy = heightfield::sample_profile_y_on_polyline(pts, ys, x, z);
-                h = heightfield::apply_river_carve(h, rd, rw, is_main, wy);
-            }
-        }
-
-        // Gently carve freshwater pond basins below their water surface.
-        if !self.ponds.is_empty() && mask > 0.05 {
-            h = heightfield::apply_pond_carve(h, x, z, &self.ponds);
-        }
-
         h
+    }
+
+    /// Base terrain height including landmark/spire pads and canonical hydrology valley sculpting,
+    /// without roadbed or building lot grading (used when sampling bridge & road elevations).
+    pub(crate) fn height_with_hydrology(&self, x: f32, z: f32) -> f32 {
+        let mask = self.land_mask(x, z);
+        let base_h = self.raw_height_with_mask(x, z, mask);
+        let (h_pads, pad_gate) = self.apply_pad_blends(x, z, mask, base_h);
+        self.hydrology
+            .sculpt_terrain_height(x, z, mask, h_pads, pad_gate)
     }
 
     /// Base terrain height including landmark & spire plaza pad flattening, without river carving or roadbed grading.
@@ -1009,35 +1018,6 @@ impl IslandMap {
 fn arch_deck_y(deck_height: f32, arch_extra: f32, t: f32) -> f32 {
     let t = t.clamp(0.0, 1.0);
     deck_height + (t * std::f32::consts::PI).sin() * arch_extra
-}
-
-/// Unit downstream XZ tangent of the closest segment along an upstream-to-downstream polyline.
-fn nearest_segment_tangent_xz(pts: &[[f32; 2]], x: f32, z: f32) -> [f32; 2] {
-    if pts.len() < 2 {
-        return [0.0, 0.0];
-    }
-    let mut best_d_sq = f32::MAX;
-    let mut best_dir = [0.0_f32, 0.0_f32];
-    for w in pts.windows(2) {
-        let a = w[0];
-        let b = w[1];
-        let abx = b[0] - a[0];
-        let abz = b[1] - a[1];
-        let len_sq = abx * abx + abz * abz;
-        if len_sq <= 1.0e-6 {
-            continue;
-        }
-        let t = (((x - a[0]) * abx + (z - a[1]) * abz) / len_sq).clamp(0.0, 1.0);
-        let dx = x - (a[0] + abx * t);
-        let dz = z - (a[1] + abz * t);
-        let d_sq = dx * dx + dz * dz;
-        if d_sq < best_d_sq {
-            best_d_sq = d_sq;
-            let inv_len = len_sq.sqrt().recip();
-            best_dir = [abx * inv_len, abz * inv_len];
-        }
-    }
-    best_dir
 }
 
 #[cfg(test)]
@@ -2077,9 +2057,10 @@ mod tests {
         assert_eq!(river.body_kind, WaterBodyKind::River);
         assert!(river.surface_y_m > SEA_LEVEL);
         let flow_spd = river.flow_vel_xz_mps[0].hypot(river.flow_vel_xz_mps[1]);
+        let main_spd = stream_spec(StreamId::RiverMain).flow_speed_mps;
         assert!(
-            (flow_spd - RIVER_MAIN_FLOW_SPEED_MPS).abs() < 1e-3,
-            "expected main river flow speed ~{RIVER_MAIN_FLOW_SPEED_MPS}, got {flow_spd}"
+            (flow_spd - main_spd).abs() < 1e-3,
+            "expected main river flow speed ~{main_spd}, got {flow_spd}"
         );
         assert!(river.seabed_y_m <= river.surface_y_m - RIVER_MIN_SWIM_DEPTH_M + 1e-4);
 
@@ -2088,9 +2069,10 @@ mod tests {
         let trib = map.water_surface_at(bn_mid[0], bn_mid[1]);
         assert_eq!(trib.body_kind, WaterBodyKind::River);
         let trib_spd = trib.flow_vel_xz_mps[0].hypot(trib.flow_vel_xz_mps[1]);
+        let expected_trib_spd = stream_spec(StreamId::RiverBranchNorth).flow_speed_mps;
         assert!(
-            (trib_spd - RIVER_TRIB_FLOW_SPEED_MPS).abs() < 1e-3,
-            "expected tributary flow speed ~{RIVER_TRIB_FLOW_SPEED_MPS}, got {trib_spd}"
+            (trib_spd - expected_trib_spd).abs() < 1e-3,
+            "expected tributary flow speed ~{expected_trib_spd}, got {trib_spd}"
         );
 
         // Suburban Central Park Pond (225.0, -195.0) stays elevated above 10 m for pond-swim invariant.

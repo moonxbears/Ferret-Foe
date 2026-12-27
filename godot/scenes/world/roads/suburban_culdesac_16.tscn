@@ -7,32 +7,32 @@
 [ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/suburban_culdesac_16/suburban_culdesac_16_bulb.res" id="5_krwqa"]
 [ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/suburban_culdesac_16/suburban_culdesac_16_bulb_curb.res" id="6_dvlbe"]
 
-[node name="SuburbanCulDeSac_16" type="Node3D" unique_id=2006743977]
+[node name="SuburbanCulDeSac_16" type="Node3D" unique_id=467389614]
 
-[node name="Stem" type="Node3D" parent="." unique_id=379004351]
+[node name="Stem" type="Node3D" parent="." unique_id=615559792]
 
-[node name="Seg_01" type="MeshInstance3D" parent="Stem" unique_id=200748131]
+[node name="Seg_01" type="MeshInstance3D" parent="Stem" unique_id=1563513161]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.31546, -0.13391256, 13.838135)
 material_override = ExtResource("1_3nu3r")
 cast_shadow = 0
 mesh = ExtResource("2_v2kme")
 
-[node name="StemCurbs" type="Node3D" parent="." unique_id=1778831051]
+[node name="StemCurbs" type="Node3D" parent="." unique_id=1824420231]
 
-[node name="Curb_01" type="MeshInstance3D" parent="StemCurbs" unique_id=1697833845]
+[node name="Curb_01" type="MeshInstance3D" parent="StemCurbs" unique_id=1594883586]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.9163513, 0.039278984, 12.296631)
 material_override = ExtResource("3_luelu")
 cast_shadow = 0
 visibility_range_end = 750.0
 mesh = ExtResource("4_sxbwu")
 
-[node name="Bulb" type="MeshInstance3D" parent="." unique_id=236129246]
+[node name="Bulb" type="MeshInstance3D" parent="." unique_id=1563245734]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5920105, -0.0110993385, -29.301025)
 material_override = ExtResource("1_3nu3r")
 cast_shadow = 0
 mesh = ExtResource("5_krwqa")
 
-[node name="BulbCurb" type="MeshInstance3D" parent="." unique_id=538819882]
+[node name="BulbCurb" type="MeshInstance3D" parent="." unique_id=498207108]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5920105, 0.074887276, -29.301025)
 material_override = ExtResource("3_luelu")
 cast_shadow = 0

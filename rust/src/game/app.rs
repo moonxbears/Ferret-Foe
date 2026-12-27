@@ -11,29 +11,47 @@ use crate::game::activities::{
 };
 use crate::game::audio::SFX_BUS_NAME;
 use crate::game::gear_actions::{self, scale_chaos_points};
-use crate::game::hud::MapNavAction;
+use crate::game::hud::{HUD_MAX_REMOTE_FRIENDS, HudRemoteFriend, MapNavAction};
 use crate::game::input::{
-    CaptureOutcome, ControllerFamily, ControllerPreset, GameAction, GamepadBinding,
-    InputDeviceKind, InputManager, PadButton,
+    CaptureOutcome, ControllerFamily, ControllerGlyphStyle, ControllerPreset, GameAction,
+    GamepadBinding, InputDeviceKind, InputManager, PadButton, TouchControlsMode, UiNavState,
 };
 use crate::game::manager::ToastMessage;
+use crate::game::menus::{
+    GameMenuController, LanLobbyEntry, MenuCommand, MenuReturnTarget, MultiplayerMenuSnapshot,
+    MultiplayerRosterEntry, MultiplayerSessionStatus, PauseStatusInfo, should_start_on_main_menu,
+};
 use crate::game::music::MUSIC_BUS_NAME;
 use crate::game::pa_system::PA_BUS_NAME;
+use crate::game::prewarm::{
+    PREWARM_CAM_OFFSET, PrewarmStepAction, ShaderPrewarmRig, classify_prewarm_step,
+};
+use crate::game::save::{
+    GameSaveData, GearSaveData, PlayerSaveData, SAVE_SLOT_COUNT, SaveSlotId, SaveSlotSummary,
+    current_timestamp_label, delete_slot_in_user_dir, list_save_slot_summaries,
+    load_slot_from_user_dir, save_slot_to_user_dir, story_phase_display_label,
+};
+use crate::game::settings::{
+    GameSettings, WindowModeSetting, apply_audio_settings_to_server,
+    apply_display_settings_to_server, load_game_settings_from_user_dir,
+    save_game_settings_to_user_dir,
+};
 use crate::game::story::{
     CameraBeatKind, ClimaxBeat, EPISODE_COUNT, EpisodeId, PaLineId, ShinyKind, StoryEvent,
     StoryPhase,
 };
 use crate::game::{
     AbilityWorldVfx, ActivityJournal, ActivityTracker, AudioBank, ChaosManager, ControlsMenu,
-    ControlsMenuAction, HudController, JournalAction, MusicController, PaSystem, SfxKind,
-    StoryCliOpts, StoryRuntime, VfxShaderPalette, WardrobeAction, WardrobeOverlay,
-    compute_world_activities,
+    ControlsMenuAction, ElevatorFloorPicker, ElevatorPickerAction, GraphicsQualityProfile,
+    HudController, JournalAction, MusicController, PaSystem, SfxKind, StoryCliOpts, StoryRuntime,
+    TouchControlsContext, TouchControlsOverlay, VfxShaderPalette, WardrobeAction, WardrobeOverlay,
+    apply_graphics_quality_profile, compute_world_activities, mount_mobile_lifecycle_listener,
+    take_mobile_lifecycle_events,
 };
 use crate::physics::people::studio::{
     PEOPLE_SHEET_FILENAMES, PEOPLE_STUDIO_FOV_DEG, PeopleStudioRig,
 };
 use crate::physics::people::animation::StoryActKind;
-use crate::physics::people::{SkinnedPersonMesh, spawn_skinned_person_node};
 use crate::physics::props::{PropTetherResult, story_shiny_from_prop_kind};
 use crate::physics::ragdoll_npc::{NpcOwner, PEOPLE_SHOWCASE_ANCHOR_XZ, StoryLocalId};
 use crate::physics::tuning::{NPC_BITE_RADIUS_M, PROP_BITE_RADIUS_M, compute_npc_throw_vel};
@@ -42,15 +60,22 @@ use crate::physics::vehicles::studio::{GAMEPLAY_FOV_DEG, STUDIO_FOV_DEG, Vehicle
 use crate::physics::vehicles::tricks::TrickInput;
 use crate::physics::time_freeze::combine_world_time_scales;
 use crate::physics::{
-    CleaningBotPool, DeferredTimeStopQueue, DogAnimClip, NpcWorld, PersonKind, PersonMaterialSet,
-    PropWorld, RoadVehicleKind, StrayDogController, VehicleMaterialSet, VehicleWorld,
+    CleaningBotPool, DeferredTimeStopQueue, DogAnimClip, NpcWorld, PersonKind, PropWorld,
+    RoadVehicleKind, StrayDogController, VehicleWorld,
+};
+use crate::net::{
+    DEFAULT_MP_PORT, EMPTY_GEAR_SLOT, ElevatorNetState, FerretNetSnapshot, FerretStateFlags,
+    GEAR_SLOT_COUNT, GameplayNetEvent, MAX_PLAYERS, MultiplayerPrefs, MultiplayerSession,
+    NetSessionEvent, PLAYER_COLOR_RGB, PlayerAppearance, PlayerId, SessionRole,
+    StoryWorldNetSnapshot, clamp_color_idx, sanitize_player_name,
 };
 use crate::player::ferret::physics::{BiteTargetChoice, select_bite_target};
-use crate::player::ferret::{
-    FERRET_STUDIO_FOV_DEG, FerretSharedAssets, FerretStoryAnim, FerretStudioRig,
+use crate::player::ferret::{FERRET_STUDIO_FOV_DEG, FerretStoryAnim, FerretStudioRig};
+use crate::player::gear::{GearKind, GearSlot};
+use crate::player::{
+    CameraBeatRequest, DirectorMode, FerretAgent, OrbitCamera, RemoteFerretManager,
+    RemoteFerretSample,
 };
-use crate::player::gear::GearKind;
-use crate::player::{CameraBeatRequest, DirectorMode, FerretAgent, OrbitCamera};
 use crate::world::activity_nodes::ActivityWorld;
 use crate::world::builders::megalopolis::{
     DOME_INTAKE_VENT_LOCAL_M, DOME_RING_ENTRY_LOCAL_M, DOME_VENT_AABS_LOCAL_M,
@@ -58,15 +83,19 @@ use crate::world::builders::megalopolis::{
 };
 use crate::world::builders::urban::MUSEUM_VENT_AABS_LOCAL_M;
 use crate::world::builders::{GagKind, PropKind, local_to_world};
+use crate::world::buildings::elevator_sim::ELEVATOR_CAB_CLEAR_H_M;
 use crate::world::caves::geometry::{CaveGagKind, CaveGagSpec};
 use crate::world::caves::registry::{SECRET_SITES, SecretSiteId};
 use crate::world::grass_field::GrassField;
+use crate::world::interiors::elevators::{
+    ElevatorInteractOutcome, ElevatorInteractTarget, ElevatorRuntimeController, ElevatorSyncSample,
+    format_elevator_prompt, should_carry_standing_ferret,
+};
 use crate::world::map::RailLoopId;
-use crate::world::materials::MaterialKey;
-use crate::world::story_decals::{make_story_decal_material, make_story_sticker_material};
 use crate::world::story_overlay::{
     Ep1LookoutPoints, Ep2PerfectionPoints, Ep3MuseumPoints, Ep4MegalopolisPoints,
-    StoryWorldOverlay, episode_for_landmark,
+    StoryWorldOverlay, WorldStorySyncSnapshot, biome_mood_from_u8, biome_mood_to_u8,
+    episode_for_landmark,
 };
 use crate::world::climax_dome::CLIMAX_DOME_BOT_COUNT;
 use crate::world::{
@@ -74,17 +103,12 @@ use crate::world::{
     MainHoardDenController, MaterialPalette, MeshCache, UnderwaterController, WaterBodyKind,
     WorldStreamer,
 };
-use godot::classes::geometry_instance_3d::ShadowCastingSetting;
 use godot::classes::input::MouseMode;
-use godot::classes::light_3d::Param as LightParam;
-use godot::classes::multi_mesh::TransformFormat;
-use godot::classes::reflection_probe::{AmbientMode, UpdateMode as ProbeUpdateMode};
 use godot::classes::viewport::DebugDraw;
 use godot::classes::{
-    ArrayMesh, AudioEffectLowPassFilter, AudioServer, BoxMesh, Camera3D, Input, InputEvent,
-    InputEventKey, InputEventMouseButton, InputEventMouseMotion, Material, Mesh, MeshInstance3D,
-    MultiMesh, MultiMeshInstance3D, Node, Node3D, OmniLight3D, Os, ReflectionProbe,
-    RenderingServer,
+    AudioEffectLowPassFilter, AudioServer, DisplayServer, Input, InputEvent, InputEventKey,
+    InputEventMouseButton, InputEventMouseMotion, InputEventScreenDrag, InputEventScreenTouch,
+    Node, Node3D, Os, PhysicsServer3D, RenderingServer,
 };
 use godot::global::{Key, MouseButton};
 use godot::prelude::*;
@@ -105,7 +129,7 @@ const VEHICLE_RAM_COOLDOWN_SECS: f32 = 0.25;
 const HARD_LANDING_SFX_SPEED_MPS: f32 = 10.0;
 const FERRET_GAG_COOLDOWN_SECS: f32 = 0.22;
 const TACKLE_RAGDOLL_SPEED_MPS: f32 = 9.0;
-const TACKLE_SPRINT_SPEED_MPS: f32 = 15.5;
+const TACKLE_SPRINT_SPEED_MPS: f32 = 12.4;
 const TACKLE_RADIUS_M: f32 = 1.8;
 const TACKLE_COOLDOWN_SECS: f32 = 0.35;
 const PROP_CARRY_FWD_M: f32 = 1.1;
@@ -114,8 +138,8 @@ const DISMOUNT_VEL_INHERIT: f32 = 0.65;
 const DISMOUNT_UP_VEL_MPS: f32 = 6.5;
 const DISMOUNT_SIDE_VEL_MPS: f32 = 4.0;
 const WALL_CRASH_SHAKE_SCALE: f32 = 0.025;
-const SPEED_LINES_MIN_MPS: f32 = 16.5;
-const SPEED_LINES_MAX_MPS: f32 = 34.0;
+const SPEED_LINES_MIN_MPS: f32 = 13.2;
+const SPEED_LINES_MAX_MPS: f32 = 27.2;
 const SPEED_LINES_BOOST_FLOOR: f32 = 0.45;
 const WALL_CRASH_SHAKE_MIN: f32 = 0.20;
 const WALL_CRASH_SHAKE_MAX: f32 = 0.65;
@@ -125,17 +149,8 @@ const TELEPORT_MIN_DRY_Y_M: f32 = world::SEA_LEVEL + 0.8;
 const AIRTIME_WATER_CLEARANCE_M: f32 = 0.15;
 const AIRTIME_RAGDOLL_CLEARANCE_M: f32 = 0.45;
 const MAX_VEHICLE_STEP_DIST_M: f32 = 50.0;
-/// Number of `process()` ticks to keep the startup shader prewarm cluster alive (`>= 5` rendered frames)
-/// so the real landing scene's directional shadow pass and interior probe/light settle before recording.
-const PREWARM_PROCESS_TICKS: u32 = 8;
-const PREWARM_CLUSTER_SCALE: f32 = 0.004;
-const PREWARM_FORWARD_DIST_M: f32 = 1.2;
-const PREWARM_GRID_COLS: usize = 15;
-const PREWARM_GRID_STEP_LOCAL: f32 = 1.1;
-const PREWARM_PROBE_WORLD_SIZE_M: f32 = 4.0;
-const PREWARM_OMNI_RANGE_M: f32 = 5.0;
-const PREWARM_OMNI_ENERGY: f32 = 0.01;
-const PREWARM_CAM_OFFSET: [f32; 3] = [-4.5, 3.6, 23.0];
+const PROMPT_SCAN_INTERVAL_SECS: f32 = 1.0 / 12.0;
+const FERRET_POS_SHADER_EPS_SQ_M: f32 = 1.0e-5;
 const INITIAL_TIME_OF_DAY: f32 = 0.35;
 const INITIAL_WIND_STRENGTH: f32 = 0.55;
 const WIND_STRENGTH_SWAY_AMP: f32 = 0.14;
@@ -191,12 +206,45 @@ const DOME_HANG_MIN_HEIGHT_M: f32 = 0.55;
 const DOME_CONSOLE_HIT_RADIUS_SQ_M: f32 = 6.25;
 const DOME_CONSOLE_MIN_SPEED_MPS: f32 = 4.5;
 const CLIMAX_SHATTER_SHAKE_AMOUNT: f32 = 0.65;
+const TITLE_ORBIT_RADIUS_M: f32 = 18.0;
+const TITLE_ORBIT_HEIGHT_M: f32 = 7.5;
+const TITLE_ORBIT_LOOK_UP_M: f32 = 2.2;
+const TITLE_ORBIT_SPEED_RAD_S: f32 = 0.11;
 const DEBUG_DRAW_CYCLE: [(DebugDraw, &str); 4] = [
     (DebugDraw::DISABLED, "Disabled"),
     (DebugDraw::WIREFRAME, "Wireframe"),
     (DebugDraw::OVERDRAW, "Overdraw"),
     (DebugDraw::LIGHTING, "Lighting"),
 ];
+const MP_MENU_SYNC_INTERVAL_SECS: f64 = 0.2;
+const MP_HUD_SYNC_INTERVAL_SECS: f32 = 1.0 / 12.0;
+const MP_DOOK_BROADCAST_COOLDOWN_SECS: f32 = 0.35;
+const MP_DOOK_SFX_MAX_DIST_M: f32 = 60.0;
+const MP_DOOK_SFX_MAX_DIST_SQ_M: f32 = MP_DOOK_SFX_MAX_DIST_M * MP_DOOK_SFX_MAX_DIST_M;
+const MP_WARP_LATERAL_OFFSET_M: f32 = 1.2;
+const MP_WARP_INTERIOR_OFFSET_M: f32 = 0.40;
+const MP_CLOCK_SYNC_DRIFT_SECS: f64 = 0.25;
+const MP_CLOCK_RATE_NUDGE_GAIN: f64 = 0.12;
+const MP_CLOCK_MAX_RATE_NUDGE: f64 = 0.08;
+const MP_ELEVATOR_SYNC_INTERVAL_SECS: f32 = 1.0 / 12.0;
+const MP_ELEVATOR_HEARTBEAT_SECS: f32 = 0.5;
+const MP_WORLD_STATE_SYNC_INTERVAL_SECS: f32 = 0.25;
+const STORY_BARRIER_EP1_DOG_GATE: u8 = 1 << 0;
+const STORY_BARRIER_EP2_SKATE: u8 = 1 << 1;
+const STORY_BARRIER_EP2_CLOCHE: u8 = 1 << 2;
+const STORY_BARRIER_EP3_VAULT: u8 = 1 << 3;
+const STORY_BARRIER_EP3_PHOTO: u8 = 1 << 4;
+const STORY_BARRIER_EP4_TURNSTILE: u8 = 1 << 5;
+const STORY_BARRIER_EP4_ATRIUM: u8 = 1 << 6;
+const STORY_BARRIER_EP4_TROPHY: u8 = 1 << 7;
+const STORY_CLIMAX_DOME_SHUTTERS: u8 = 1 << 0;
+const STORY_CLIMAX_VENT_DUMPED: u8 = 1 << 1;
+const STORY_CLIMAX_DRAWER_OPEN: u8 = 1 << 2;
+const STORY_CLIMAX_CONSOLE_SHATTERED: u8 = 1 << 3;
+const STORY_CLIMAX_POSTGAME_DRESSING: u8 = 1 << 4;
+const MP_SLIDE_MIN_SPEED_MPS: f32 = 6.4;
+const MP_JETPACK_MIN_FUEL: f32 = 0.02;
+const MP_GLIDER_MIN_FALL_MPS: f32 = -0.5;
 
 struct ShaderGlobalNames {
     time_of_day: StringName,
@@ -250,6 +298,7 @@ struct GameState {
     activities: ActivityTracker,
     activity_world: ActivityWorld,
     streamer: WorldStreamer,
+    elevators: ElevatorRuntimeController,
     grass_field: GrassField,
     underwater: UnderwaterController,
     ferret: FerretAgent,
@@ -264,6 +313,22 @@ struct GameState {
     activity_journal: ActivityJournal,
     wardrobe: WardrobeOverlay,
     controls_menu: ControlsMenu,
+    menus: GameMenuController,
+    settings: GameSettings,
+    save_summaries: [SaveSlotSummary; SAVE_SLOT_COUNT],
+    controls_return_target: Option<MenuReturnTarget>,
+    physics_paused: bool,
+    title_orbit_angle_rad: f32,
+    title_orbit_anchor: Vector3,
+    play_time_secs: f64,
+    is_script_run: bool,
+    is_headless_display: bool,
+    was_window_focused: bool,
+    debug_intercept_quit: bool,
+    debug_quit_requested: bool,
+    elevator_picker: ElevatorFloorPicker,
+    active_elevator_picker_idx: Option<usize>,
+    touch_controls: TouchControlsOverlay,
     input: InputManager,
     story: StoryRuntime,
     story_overlay: StoryWorldOverlay,
@@ -322,7 +387,12 @@ struct GameState {
     nearest_dist_m: f32,
     prompt_buf: String,
     has_prompt: bool,
-    prewarm_node: Option<Gd<Node3D>>,
+    prompt_scan_accum_secs: f32,
+    last_prompt_input_rev: u64,
+    last_shader_ferret_pos: Option<Vector3>,
+    prewarm_rig: Option<ShaderPrewarmRig>,
+    prewarm_stats: Option<crate::game::prewarm::PrewarmClusterStats>,
+    prewarm_last_compiles: u32,
     prewarm_frames: u32,
     prewarm_done: bool,
     smoke_mode: bool,
@@ -349,6 +419,39 @@ struct GameState {
     pending_teleport: Option<LandmarkId>,
     pending_teleport_pos: Option<[f32; 3]>,
     active_cave_gags: HashMap<SecretSiteId, Vec<CaveGagSpec>>,
+    #[allow(dead_code)]
+    mats: MaterialPalette,
+    #[allow(dead_code)]
+    mesh_cache: MeshCache,
+    multiplayer: MultiplayerSession,
+    remote_ferrets: RemoteFerretManager,
+    mp_prefs: MultiplayerPrefs,
+    mp_events_scratch: Vec<NetSessionEvent>,
+    mp_samples_scratch: Vec<RemoteFerretSample>,
+    mp_hud_friends_scratch: Vec<HudRemoteFriend>,
+    mp_peer_ids_scratch: Vec<PlayerId>,
+    mp_ability_events_scratch: Vec<gear_actions::AbilityBroadcastEvent>,
+    mp_elev_samples_scratch: Vec<ElevatorSyncSample>,
+    mp_elev_net_scratch: Vec<ElevatorNetState>,
+    mp_elev_last_sent: Vec<ElevatorNetState>,
+    cam_exclude_rids_scratch: Vec<Rid>,
+    last_synced_gear_mask: [u64; 3],
+    mp_last_world_state_sent: Option<StoryWorldNetSnapshot>,
+    mp_world_state_accum_secs: f32,
+    mp_elev_sync_accum_secs: f32,
+    mp_elev_heartbeat_secs: f32,
+    mp_was_modal_open: bool,
+    mp_dook_broadcast_timer: f32,
+    mp_hud_dirty_accum_secs: f32,
+    mp_last_menu_sync_secs: f64,
+    mp_cached_max_players: u8,
+    mp_cached_ping_ms: u16,
+    mp_last_sprint: bool,
+    mp_last_jump_held: bool,
+    mp_clock_secs: f64,
+    mp_world_clock_secs: f64,
+    mp_world_clock_snap_pending: bool,
+    mp_clock_drift_secs: f64,
 }
 
 fn write_fmt(buf: &mut String, args: Arguments<'_>) {
@@ -434,6 +537,22 @@ impl INode3D for FrizzyFoeGame {
         let mut capture_pack4_dir: Option<String> = None;
         let mut bench_dir: Option<String> = None;
         let mut story_cli = StoryCliOpts::default();
+        let mut cli_force_main_menu = false;
+        let mut cli_skip_main_menu = false;
+        let mut cli_host_port: Option<u16> = None;
+        let mut cli_join_target: Option<String> = None;
+        let mut cli_player_name: Option<String> = None;
+        let mut is_script_run = false;
+        let raw_args = Os::singleton().get_cmdline_args();
+        for idx in 0..raw_args.len() {
+            if let Some(arg) = raw_args.get(idx) {
+                let s = arg.to_string();
+                if s == "--script" || s == "-s" {
+                    is_script_run = true;
+                    break;
+                }
+            }
+        }
         let mut i = 0;
         while i < args.len() {
             let Some(arg) = args.get(i) else {
@@ -508,6 +627,41 @@ impl INode3D for FrizzyFoeGame {
                 }
             } else if a == "--skip-cinematics" {
                 story_cli.skip_cinematics = true;
+            } else if a == "--show-main-menu" {
+                cli_force_main_menu = true;
+            } else if a == "--skip-main-menu" {
+                cli_skip_main_menu = true;
+            } else if a == "--host" {
+                if let Some(next_arg) = args.get(i + 1) {
+                    let s = next_arg.to_string();
+                    if let Ok(port) = s.parse::<u16>()
+                        && port > 0
+                    {
+                        cli_host_port = Some(port);
+                        i += 1;
+                    } else if s.starts_with("--") {
+                        cli_host_port = Some(DEFAULT_MP_PORT);
+                    } else {
+                        godot_warn!("--host port '{s}' invalid; using default {DEFAULT_MP_PORT}");
+                        cli_host_port = Some(DEFAULT_MP_PORT);
+                    }
+                } else {
+                    cli_host_port = Some(DEFAULT_MP_PORT);
+                }
+            } else if a == "--join" {
+                if let Some(target) = args.get(i + 1) {
+                    cli_join_target = Some(target.to_string());
+                    i += 1;
+                } else {
+                    godot_error!("--join requires an address or join code argument");
+                }
+            } else if a == "--player-name" {
+                if let Some(name) = args.get(i + 1) {
+                    cli_player_name = Some(name.to_string());
+                    i += 1;
+                } else {
+                    godot_error!("--player-name requires a name argument");
+                }
             }
             i += 1;
         }
@@ -539,6 +693,15 @@ impl INode3D for FrizzyFoeGame {
         let mut root_n3d = self.to_gd().upcast::<Node3D>();
         let mut root_node = self.to_gd().upcast::<Node>();
 
+        let (mut settings, settings_warnings) = load_game_settings_from_user_dir();
+        for warning in settings_warnings {
+            godot_warn!("game_settings.cfg: {warning}");
+        }
+        if story_cli.skip_cinematics {
+            settings.skip_cinematics = true;
+        }
+        apply_audio_settings_to_server(&settings);
+
         let mut audio = AudioBank::new(&mut root_node);
         let mut music = MusicController::new(&mut root_node);
         let mut pa_system = PaSystem::new(&mut root_node);
@@ -548,6 +711,17 @@ impl INode3D for FrizzyFoeGame {
             Ok(s) => s,
             Err(err) => {
                 godot_error!("Frizzy Foe failed to attach baked IslandWorld: {err}");
+                pa_system.shutdown();
+                music.shutdown();
+                audio.shutdown();
+                return;
+            }
+        };
+        let mut elevators = match ElevatorRuntimeController::attach(streamer.building_streamer(), &mats) {
+            Ok(e) => e,
+            Err(err) => {
+                godot_error!("Frizzy Foe failed to initialize elevators: {err}");
+                streamer.shutdown();
                 pa_system.shutdown();
                 music.shutdown();
                 audio.shutdown();
@@ -731,6 +905,7 @@ impl INode3D for FrizzyFoeGame {
                 music.shutdown();
                 audio.shutdown();
                 activity_world.shutdown();
+                elevators.shutdown();
                 streamer.shutdown();
                 stray_dog.shutdown();
                 cleaning_bots.shutdown();
@@ -748,7 +923,41 @@ impl INode3D for FrizzyFoeGame {
             &vfx_shaders,
         );
         let controls_menu = ControlsMenu::new(&mut hud.layer);
-        let input = InputManager::new_loading_config();
+        let mut menus = GameMenuController::new(&mut root_node);
+        let save_summaries = list_save_slot_summaries();
+        let has_mp_cli = cli_host_port.is_some() || cli_join_target.is_some();
+        let start_on_main = should_start_on_main_menu(
+            is_script_run,
+            automated_run,
+            story_cli.stage.is_some(),
+            cli_force_main_menu,
+            cli_skip_main_menu || has_mp_cli,
+        );
+        let mut mp_prefs = MultiplayerPrefs::load_from_user_dir();
+        if let Some(name_override) = cli_player_name {
+            mp_prefs.player_name = sanitize_player_name(&name_override);
+        }
+        menus.set_multiplayer_profile(&mp_prefs.player_name, mp_prefs.color_idx);
+        let remote_ferrets = RemoteFerretManager::new(
+            &mut root_n3d,
+            ferret.shared_assets.clone(),
+            mats.clone(),
+            mesh_cache.clone(),
+        );
+        let multiplayer = MultiplayerSession::new();
+        let last_synced_gear_mask = ferret.gear.equipped_mask().words();
+        let elevator_picker = ElevatorFloorPicker::new(&mut root_node);
+        let mut touch_controls = TouchControlsOverlay::new(&mut root_node);
+        let mut input = InputManager::new_loading_config();
+        let _lifecycle_listener = mount_mobile_lifecycle_listener(&mut root_node);
+        let initial_quality_tier = settings
+            .graphics_quality
+            .resolve(input.platform_caps().is_mobile_os);
+        let initial_quality_profile = GraphicsQualityProfile::for_tier(initial_quality_tier);
+        apply_graphics_quality_profile(&root_n3d, &mut grass_field, initial_quality_profile, true);
+        ferret
+            .rig
+            .set_fur_shell_count(initial_quality_profile.fur_shell_count);
         let ability_vfx = AbilityWorldVfx::new(&mut root_n3d, &mats, &mesh_cache, &vfx_shaders);
         let debug_overlay = DebugOverlay::new(&mut root_node);
         let perf_collector = PerfCollector::new();
@@ -759,6 +968,7 @@ impl INode3D for FrizzyFoeGame {
         // Activate nearby static landmarks' scene-owned props, NPCs, gags, hoard dens, spinners, and interior lighting.
         let mut active_cave_gags: HashMap<SecretSiteId, Vec<CaveGagSpec>> = HashMap::new();
         let ev = streamer.update(start_pos, false);
+        elevators.sync_runtime_lifecycle(streamer.building_streamer_mut());
         let mut initial_activated_ids = Vec::with_capacity(ev.activated.len());
         for act in ev.activated {
             let (lm_origin, lm_yaw) = streamer.landmark_world_pose(act.id);
@@ -783,7 +993,14 @@ impl INode3D for FrizzyFoeGame {
             activities.on_landmark_discovered();
         }
         let prev_chaos_score = chaos.total_score;
-        let story = StoryRuntime::new(story_cli, automated_run);
+        let mut story = StoryRuntime::new(story_cli, automated_run);
+        story.set_script_run(is_script_run);
+        story.set_skip_cinematics(settings.skip_cinematics);
+        if !is_script_run && !automated_run {
+            apply_display_settings_to_server(&settings);
+        }
+        camera.set_base_fov_deg(settings.base_fov_deg);
+        camera.set_shake_enabled(settings.screen_shake_enabled);
         camera.set_automated_run(automated_run);
         camera.set_skip_cinematics(story.state().skip_cinematics);
         let mut story_overlay = StoryWorldOverlay::mount(&mut root_n3d, story.biome_moods());
@@ -925,12 +1142,36 @@ impl INode3D for FrizzyFoeGame {
             last_dome_frost,
             last_story_celebration,
         );
-        if !automated_run {
+        if !automated_run && !start_on_main {
             audio.play(SfxKind::LandmarkFanfare, 0.0, -6.0);
+        }
+        if start_on_main {
+            menus.open_main_menu();
+            hud.set_gameplay_hud_visible(false);
+            music.set_menu_ducked(true);
+            PhysicsServer3D::singleton().set_active(false);
+            Input::singleton().set_mouse_mode(MouseMode::VISIBLE);
+        }
+        let touch_modal_blocked = start_on_main || automated_run;
+        touch_controls.sync_visibility(
+            input.should_show_touch_controls(),
+            touch_modal_blocked,
+            &mut input,
+        );
+        hud.set_touch_controls_visible(touch_controls.is_visible());
+        if input.should_show_touch_controls() || input.platform_caps().is_mobile_os {
+            Input::singleton().set_mouse_mode(MouseMode::VISIBLE);
+        }
+        let joy_cb = self.base().callable("_on_joy_connection_changed");
+        let mut input_srv = Input::singleton();
+        if !input_srv.is_connected("joy_connection_changed", &joy_cb) {
+            input_srv.connect("joy_connection_changed", &joy_cb);
         }
 
         // Guard startup shader pre-warmer behind live RenderingDevice so --headless stays clean.
-        let (prewarm_node, prewarm_done) = if perf_collector.has_rendering_device() {
+        let (prewarm_rig, prewarm_done) = if perf_collector.has_rendering_device() {
+            hud.set_prewarm_active(true);
+            underwater.set_prewarm_active(true);
             // Aim camera at the landing orchard right away so real terrain/shadow passes warm during prewarm.
             camera.camera.set_global_position(
                 start_pos
@@ -945,9 +1186,9 @@ impl INode3D for FrizzyFoeGame {
                 .look_at(start_pos + Vector3::new(0.0, 1.5, 0.0));
             let activity_prewarm = activity_world.materials_for_prewarm();
             let (grass_prewarm_mesh, grass_prewarm_mats) = grass_field.prewarm_handles();
-            let sample_road_mesh = vehicles.road_vehicle_mesh(RoadVehicleKind::CompactBlueSedan);
             let sample_skinned_person = npcs.skinned_person(PersonKind::OrchardFarmer);
-            let mut node = Self::spawn_shader_prewarm_cluster(
+            let world_mm_prewarm = streamer.multimesh_prewarm_entries();
+            let mut rig = ShaderPrewarmRig::spawn(
                 &mut root_n3d,
                 &mats,
                 vehicles.material_set(),
@@ -956,13 +1197,13 @@ impl INode3D for FrizzyFoeGame {
                 &activity_prewarm,
                 grass_prewarm_mesh,
                 &grass_prewarm_mats,
-                sample_road_mesh,
+                world_mm_prewarm,
                 sample_skinned_person,
                 &mesh_cache,
                 &vfx_shaders,
             );
-            Self::position_prewarm_in_front_of_camera(&mut node, &camera.camera);
-            (Some(node), false)
+            rig.align_to_camera(&camera.camera);
+            (Some(rig), false)
         } else {
             (None, true)
         };
@@ -994,6 +1235,7 @@ impl INode3D for FrizzyFoeGame {
             activities,
             activity_world,
             streamer,
+            elevators,
             grass_field,
             underwater,
             ferret,
@@ -1008,6 +1250,22 @@ impl INode3D for FrizzyFoeGame {
             activity_journal,
             wardrobe,
             controls_menu,
+            menus,
+            settings,
+            save_summaries,
+            controls_return_target: None,
+            physics_paused: start_on_main,
+            title_orbit_angle_rad: start_yaw + 0.35,
+            title_orbit_anchor: start_pos,
+            play_time_secs: 0.0,
+            is_script_run,
+            is_headless_display: DisplayServer::singleton().get_name() == GString::from("headless"),
+            was_window_focused: true,
+            debug_intercept_quit: false,
+            debug_quit_requested: false,
+            elevator_picker,
+            active_elevator_picker_idx: None,
+            touch_controls,
             input,
             story,
             story_overlay,
@@ -1066,7 +1324,12 @@ impl INode3D for FrizzyFoeGame {
             nearest_dist_m: start_spec.spawn_offset[0].hypot(start_spec.spawn_offset[2]),
             prompt_buf: String::with_capacity(96),
             has_prompt: false,
-            prewarm_node,
+            prompt_scan_accum_secs: PROMPT_SCAN_INTERVAL_SECS,
+            last_prompt_input_rev: u64::MAX,
+            last_shader_ferret_pos: None,
+            prewarm_stats: prewarm_rig.as_ref().map(|r| r.stats),
+            prewarm_rig,
+            prewarm_last_compiles: 0,
             prewarm_frames: 0,
             prewarm_done,
             smoke_mode,
@@ -1093,19 +1356,81 @@ impl INode3D for FrizzyFoeGame {
             pending_teleport: None,
             pending_teleport_pos: None,
             active_cave_gags,
+            mats,
+            mesh_cache,
+            multiplayer,
+            remote_ferrets,
+            mp_prefs,
+            mp_events_scratch: Vec::with_capacity(16),
+            mp_samples_scratch: Vec::with_capacity(MAX_PLAYERS),
+            mp_hud_friends_scratch: Vec::with_capacity(HUD_MAX_REMOTE_FRIENDS),
+            mp_peer_ids_scratch: Vec::with_capacity(MAX_PLAYERS),
+            mp_ability_events_scratch: Vec::with_capacity(8),
+            mp_elev_samples_scratch: Vec::with_capacity(16),
+            mp_elev_net_scratch: Vec::with_capacity(16),
+            mp_elev_last_sent: Vec::with_capacity(16),
+            cam_exclude_rids_scratch: Vec::with_capacity(8),
+            last_synced_gear_mask,
+            mp_last_world_state_sent: None,
+            mp_world_state_accum_secs: MP_WORLD_STATE_SYNC_INTERVAL_SECS,
+            mp_elev_sync_accum_secs: MP_ELEVATOR_SYNC_INTERVAL_SECS,
+            mp_elev_heartbeat_secs: 0.0,
+            mp_was_modal_open: false,
+            mp_dook_broadcast_timer: 0.0,
+            mp_hud_dirty_accum_secs: MP_HUD_SYNC_INTERVAL_SECS,
+            mp_last_menu_sync_secs: -1.0,
+            mp_cached_max_players: MAX_PLAYERS as u8,
+            mp_cached_ping_ms: 0,
+            mp_last_sprint: false,
+            mp_last_jump_held: false,
+            mp_clock_secs: 0.0,
+            mp_world_clock_secs: 0.0,
+            mp_world_clock_snap_pending: false,
+            mp_clock_drift_secs: 0.0,
         });
         if let Some(st) = &mut self.state {
             Self::sync_story_bots(st, start_pos);
+            if let Some(port) = cli_host_port {
+                let name = st.mp_prefs.player_name.clone();
+                let color = st.mp_prefs.color_idx;
+                match Self::mp_start_host(st, port, MAX_PLAYERS as u8, &name, color) {
+                    Ok(bound_port) => {
+                        godot_print!(
+                            "Multiplayer host started on UDP port {bound_port} (code: {})",
+                            st.multiplayer.join_code()
+                        );
+                    }
+                    Err(err) => {
+                        godot_error!("CLI --host failed: {err}");
+                    }
+                }
+            } else if let Some(target) = cli_join_target {
+                let name = st.mp_prefs.player_name.clone();
+                let color = st.mp_prefs.color_idx;
+                match Self::mp_start_join(st, &target, &name, color) {
+                    Ok(()) => {
+                        godot_print!("Multiplayer joining '{target}' as '{name}'...");
+                    }
+                    Err(err) => {
+                        godot_error!("CLI --join failed: {err}");
+                    }
+                }
+            }
+            Self::mp_sync_menu_snapshot(st, true);
         }
     }
 
     fn exit_tree(&mut self) {
+        let joy_cb = self.base().callable("_on_joy_connection_changed");
+        let mut input_srv = Input::singleton();
+        if input_srv.is_connected("joy_connection_changed", &joy_cb) {
+            input_srv.disconnect("joy_connection_changed", &joy_cb);
+        }
+        PhysicsServer3D::singleton().set_active(true);
         if let Some(st) = &mut self.state {
             st.perf_collector.set_measure_render_time(None, false);
-            if let Some(mut node) = st.prewarm_node.take()
-                && node.is_instance_valid()
-            {
-                node.queue_free();
+            if let Some(rig) = st.prewarm_rig.take() {
+                rig.shutdown();
             }
             if let Some(rig) = st.vehicle_studio.take() {
                 rig.shutdown();
@@ -1116,7 +1441,15 @@ impl INode3D for FrizzyFoeGame {
             if let Some(rig) = st.ferret_studio.take() {
                 rig.shutdown();
             }
+            st.touch_controls.shutdown();
+            st.elevator_picker.shutdown();
+            st.active_elevator_picker_idx = None;
+            st.multiplayer.disconnect();
+            st.remote_ferrets.shutdown();
+            st.menus.shutdown();
             st.wardrobe.shutdown();
+            st.hud.shutdown();
+            st.debug_overlay.shutdown();
             st.story.shutdown();
             st.climax_dome.shutdown();
             st.main_hoard_den.shutdown();
@@ -1128,6 +1461,7 @@ impl INode3D for FrizzyFoeGame {
             st.activity_world.shutdown();
             st.underwater.shutdown();
             st.grass_field.shutdown();
+            st.elevators.shutdown();
             st.streamer.shutdown();
             st.stray_dog_node = None;
             st.stray_dog.shutdown();
@@ -1143,6 +1477,9 @@ impl INode3D for FrizzyFoeGame {
         let mut viewport = host.get_viewport();
         let Some(st) = &mut self.state else { return };
         if Self::is_automated_run(st) {
+            return;
+        }
+        if st.menus.is_text_input_focused() {
             return;
         }
 
@@ -1175,8 +1512,22 @@ impl INode3D for FrizzyFoeGame {
         }
 
         let modal_open = Self::is_modal_open(st);
+        let vp_size = viewport
+            .as_ref()
+            .map(|vp| vp.get_visible_rect().size)
+            .filter(|sz| sz.x > 1.0 && sz.y > 1.0)
+            .unwrap_or(Vector2::new(1280.0, 720.0));
+        if !modal_open
+            && st.touch_controls.is_visible()
+            && st.touch_controls.handle_input_event(&event, vp_size)
+        {
+            return;
+        }
         if let Ok(mm) = event.clone().try_cast::<InputEventMouseMotion>() {
-            if !modal_open && Input::singleton().get_mouse_mode() == MouseMode::CAPTURED {
+            if mm.get_device() != -1
+                && !modal_open
+                && Input::singleton().get_mouse_mode() == MouseMode::CAPTURED
+            {
                 let s = st.input.profile.settings;
                 let mut rel = mm.get_relative() * s.look_sensitivity;
                 if s.invert_look_x {
@@ -1189,7 +1540,13 @@ impl INode3D for FrizzyFoeGame {
                 st.camera.notify_look_input((rel.length() / 40.0).clamp(0.0, 1.0));
             }
         } else if let Ok(mb) = event.clone().try_cast::<InputEventMouseButton>() {
-            if mb.is_pressed() && mb.get_button_index() == MouseButton::LEFT && !modal_open {
+            if mb.get_device() != -1
+                && mb.is_pressed()
+                && mb.get_button_index() == MouseButton::LEFT
+                && !modal_open
+                && !st.input.should_show_touch_controls()
+                && !st.input.platform_caps().is_mobile_os
+            {
                 Input::singleton().set_mouse_mode(MouseMode::CAPTURED);
             }
         } else if let Ok(ke) = event.try_cast::<InputEventKey>() {
@@ -1240,12 +1597,100 @@ impl INode3D for FrizzyFoeGame {
 
     fn process(&mut self, delta: f64) {
         let proc_start = Instant::now();
-        let viewport = self.to_gd().get_viewport();
+        let host = self.to_gd().upcast::<Node3D>();
+        let viewport = host.get_viewport();
         let viewport_rid = viewport.as_ref().map(|vp| vp.get_viewport_rid());
         let active_cam_opt = viewport.and_then(|vp| vp.get_camera_3d());
         let Some(st) = &mut self.state else { return };
         let dt_secs = delta.clamp(0.0001, 0.25);
         st.last_render_delta_secs = dt_secs as f32;
+        st.mp_clock_secs += dt_secs;
+        let mp_is_client = st.multiplayer.role() == SessionRole::Client;
+        if mp_is_client && st.mp_clock_drift_secs.abs() > MP_CLOCK_SYNC_DRIFT_SECS {
+            let rate_adj = (st.mp_clock_drift_secs * MP_CLOCK_RATE_NUDGE_GAIN)
+                .clamp(-MP_CLOCK_MAX_RATE_NUDGE, MP_CLOCK_MAX_RATE_NUDGE);
+            let step = dt_secs * (1.0 + rate_adj);
+            let consume = (step - dt_secs).clamp(
+                -st.mp_clock_drift_secs.abs(),
+                st.mp_clock_drift_secs.abs(),
+            );
+            st.mp_world_clock_secs += step;
+            st.mp_clock_drift_secs -= consume;
+        } else {
+            st.mp_world_clock_secs += dt_secs;
+        }
+        Self::mp_poll_and_dispatch(st, dt_secs as f32, &host);
+
+        let paused = Self::is_gameplay_paused(st);
+        Self::set_physics_paused(st, paused);
+        let in_main_flow = st.menus.is_main_menu_flow()
+            || matches!(st.controls_return_target, Some(MenuReturnTarget::MainMenu));
+
+        if !st.prewarm_done {
+            Self::update_dynamic_shader_globals(&st.shader_globals, st.world_secs);
+            Self::step_shader_prewarm(st, viewport_rid);
+            st.last_timings.process_ms = proc_start.elapsed().as_secs_f32() * MS_PER_SEC_F32;
+            return;
+        }
+
+        if in_main_flow {
+            st.world_secs += dt_secs;
+            Self::update_dynamic_shader_globals(&st.shader_globals, st.world_secs);
+            st.title_orbit_angle_rad = (st.title_orbit_angle_rad
+                + dt_secs as f32 * TITLE_ORBIT_SPEED_RAD_S)
+                .rem_euclid(std::f32::consts::TAU);
+            let (sa, ca) = st.title_orbit_angle_rad.sin_cos();
+            let anchor = st.title_orbit_anchor;
+            let cam_pos = Vector3::new(
+                anchor.x + sa * TITLE_ORBIT_RADIUS_M,
+                anchor.y + TITLE_ORBIT_HEIGHT_M,
+                anchor.z + ca * TITLE_ORBIT_RADIUS_M,
+            );
+            let look_at = anchor + Vector3::new(0.0, TITLE_ORBIT_LOOK_UP_M, 0.0);
+            st.camera.override_pose = Some((cam_pos, look_at));
+            st.camera.step_visual_pose(dt_secs as f32, anchor, 0.0);
+            st.grass_field.update(cam_pos, anchor);
+            let cam_water = st.map.water_surface_at(cam_pos.x, cam_pos.z);
+            st.underwater.update(
+                dt_secs as f32,
+                cam_pos,
+                0.0,
+                st.settings.base_fov_deg,
+                cam_water.surface_y_m,
+                cam_water.body_kind != WaterBodyKind::None,
+            );
+        }
+
+        if paused {
+            st.hud.set_gameplay_hud_visible(false);
+            st.touch_controls
+                .sync_visibility(st.input.should_show_touch_controls(), true, &mut st.input);
+            st.hud.set_touch_controls_visible(false);
+            st.hud.set_multiplayer_status(false, false, 0, 0, 0, &[]);
+            Self::mp_sync_menu_snapshot(st, false);
+            st.music.update(
+                dt_secs as f32,
+                st.story.biome_moods(),
+                st.story.is_postgame_sandbox(),
+                false,
+            );
+            if let Some(action) = st.controls_menu.poll_and_refresh(&mut st.input) {
+                Self::apply_controls_menu_action(st, action);
+            }
+            let pause_info = Self::build_pause_status_info(st);
+            if let Some(cmd) = st.menus.poll_and_refresh(
+                &mut st.input,
+                &mut st.settings,
+                &st.save_summaries,
+                &pause_info,
+            ) {
+                Self::apply_menu_command(st, cmd, &host);
+            }
+            st.last_timings.process_ms = proc_start.elapsed().as_secs_f32() * MS_PER_SEC_F32;
+            return;
+        }
+
+        st.play_time_secs += dt_secs;
         let combined_world_scale = combine_world_time_scales(
             st.ferret.ability_state.world_time_scale(),
             st.camera.director_story_time_scale(),
@@ -1253,12 +1698,6 @@ impl INode3D for FrizzyFoeGame {
         st.world_secs += dt_secs * f64::from(combined_world_scale);
 
         Self::update_dynamic_shader_globals(&st.shader_globals, st.world_secs);
-
-        if !st.prewarm_done {
-            Self::step_shader_prewarm(st, viewport_rid);
-            st.last_timings.process_ms = proc_start.elapsed().as_secs_f32() * MS_PER_SEC_F32;
-            return;
-        }
         if st.capture_dir.is_some()
             || st.capture_wardrobe_dir.is_some()
             || st.capture_pack4_dir.is_some()
@@ -1268,7 +1707,10 @@ impl INode3D for FrizzyFoeGame {
 
         // Distance-culled 3D activity markers, checkpoint gates & floating race arrow.
         let hud_t0 = Instant::now();
-        let fpos = st.ferret.pos();
+        let interp_frac =
+            godot::classes::Engine::singleton().get_physics_interpolation_fraction() as f32;
+        st.ferret.update_visual_interpolation(interp_frac);
+        let fpos = st.ferret.visual_pos();
         let visual_cam_speed_mps = if st.ferret.mounted_vehicle_idx.is_some() {
             st.last_rider_vel.length()
         } else {
@@ -1304,6 +1746,11 @@ impl INode3D for FrizzyFoeGame {
             );
             st.grass_field.update(cam_pos, fpos);
         }
+        let mp_cam_pos = active_cam_ref
+            .map(|cam| cam.get_global_position())
+            .unwrap_or(fpos);
+        Self::mp_sync_visuals_and_hud(st, dt_secs as f32, mp_cam_pos);
+        Self::mp_sync_menu_snapshot(st, false);
         st.activity_world
             .update_visuals(&st.activities, fpos, st.world_secs as f32);
         st.streamer.spin_visible_relics(dt_secs as f32);
@@ -1319,6 +1766,17 @@ impl INode3D for FrizzyFoeGame {
         }
         if let Some(action) = st.controls_menu.poll_and_refresh(&mut st.input) {
             Self::apply_controls_menu_action(st, action);
+        }
+        if st.menus.is_open() {
+            let pause_info = Self::build_pause_status_info(st);
+            if let Some(cmd) = st.menus.poll_and_refresh(
+                &mut st.input,
+                &mut st.settings,
+                &st.save_summaries,
+                &pause_info,
+            ) {
+                Self::apply_menu_command(st, cmd, &host);
+            }
         }
 
         // Throttled 12 Hz dirty-checked HUD & dirty-checked Activity Journal refresh decoupled from 60 Hz physics.
@@ -1443,6 +1901,9 @@ impl INode3D for FrizzyFoeGame {
         );
         let (flash_strength, flash_color, ripple_progress) =
             st.ability_vfx.juice.screen_fx_snapshot();
+        st.hud.set_story_celebration_active(
+            st.story.in_celebration() || st.last_story_celebration > 0.001,
+        );
         st.hud.set_screen_fx(
             speed_lines,
             flash_strength,
@@ -1524,61 +1985,221 @@ impl INode3D for FrizzyFoeGame {
             return;
         }
 
+        // Drain mobile OS lifecycle / Android Back flags captured safely by MobileLifecycleListener.
+        let lifecycle = take_mobile_lifecycle_events();
+        if lifecycle.any() {
+            if lifecycle.app_paused || lifecycle.focus_out {
+                st.input.clear_transient_inputs();
+                st.touch_controls.reset_touches();
+                if lifecycle.app_paused
+                    && !st.menus.is_open()
+                    && !st.multiplayer.is_active()
+                    && !Self::is_automated_run(st)
+                {
+                    if let Err(err) = Self::perform_save_to_slot(st, SaveSlotId::Autosave) {
+                        godot_error!("pause autosave failed: {err}");
+                    }
+                    Self::open_escape_menu(st);
+                }
+            }
+            if lifecycle.go_back_requested {
+                if st.controls_menu.is_visible() {
+                    Self::set_controls_menu_visible(st, false);
+                } else if st.elevator_picker.is_open() {
+                    Self::apply_elevator_picker_action(st, ElevatorPickerAction::Close);
+                } else if st.wardrobe.is_visible() {
+                    st.wardrobe.set_visible(false, &st.ferret.gear, &st.input);
+                    Self::sync_mouse_capture(st, false);
+                } else if st.activity_journal.is_visible() {
+                    Self::apply_journal_action(st, JournalAction::Close);
+                } else if st.hud.map_visible {
+                    st.hud.set_map_visible(false);
+                    Self::sync_mouse_capture(st, false);
+                } else if !st.menus.is_open() {
+                    Self::open_escape_menu(st);
+                }
+                st.input.suppress_currently_held_actions();
+            }
+        }
+
+        // Clear transient held inputs & active touches on OS window focus-out without
+        // re-entrant `on_notification` `bind_mut()` borrowing hazards.
+        if !st.is_headless_display {
+            let focused = DisplayServer::singleton().window_is_focused();
+            if st.was_window_focused && !focused {
+                st.input.clear_transient_inputs();
+                st.touch_controls.reset_touches();
+            }
+            st.was_window_focused = focused;
+        }
+
+        // Sync on-screen mobile touch controls & feed virtual stick/look/actions before polling input.
+        Self::mp_poll_and_dispatch(st, dt, &host);
+        let modal_was_open = Self::is_modal_open(st);
+        let vp_size = host
+            .get_viewport()
+            .map(|vp| vp.get_visible_rect().size)
+            .filter(|sz| sz.x > 1.0 && sz.y > 1.0)
+            .unwrap_or(Vector2::new(1280.0, 720.0));
+        let touch_ctx = TouchControlsContext {
+            has_equipped_gear: st.ferret.gear.equipped_count() > 0,
+            can_detonate_splatiens: st.ability_vfx.active_splatien_count() > 0,
+            event_active: st.activities.active_challenge().is_some()
+                || st.activities.active_race().is_some(),
+            is_ragdoll: st.ferret.is_ragdolled(),
+            any_modal_open: modal_was_open || st.input.is_capturing(),
+        };
+        st.touch_controls.sync_and_feed(
+            dt,
+            vp_size,
+            st.input.should_show_touch_controls(),
+            touch_ctx,
+            &mut st.input,
+        );
+        st.hud.set_touch_controls_visible(st.touch_controls.is_visible());
+
         // Canonical remappable input polling + UI navigation pulses.
         let snap = st.input.step_physics(dt);
-        let ui_nav = st.input.poll_ui_nav(dt, &snap);
+        let ui_nav = if st.menus.is_text_input_focused() {
+            UiNavState {
+                cancel: snap.just_pressed(GameAction::PauseBack),
+                ..UiNavState::default()
+            }
+        } else {
+            st.input.poll_ui_nav(dt, &snap)
+        };
+        Self::drain_input_notices(st);
+
+        if !st.input.is_capturing() && st.menus.is_open() {
+            st.input.sync_gear_hotkeys_held();
+            if st.menus.screen() == crate::game::GameMenuScreen::EscapeMenu
+                && snap.just_pressed(GameAction::PauseMenu)
+            {
+                Self::apply_menu_command(st, MenuCommand::ResumeGameplay, &host);
+                st.input.suppress_currently_held_actions();
+                Self::sync_touch_overlay(st);
+                return;
+            }
+            if let Some(cmd) = st.menus.handle_nav(
+                &ui_nav,
+                &mut st.settings,
+                &mut st.input,
+                &st.save_summaries,
+            ) {
+                Self::apply_menu_command(st, cmd, &host);
+                if !st.menus.is_open() {
+                    st.input.suppress_currently_held_actions();
+                }
+                Self::sync_touch_overlay(st);
+            }
+            if st.multiplayer.is_connected_or_hosting() {
+                Self::mp_step_physics_outgoing(st, dt, false, false);
+            }
+            return;
+        }
+
+        if !st.input.is_capturing() && st.controls_return_target.is_some() {
+            st.input.sync_gear_hotkeys_held();
+            if st.controls_menu.is_visible() {
+                if let Some(action) = st.controls_menu.handle_nav(&ui_nav, &mut st.input) {
+                    Self::apply_controls_menu_action(st, action);
+                    if !st.controls_menu.is_visible() {
+                        st.input.suppress_currently_held_actions();
+                    }
+                } else if snap.just_pressed(GameAction::PauseBack) {
+                    Self::set_controls_menu_visible(st, false);
+                    st.input.suppress_currently_held_actions();
+                }
+            }
+            Self::sync_touch_overlay(st);
+            if st.multiplayer.is_connected_or_hosting() {
+                Self::mp_step_physics_outgoing(st, dt, false, false);
+            }
+            return;
+        }
 
         if !st.input.is_capturing() {
-            // Toggle Controls & Remapping menu ([K / F1 / Start]) — mutually exclusive with other modals
+            // Canonical Pause / Escape Menu ([P / Start / Touch Pause]).
+            if snap.just_pressed(GameAction::PauseMenu) {
+                Self::open_escape_menu(st);
+                st.input.suppress_currently_held_actions();
+                Self::sync_touch_overlay(st);
+                return;
+            }
+            // Toggle Controls & Remapping menu ([K / F1]) — mutually exclusive with other modals.
             if snap.just_pressed(GameAction::ToggleControls) {
                 let show = !st.controls_menu.is_visible();
                 Self::set_controls_menu_visible(st, show);
+                if !show {
+                    st.input.suppress_currently_held_actions();
+                }
             }
             // Toggle Master Map ([M / Back]) — mutually exclusive with other modals
             if snap.just_pressed(GameAction::ToggleMap) {
                 let show = !st.hud.map_visible;
                 if show {
                     Self::close_all_modals(st);
+                } else {
+                    st.input.suppress_currently_held_actions();
                 }
                 st.hud.set_map_visible(show);
-                Self::sync_mouse_capture(show);
+                Self::sync_mouse_capture(st, show);
             }
             // Toggle Activities, Challenges & Tasks Journal ([J / D-Down])
             if snap.just_pressed(GameAction::ToggleJournal) {
                 let show = !st.activity_journal.is_visible();
                 if show {
                     Self::close_all_modals(st);
+                } else {
+                    st.input.suppress_currently_held_actions();
                 }
                 st.activity_journal.set_visible(show);
                 if show {
                     st.activity_journal.refresh(&st.activities, &st.input);
                 }
-                Self::sync_mouse_capture(show);
+                Self::sync_mouse_capture(st, show);
             }
             // Toggle Wearables Library & Live Ability Studio ([I / D-Up])
             if snap.just_pressed(GameAction::ToggleWardrobe) {
                 let show = !st.wardrobe.is_visible();
                 if show {
                     Self::close_all_modals(st);
+                } else {
+                    st.input.suppress_currently_held_actions();
                 }
                 st.wardrobe.set_visible(show, &st.ferret.gear, &st.input);
-                Self::sync_mouse_capture(show);
+                Self::sync_mouse_capture(st, show);
             }
 
             // Route keyboard/gamepad UI navigation to the active modal, else handle Pause/Back.
             if st.controls_menu.is_visible() {
                 if let Some(action) = st.controls_menu.handle_nav(&ui_nav, &mut st.input) {
                     Self::apply_controls_menu_action(st, action);
+                    if !st.controls_menu.is_visible() {
+                        st.input.suppress_currently_held_actions();
+                    }
                 } else if snap.just_pressed(GameAction::PauseBack) {
                     Self::set_controls_menu_visible(st, false);
+                    st.input.suppress_currently_held_actions();
+                }
+            } else if st.elevator_picker.is_open() {
+                if let Some(action) = st.elevator_picker.poll(dt, &st.input, &snap, &ui_nav) {
+                    Self::apply_elevator_picker_action(st, action);
+                    st.input.suppress_currently_held_actions();
                 }
             } else if st.wardrobe.is_visible() {
                 if let Some(action) = st.wardrobe.handle_nav(&ui_nav, &st.ferret.gear) {
                     Self::apply_wardrobe_action(st, action);
+                    if !st.wardrobe.is_visible() {
+                        st.input.suppress_currently_held_actions();
+                    }
                 }
             } else if st.activity_journal.is_visible() {
                 if let Some(action) = st.activity_journal.handle_nav(&ui_nav) {
                     Self::apply_journal_action(st, action);
+                    if !st.activity_journal.is_visible() {
+                        st.input.suppress_currently_held_actions();
+                    }
                 }
             } else if st.hud.map_visible {
                 if let Some(action) = st.hud.handle_map_nav(&ui_nav) {
@@ -1586,33 +2207,31 @@ impl INode3D for FrizzyFoeGame {
                         MapNavAction::Teleport(lm) => {
                             st.pending_teleport = Some(lm);
                             st.hud.set_map_visible(false);
-                            Self::sync_mouse_capture(false);
+                            Self::sync_mouse_capture(st, false);
                         }
                         MapNavAction::TeleportPos(pos) => {
                             st.pending_teleport_pos = Some(pos);
                             st.hud.set_map_visible(false);
-                            Self::sync_mouse_capture(false);
+                            Self::sync_mouse_capture(st, false);
                         }
                         MapNavAction::Close => {
                             st.hud.set_map_visible(false);
-                            Self::sync_mouse_capture(false);
+                            Self::sync_mouse_capture(st, false);
                         }
                     }
+                    st.input.suppress_currently_held_actions();
                 }
             } else if snap.just_pressed(GameAction::PauseBack)
                 && st.input.active_device() == InputDeviceKind::KeyboardMouse
             {
-                let cur = Input::singleton().get_mouse_mode();
-                Input::singleton().set_mouse_mode(if cur == MouseMode::CAPTURED {
-                    MouseMode::VISIBLE
-                } else {
-                    MouseMode::CAPTURED
-                });
+                Self::open_escape_menu(st);
+                st.input.suppress_currently_held_actions();
             }
         }
 
         // Cancel active Timed Challenge or Sprint Race
         if !st.input.is_capturing()
+            && !modal_was_open
             && !Self::is_modal_open(st)
             && snap.just_pressed(GameAction::CancelEvent)
             && st.activities.cancel_active().is_some()
@@ -1620,17 +2239,26 @@ impl INode3D for FrizzyFoeGame {
             Self::process_activity_notifications(st);
         }
 
-        if let Some(map_action) = st.hud.poll_map_click() {
+        if let Some(peer_id) = st.hud.poll_map_friend_click() {
+            Self::mp_warp_to_peer(st, peer_id);
+            st.hud.set_map_visible(false);
+            Self::sync_mouse_capture(st, false);
+            st.input.suppress_currently_held_actions();
+        } else if let Some(map_action) = st.hud.poll_map_click() {
             match map_action {
                 MapNavAction::Teleport(lm) => st.pending_teleport = Some(lm),
                 MapNavAction::TeleportPos(pos) => st.pending_teleport_pos = Some(pos),
                 MapNavAction::Close => {}
             }
             st.hud.set_map_visible(false);
-            Self::sync_mouse_capture(false);
+            Self::sync_mouse_capture(st, false);
+            st.input.suppress_currently_held_actions();
         }
         if let Some(action) = st.activity_journal.poll_actions() {
             Self::apply_journal_action(st, action);
+            if !st.activity_journal.is_visible() {
+                st.input.suppress_currently_held_actions();
+            }
         }
         if let Some(lm) = st.pending_teleport.take() {
             Self::teleport_to_landmark(st, lm, false);
@@ -1639,7 +2267,8 @@ impl INode3D for FrizzyFoeGame {
             Self::teleport_to_exact_or_dry_pos(st, pos);
         }
 
-        let modal_open = Self::is_modal_open(st) || st.input.is_capturing();
+        Self::sync_touch_overlay(st);
+        let modal_open = modal_was_open || Self::is_modal_open(st) || st.input.is_capturing();
 
         // Gear hotkeys [1]-[7]
         if !modal_open {
@@ -1647,6 +2276,7 @@ impl INode3D for FrizzyFoeGame {
             for (gi, &pressed) in gear_edges.iter().enumerate().take(GEAR_HOTKEY_COUNT) {
                 if pressed && let Some(&gk) = GearKind::ALL.get(gi) {
                     st.ferret.gear.toggle(gk);
+                    Self::cancel_unequipped_abilities(st);
                     st.ferret.refresh_gear_visuals();
                     st.audio.play(SfxKind::Dook, 0.25, -8.0);
                     st.activities.on_gear_toggled();
@@ -1676,6 +2306,24 @@ impl INode3D for FrizzyFoeGame {
                     s.invert_look_x,
                     s.invert_look_y,
                 );
+                st.camera
+                    .notify_look_input(snap.look_x.hypot(snap.look_y).clamp(0.0, 1.0));
+            }
+
+            // Touch-drag orbit camera look (delta-scaled like mouse look, respecting sensitivity & invert)
+            if snap.touch_look_dx_px.abs() > 0.0 || snap.touch_look_dy_px.abs() > 0.0 {
+                let s = st.input.profile.settings;
+                let mut rel =
+                    Vector2::new(snap.touch_look_dx_px, snap.touch_look_dy_px) * s.look_sensitivity;
+                if s.invert_look_x {
+                    rel.x = -rel.x;
+                }
+                if s.invert_look_y {
+                    rel.y = -rel.y;
+                }
+                st.camera.add_mouse_look(rel);
+                st.camera
+                    .notify_look_input((rel.length() / 40.0).clamp(0.0, 1.0));
             }
 
             // Trigger active wearable ability and hold-to-detonate planted Splatiens.
@@ -1719,10 +2367,8 @@ impl INode3D for FrizzyFoeGame {
                 if st.ferret.is_ragdolled() {
                     st.ferret.recover_from_ragdoll();
                 } else {
-                    Self::clear_grabs(st);
                     let fwd = st.ferret.forward();
-                    st.ferret
-                        .enter_ragdoll(fwd * 8.0 + Vector3::new(0.0, 5.5, 0.0));
+                    Self::enter_ragdoll_clean(st, fwd * 8.0 + Vector3::new(0.0, 5.5, 0.0));
                     st.audio.play(SfxKind::NpcYelp, 0.35, -7.0);
                     st.input.trigger_rumble(0.35, 0.65, 0.16);
                     st.chaos
@@ -1761,6 +2407,7 @@ impl INode3D for FrizzyFoeGame {
         if modal_open {
             st.v_hold_secs = 0.0;
             st.v_hold_detonated = false;
+            st.input.sync_gear_hotkeys_held();
         }
 
         // Gather movement input relative to camera (or scripted debug override for headless checks).
@@ -1857,6 +2504,7 @@ impl INode3D for FrizzyFoeGame {
             trick_input,
             &host,
         );
+        Self::mp_step_physics_outgoing(st, dt, sprint, jump_held);
     }
 }
 
@@ -1978,8 +2626,7 @@ impl FrizzyFoeGame {
     #[func]
     fn debug_enter_ferret_ragdoll(&mut self, vx: f32, vy: f32, vz: f32) {
         if let Some(st) = &mut self.state {
-            Self::clear_grabs(st);
-            st.ferret.enter_ragdoll(Vector3::new(vx, vy, vz));
+            Self::enter_ragdoll_clean(st, Vector3::new(vx, vy, vz));
         }
     }
 
@@ -2050,6 +2697,73 @@ impl FrizzyFoeGame {
     #[func]
     fn debug_teleport_to_pos(&mut self, x: f32, y: f32, z: f32) {
         self.debug_teleport_to_xyz(x, y, z);
+    }
+
+    /// Return live diagnostic state of the elevator runtime and nearest active shaft.
+    #[func]
+    fn debug_get_elevator_state(&self) -> VarDictionary {
+        let mut dict = VarDictionary::new();
+        let Some(st) = &self.state else {
+            return dict;
+        };
+        let fpos = st.ferret.pos();
+        let snap = st
+            .elevators
+            .debug_snapshot(fpos, st.streamer.building_streamer());
+        dict.set("registered_count", snap.registered_count);
+        dict.set("active_count", snap.active_count);
+        dict.set("nearest_slug", snap.nearest_slug.as_str());
+        dict.set("cab_floor", snap.cab_floor);
+        dict.set("target_floor", snap.target_floor);
+        dict.set("floor_count", snap.floor_count);
+        dict.set("phase", snap.phase);
+        dict.set("door_open_frac", snap.door_open_frac);
+        dict.set("cab_world_pos", snap.cab_world_pos);
+        dict.set("call_world_pos", snap.call_world_pos);
+        dict.set("ferret_inside", snap.ferret_inside);
+        dict.set("picker_open", st.elevator_picker.is_open());
+        dict.set(
+            "hoistway_door_open_at_ferret_floor",
+            snap.hoistway_door_open_at_ferret_floor,
+        );
+        dict
+    }
+
+    /// Call the nearest active elevator to the ferret's current floor using the canonical controller.
+    #[func]
+    fn debug_elevator_call_at_ferret(&mut self) -> bool {
+        let Some(st) = &mut self.state else {
+            return false;
+        };
+        let fpos = st.ferret.pos();
+        let called = st
+            .elevators
+            .debug_call_at_ferret(fpos, st.streamer.building_streamer());
+        if called {
+            st.audio.play(SfxKind::ElevatorButton, 0.0, -6.0);
+        }
+        called
+    }
+
+    /// Command the elevator cab containing the ferret to travel to `floor_idx`.
+    #[func]
+    fn debug_elevator_select_floor(&mut self, floor_idx: i32) -> bool {
+        if floor_idx < 0 {
+            return false;
+        }
+        let Some(st) = &mut self.state else {
+            return false;
+        };
+        let fpos = st.ferret.pos();
+        let selected = st.elevators.debug_select_floor_at_ferret(
+            floor_idx as usize,
+            fpos,
+            st.streamer.building_streamer(),
+        );
+        if selected {
+            st.audio.play(SfxKind::ElevatorButton, 0.0, -6.0);
+        }
+        selected
     }
 
     /// Position the ferret within bite reach facing the nearest biteable NPC and return its stable ID (`-1` if none).
@@ -2669,6 +3383,21 @@ impl FrizzyFoeGame {
         dict
     }
 
+    /// Immediate callback wired to `Input::joy_connection_changed` for instant Bluetooth/USB
+    /// controller connect/disconnect switching on Android, iOS, and desktop.
+    #[func]
+    fn _on_joy_connection_changed(&mut self, device_id: i64, connected: bool) {
+        let Some(st) = &mut self.state else {
+            return;
+        };
+        let Ok(dev_i32) = i32::try_from(device_id) else {
+            return;
+        };
+        st.input.on_joy_connection_changed(dev_i32, connected);
+        Self::drain_input_notices(st);
+        Self::sync_touch_overlay(st);
+    }
+
     /// Return live input modality, controller family, preset, modal visibility, camera pose, and badges.
     #[func]
     fn debug_input_state(&self) -> VarDictionary {
@@ -2679,6 +3408,7 @@ impl FrizzyFoeGame {
         let device_str = match st.input.active_device() {
             InputDeviceKind::KeyboardMouse => "KeyboardMouse",
             InputDeviceKind::Gamepad => "Gamepad",
+            InputDeviceKind::Touch => "Touch",
         };
         let family_str = match st.input.resolved_family() {
             ControllerFamily::Xbox => "Xbox",
@@ -2688,11 +3418,31 @@ impl FrizzyFoeGame {
         };
         let dev = st.input.active_device();
         let fam = st.input.resolved_family();
+        let caps = st.input.platform_caps();
         dict.set("active_device", device_str);
         dict.set("controller_name", st.input.connected_controller_name());
         dict.set("controller_family", family_str);
         dict.set("has_controller", st.input.has_connected_controller());
+        dict.set(
+            "connected_controller_count",
+            st.input.connected_controller_count() as i64,
+        );
+        dict.set("is_mobile_os", caps.is_mobile_os);
+        dict.set("has_touchscreen", caps.has_touchscreen);
+        dict.set("touch_controls_mode", st.input.touch_controls_mode().id());
+        dict.set(
+            "should_show_touch_controls",
+            st.input.should_show_touch_controls(),
+        );
+        dict.set("touch_overlay_visible", st.touch_controls.is_visible());
+        dict.set(
+            "desktop_bottom_hud_visible",
+            st.hud.is_desktop_bottom_hud_visible(),
+        );
         dict.set("preset", st.input.profile.active_preset.id());
+        dict.set("southpaw_sticks", st.input.profile.settings.southpaw_sticks);
+        dict.set("move_stick_label", st.input.move_stick_label());
+        dict.set("look_stick_label", st.input.look_stick_label());
         dict.set("controls_menu_visible", st.controls_menu.is_visible());
         dict.set("map_visible", st.hud.map_visible);
         dict.set("journal_visible", st.activity_journal.is_visible());
@@ -2700,8 +3450,20 @@ impl FrizzyFoeGame {
         dict.set("is_capturing", st.input.is_capturing());
         dict.set("display_revision", st.input.display_revision() as i64);
         dict.set("camera_yaw", st.camera.yaw as f64);
+        dict.set("camera_pitch", st.camera.pitch as f64);
         dict.set("camera_distance", st.camera.distance as f64);
         dict.set("selected_landmark", st.hud.selected_landmark().slug());
+        dict.set("controls_hint_text", st.hud.controls_hint_text());
+        dict.set("map_hint_text", st.hud.map_hint_text());
+        dict.set("prompt_text", st.hud.prompt_text());
+        dict.set(
+            "toast_title",
+            st.chaos.toast.as_ref().map_or("", |t| t.title.as_str()),
+        );
+        dict.set(
+            "toast_subtitle",
+            st.chaos.toast.as_ref().map_or("", |t| t.subtitle.as_str()),
+        );
         dict.set(
             "interact_badge",
             st.input
@@ -2726,7 +3488,210 @@ impl FrizzyFoeGame {
                 .profile
                 .action_label(GameAction::WearableAbility, dev, fam),
         );
+        dict.set(
+            "pause_menu_badge",
+            st.input
+                .profile
+                .action_label(GameAction::PauseMenu, dev, fam),
+        );
+        dict.set(
+            "respawn_badge",
+            st.input.profile.action_label(GameAction::Respawn, dev, fam),
+        );
+        dict.set(
+            "cancel_event_badge",
+            st.input
+                .profile
+                .action_label(GameAction::CancelEvent, dev, fam),
+        );
         dict
+    }
+
+    /// Headless/debug hook: simulate mobile Android/iOS OS and touchscreen capabilities.
+    #[func]
+    fn debug_set_mobile_platform(
+        &mut self,
+        is_mobile_os: bool,
+        has_touchscreen: bool,
+    ) -> VarDictionary {
+        if let Some(st) = &mut self.state {
+            st.input
+                .debug_set_platform_caps(is_mobile_os, has_touchscreen);
+            Self::drain_input_notices(st);
+            Self::sync_touch_overlay(st);
+            st.hud.mark_dirty();
+        }
+        self.debug_input_state()
+    }
+
+    /// Headless/debug hook: simulate Bluetooth/USB controller connect or disconnect.
+    #[func]
+    fn debug_simulate_controller_connection(
+        &mut self,
+        device_id: i32,
+        connected: bool,
+        name: GString,
+    ) -> VarDictionary {
+        if let Some(st) = &mut self.state {
+            st.input
+                .debug_simulate_controller_connection(device_id, connected, &name.to_string());
+            Self::drain_input_notices(st);
+            Self::sync_touch_overlay(st);
+            st.hud.mark_dirty();
+        }
+        self.debug_input_state()
+    }
+
+    /// Headless/debug hook: clear all simulated controllers and restore default platform policy.
+    #[func]
+    fn debug_clear_simulated_controllers(&mut self) {
+        if let Some(st) = &mut self.state {
+            st.input.debug_clear_simulated_controllers();
+            Self::drain_input_notices(st);
+            Self::sync_touch_overlay(st);
+            st.hud.mark_dirty();
+        }
+    }
+
+    /// Headless/debug hook: set `TouchControlsMode` (`"auto"`, `"always_on"`, `"off"`) and persist.
+    #[func]
+    fn debug_set_touch_controls_mode(&mut self, mode_id: GString) -> bool {
+        let Some(mode) = TouchControlsMode::from_id(&mode_id.to_string()) else {
+            return false;
+        };
+        let Some(st) = &mut self.state else {
+            return false;
+        };
+        st.input.set_touch_controls_mode(mode);
+        if let Err(err) = st.input.save_config() {
+            godot_error!("controls_config save failed: {err}");
+        }
+        Self::sync_touch_overlay(st);
+        st.hud.mark_dirty();
+        true
+    }
+
+    /// Headless/debug hook: override controller button glyph style (`auto`, `xbox`, `playstation`, `nintendo`).
+    #[func]
+    fn debug_set_glyph_style(&mut self, style_id: GString) -> bool {
+        let Some(style) = ControllerGlyphStyle::from_id(&style_id.to_string()) else {
+            return false;
+        };
+        let Some(st) = &mut self.state else {
+            return false;
+        };
+        st.input.profile.settings.glyph_style = style;
+        st.input.profile.bump_revision();
+        st.hud.mark_dirty();
+        true
+    }
+
+    /// Headless/debug hook: inspect live mobile touch controls visibility, stick vector, and button centers.
+    #[func]
+    fn debug_touch_controls_state(&self) -> VarDictionary {
+        let mut dict = VarDictionary::new();
+        let Some(st) = &self.state else {
+            return dict;
+        };
+        let snap = st.touch_controls.debug_snapshot();
+        dict.set("visible", snap.visible);
+        dict.set("active_touch_count", snap.active_touch_count as i64);
+        dict.set("stick_active", snap.stick_active);
+        dict.set("stick_x", f64::from(snap.stick_x));
+        dict.set("stick_z", f64::from(snap.stick_z));
+        dict.set("sprint_active", snap.sprint_active);
+        dict.set("sprint_locked", snap.sprint_locked);
+        dict.set("held_buttons_mask", i64::from(snap.held_buttons_mask));
+        dict.set("visible_buttons_mask", i64::from(snap.visible_buttons_mask));
+        dict.set("stick_rest_center", st.touch_controls.stick_rest_center());
+        dict.set("look_zone_center", st.touch_controls.look_zone_center());
+        let mut centers = VarDictionary::new();
+        for action in [
+            GameAction::Jump,
+            GameAction::Interact,
+            GameAction::Attack,
+            GameAction::WearableAbility,
+            GameAction::Crouch,
+            GameAction::Ragdoll,
+            GameAction::Dook,
+            GameAction::Sprint,
+            GameAction::CycleAbility,
+            GameAction::DetonateSplatiens,
+            GameAction::CancelEvent,
+            GameAction::PauseMenu,
+            GameAction::ToggleMap,
+            GameAction::ToggleWardrobe,
+            GameAction::ToggleJournal,
+            GameAction::CameraZoomCycle,
+            GameAction::Respawn,
+        ] {
+            if let Some(pos) = st.touch_controls.button_center(action) {
+                centers.set(action.id(), pos);
+            }
+        }
+        dict.set("button_centers", &centers);
+        dict
+    }
+
+    /// Headless/debug hook: inject a synthetic `InputEventScreenTouch` through the canonical pipeline.
+    #[func]
+    fn debug_inject_screen_touch(
+        &mut self,
+        finger_index: i32,
+        x: f32,
+        y: f32,
+        pressed: bool,
+    ) -> bool {
+        let host = self.to_gd().upcast::<Node3D>();
+        let vp_size = host
+            .get_viewport()
+            .map(|vp| vp.get_visible_rect().size)
+            .filter(|sz| sz.x > 1.0 && sz.y > 1.0)
+            .unwrap_or(Vector2::new(1280.0, 720.0));
+        let Some(st) = &mut self.state else {
+            return false;
+        };
+        let mut ev = InputEventScreenTouch::new_gd();
+        ev.set_index(finger_index);
+        ev.set_position(Vector2::new(x, y));
+        ev.set_pressed(pressed);
+        let base_ev = ev.upcast::<InputEvent>();
+        let _ = st.input.handle_event(&base_ev);
+        if Self::is_modal_open(st) || !st.touch_controls.is_visible() {
+            return false;
+        }
+        st.touch_controls.handle_input_event(&base_ev, vp_size)
+    }
+
+    /// Headless/debug hook: inject a synthetic `InputEventScreenDrag` through the canonical pipeline.
+    #[func]
+    fn debug_inject_screen_drag(
+        &mut self,
+        finger_index: i32,
+        x: f32,
+        y: f32,
+        rel_x: f32,
+        rel_y: f32,
+    ) -> bool {
+        let host = self.to_gd().upcast::<Node3D>();
+        let vp_size = host
+            .get_viewport()
+            .map(|vp| vp.get_visible_rect().size)
+            .filter(|sz| sz.x > 1.0 && sz.y > 1.0)
+            .unwrap_or(Vector2::new(1280.0, 720.0));
+        let Some(st) = &mut self.state else {
+            return false;
+        };
+        let mut ev = InputEventScreenDrag::new_gd();
+        ev.set_index(finger_index);
+        ev.set_position(Vector2::new(x, y));
+        ev.set_relative(Vector2::new(rel_x, rel_y));
+        let base_ev = ev.upcast::<InputEvent>();
+        let _ = st.input.handle_event(&base_ev);
+        if Self::is_modal_open(st) || !st.touch_controls.is_visible() {
+            return false;
+        }
+        st.touch_controls.handle_input_event(&base_ev, vp_size)
     }
 
     /// Rebind an action's gamepad input using smart-swap conflict resolution and persist config.
@@ -2835,6 +3800,375 @@ impl FrizzyFoeGame {
         st.hud.mark_dirty();
     }
 
+    /// Snapshot Main Menu, Escape Menu, Save/Load, Settings, pause, and quit-intercept state.
+    #[func]
+    fn debug_menu_state(&self) -> VarDictionary {
+        let mut dict = VarDictionary::new();
+        let Some(st) = &self.state else {
+            return dict;
+        };
+        let screen = st.menus.screen();
+        let mut occupied = Array::<bool>::new();
+        for summary in &st.save_summaries {
+            occupied.push(summary.occupied);
+        }
+        dict.set("screen", screen.id());
+        dict.set("main_menu_visible", screen == crate::game::GameMenuScreen::MainMenu);
+        dict.set(
+            "escape_menu_visible",
+            screen == crate::game::GameMenuScreen::EscapeMenu,
+        );
+        dict.set(
+            "save_load_visible",
+            matches!(screen, crate::game::GameMenuScreen::SaveLoad { .. }),
+        );
+        dict.set(
+            "settings_visible",
+            matches!(screen, crate::game::GameMenuScreen::Settings { .. }),
+        );
+        dict.set(
+            "multiplayer_visible",
+            matches!(screen, crate::game::GameMenuScreen::Multiplayer { .. }),
+        );
+        dict.set("controls_menu_visible", st.controls_menu.is_visible());
+        dict.set("physics_paused", st.physics_paused);
+        dict.set("hud_visible", st.hud.is_gameplay_hud_visible());
+        dict.set("quit_requested", st.debug_quit_requested);
+        dict.set("slot_occupied", &occupied);
+        dict.set("chaos_score", st.chaos.total_score as i64);
+        dict.set("play_time_secs", st.play_time_secs);
+        dict.set("master_volume", f64::from(st.settings.master_volume));
+        dict.set("sfx_volume", f64::from(st.settings.sfx_volume));
+        dict.set("music_volume", f64::from(st.settings.music_volume));
+        dict.set("pa_volume", f64::from(st.settings.pa_volume));
+        dict.set("mute_all", st.settings.mute_all);
+        dict.set("window_mode", st.settings.window_mode.id());
+        dict.set("vsync_enabled", st.settings.vsync_enabled);
+        dict.set("base_fov_deg", f64::from(st.settings.base_fov_deg));
+        dict.set("screen_shake_enabled", st.settings.screen_shake_enabled);
+        dict.set("skip_cinematics", st.settings.skip_cinematics);
+        dict
+    }
+
+    /// Host a multiplayer session on `port` (`<= 0` uses [`DEFAULT_MP_PORT`]) for E2E verification.
+    #[func]
+    fn debug_mp_host(&mut self, port: i32, player_name: GString) -> VarDictionary {
+        let mut dict = VarDictionary::new();
+        let Some(st) = &mut self.state else {
+            dict.set("ok", false);
+            dict.set("error", "GameState not initialized");
+            return dict;
+        };
+        let target_port = if port > 0 && port <= u16::MAX as i32 {
+            port as u16
+        } else {
+            DEFAULT_MP_PORT
+        };
+        let name = player_name.to_string();
+        let color = st.mp_prefs.color_idx;
+        match Self::mp_start_host(st, target_port, MAX_PLAYERS as u8, &name, color) {
+            Ok(bound_port) => {
+                dict.set("ok", true);
+                dict.set("port", i64::from(bound_port));
+                dict.set("join_code", st.multiplayer.join_code());
+                dict.set("error", "");
+            }
+            Err(err) => {
+                dict.set("ok", false);
+                dict.set("port", 0i64);
+                dict.set("join_code", "");
+                dict.set("error", err);
+            }
+        }
+        dict
+    }
+
+    /// Join a multiplayer session by join code or `host:port` target for E2E verification.
+    #[func]
+    fn debug_mp_join(&mut self, target: GString, player_name: GString) -> bool {
+        let Some(st) = &mut self.state else {
+            return false;
+        };
+        let target_str = target.to_string();
+        let name = player_name.to_string();
+        let color = st.mp_prefs.color_idx;
+        Self::mp_start_join(st, &target_str, &name, color).is_ok()
+    }
+
+    /// Disconnect from the active multiplayer session and despawn remote rigs.
+    #[func]
+    fn debug_mp_disconnect(&mut self) {
+        if let Some(st) = &mut self.state {
+            Self::mp_disconnect(st);
+        }
+    }
+
+    /// Return live multiplayer role, roster, remote rigs, positions, and gear state.
+    #[func]
+    fn debug_mp_state(&self) -> VarDictionary {
+        let mut dict = VarDictionary::new();
+        let Some(st) = &self.state else {
+            return dict;
+        };
+        let snap = st.multiplayer.build_ui_snapshot();
+        dict.set("role", Self::mp_role_label(snap.role));
+        dict.set("is_active", st.multiplayer.is_active());
+        dict.set("local_id", i64::from(snap.local_id));
+        dict.set("bound_port", i64::from(snap.bound_port.unwrap_or(0)));
+        dict.set("join_code", snap.join_code);
+        dict.set("peer_count", st.multiplayer.peer_count() as i64);
+        dict.set("remote_rig_count", st.remote_ferrets.rig_count() as i64);
+        dict.set("ping_ms", i64::from(snap.ping_ms));
+        dict.set("chaos_score", st.chaos.total_score as i64);
+        dict.set("status_text", snap.status_text);
+        dict.set("last_error", snap.last_error);
+        dict.set("game_version", snap.game_version);
+        dict.set("protocol_version", i64::from(snap.protocol_version));
+        dict.set("content_compat_hash", i64::from(snap.content_compat_hash));
+        dict.set("local_platform", snap.local_platform);
+
+        let mut peer_names = Array::<GString>::new();
+        let mut peer_ids = Array::<i32>::new();
+        let mut peer_platforms = Array::<GString>::new();
+        for row in &snap.roster {
+            peer_names.push(&GString::from(&row.name));
+            peer_ids.push(i32::from(row.id));
+            peer_platforms.push(&GString::from(&row.platform_tag));
+        }
+        let mut peer_positions = Array::<Vector3>::new();
+        let mut peer_gear = Array::<PackedInt32Array>::new();
+        for sample in &st.mp_samples_scratch {
+            peer_positions.push(Vector3::new(
+                sample.pos_m[0],
+                sample.pos_m[1],
+                sample.pos_m[2],
+            ));
+            let mut gear_arr = PackedInt32Array::new();
+            for &g in &sample.equipped_gear {
+                gear_arr.push(if g == EMPTY_GEAR_SLOT {
+                    -1
+                } else {
+                    i32::from(g)
+                });
+            }
+            peer_gear.push(&gear_arr);
+        }
+        dict.set("peer_names", &peer_names);
+        dict.set("peer_ids", &peer_ids);
+        dict.set("peer_platforms", &peer_platforms);
+        dict.set("peer_positions", &peer_positions);
+        dict.set("peer_gear", &peer_gear);
+        dict
+    }
+
+    /// Warp the local ferret safely beside connected peer `peer_id`.
+    #[func]
+    fn debug_mp_warp_to_peer(&mut self, peer_id: i32) -> bool {
+        let Some(st) = &mut self.state else {
+            return false;
+        };
+        let Ok(id) = u16::try_from(peer_id) else {
+            return false;
+        };
+        Self::mp_warp_to_peer(st, id)
+    }
+
+    /// Trigger a local dook (and broadcast `GameplayNetEvent::Dook` when multiplayer is active).
+    #[func]
+    fn debug_mp_trigger_dook(&mut self) {
+        if let Some(st) = &mut self.state {
+            Self::trigger_dook(st);
+        }
+    }
+
+    /// Award chaos points locally (automatically replicated to peers on the next physics tick).
+    #[func]
+    fn debug_mp_award_chaos(&mut self, points: i32, label: GString) {
+        let Some(st) = &mut self.state else {
+            return;
+        };
+        if points <= 0 {
+            return;
+        }
+        let lbl = label.to_string();
+        let text = if lbl.trim().is_empty() {
+            "CHAOS"
+        } else {
+            lbl.as_str()
+        };
+        st.chaos
+            .award_stunt(text, points as u32, Some(st.nearest_landmark));
+    }
+
+    /// Open the Main Menu overlay and pause gameplay physics.
+    #[func]
+    fn debug_open_main_menu(&mut self) {
+        if let Some(st) = &mut self.state {
+            Self::open_main_menu(st);
+        }
+    }
+
+    /// Open the Escape Menu overlay and pause gameplay physics.
+    #[func]
+    fn debug_open_escape_menu(&mut self) {
+        if let Some(st) = &mut self.state {
+            Self::open_escape_menu(st);
+        }
+    }
+
+    /// Intercept Quit requests in automated tests so Quit can be verified without exiting early.
+    #[func]
+    fn debug_set_intercept_quit(&mut self, intercept: bool) {
+        if let Some(st) = &mut self.state {
+            st.debug_intercept_quit = intercept;
+            if intercept {
+                st.debug_quit_requested = false;
+            }
+        }
+    }
+
+    /// Save the live game snapshot directly into `slot_id` (`autosave`, `slot_1`..`slot_3`).
+    #[func]
+    fn debug_save_slot(&mut self, slot_id: GString) -> bool {
+        let Some(slot) = SaveSlotId::from_id(&slot_id.to_string()) else {
+            return false;
+        };
+        let Some(st) = &mut self.state else {
+            return false;
+        };
+        match Self::perform_save_to_slot(st, slot) {
+            Ok(()) => true,
+            Err(err) => {
+                godot_error!("debug_save_slot failed: {err}");
+                false
+            }
+        }
+    }
+
+    /// Load a saved game snapshot directly from `slot_id` (`autosave`, `slot_1`..`slot_3`).
+    #[func]
+    fn debug_load_slot(&mut self, slot_id: GString) -> bool {
+        let Some(slot) = SaveSlotId::from_id(&slot_id.to_string()) else {
+            return false;
+        };
+        let Some(st) = &mut self.state else {
+            return false;
+        };
+        match Self::perform_load_from_slot(st, slot) {
+            Ok(()) => true,
+            Err(err) => {
+                godot_error!("debug_load_slot failed: {err}");
+                false
+            }
+        }
+    }
+
+    /// Delete a saved game slot from disk (`autosave`, `slot_1`..`slot_3`).
+    #[func]
+    fn debug_delete_slot(&mut self, slot_id: GString) -> bool {
+        let Some(slot) = SaveSlotId::from_id(&slot_id.to_string()) else {
+            return false;
+        };
+        let Some(st) = &mut self.state else {
+            return false;
+        };
+        match delete_slot_in_user_dir(slot) {
+            Ok(_) => {
+                st.save_summaries = list_save_slot_summaries();
+                true
+            }
+            Err(err) => {
+                godot_error!("debug_delete_slot failed: {err}");
+                false
+            }
+        }
+    }
+
+    /// Apply and persist partial global settings overrides from a GDScript `Dictionary`.
+    #[func]
+    fn debug_apply_game_settings(&mut self, dict: VarDictionary) -> bool {
+        let Some(st) = &mut self.state else {
+            return false;
+        };
+        if let Some(v) = dict.get("master_volume").and_then(|v| v.try_to::<f64>().ok()) {
+            st.settings.master_volume = v as f32;
+        }
+        if let Some(v) = dict.get("sfx_volume").and_then(|v| v.try_to::<f64>().ok()) {
+            st.settings.sfx_volume = v as f32;
+        }
+        if let Some(v) = dict.get("music_volume").and_then(|v| v.try_to::<f64>().ok()) {
+            st.settings.music_volume = v as f32;
+        }
+        if let Some(v) = dict.get("pa_volume").and_then(|v| v.try_to::<f64>().ok()) {
+            st.settings.pa_volume = v as f32;
+        }
+        if let Some(v) = dict.get("mute_all").and_then(|v| v.try_to::<bool>().ok()) {
+            st.settings.mute_all = v;
+        }
+        if let Some(v) = dict.get("window_mode").and_then(|v| v.try_to::<GString>().ok())
+            && let Some(mode) = WindowModeSetting::from_id(&v.to_string())
+        {
+            st.settings.window_mode = mode;
+        }
+        if let Some(v) = dict.get("vsync_enabled").and_then(|v| v.try_to::<bool>().ok()) {
+            st.settings.vsync_enabled = v;
+        }
+        if let Some(v) = dict.get("base_fov_deg").and_then(|v| v.try_to::<f64>().ok()) {
+            st.settings.base_fov_deg = v as f32;
+        }
+        if let Some(v) = dict
+            .get("screen_shake_enabled")
+            .and_then(|v| v.try_to::<bool>().ok())
+        {
+            st.settings.screen_shake_enabled = v;
+        }
+        if let Some(v) = dict
+            .get("skip_cinematics")
+            .and_then(|v| v.try_to::<bool>().ok())
+        {
+            st.settings.skip_cinematics = v;
+        }
+        Self::apply_game_settings_live(st, true);
+        true
+    }
+
+    /// Reload `user://game_settings.cfg` from disk and return warning count plus active settings.
+    #[func]
+    fn debug_reload_game_settings(&mut self) -> VarDictionary {
+        let mut dict = VarDictionary::new();
+        let Some(st) = &mut self.state else {
+            dict.set("ok", false);
+            return dict;
+        };
+        let (loaded, warnings) = load_game_settings_from_user_dir();
+        st.settings = loaded;
+        Self::apply_game_settings_live(st, false);
+        dict.set("ok", true);
+        dict.set("warning_count", warnings.len() as i64);
+        dict.set("master_volume", f64::from(st.settings.master_volume));
+        dict.set("sfx_volume", f64::from(st.settings.sfx_volume));
+        dict.set("music_volume", f64::from(st.settings.music_volume));
+        dict.set("pa_volume", f64::from(st.settings.pa_volume));
+        dict.set("mute_all", st.settings.mute_all);
+        dict.set("window_mode", st.settings.window_mode.id());
+        dict.set("vsync_enabled", st.settings.vsync_enabled);
+        dict.set("base_fov_deg", f64::from(st.settings.base_fov_deg));
+        dict.set("screen_shake_enabled", st.settings.screen_shake_enabled);
+        dict.set("skip_cinematics", st.settings.skip_cinematics);
+        dict
+    }
+
+    /// Reset global game settings to canonical defaults and persist to `user://game_settings.cfg`.
+    #[func]
+    fn debug_reset_game_settings(&mut self) -> bool {
+        let Some(st) = &mut self.state else {
+            return false;
+        };
+        st.settings = GameSettings::default();
+        Self::apply_game_settings_live(st, true);
+        true
+    }
+
     /// Snapshot story progression, mood array, and active `story_config.cfg` gates.
     #[func]
     fn debug_story_state(&self) -> VarDictionary {
@@ -2873,6 +4207,15 @@ impl FrizzyFoeGame {
             Self::sync_story_shader_globals(st);
         }
         fired
+    }
+
+    /// Explicitly persist live story state to `user://story_save.cfg` for backed-up test scripts.
+    #[func]
+    fn debug_flush_story_save(&mut self) -> bool {
+        let Some(st) = &mut self.state else {
+            return false;
+        };
+        st.story.debug_flush_story_save()
     }
 
     /// Reload `user://story_save.cfg` from disk and return load status, warnings, and summary.
@@ -3599,7 +4942,11 @@ impl FrizzyFoeGame {
         let mut shatter_handled = false;
         let mut postgame_handled = false;
         let mut ep1_done = ep1_completed;
+        let mut should_autosave = false;
         for event in st.story.drain_events() {
+            if is_autosave_milestone(&event) {
+                should_autosave = true;
+            }
             match event {
                 StoryEvent::CameraBeatRequested(kind) => {
                     let (focus_pos, secondary_pos) = match kind {
@@ -3890,6 +5237,19 @@ impl FrizzyFoeGame {
             );
             Self::sync_story_shader_globals(st);
         }
+        if should_autosave
+            && !is_auto
+            && !st.is_script_run
+            && !st.multiplayer.is_connected_or_hosting()
+        {
+            let snap = Self::build_save_snapshot(st);
+            if let Err(err) = save_slot_to_user_dir(SaveSlotId::Autosave, &snap) {
+                godot_error!("Autosave write failed: {err}");
+            } else {
+                st.save_summaries[SaveSlotId::Autosave.index()] =
+                    SaveSlotSummary::from_save_data(SaveSlotId::Autosave, &snap, false);
+            }
+        }
     }
 
     fn resync_story_world_state(st: &mut GameState) {
@@ -4088,485 +5448,43 @@ impl FrizzyFoeGame {
         rs.global_shader_parameter_set(&names.wind_dir, &wind_dir.to_variant());
     }
 
-    fn prewarm_grid_pos(idx: usize, row_center: f32) -> Vector3 {
-        let col = (idx % PREWARM_GRID_COLS) as f32 - (PREWARM_GRID_COLS as f32 - 1.0) * 0.5;
-        let row = (idx / PREWARM_GRID_COLS) as f32 - row_center;
-        Vector3::new(
-            col * PREWARM_GRID_STEP_LOCAL,
-            row * PREWARM_GRID_STEP_LOCAL,
-            0.0,
-        )
-    }
-
-    fn add_prewarm_mesh(
-        parent: &mut Gd<Node3D>,
-        mesh: &Gd<Mesh>,
-        mat: Gd<Material>,
-        cast_shadow: bool,
-        row_center: f32,
-        slot_idx: &mut usize,
-    ) {
-        let mut mi = MeshInstance3D::new_alloc();
-        mi.set_mesh(mesh);
-        mi.set_material_override(&mat);
-        mi.set_position(Self::prewarm_grid_pos(*slot_idx, row_center));
-        *slot_idx += 1;
-        if !cast_shadow {
-            mi.set_cast_shadows_setting(ShadowCastingSetting::OFF);
-        }
-        parent.add_child(&mi);
-    }
-
-    #[allow(clippy::too_many_arguments)]
-    fn add_prewarm_multimesh(
-        parent: &mut Gd<Node3D>,
-        mesh: &Gd<ArrayMesh>,
-        mat: Gd<Material>,
-        cast_shadow: bool,
-        use_colors: bool,
-        use_custom_data: bool,
-        row_center: f32,
-        slot_idx: &mut usize,
-    ) {
-        let mut mm = MultiMesh::new_gd();
-        mm.set_transform_format(TransformFormat::TRANSFORM_3D);
-        if use_colors {
-            mm.set_use_colors(true);
-        }
-        if use_custom_data {
-            mm.set_use_custom_data(true);
-        }
-        mm.set_mesh(&mesh.clone().upcast::<Mesh>());
-        mm.set_instance_count(1);
-        mm.set_instance_transform(0, Transform3D::IDENTITY);
-        if use_colors {
-            mm.set_instance_color(0, Color::WHITE);
-        }
-        if use_custom_data {
-            mm.set_instance_custom_data(0, Color::from_rgba(1.0, 1.0, 1.0, 0.0));
-        }
-
-        let mut mmi = MultiMeshInstance3D::new_alloc();
-        mmi.set_multimesh(&mm);
-        mmi.set_material_override(&mat);
-        mmi.set_position(Self::prewarm_grid_pos(*slot_idx, row_center));
-        *slot_idx += 1;
-        if !cast_shadow {
-            mmi.set_cast_shadows_setting(ShadowCastingSetting::OFF);
-        }
-        parent.add_child(&mmi);
-    }
-
-    #[allow(clippy::too_many_arguments)]
-    fn spawn_shader_prewarm_cluster(
-        parent: &mut Gd<Node3D>,
-        mats: &MaterialPalette,
-        vehicle_mats: &VehicleMaterialSet,
-        person_mats: &PersonMaterialSet,
-        ferret_assets: &FerretSharedAssets,
-        activity_mats: &[Gd<Material>],
-        grass_mesh: &Gd<ArrayMesh>,
-        grass_mats: &[Gd<Material>],
-        sample_road_mesh: &Gd<ArrayMesh>,
-        sample_skinned_person: &SkinnedPersonMesh,
-        mesh_cache: &MeshCache,
-        vfx_shaders: &VfxShaderPalette,
-    ) -> Gd<Node3D> {
-        let mut cluster = Node3D::new_alloc();
-        cluster.set_name("ShaderPrewarmCluster");
-        cluster.set_scale(Vector3::splat(PREWARM_CLUSTER_SCALE));
-        let mut slot_idx = 0usize;
-        let vehicle_prewarm = vehicle_mats.materials_for_prewarm();
-        let person_prewarm = person_mats.materials_for_prewarm();
-        let ferret_prewarm = ferret_assets.materials_for_prewarm();
-        let vfx_prewarm = vfx_shaders.materials_for_prewarm();
-        let total_slots = 6
-            + 3
-            + 2
-            + 2
-            + grass_mats.len()
-            + vfx_prewarm.len()
-            + 1
-            + vehicle_prewarm.len() * 3
-            + person_prewarm.len() * 2
-            + ferret_prewarm.len()
-            + activity_mats.len() * 2
-            + MaterialKey::COUNT * 2
-            + 2;
-        let row_center = (total_slots.div_ceil(PREWARM_GRID_COLS) as f32 - 1.0) * 0.5;
-        let box_unit_mesh = mesh_cache.box_unit.clone().upcast::<Mesh>();
-        let tree_pine_mesh = mesh_cache.tree_pine.clone().upcast::<Mesh>();
-        let trophy_mesh = mesh_cache.golden_ferret_trophy.clone().upcast::<Mesh>();
-        let golf_cart_mesh = mesh_cache.vehicle_golf_cart.clone().upcast::<Mesh>();
-        let road_vehicle_mesh = sample_road_mesh.clone().upcast::<Mesh>();
-        let person_mesh = sample_skinned_person.mesh.clone().upcast::<Mesh>();
-        let prim_box = BoxMesh::new_gd().upcast::<Mesh>();
-
-        // Canonical ShaderMaterials matching baked static scene layers.
-        Self::add_prewarm_mesh(
-            &mut cluster,
-            &box_unit_mesh,
-            mats.terrain.clone().upcast(),
-            true,
-            row_center,
-            &mut slot_idx,
-        );
-        Self::add_prewarm_mesh(
-            &mut cluster,
-            &box_unit_mesh,
-            mats.water_ocean.clone().upcast(),
-            false,
-            row_center,
-            &mut slot_idx,
-        );
-        Self::add_prewarm_mesh(
-            &mut cluster,
-            &box_unit_mesh,
-            mats.water_river.clone().upcast(),
-            false,
-            row_center,
-            &mut slot_idx,
-        );
-        Self::add_prewarm_mesh(
-            &mut cluster,
-            &box_unit_mesh,
-            mats.water_waterfall.clone().upcast(),
-            false,
-            row_center,
-            &mut slot_idx,
-        );
-        Self::add_prewarm_mesh(
-            &mut cluster,
-            &box_unit_mesh,
-            mats.water_pool.clone().upcast(),
-            false,
-            row_center,
-            &mut slot_idx,
-        );
-        Self::add_prewarm_mesh(
-            &mut cluster,
-            &tree_pine_mesh,
-            mats.foliage_shader_mat.clone().upcast(),
-            true,
-            row_center,
-            &mut slot_idx,
-        );
-
-        // Vertex-colored trophy/activity geometry (shadow ON and OFF).
-        let vcl_mat: Gd<Material> = mats.vertex_color_lit.clone().upcast();
-        Self::add_prewarm_mesh(
-            &mut cluster,
-            &trophy_mesh,
-            vcl_mat.clone(),
-            true,
-            row_center,
-            &mut slot_idx,
-        );
-        Self::add_prewarm_mesh(
-            &mut cluster,
-            &trophy_mesh,
-            vcl_mat,
-            false,
-            row_center,
-            &mut slot_idx,
-        );
-
-        // Activity marker shader templates on both unit box and real trophy ArrayMesh (shadow OFF).
-        for mat in activity_mats {
-            Self::add_prewarm_mesh(
-                &mut cluster,
-                &box_unit_mesh,
-                mat.clone(),
-                false,
-                row_center,
-                &mut slot_idx,
-            );
-            Self::add_prewarm_mesh(
-                &mut cluster,
-                &trophy_mesh,
-                mat.clone(),
-                false,
-                row_center,
-                &mut slot_idx,
-            );
-        }
-
-        // Stylized multi-material road vehicle shaders on unit box, single-mesh golf cart, and real built RoadVehicleKind mesh.
-        for (_, mat, cast_shadow) in vehicle_prewarm {
-            Self::add_prewarm_mesh(
-                &mut cluster,
-                &box_unit_mesh,
-                mat.clone(),
-                cast_shadow,
-                row_center,
-                &mut slot_idx,
-            );
-            Self::add_prewarm_mesh(
-                &mut cluster,
-                &golf_cart_mesh,
-                mat.clone(),
-                cast_shadow,
-                row_center,
-                &mut slot_idx,
-            );
-            Self::add_prewarm_mesh(
-                &mut cluster,
-                &road_vehicle_mesh,
-                mat.clone(),
-                cast_shadow,
-                row_center,
-                &mut slot_idx,
-            );
-        }
-
-        // Stylized multi-material character shaders on unit box and real built PersonKind mesh.
-        for (_, mat, cast_shadow) in person_prewarm {
-            Self::add_prewarm_mesh(
-                &mut cluster,
-                &box_unit_mesh,
-                mat.clone(),
-                cast_shadow,
-                row_center,
-                &mut slot_idx,
-            );
-            Self::add_prewarm_mesh(
-                &mut cluster,
-                &person_mesh,
-                mat.clone(),
-                cast_shadow,
-                row_center,
-                &mut slot_idx,
-            );
-        }
-        // Prewarm live GPU-skinned `Skeleton3D` + `Skin` shader specialization for all 4 person surfaces.
-        let mut skinned_prewarm = spawn_skinned_person_node(
-            &sample_skinned_person.mesh,
-            &sample_skinned_person.skin,
-            &sample_skinned_person.skeleton_spec,
-        );
-        skinned_prewarm.root.set_name("PrewarmSkinnedPerson");
-        skinned_prewarm
-            .mesh_instance
-            .set_cast_shadows_setting(ShadowCastingSetting::ON);
-        skinned_prewarm.root.set_position(Vector3::ZERO);
-        cluster.add_child(&skinned_prewarm.root);
-
-        // Stylized plush ferret fur, glossy eyes, moist nose/tongue, and detail shaders.
-        for (_, mat, cast_shadow) in ferret_prewarm {
-            Self::add_prewarm_mesh(
-                &mut cluster,
-                &box_unit_mesh,
-                mat.clone(),
-                cast_shadow,
-                row_center,
-                &mut slot_idx,
-            );
-        }
-
-        // Native primitive water shader variants matching BoxMesh/CylinderMesh panels in landmarks.
-        Self::add_prewarm_mesh(
-            &mut cluster,
-            &prim_box,
-            mats.water_waterfall.clone().upcast(),
-            false,
-            row_center,
-            &mut slot_idx,
-        );
-        Self::add_prewarm_mesh(
-            &mut cluster,
-            &prim_box,
-            mats.water_pool.clone().upcast(),
-            false,
-            row_center,
-            &mut slot_idx,
-        );
-
-        // Stylized Forward+ ability VFX spatial shaders (modes 0..=5 + luminous MultiMesh particle shader).
-        for vmat in vfx_prewarm {
-            Self::add_prewarm_mesh(
-                &mut cluster,
-                &box_unit_mesh,
-                vmat,
-                false,
-                row_center,
-                &mut slot_idx,
-            );
-        }
-        Self::add_prewarm_multimesh(
-            &mut cluster,
-            &mesh_cache.particle_8x4,
-            vfx_shaders.particle_glow.clone().upcast(),
-            false,
-            true,
-            true,
-            row_center,
-            &mut slot_idx,
-        );
-
-        // MultiMesh specializations matching ferret particles, orchard apples, and rail sleepers.
-        Self::add_prewarm_multimesh(
-            &mut cluster,
-            &mesh_cache.particle_8x4,
-            mats.particle_unshaded.clone().upcast(),
-            false,
-            true,
-            false,
-            row_center,
-            &mut slot_idx,
-        );
-        Self::add_prewarm_multimesh(
-            &mut cluster,
-            &mesh_cache.sphere_12x6,
-            mats.apple_red.clone().upcast(),
-            false,
-            false,
-            false,
-            row_center,
-            &mut slot_idx,
-        );
-        // Matches RailNetwork's MultiMeshInstance3D wooden sleepers (`rail_mesh.rs`).
-        Self::add_prewarm_multimesh(
-            &mut cluster,
-            &mesh_cache.box_unit,
-            mats.rail_tie.clone().upcast(),
-            false,
-            false,
-            false,
-            row_center,
-            &mut slot_idx,
-        );
-        // Matches 3-ring camera-snapped GPU GrassField MultiMeshInstance3D (`grass_field.rs`).
-        for gmat in grass_mats {
-            Self::add_prewarm_multimesh(
-                &mut cluster,
-                grass_mesh,
-                gmat.clone(),
-                false,
-                false,
-                false,
-                row_center,
-                &mut slot_idx,
-            );
-        }
-
-        // Warm clustered Forward+ OmniLight3D + ReflectionProbe specializations (mirrors add_interior_lighting).
-        let warm = Color::from_rgb(1.0, 0.92, 0.78);
-        let mut probe = ReflectionProbe::new_alloc();
-        probe.set_size(Vector3::splat(
-            PREWARM_PROBE_WORLD_SIZE_M / PREWARM_CLUSTER_SCALE,
-        ));
-        probe.set_update_mode(ProbeUpdateMode::ONCE);
-        probe.set_as_interior(true);
-        probe.set_enable_box_projection(true);
-        probe.set_ambient_mode(AmbientMode::COLOR);
-        probe.set_ambient_color(warm);
-        probe.set_ambient_color_energy(0.35);
-        probe.set_intensity(0.85);
-        probe.set_enable_shadows(false);
-        cluster.add_child(&probe);
-
-        let mut fill = OmniLight3D::new_alloc();
-        fill.set_color(warm);
-        fill.set_param(LightParam::ENERGY, PREWARM_OMNI_ENERGY);
-        fill.set_param(LightParam::RANGE, PREWARM_OMNI_RANGE_M);
-        fill.set_shadow(false);
-        cluster.add_child(&fill);
-
-        // Every canonical StandardMaterial3D in MaterialPalette on both tangentless ArrayMesh
-        // (roads/rails/bridges/props) and tangent-carrying native primitive BoxMesh/CylinderMesh.
-        for slot in 0..MaterialKey::COUNT {
-            let Some(key) = MaterialKey::from_slot(slot) else {
-                continue;
-            };
-            let cast_shadow = !matches!(
-                key,
-                MaterialKey::ParticleUnshaded
-                    | MaterialKey::GlassCyan
-                    | MaterialKey::GlassDome
-                    | MaterialKey::FrostedGlass
-                    | MaterialKey::SpaceGlass
-                    | MaterialKey::SkyscraperGlass
-                    | MaterialKey::HoardGlow
-                    | MaterialKey::CrystalCyan
-                    | MaterialKey::LampGlow
-            );
-            let mat: Gd<Material> = mats.material(key).clone().upcast();
-            Self::add_prewarm_mesh(
-                &mut cluster,
-                &box_unit_mesh,
-                mat.clone(),
-                cast_shadow,
-                row_center,
-                &mut slot_idx,
-            );
-            Self::add_prewarm_mesh(
-                &mut cluster,
-                &prim_box,
-                mat,
-                cast_shadow,
-                row_center,
-                &mut slot_idx,
-            );
-        }
-
-        // Story sticker and decal shaders (caller guards behind live RenderingDevice).
-        match make_story_sticker_material(0, Color::WHITE) {
-            Ok(mat) => Self::add_prewarm_mesh(
-                &mut cluster,
-                &box_unit_mesh,
-                mat.upcast::<Material>(),
-                false,
-                row_center,
-                &mut slot_idx,
-            ),
-            Err(err) => godot_warn!("Prewarm skipped story_sticker.gdshader: {err}"),
-        }
-        match make_story_decal_material([0.0, 0.0, 0.5, 0.25]) {
-            Ok(mat) => Self::add_prewarm_mesh(
-                &mut cluster,
-                &box_unit_mesh,
-                mat.upcast::<Material>(),
-                false,
-                row_center,
-                &mut slot_idx,
-            ),
-            Err(err) => godot_warn!("Prewarm skipped story_decal.gdshader: {err}"),
-        }
-
-        parent.add_child(&cluster);
-        cluster
-    }
-
-    fn position_prewarm_in_front_of_camera(node: &mut Gd<Node3D>, cam: &Gd<Camera3D>) {
-        if !node.is_instance_valid()
-            || !node.is_inside_tree()
-            || !cam.is_instance_valid()
-            || !cam.is_inside_tree()
-        {
-            return;
-        }
-        let tf = cam.get_global_transform();
-        let fwd = -tf.basis.col_c();
-        node.set_global_position(tf.origin + fwd * PREWARM_FORWARD_DIST_M);
-    }
-
     fn step_shader_prewarm(st: &mut GameState, viewport_rid: Option<Rid>) {
-        if let Some(node) = &mut st.prewarm_node {
-            Self::position_prewarm_in_front_of_camera(node, &st.camera.camera);
+        if let Some(rig) = &mut st.prewarm_rig {
+            rig.align_to_camera(&st.camera.camera);
         }
         st.prewarm_frames = st.prewarm_frames.saturating_add(1);
-        if st.prewarm_frames < PREWARM_PROCESS_TICKS {
-            return;
+        let current_compiles = st.perf_collector.sample_boot_pipeline_compiles();
+        let compile_delta = current_compiles.saturating_sub(st.prewarm_last_compiles);
+        st.prewarm_last_compiles = current_compiles;
+
+        match classify_prewarm_step(st.prewarm_frames, compile_delta) {
+            PrewarmStepAction::WarmPointLight | PrewarmStepAction::Settle => return,
+            PrewarmStepAction::WarmAreaLight => {
+                if let Some(rig) = &mut st.prewarm_rig {
+                    rig.enable_area_omni_size();
+                }
+                return;
+            }
+            PrewarmStepAction::TeardownCluster => {
+                if let Some(rig) = st.prewarm_rig.take() {
+                    rig.shutdown();
+                }
+                st.hud.set_prewarm_active(false);
+                st.underwater.set_prewarm_active(false);
+                return;
+            }
+            PrewarmStepAction::Finish => {}
         }
-        if let Some(mut node) = st.prewarm_node.take()
-            && node.is_instance_valid()
-        {
-            node.queue_free();
+
+        if let Some(rig) = st.prewarm_rig.take() {
+            rig.shutdown();
         }
+        st.hud.set_prewarm_active(false);
+        st.underwater.set_prewarm_active(false);
         st.prewarm_done = true;
 
-        // Baseline compile counters AFTER prewarm so post-boot delta tracking measures 0 on steady state,
-        // without enabling GPU render-time measurement during normal gameplay when F3 is Off.
+        // Baseline compile counters AFTER prewarm + post-teardown settle so steady-state
+        // delta tracking measures 0 on frame 1 without enabling GPU timestamps when F3 is Off.
         st.perf_collector.reset_deltas();
         let boot_compiles = st.perf_collector.sample_boot_pipeline_compiles();
         let telemetry_active = st.smoke_mode
@@ -4577,11 +5495,24 @@ impl FrizzyFoeGame {
         if let Some(runner) = &mut st.bench_runner {
             runner.set_boot_shader_compiles(boot_compiles);
         }
-        godot_print!(
-            "Shader prewarm complete: ticks={} boot_compiles={}",
-            st.prewarm_frames,
-            boot_compiles
-        );
+        if let Some(s) = st.prewarm_stats {
+            godot_print!(
+                "Shader prewarm complete: ticks={} boot_compiles={} visual_nodes={} (palette_sigs={} meshes={} multimeshes={} special={})",
+                st.prewarm_frames,
+                boot_compiles,
+                s.total_visual_nodes(),
+                s.unique_palette_signatures,
+                s.mesh_nodes,
+                s.multimesh_nodes,
+                s.special_nodes,
+            );
+        } else {
+            godot_print!(
+                "Shader prewarm complete: ticks={} boot_compiles={}",
+                st.prewarm_frames,
+                boot_compiles
+            );
+        }
     }
 
     fn world_counts(st: &GameState) -> WorldCounts {
@@ -4626,11 +5557,1415 @@ impl FrizzyFoeGame {
     }
 
     #[inline]
+    fn is_gameplay_paused(st: &GameState) -> bool {
+        !st.multiplayer.is_connected_or_hosting()
+            && (st.menus.is_open()
+                || st.controls_menu.is_visible()
+                || st.controls_return_target.is_some())
+    }
+
+    fn sync_menu_pause_and_audio(st: &mut GameState, pause_for_menu: bool) {
+        let allow_pause = pause_for_menu && !st.multiplayer.is_connected_or_hosting();
+        Self::set_physics_paused(st, allow_pause);
+        st.pa_system.set_paused(allow_pause);
+        st.music.set_menu_ducked(pause_for_menu);
+    }
+
+    fn enter_ragdoll_clean(st: &mut GameState, impulse: Vector3) {
+        Self::clear_grabs(st);
+        if st.ferret.enter_ragdoll(impulse).is_some() {
+            st.prev_vehicle_pos = None;
+            st.last_rider_vel = Vector3::ZERO;
+            st.last_mounted_is_trick_ride = false;
+            st.last_trick_in_air = false;
+            st.last_trick_combo_count = 0;
+            st.last_trick_hint = None;
+        }
+    }
+
+    fn reset_transient_gameplay_state(st: &mut GameState) {
+        st.was_in_museum_vent = false;
+        st.was_in_lighthouse_vent = false;
+        st.was_in_dome_vent = false;
+        st.soft_look_cooldown_secs = 0.0;
+        st.last_rider_vel = Vector3::ZERO;
+        st.queued_tailwhip = false;
+        st.v_hold_secs = 0.0;
+        st.v_hold_detonated = false;
+        st.ability_vfx.clear_mp_events();
+        st.chaos.clear_mp_stunts();
+    }
+
+    fn cancel_unequipped_abilities(st: &mut GameState) {
+        let mask = st.ferret.gear.equipped_mask();
+        gear_actions::cancel_active_ability_effects(
+            &mut st.ferret,
+            &mut st.props,
+            &mut st.npcs,
+            &mut st.time_stop_queue,
+            &mut st.ability_vfx,
+            mask,
+        );
+    }
+
+    fn update_camera_collision_ray(
+        st: &mut GameState,
+        dt: f32,
+        fpos: Vector3,
+        host: &Gd<Node3D>,
+    ) {
+        let mut rid_buf = std::mem::take(&mut st.cam_exclude_rids_scratch);
+        rid_buf.clear();
+        let cam_exclude_rid = if let Some(idx) = st.ferret.mounted_vehicle_idx {
+            st.vehicles.mounted_vehicle_rids(idx, &mut rid_buf);
+            st.vehicles.mounted_vehicle_rid(idx)
+        } else {
+            None
+        };
+        st.camera.set_excluded_rids(&rid_buf);
+        st.camera
+            .update_collision_ray(dt, fpos, host, cam_exclude_rid);
+        st.cam_exclude_rids_scratch = rid_buf;
+    }
+
+    const fn story_phase_to_net_code(phase: StoryPhase) -> u8 {
+        match phase {
+            StoryPhase::Onboarding => 0,
+            StoryPhase::EpisodePlay => 1,
+            StoryPhase::PreClimaxReveal => 2,
+            StoryPhase::Climax(ClimaxBeat::Beat1) => 3,
+            StoryPhase::Climax(ClimaxBeat::Beat2) => 4,
+            StoryPhase::Climax(ClimaxBeat::Beat3) => 5,
+            StoryPhase::Climax(ClimaxBeat::Beat4) => 6,
+            StoryPhase::Climax(ClimaxBeat::Beat5) => 7,
+            StoryPhase::Climax(ClimaxBeat::Beat6) => 8,
+            StoryPhase::Climax(ClimaxBeat::Beat7) => 9,
+            StoryPhase::Climax(ClimaxBeat::Beat8) => 10,
+            StoryPhase::PostGameSandbox => 11,
+        }
+    }
+
+    fn build_story_world_net_snapshot(st: &GameState) -> StoryWorldNetSnapshot {
+        let mut sync = WorldStorySyncSnapshot::default_order();
+        st.story_overlay.export_sync_state(&mut sync);
+        st.climax_dome.export_sync_state(&mut sync);
+        st.main_hoard_den.export_sync_state(&mut sync);
+
+        let mut barrier_mask = 0_u8;
+        if sync.ep1_dog_gate_open {
+            barrier_mask |= STORY_BARRIER_EP1_DOG_GATE;
+        }
+        if sync.ep2_skate_barricade_open {
+            barrier_mask |= STORY_BARRIER_EP2_SKATE;
+        }
+        if sync.ep2_cloche_popped {
+            barrier_mask |= STORY_BARRIER_EP2_CLOCHE;
+        }
+        if sync.ep3_vault_open {
+            barrier_mask |= STORY_BARRIER_EP3_VAULT;
+        }
+        if sync.ep3_photo_taken {
+            barrier_mask |= STORY_BARRIER_EP3_PHOTO;
+        }
+        if sync.ep4_turnstile_jammed {
+            barrier_mask |= STORY_BARRIER_EP4_TURNSTILE;
+        }
+        if sync.ep4_atrium_unlocked {
+            barrier_mask |= STORY_BARRIER_EP4_ATRIUM;
+        }
+        if sync.ep4_trophy_taken {
+            barrier_mask |= STORY_BARRIER_EP4_TROPHY;
+        }
+
+        let mut climax_flags = 0_u8;
+        if sync.dome_frosted_shutters_raised {
+            climax_flags |= STORY_CLIMAX_DOME_SHUTTERS;
+        }
+        if sync.climax_vent_dumped {
+            climax_flags |= STORY_CLIMAX_VENT_DUMPED;
+        }
+        if sync.climax_drawer_open {
+            climax_flags |= STORY_CLIMAX_DRAWER_OPEN;
+        }
+        if sync.climax_console_shattered {
+            climax_flags |= STORY_CLIMAX_CONSOLE_SHATTERED;
+        }
+        if sync.climax_postgame_dressing {
+            climax_flags |= STORY_CLIMAX_POSTGAME_DRESSING;
+        }
+
+        let story_state = st.story.state();
+        let mut biome_moods = [0_u8; EPISODE_COUNT];
+        for (dst, &mood) in biome_moods.iter_mut().zip(story_state.biome_moods.iter()) {
+            *dst = biome_mood_to_u8(mood);
+        }
+        let mut shinies_collected_mask = 0_u8;
+        let mut shinies_deposited_mask = 0_u8;
+        for idx in 0..4 {
+            if story_state.shinies_collected[idx] {
+                shinies_collected_mask |= 1_u8 << idx;
+            }
+            if story_state.shinies_deposited[idx] {
+                shinies_deposited_mask |= 1_u8 << idx;
+            }
+        }
+
+        let act = st.activities.to_save_data();
+        let mut trophies_mask = 0_u32;
+        for (idx, &found) in act.trophies_found.iter().enumerate() {
+            if found && idx < 32 {
+                trophies_mask |= 1_u32 << idx;
+            }
+        }
+        let mut rings_mask = 0_u32;
+        for (idx, &cleared) in act.rings_cleared.iter().enumerate() {
+            if cleared && idx < 32 {
+                rings_mask |= 1_u32 << idx;
+            }
+        }
+        let mut secrets_mask = 0_u16;
+        for (idx, &found) in act.secret_relics_found.iter().enumerate() {
+            if found && idx < 16 {
+                secrets_mask |= 1_u16 << idx;
+            }
+        }
+
+        StoryWorldNetSnapshot {
+            phase: Self::story_phase_to_net_code(story_state.phase),
+            biome_moods,
+            hoard_den_stage: sync.hoard_den_stage.min(4),
+            episode_barrier_mask: barrier_mask,
+            climax_flags,
+            shinies_collected_mask,
+            shinies_deposited_mask,
+            trophies_mask,
+            rings_mask,
+            secrets_mask,
+        }
+        .sanitized()
+    }
+
+    fn apply_story_world_net_snapshot(st: &mut GameState, net_snap: &StoryWorldNetSnapshot) {
+        let clean = net_snap.sanitized();
+        let mut sync = WorldStorySyncSnapshot::default_order();
+        for lm in LandmarkId::ALL {
+            let ep_idx = episode_for_landmark(lm).index();
+            sync.landmark_moods[lm as usize] = clean.biome_moods[ep_idx];
+        }
+        sync.ep1_dog_gate_open = (clean.episode_barrier_mask & STORY_BARRIER_EP1_DOG_GATE) != 0;
+        sync.ep2_skate_barricade_open = (clean.episode_barrier_mask & STORY_BARRIER_EP2_SKATE) != 0;
+        sync.ep2_cloche_popped = (clean.episode_barrier_mask & STORY_BARRIER_EP2_CLOCHE) != 0;
+        sync.ep3_vault_open = (clean.episode_barrier_mask & STORY_BARRIER_EP3_VAULT) != 0;
+        sync.ep3_photo_taken = (clean.episode_barrier_mask & STORY_BARRIER_EP3_PHOTO) != 0;
+        sync.ep4_turnstile_jammed =
+            (clean.episode_barrier_mask & STORY_BARRIER_EP4_TURNSTILE) != 0;
+        sync.ep4_atrium_unlocked = (clean.episode_barrier_mask & STORY_BARRIER_EP4_ATRIUM) != 0;
+        sync.ep4_trophy_taken = (clean.episode_barrier_mask & STORY_BARRIER_EP4_TROPHY) != 0;
+        sync.dome_frosted_shutters_raised = (clean.climax_flags & STORY_CLIMAX_DOME_SHUTTERS) != 0;
+        sync.climax_vent_dumped = (clean.climax_flags & STORY_CLIMAX_VENT_DUMPED) != 0;
+        sync.climax_drawer_open = (clean.climax_flags & STORY_CLIMAX_DRAWER_OPEN) != 0;
+        sync.climax_console_shattered = (clean.climax_flags & STORY_CLIMAX_CONSOLE_SHATTERED) != 0;
+        sync.climax_postgame_dressing = (clean.climax_flags & STORY_CLIMAX_POSTGAME_DRESSING) != 0;
+        sync.hoard_den_stage = clean.hoard_den_stage;
+
+        st.story_overlay.apply_sync_state(&sync);
+        st.climax_dome.apply_sync_state(&sync);
+        st.main_hoard_den.apply_sync_state(&sync);
+
+        let moods = std::array::from_fn(|i| biome_mood_from_u8(clean.biome_moods[i]));
+        st.npcs.set_biome_moods(&moods);
+        st.vehicles.set_rail_schedule_state(
+            RailLoopId::MegalopolisLoop,
+            if sync.ep4_atrium_unlocked {
+                RailScheduleState::DerailedFestive
+            } else {
+                RailScheduleState::OnTime
+            },
+        );
+        st.cleaning_bots
+            .set_postgame_party(sync.climax_postgame_dressing);
+        let mut madness = [0.0_f32; EPISODE_COUNT];
+        for i in 0..EPISODE_COUNT {
+            madness[i] = if clean.biome_moods[i] == 0 { 0.0 } else { 1.0 };
+        }
+        let frost = if sync.dome_frosted_shutters_raised && !sync.climax_console_shattered {
+            1.0
+        } else {
+            0.0
+        };
+        let celeb = if sync.climax_postgame_dressing || clean.phase == 11 {
+            1.0
+        } else {
+            0.0
+        };
+        st.last_biome_madness = madness;
+        st.last_dome_frost = frost;
+        st.last_story_celebration = celeb;
+        Self::push_story_shader_globals(&st.shader_globals, madness, frost, celeb);
+    }
+
+    fn mp_flush_ability_events(st: &mut GameState) {
+        let mut events = std::mem::take(&mut st.mp_ability_events_scratch);
+        events.clear();
+        st.ability_vfx.drain_mp_events(&mut events);
+        if st.multiplayer.is_connected_or_hosting() {
+            for ev in events.drain(..) {
+                st.multiplayer
+                    .send_gameplay_event(GameplayNetEvent::AbilityTriggered {
+                        gear_idx: ev.gear_idx,
+                        pos_m: ev.pos,
+                        yaw_rad: ev.yaw_rad,
+                    });
+                if let Some((center, radius_m, power_mps)) = ev.radial_blast {
+                    Self::mp_broadcast_radial_impulse(
+                        st,
+                        Vector3::new(center[0], center[1], center[2]),
+                        radius_m,
+                        power_mps,
+                    );
+                }
+            }
+        }
+        st.mp_ability_events_scratch = events;
+    }
+
+    fn mp_role_label(role: SessionRole) -> &'static str {
+        match role {
+            SessionRole::Offline => "offline",
+            SessionRole::Host => "host",
+            SessionRole::Connecting => "connecting",
+            SessionRole::Client => "client",
+        }
+    }
+
+    fn mp_map_gear_slots(st: &GameState) -> [u16; GEAR_SLOT_COUNT] {
+        let mut out = [EMPTY_GEAR_SLOT; GEAR_SLOT_COUNT];
+        for (idx, &slot) in GearSlot::ALL.iter().enumerate().take(GEAR_SLOT_COUNT) {
+            out[idx] = st
+                .ferret
+                .gear
+                .equipped_in_slot(slot)
+                .map_or(EMPTY_GEAR_SLOT, |kind| kind as u16);
+        }
+        out
+    }
+
+    fn mp_local_appearance(st: &GameState) -> PlayerAppearance {
+        PlayerAppearance {
+            name: sanitize_player_name(&st.mp_prefs.player_name),
+            color_idx: clamp_color_idx(st.mp_prefs.color_idx),
+            equipped_gear: Self::mp_map_gear_slots(st),
+        }
+    }
+
+    fn mp_save_prefs(st: &GameState) {
+        if let Err(err) = st.mp_prefs.save_to_user_dir() {
+            godot_error!("multiplayer_prefs.cfg save failed: {err}");
+        }
+    }
+
+    fn mp_start_host(
+        st: &mut GameState,
+        port: u16,
+        max_players: u8,
+        player_name: &str,
+        color_idx: u8,
+    ) -> Result<u16, String> {
+        st.mp_prefs.player_name = sanitize_player_name(player_name);
+        st.mp_prefs.color_idx = clamp_color_idx(color_idx);
+        st.mp_prefs.last_port = if port == 0 { DEFAULT_MP_PORT } else { port };
+        Self::mp_save_prefs(st);
+        let appearance = Self::mp_local_appearance(st);
+        let clamped_max = max_players.clamp(2, MAX_PLAYERS as u8);
+        let bound_port = st
+            .multiplayer
+            .start_host(st.mp_prefs.last_port, clamped_max, appearance)?;
+        st.remote_ferrets.clear();
+        st.mp_samples_scratch.clear();
+        st.mp_hud_friends_scratch.clear();
+        st.mp_elev_last_sent.clear();
+        st.mp_last_world_state_sent = None;
+        st.mp_cached_max_players = clamped_max;
+        st.mp_cached_ping_ms = 0;
+        st.mp_world_clock_snap_pending = false;
+        st.mp_clock_drift_secs = 0.0;
+        st.last_synced_gear_mask = st.ferret.gear.equipped_mask().words();
+        st.chaos.clear_mp_stunts();
+        st.ability_vfx.clear_mp_events();
+        st.elevators.set_remote_controlled(false);
+        st.story.set_mp_save_isolated(true);
+        Self::set_physics_paused(st, false);
+        Ok(bound_port)
+    }
+
+    fn mp_start_join(
+        st: &mut GameState,
+        target: &str,
+        player_name: &str,
+        color_idx: u8,
+    ) -> Result<(), String> {
+        st.mp_prefs.player_name = sanitize_player_name(player_name);
+        st.mp_prefs.color_idx = clamp_color_idx(color_idx);
+        st.mp_prefs.last_target = target.trim().to_string();
+        Self::mp_save_prefs(st);
+        let appearance = Self::mp_local_appearance(st);
+        st.multiplayer.start_join(target.trim(), appearance)?;
+        st.remote_ferrets.clear();
+        st.mp_samples_scratch.clear();
+        st.mp_hud_friends_scratch.clear();
+        st.mp_elev_last_sent.clear();
+        st.mp_last_world_state_sent = None;
+        st.mp_world_clock_snap_pending = false;
+        st.mp_clock_drift_secs = 0.0;
+        st.last_synced_gear_mask = st.ferret.gear.equipped_mask().words();
+        st.chaos.clear_mp_stunts();
+        st.ability_vfx.clear_mp_events();
+        Ok(())
+    }
+
+    fn mp_disconnect(st: &mut GameState) {
+        st.multiplayer.disconnect();
+        st.multiplayer.stop_lan_discovery();
+        st.remote_ferrets.clear();
+        st.mp_samples_scratch.clear();
+        st.mp_hud_friends_scratch.clear();
+        st.mp_peer_ids_scratch.clear();
+        st.mp_elev_last_sent.clear();
+        st.mp_elev_samples_scratch.clear();
+        st.mp_elev_net_scratch.clear();
+        st.mp_last_world_state_sent = None;
+        st.mp_cached_ping_ms = 0;
+        st.mp_world_clock_snap_pending = false;
+        st.mp_clock_drift_secs = 0.0;
+        st.chaos.clear_mp_stunts();
+        st.ability_vfx.clear_mp_events();
+        st.elevators.set_remote_controlled(false);
+        st.story.set_mp_save_isolated(false);
+        st.hud.set_multiplayer_status(false, false, 0, 0, 0, &[]);
+    }
+
+    fn mp_warp_to_peer(st: &mut GameState, peer_id: PlayerId) -> bool {
+        let pos_opt = st.remote_ferrets.peer_pos(peer_id).or_else(|| {
+            st.multiplayer
+                .remote_peer_pos(peer_id)
+                .map(|p| Vector3::new(p[0], p[1], p[2]))
+        });
+        let Some(pos) = pos_opt else {
+            return false;
+        };
+        if st.ferret.mounted_vehicle_idx.is_some() {
+            st.ferret.set_mounted_vehicle(None);
+            st.prev_vehicle_pos = None;
+            st.last_rider_vel = Vector3::ZERO;
+            st.last_mounted_is_trick_ride = false;
+            st.last_trick_in_air = false;
+            st.last_trick_combo_count = 0;
+            st.last_trick_hint = None;
+        }
+        if st.ferret.is_ragdolled() {
+            st.ferret.recover_from_ragdoll();
+        }
+        Self::clear_grabs(st);
+        let offset_x = if st.streamer.is_pos_in_cave_or_interior(pos) {
+            MP_WARP_INTERIOR_OFFSET_M
+        } else {
+            MP_WARP_LATERAL_OFFSET_M
+        };
+        Self::teleport_to_exact_or_dry_pos_ex(st, [pos.x + offset_x, pos.y, pos.z], true);
+        true
+    }
+
+    fn mp_broadcast_radial_impulse(
+        st: &mut GameState,
+        center: Vector3,
+        radius_m: f32,
+        power_mps: f32,
+    ) {
+        if !st.multiplayer.is_active() {
+            return;
+        }
+        st.multiplayer
+            .send_gameplay_event(GameplayNetEvent::WorldRadialImpulse {
+                center_m: [center.x, center.y, center.z],
+                radius_m,
+                power_mps,
+            });
+    }
+
+    fn mp_poll_and_dispatch(st: &mut GameState, dt_secs: f32, _host: &Gd<Node3D>) {
+        let mut events = std::mem::take(&mut st.mp_events_scratch);
+        events.clear();
+        st.multiplayer
+            .poll(dt_secs, st.mp_clock_secs, st.mp_world_clock_secs, &mut events);
+        let had_events = !events.is_empty();
+        for ev in events.drain(..) {
+            Self::mp_handle_session_event(st, ev);
+        }
+        st.mp_events_scratch = events;
+        if had_events {
+            Self::mp_sync_menu_snapshot(st, true);
+        }
+    }
+
+    fn mp_handle_session_event(st: &mut GameState, ev: NetSessionEvent) {
+        match ev {
+            NetSessionEvent::Connected { host_name, .. } => {
+                st.last_synced_gear_mask = st.ferret.gear.equipped_mask().words();
+                st.chaos.clear_mp_stunts();
+                st.ability_vfx.clear_mp_events();
+                st.elevators.set_remote_controlled(true);
+                st.story.set_mp_save_isolated(true);
+                st.mp_world_clock_snap_pending = true;
+                st.mp_clock_drift_secs = 0.0;
+                Self::set_physics_paused(st, false);
+                st.chaos.toast = Some(ToastMessage {
+                    title: format!("Joined {host_name}!"),
+                    subtitle: "Co-op mayhem active!".to_string(),
+                    timer: 3.0,
+                    is_celebration: true,
+                });
+                st.menus
+                    .set_status_message(&format!("Connected to {host_name}!"));
+                if !Self::is_automated_run(st) {
+                    st.audio.play(SfxKind::ActivityChime, 0.0, -5.0);
+                }
+            }
+            NetSessionEvent::Disconnected { reason } => {
+                st.remote_ferrets.clear();
+                st.mp_samples_scratch.clear();
+                st.mp_hud_friends_scratch.clear();
+                st.mp_peer_ids_scratch.clear();
+                st.mp_elev_last_sent.clear();
+                st.mp_last_world_state_sent = None;
+                st.mp_cached_ping_ms = 0;
+                st.mp_world_clock_snap_pending = false;
+                st.mp_clock_drift_secs = 0.0;
+                st.chaos.clear_mp_stunts();
+                st.ability_vfx.clear_mp_events();
+                st.elevators.set_remote_controlled(false);
+                st.story.set_mp_save_isolated(false);
+                st.hud.set_multiplayer_status(false, false, 0, 0, 0, &[]);
+                st.menus
+                    .set_status_message(&format!("Disconnected ({reason})."));
+                st.chaos.toast = Some(ToastMessage {
+                    title: "MULTIPLAYER DISCONNECTED".to_string(),
+                    subtitle: reason,
+                    timer: 3.0,
+                    is_celebration: false,
+                });
+            }
+            NetSessionEvent::ConnectionFailed { reason } => {
+                st.remote_ferrets.clear();
+                st.mp_samples_scratch.clear();
+                st.mp_hud_friends_scratch.clear();
+                st.mp_peer_ids_scratch.clear();
+                st.mp_elev_last_sent.clear();
+                st.mp_last_world_state_sent = None;
+                st.mp_cached_ping_ms = 0;
+                st.mp_world_clock_snap_pending = false;
+                st.mp_clock_drift_secs = 0.0;
+                st.chaos.clear_mp_stunts();
+                st.ability_vfx.clear_mp_events();
+                st.elevators.set_remote_controlled(false);
+                st.story.set_mp_save_isolated(false);
+                st.hud.set_multiplayer_status(false, false, 0, 0, 0, &[]);
+                st.menus
+                    .set_status_message(&format!("Connection failed: {reason}"));
+            }
+            NetSessionEvent::PeerJoined { peer } => {
+                if st.multiplayer.role() == SessionRole::Host {
+                    let snap = Self::build_story_world_net_snapshot(st);
+                    st.multiplayer.send_world_state_to(peer.id, snap);
+                    st.mp_last_world_state_sent = Some(snap);
+                }
+                st.chaos.toast = Some(ToastMessage {
+                    title: format!("{} [{}] joined!", peer.name, peer.platform_tag),
+                    subtitle: "Another ferret entered the island!".to_string(),
+                    timer: 2.8,
+                    is_celebration: true,
+                });
+                if !Self::is_automated_run(st) {
+                    st.audio.play(SfxKind::ActivityChime, 0.08, -5.0);
+                }
+            }
+            NetSessionEvent::PeerLeft { name, reason, .. } => {
+                st.chaos.toast = Some(ToastMessage {
+                    title: format!("{name} left ({reason})"),
+                    subtitle: String::new(),
+                    timer: 2.4,
+                    is_celebration: false,
+                });
+            }
+            NetSessionEvent::PeerAppearanceChanged { .. } => {
+                // Visual rig sync reads updated appearance directly via `sample_remote_pose`.
+            }
+            NetSessionEvent::Gameplay { from_id, event } => {
+                Self::mp_handle_gameplay_event(st, from_id, event);
+            }
+            NetSessionEvent::WorldClockSync { world_secs } => {
+                if st.multiplayer.role() == SessionRole::Client && world_secs.is_finite() {
+                    if st.mp_world_clock_snap_pending {
+                        st.mp_world_clock_snap_pending = false;
+                        st.mp_world_clock_secs = world_secs;
+                        st.mp_clock_drift_secs = 0.0;
+                    } else {
+                        st.mp_clock_drift_secs = world_secs - st.mp_world_clock_secs;
+                    }
+                }
+            }
+            NetSessionEvent::WorldStateSync { state } => {
+                if st.multiplayer.role() == SessionRole::Client {
+                    Self::apply_story_world_net_snapshot(st, &state);
+                }
+            }
+            NetSessionEvent::ElevatorStatesSync { states } => {
+                if st.multiplayer.role() == SessionRole::Client {
+                    let mut samples = std::mem::take(&mut st.mp_elev_samples_scratch);
+                    samples.clear();
+                    for s in states {
+                        samples.push(ElevatorSyncSample {
+                            building_idx: s.building_idx,
+                            cab_y_m: s.cab_y_m,
+                            door_open_frac: s.door_open_frac,
+                            target_floor: s.target_floor,
+                            phase: s.phase,
+                        });
+                    }
+                    st.elevators.apply_net_states(&samples);
+                    st.mp_elev_samples_scratch = samples;
+                }
+            }
+            NetSessionEvent::ElevatorCallRequest {
+                from_id: _,
+                building_idx,
+                floor_idx,
+            } => {
+                if st.multiplayer.role() == SessionRole::Host {
+                    st.elevators
+                        .apply_remote_call(building_idx, floor_idx, false);
+                }
+            }
+        }
+    }
+
+    fn mp_handle_gameplay_event(
+        st: &mut GameState,
+        _from_id: PlayerId,
+        event: GameplayNetEvent,
+    ) {
+        match event {
+            GameplayNetEvent::Dook { pos_m } => {
+                let dpos = Vector3::new(pos_m[0], pos_m[1], pos_m[2]);
+                let fpos = st.ferret.pos();
+                let dist_sq = fpos.distance_squared_to(dpos);
+                if dist_sq <= MP_DOOK_SFX_MAX_DIST_SQ_M {
+                    if !Self::is_automated_run(st) {
+                        let atten = (dist_sq.sqrt() / MP_DOOK_SFX_MAX_DIST_M) * 14.0;
+                        st.audio.play(SfxKind::Dook, 0.08, -4.0 - atten);
+                    }
+                    st.ferret.spawn_burst(
+                        dpos + Vector3::new(0.0, 0.9, 0.0),
+                        5,
+                        Color::from_rgb(1.0, 0.72, 0.92),
+                        3.4,
+                        0.09,
+                    );
+                }
+            }
+            GameplayNetEvent::ChaosScored { points, label } => {
+                st.chaos.award_remote_stunt(&label, points);
+            }
+            GameplayNetEvent::WorldRadialImpulse {
+                center_m,
+                radius_m,
+                power_mps,
+            } => {
+                let center = Vector3::new(center_m[0], center_m[1], center_m[2]);
+                let r = radius_m.clamp(0.5, 40.0);
+                let p = power_mps.clamp(0.0, 48.0);
+                st.props.apply_radial_impulse_from_remote_with_freeze(
+                    center,
+                    r,
+                    p,
+                    Some(&mut st.time_stop_queue),
+                );
+                let _ = st.npcs.trigger_ragdoll_in_radius_with_freeze(
+                    center,
+                    r,
+                    p,
+                    &mut st.time_stop_queue,
+                );
+            }
+            GameplayNetEvent::PlayerTackle {
+                target_id,
+                impulse_vel_mps,
+            } => {
+                if target_id == st.multiplayer.local_id() {
+                    let imp = Vector3::new(
+                        impulse_vel_mps[0],
+                        impulse_vel_mps[1],
+                        impulse_vel_mps[2],
+                    );
+                    Self::enter_ragdoll_clean(st, imp);
+                    if !Self::is_automated_run(st) {
+                        st.audio.play(SfxKind::NpcYelp, 0.25, -5.0);
+                    }
+                    st.camera.add_shake(0.28);
+                }
+            }
+            GameplayNetEvent::AbilityTriggered {
+                gear_idx,
+                pos_m,
+                yaw_rad,
+            } => {
+                let apos = Vector3::new(pos_m[0], pos_m[1], pos_m[2]);
+                let dist_sq = st.ferret.pos().distance_squared_to(apos);
+                if dist_sq <= MP_DOOK_SFX_MAX_DIST_SQ_M {
+                    st.ability_vfx
+                        .juice
+                        .spawn_remote_ability_vfx(gear_idx, apos, yaw_rad);
+                    if !Self::is_automated_run(st) {
+                        let atten = (dist_sq.sqrt() / MP_DOOK_SFX_MAX_DIST_M) * 14.0;
+                        st.audio.play(SfxKind::MagicChime, 0.10, -7.0 - atten);
+                    }
+                }
+            }
+        }
+    }
+
+    fn mp_build_local_snapshot(
+        st: &GameState,
+        sprint: bool,
+        jump_held: bool,
+    ) -> FerretNetSnapshot {
+        let pos = st.ferret.pos();
+        let vel = if st.ferret.mounted_vehicle_idx.is_some() {
+            st.last_rider_vel
+        } else {
+            st.ferret.live_velocity()
+        };
+        let horiz_speed = vel.x.hypot(vel.z);
+        let on_floor = st.ferret.is_on_floor();
+        let in_water = st.ferret.in_water;
+        let is_sliding = st.ferret.is_crouching && on_floor && horiz_speed > MP_SLIDE_MIN_SPEED_MPS;
+        let is_jetpack = !on_floor
+            && !in_water
+            && jump_held
+            && st.ferret.gear.is_equipped(GearKind::SodaJetpack)
+            && st.ferret.jetpack_fuel > MP_JETPACK_MIN_FUEL;
+        let is_glider = !on_floor
+            && !in_water
+            && jump_held
+            && st.ferret.gear.has_glider()
+            && vel.y < MP_GLIDER_MIN_FALL_MPS;
+
+        let flags = FerretStateFlags::default()
+            .with(FerretStateFlags::ON_FLOOR, on_floor)
+            .with(FerretStateFlags::CROUCHING, st.ferret.is_crouching)
+            .with(FerretStateFlags::SPRINTING, sprint)
+            .with(FerretStateFlags::IN_WATER, in_water)
+            .with(FerretStateFlags::UNDERWATER, st.ferret.is_underwater)
+            .with(FerretStateFlags::RAGDOLL, st.ferret.is_ragdolled())
+            .with(
+                FerretStateFlags::GRABBING,
+                st.ferret.grabbed_prop_idx.is_some() || st.ferret.grabbed_npc_id.is_some(),
+            )
+            .with(
+                FerretStateFlags::MOUNTED,
+                st.ferret.mounted_vehicle_idx.is_some(),
+            )
+            .with(FerretStateFlags::AIR_FLIPPED, st.ferret.air_flipped)
+            .with(FerretStateFlags::JETPACK, is_jetpack)
+            .with(FerretStateFlags::SLIDING, is_sliding)
+            .with(FerretStateFlags::GLIDER, is_glider)
+            .with(
+                FerretStateFlags::HAS_SKATES,
+                st.ferret.gear.is_equipped(GearKind::YellowRollerSkates),
+            );
+
+        let visual_scale = if st.ferret.rig.root.is_instance_valid()
+            && st.ferret.rig.root.is_inside_tree()
+        {
+            let s = st
+                .ferret
+                .rig
+                .root
+                .get_global_transform()
+                .basis
+                .col_a()
+                .length();
+            if s.is_finite() && s > 0.01 { s } else { 1.0 }
+        } else {
+            1.0
+        };
+
+        let ragdoll_rot_quat = if let Some(r) = &st.ferret.ragdoll
+            && r.pelvis.is_instance_valid()
+            && r.pelvis.is_inside_tree()
+        {
+            let q = r.pelvis.get_global_transform().basis.get_quaternion();
+            [q.x, q.y, q.z, q.w]
+        } else {
+            [0.0, 0.0, 0.0, 1.0]
+        };
+
+        FerretNetSnapshot {
+            pos_m: [pos.x, pos.y, pos.z],
+            vel_mps: [vel.x, vel.y, vel.z],
+            yaw_rad: st.ferret.yaw,
+            flags,
+            attack_timer_secs: st.ferret.attack_timer,
+            dook_timer_secs: st.ferret.dook_timer,
+            fur_wetness: st.ferret.fur_wetness,
+            visual_scale,
+            ragdoll_rot_quat,
+            landmark_id: st.nearest_landmark as u8,
+        }
+    }
+
+    fn mp_step_physics_outgoing(st: &mut GameState, dt: f32, sprint: bool, jump_held: bool) {
+        st.mp_dook_broadcast_timer = (st.mp_dook_broadcast_timer - dt).max(0.0);
+        st.mp_last_sprint = sprint;
+        st.mp_last_jump_held = jump_held;
+
+        if !st.multiplayer.is_connected_or_hosting() {
+            st.chaos.clear_mp_stunts();
+            st.ability_vfx.clear_mp_events();
+            return;
+        }
+
+        Self::mp_flush_ability_events(st);
+
+        st.multiplayer.set_local_landmark(st.nearest_landmark as u8);
+        let cur_gear_mask = st.ferret.gear.equipped_mask().words();
+        if cur_gear_mask != st.last_synced_gear_mask {
+            st.last_synced_gear_mask = cur_gear_mask;
+            let appearance = Self::mp_local_appearance(st);
+            st.multiplayer.set_local_appearance(appearance);
+        }
+
+        let snap = Self::mp_build_local_snapshot(st, sprint, jump_held);
+        st.multiplayer.submit_local_snapshot(snap);
+
+        let local_pos = st.ferret.pos();
+        let local_vel = if st.ferret.mounted_vehicle_idx.is_some() {
+            st.last_rider_vel
+        } else {
+            st.ferret.live_velocity()
+        };
+        if let Some((target_id, imp)) = st.remote_ferrets.check_local_tackle(
+            local_pos,
+            local_vel,
+            st.ferret.is_ragdolled(),
+            dt,
+        ) {
+            st.multiplayer
+                .send_gameplay_event(GameplayNetEvent::PlayerTackle {
+                    target_id,
+                    impulse_vel_mps: [imp.x, imp.y, imp.z],
+                });
+        }
+
+        for (points, label) in st.chaos.drain_mp_stunts() {
+            st.multiplayer
+                .send_gameplay_event(GameplayNetEvent::ChaosScored { points, label });
+        }
+
+        if st.multiplayer.role() == SessionRole::Host {
+            st.mp_world_state_accum_secs += dt;
+            if st.mp_world_state_accum_secs >= MP_WORLD_STATE_SYNC_INTERVAL_SECS {
+                st.mp_world_state_accum_secs = 0.0;
+                let world_snap = Self::build_story_world_net_snapshot(st);
+                if st.mp_last_world_state_sent != Some(world_snap) {
+                    st.mp_last_world_state_sent = Some(world_snap);
+                    st.multiplayer.broadcast_world_state(world_snap);
+                }
+            }
+
+            st.mp_elev_sync_accum_secs += dt;
+            st.mp_elev_heartbeat_secs += dt;
+            if st.mp_elev_sync_accum_secs >= MP_ELEVATOR_SYNC_INTERVAL_SECS {
+                st.mp_elev_sync_accum_secs = 0.0;
+                let mut samples = std::mem::take(&mut st.mp_elev_samples_scratch);
+                let mut net_states = std::mem::take(&mut st.mp_elev_net_scratch);
+                st.elevators.export_net_states(&mut samples);
+                net_states.clear();
+                for s in &samples {
+                    net_states.push(
+                        ElevatorNetState {
+                            building_idx: s.building_idx,
+                            cab_y_m: s.cab_y_m,
+                            door_open_frac: s.door_open_frac,
+                            target_floor: s.target_floor,
+                            phase: s.phase,
+                        }
+                        .sanitized(),
+                    );
+                }
+                let changed = net_states != st.mp_elev_last_sent;
+                if !net_states.is_empty()
+                    && (changed || st.mp_elev_heartbeat_secs >= MP_ELEVATOR_HEARTBEAT_SECS)
+                {
+                    st.mp_elev_heartbeat_secs = 0.0;
+                    st.multiplayer.broadcast_elevator_states(&net_states);
+                    st.mp_elev_last_sent.clear();
+                    st.mp_elev_last_sent.extend_from_slice(&net_states);
+                }
+                st.mp_elev_samples_scratch = samples;
+                st.mp_elev_net_scratch = net_states;
+            }
+        }
+    }
+
+    fn mp_sync_visuals_and_hud(st: &mut GameState, dt_secs: f32, cam_pos: Vector3) {
+        if !st.multiplayer.is_connected_or_hosting() {
+            if st.remote_ferrets.rig_count() > 0 {
+                st.remote_ferrets.clear();
+            }
+            st.mp_samples_scratch.clear();
+            st.mp_hud_friends_scratch.clear();
+            st.hud.set_multiplayer_status(false, false, 0, 0, 0, &[]);
+            return;
+        }
+
+        let mut peer_ids = std::mem::take(&mut st.mp_peer_ids_scratch);
+        st.multiplayer.fill_remote_peer_ids(&mut peer_ids);
+        let mut samples = std::mem::take(&mut st.mp_samples_scratch);
+        samples.clear();
+        for &id in &peer_ids {
+            if let Some(interp) = st.multiplayer.sample_remote_pose(id, dt_secs) {
+                let color_rgb =
+                    PLAYER_COLOR_RGB[clamp_color_idx(interp.appearance.color_idx) as usize];
+                samples.push(RemoteFerretSample {
+                    player_id: interp.player_id,
+                    name: interp.appearance.name,
+                    color_rgb,
+                    equipped_gear: interp.appearance.equipped_gear,
+                    pos_m: interp.pos_m,
+                    vel_mps: interp.vel_mps,
+                    yaw_rad: interp.yaw_rad,
+                    flags: interp.flags.0,
+                    attack_timer_secs: interp.attack_timer_secs,
+                    dook_timer_secs: interp.dook_timer_secs,
+                    fur_wetness: interp.fur_wetness,
+                    visual_scale: interp.visual_scale,
+                    ragdoll_rot_quat: interp.ragdoll_rot_quat,
+                });
+            }
+        }
+        st.remote_ferrets.sync_peers(&samples, dt_secs, cam_pos);
+
+        st.mp_hud_dirty_accum_secs += dt_secs;
+        if st.mp_hud_dirty_accum_secs >= MP_HUD_SYNC_INTERVAL_SECS {
+            st.mp_hud_dirty_accum_secs = 0.0;
+            let mut friends = std::mem::take(&mut st.mp_hud_friends_scratch);
+            friends.clear();
+            for s in samples.iter().take(HUD_MAX_REMOTE_FRIENDS) {
+                friends.push(HudRemoteFriend {
+                    id: s.player_id,
+                    pos: Vector3::new(s.pos_m[0], s.pos_m[1], s.pos_m[2]),
+                    color_rgb: s.color_rgb,
+                    name: s.name.clone(),
+                });
+            }
+            let is_host = st.multiplayer.role() == SessionRole::Host;
+            let player_count = st.multiplayer.peer_count();
+            let max_players = usize::from(st.mp_cached_max_players.max(2));
+            st.hud.set_multiplayer_status(
+                true,
+                is_host,
+                player_count,
+                max_players,
+                st.mp_cached_ping_ms,
+                &friends,
+            );
+            st.mp_hud_friends_scratch = friends;
+        }
+
+        st.mp_samples_scratch = samples;
+        st.mp_peer_ids_scratch = peer_ids;
+    }
+
+    fn mp_sync_menu_snapshot(st: &mut GameState, force: bool) {
+        let screen = st.menus.screen();
+        let mp_open = matches!(screen, crate::game::GameMenuScreen::Multiplayer { .. });
+        if st.mp_was_modal_open && !mp_open {
+            st.multiplayer.stop_lan_discovery();
+        }
+        st.mp_was_modal_open = mp_open;
+        if !force && !mp_open && !st.multiplayer.is_active() {
+            return;
+        }
+        if !force && (st.mp_clock_secs - st.mp_last_menu_sync_secs) < MP_MENU_SYNC_INTERVAL_SECS {
+            return;
+        }
+        st.mp_last_menu_sync_secs = st.mp_clock_secs;
+        let ui = st.multiplayer.build_ui_snapshot();
+        st.mp_cached_max_players = ui.max_players.max(2);
+        st.mp_cached_ping_ms = ui.ping_ms;
+        if !mp_open && !force {
+            return;
+        }
+        let status = match ui.role {
+            SessionRole::Offline => MultiplayerSessionStatus::Offline,
+            SessionRole::Host => MultiplayerSessionStatus::Host,
+            SessionRole::Connecting => MultiplayerSessionStatus::Connecting,
+            SessionRole::Client => MultiplayerSessionStatus::Client,
+        };
+        let roster = ui
+            .roster
+            .into_iter()
+            .map(|r| {
+                let landmark_name = LandmarkId::from_index(usize::from(r.landmark_id))
+                    .map_or("Island", |lm| lm.spec().short_name);
+                MultiplayerRosterEntry {
+                    id: r.id,
+                    name: r.name,
+                    color_idx: r.color_idx,
+                    is_local: r.is_local,
+                    is_host: r.is_host,
+                    ping_ms: r.ping_ms,
+                    landmark_name,
+                    platform_tag: r.platform_tag,
+                }
+            })
+            .collect();
+        let lan_sessions = ui
+            .lan_sessions
+            .into_iter()
+            .map(|l| LanLobbyEntry {
+                host_name: l.host_name,
+                addr_str: l.addr_str,
+                join_code: l.join_code,
+                player_count: l.player_count,
+                max_players: l.max_players,
+                host_game_version: l.host_game_version,
+                host_platform: l.host_platform,
+                is_compatible: l.is_compatible,
+            })
+            .collect();
+        st.menus.set_multiplayer_snapshot(MultiplayerMenuSnapshot {
+            status,
+            local_id: ui.local_id,
+            local_name: ui.local_name,
+            local_color_idx: ui.local_color_idx,
+            host_name: ui.host_name,
+            bound_port: ui.bound_port,
+            lan_addr_str: ui.lan_addr_str,
+            join_code: ui.join_code,
+            max_players: ui.max_players,
+            ping_ms: ui.ping_ms,
+            status_text: ui.status_text,
+            last_error: ui.last_error,
+            game_version: ui.game_version,
+            local_platform: ui.local_platform,
+            roster,
+            lan_sessions,
+        });
+    }
+
+    fn set_physics_paused(st: &mut GameState, paused: bool) {
+        if st.physics_paused != paused {
+            st.physics_paused = paused;
+            PhysicsServer3D::singleton().set_active(!paused);
+        }
+    }
+
+    fn build_pause_status_info(st: &GameState) -> PauseStatusInfo {
+        PauseStatusInfo {
+            landmark_name: st.nearest_landmark.spec().short_name,
+            chaos_score: st.chaos.total_score,
+            story_phase_label: story_phase_display_label(st.story.state().phase),
+            shinies_deposited: st.story.state().shinies_deposited_count(),
+            trophies_found: st.activities.trophies_found_count(),
+            is_multiplayer: st.multiplayer.is_connected_or_hosting(),
+        }
+    }
+
+    fn build_save_snapshot(st: &GameState) -> GameSaveData {
+        let fpos = st.ferret.pos();
+        let active_ability_index = st
+            .ferret
+            .gear
+            .active_ability_gear()
+            .map(|kind| kind as u16);
+        let mut story = st.story.state().clone();
+        story.skip_cinematics = st.settings.skip_cinematics;
+        GameSaveData {
+            timestamp: current_timestamp_label(),
+            play_time_secs: st.play_time_secs.max(0.0).floor() as u64,
+            world_secs: st.world_secs,
+            player: PlayerSaveData {
+                pos_m: [fpos.x, fpos.y, fpos.z],
+                ferret_yaw_rad: st.ferret.yaw,
+                camera_yaw_rad: st.camera.yaw,
+                camera_pitch_rad: st.camera.pitch,
+                camera_distance_m: st.camera.distance,
+                nearest_landmark: st.nearest_landmark,
+            },
+            chaos: st.chaos.to_save_data(),
+            activities: st.activities.to_save_data(),
+            gear: GearSaveData {
+                equipped_mask_words: st.ferret.gear.equipped_mask().words(),
+                active_ability_index,
+            },
+            story,
+        }
+    }
+
+    fn apply_game_settings_live(st: &mut GameState, persist: bool) {
+        st.settings.clamp();
+        apply_audio_settings_to_server(&st.settings);
+        if !st.is_script_run && !Self::is_automated_run(st) {
+            apply_display_settings_to_server(&st.settings);
+        }
+        let quality_tier = st
+            .settings
+            .graphics_quality
+            .resolve(st.input.platform_caps().is_mobile_os);
+        let quality_profile = GraphicsQualityProfile::for_tier(quality_tier);
+        let rs = RenderingServer::singleton();
+        let global_key = StringName::from("g_shader_quality");
+        let mut rs_mut = rs;
+        rs_mut.global_shader_parameter_set(&global_key, &quality_profile.shader_quality.to_variant());
+        st.grass_field
+            .apply_quality_ratios(quality_profile.grass_ring_ratios);
+        st.ferret
+            .rig
+            .set_fur_shell_count(quality_profile.fur_shell_count);
+        if rs_mut.get_rendering_device().is_some()
+            && let Some(mut vp) = st.ferret.body.get_viewport()
+        {
+            vp.set_msaa_3d(if quality_profile.msaa_2x {
+                godot::classes::viewport::Msaa::MSAA_2X
+            } else {
+                godot::classes::viewport::Msaa::DISABLED
+            });
+            vp.set_scaling_3d_scale(quality_profile.render_scale);
+        }
+        st.camera.set_base_fov_deg(st.settings.base_fov_deg);
+        st.camera.set_shake_enabled(st.settings.screen_shake_enabled);
+        st.story.set_skip_cinematics(st.settings.skip_cinematics);
+        st.camera.set_skip_cinematics(st.settings.skip_cinematics);
+        if persist {
+            if let Err(err) = save_game_settings_to_user_dir(&st.settings) {
+                godot_error!("game_settings save failed: {err}");
+            }
+            if let Err(err) = st.input.save_config() {
+                godot_error!("controls_config save failed: {err}");
+            }
+        }
+        st.hud.mark_dirty();
+    }
+
+    fn open_escape_menu(st: &mut GameState) {
+        Self::close_all_modals(st);
+        st.controls_return_target = None;
+        st.save_summaries = list_save_slot_summaries();
+        st.menus.open_escape_menu();
+        st.hud.set_gameplay_hud_visible(false);
+        Self::sync_menu_pause_and_audio(st, true);
+        Self::sync_mouse_capture(st, true);
+    }
+
+    fn open_main_menu(st: &mut GameState) {
+        Self::mp_disconnect(st);
+        Self::close_all_modals(st);
+        st.controls_return_target = None;
+        st.save_summaries = list_save_slot_summaries();
+        st.title_orbit_anchor = st.ferret.pos();
+        st.pa_system.reset();
+        st.hud.set_pa_subtitle_with_tone("", None);
+        st.menus.open_main_menu();
+        st.hud.set_gameplay_hud_visible(false);
+        Self::sync_menu_pause_and_audio(st, true);
+        Self::sync_mouse_capture(st, true);
+    }
+
+    fn perform_save_to_slot(st: &mut GameState, slot: SaveSlotId) -> Result<(), String> {
+        let data = Self::build_save_snapshot(st);
+        save_slot_to_user_dir(slot, &data)?;
+        st.save_summaries[slot.index()] = SaveSlotSummary::from_save_data(slot, &data, false);
+        Ok(())
+    }
+
+    fn perform_load_from_slot(st: &mut GameState, slot: SaveSlotId) -> Result<(), String> {
+        let (data, warnings) = load_slot_from_user_dir(slot)?;
+        for warning in warnings {
+            godot_warn!("{}: {warning}", slot.file_path());
+        }
+        if st.multiplayer.is_active() {
+            Self::mp_disconnect(st);
+        }
+        st.menus.close_all();
+        st.controls_return_target = None;
+        st.camera.override_pose = None;
+        Self::sync_menu_pause_and_audio(st, false);
+
+        Self::reset_transient_gameplay_state(st);
+        st.chaos.apply_save_data(&data.chaos);
+        st.activities.apply_save_data(&data.activities);
+        st.ferret
+            .gear
+            .restore_from_mask(data.gear.equipped_mask_words, data.gear.active_ability_index);
+        st.ferret.refresh_gear_visuals();
+        st.ferret.ability_state.reset();
+        st.pa_system.reset();
+
+        let mut loaded_story = data.story;
+        loaded_story.skip_cinematics = st.settings.skip_cinematics;
+        let sync_legacy = !Self::is_automated_run(st) && !st.is_script_run;
+        st.story.replace_state(loaded_story, sync_legacy);
+        st.camera.set_skip_cinematics(st.settings.skip_cinematics);
+        Self::resync_story_world_state(st);
+        st.play_time_secs = data.play_time_secs as f64;
+        if data.world_secs.is_finite() && data.world_secs > 0.0 {
+            st.world_secs = data.world_secs;
+        }
+
+        let p = &data.player;
+        let raw_pos = Vector3::new(p.pos_m[0], p.pos_m[1], p.pos_m[2]);
+        let safe_pos = if st.streamer.is_pos_in_cave_or_interior(raw_pos) {
+            raw_pos
+        } else {
+            let ground_y = st.map.height(p.pos_m[0], p.pos_m[2]);
+            let min_y = ground_y.max(world::SEA_LEVEL + 0.8) + 0.25;
+            Vector3::new(p.pos_m[0], p.pos_m[1].max(min_y), p.pos_m[2])
+        };
+        Self::apply_world_teleport(
+            st,
+            safe_pos,
+            p.ferret_yaw_rad,
+            p.camera_yaw_rad,
+            Some(p.nearest_landmark),
+            true,
+        );
+        st.camera.pitch = p.camera_pitch_rad.clamp(-0.85, 1.15);
+        st.camera.distance = p.camera_distance_m.clamp(3.2, 16.0);
+        st.prev_chaos_score = st.chaos.total_score;
+        st.hud.reset_transient_fx();
+        st.hud.set_gameplay_hud_visible(true);
+        st.hud.mark_dirty();
+        st.prompt_scan_accum_secs = PROMPT_SCAN_INTERVAL_SECS;
+        st.activity_journal.refresh(&st.activities, &st.input);
+        Self::sync_mouse_capture(st, false);
+        if !Self::is_automated_run(st) {
+            st.audio.play(SfxKind::ActivityChime, 0.0, -5.0);
+        }
+        Ok(())
+    }
+
+    fn apply_menu_command(st: &mut GameState, cmd: MenuCommand, host: &Gd<Node3D>) {
+        match cmd {
+            MenuCommand::StartNewGame => {
+                if st.multiplayer.is_active() {
+                    Self::mp_disconnect(st);
+                }
+                st.menus.close_all();
+                st.controls_return_target = None;
+                st.camera.override_pose = None;
+                Self::sync_menu_pause_and_audio(st, false);
+                Self::reset_transient_gameplay_state(st);
+                st.chaos.reset();
+                st.activities.reset();
+                st.ferret.gear.equip_starter_kit();
+                st.ferret.refresh_gear_visuals();
+                st.ferret.ability_state.reset();
+                st.pa_system.reset();
+                st.story.reset_for_new_game(st.settings.skip_cinematics);
+                st.camera.set_skip_cinematics(st.settings.skip_cinematics);
+                Self::resync_story_world_state(st);
+                st.play_time_secs = 0.0;
+                Self::teleport_to_landmark(st, LandmarkId::AppleOrchardMarket, false);
+                st.prev_chaos_score = st.chaos.total_score;
+                st.hud.reset_transient_fx();
+                st.hud.set_gameplay_hud_visible(true);
+                st.hud.mark_dirty();
+                st.prompt_scan_accum_secs = PROMPT_SCAN_INTERVAL_SECS;
+                st.activity_journal.refresh(&st.activities, &st.input);
+                Self::sync_mouse_capture(st, false);
+                if !Self::is_automated_run(st) {
+                    st.audio.play(SfxKind::LandmarkFanfare, 0.0, -6.0);
+                }
+            }
+            MenuCommand::ResumeGameplay => {
+                st.menus.close_all();
+                st.controls_return_target = None;
+                st.camera.override_pose = None;
+                Self::sync_menu_pause_and_audio(st, false);
+                st.hud.set_gameplay_hud_visible(true);
+                st.hud.mark_dirty();
+                st.prompt_scan_accum_secs = PROMPT_SCAN_INTERVAL_SECS;
+                Self::sync_mouse_capture(st, false);
+                if !Self::is_automated_run(st) {
+                    st.audio.play(SfxKind::ElevatorButton, 0.0, -7.0);
+                }
+            }
+            MenuCommand::SaveToSlot(slot) => match Self::perform_save_to_slot(st, slot) {
+                Ok(()) => {
+                    st.menus
+                        .set_status_message(&format!("Saved to {}!", slot.display_name()));
+                    if !Self::is_automated_run(st) {
+                        st.audio.play(SfxKind::HoardChime, 0.0, -5.0);
+                    }
+                }
+                Err(err) => {
+                    godot_error!("Save failed for {}: {err}", slot.display_name());
+                    st.menus.set_status_message("Save failed (see log).");
+                }
+            },
+            MenuCommand::LoadFromSlot(slot) => {
+                if let Err(err) = Self::perform_load_from_slot(st, slot) {
+                    godot_error!("Load failed for {}: {err}", slot.display_name());
+                    st.menus.set_status_message("Load failed (see log).");
+                }
+            }
+            MenuCommand::DeleteSlot(slot) => match delete_slot_in_user_dir(slot) {
+                Ok(_) => {
+                    st.save_summaries = list_save_slot_summaries();
+                    st.menus
+                        .set_status_message(&format!("Deleted {}.", slot.display_name()));
+                }
+                Err(err) => {
+                    godot_error!("Delete failed for {}: {err}", slot.display_name());
+                    st.menus.set_status_message("Delete failed (see log).");
+                }
+            },
+            MenuCommand::ApplySettings => {
+                Self::apply_game_settings_live(st, true);
+                st.menus.set_status_message("Settings saved.");
+            }
+            MenuCommand::ResetSettingsDefaults => {
+                st.settings = GameSettings::default();
+                Self::apply_game_settings_live(st, true);
+                st.menus.set_status_message("Settings reset to defaults.");
+            }
+            MenuCommand::TestAudioSfx => {
+                st.audio.play(SfxKind::Dook, 0.0, -4.0);
+                st.menus.set_status_message("Played test sound.");
+            }
+            MenuCommand::OpenControlsRemapping { return_to } => {
+                st.controls_return_target = Some(return_to);
+                st.menus.close_all();
+                st.controls_menu.set_visible(true, &st.input);
+                st.hud.set_gameplay_hud_visible(false);
+                Self::sync_menu_pause_and_audio(st, true);
+                Self::sync_mouse_capture(st, true);
+            }
+            MenuCommand::HostMultiplayer {
+                port,
+                max_players,
+                player_name,
+                color_idx,
+            } => {
+                match Self::mp_start_host(st, port, max_players, &player_name, color_idx) {
+                    Ok(bound_port) => {
+                        st.menus.set_status_message(&format!(
+                            "Hosting on UDP {bound_port} • Share code {} or click PLAY!",
+                            st.multiplayer.join_code()
+                        ));
+                        if !Self::is_automated_run(st) {
+                            st.audio.play(SfxKind::ActivityChime, 0.0, -5.0);
+                        }
+                    }
+                    Err(err) => {
+                        godot_error!("Host multiplayer failed: {err}");
+                        st.menus.set_status_message(&format!("Host failed: {err}"));
+                    }
+                }
+                Self::mp_sync_menu_snapshot(st, true);
+            }
+            MenuCommand::JoinMultiplayer {
+                target,
+                player_name,
+                color_idx,
+            } => {
+                match Self::mp_start_join(st, &target, &player_name, color_idx) {
+                    Ok(()) => {
+                        st.menus
+                            .set_status_message(&format!("Connecting to {target}..."));
+                    }
+                    Err(err) => {
+                        godot_error!("Join multiplayer failed: {err}");
+                        st.menus.set_status_message(&format!("Join failed: {err}"));
+                    }
+                }
+                Self::mp_sync_menu_snapshot(st, true);
+            }
+            MenuCommand::DisconnectMultiplayer => {
+                Self::mp_disconnect(st);
+                st.menus.set_status_message("Disconnected from session.");
+                Self::mp_sync_menu_snapshot(st, true);
+            }
+            MenuCommand::TeleportToPeer(peer_id) => {
+                if Self::mp_warp_to_peer(st, peer_id) {
+                    st.menus.close_all();
+                    st.controls_return_target = None;
+                    st.camera.override_pose = None;
+                    Self::sync_menu_pause_and_audio(st, false);
+                    st.hud.set_gameplay_hud_visible(true);
+                    Self::sync_mouse_capture(st, false);
+                    st.chaos.toast = Some(ToastMessage {
+                        title: "WARPED TO FRIEND!".to_string(),
+                        subtitle: "Time for co-op mayhem!".to_string(),
+                        timer: 2.5,
+                        is_celebration: true,
+                    });
+                    if !Self::is_automated_run(st) {
+                        st.audio.play(SfxKind::ActivityChime, 0.12, -5.0);
+                    }
+                } else {
+                    st.menus
+                        .set_status_message("Friend position not available yet.");
+                }
+            }
+            MenuCommand::KickPeer(peer_id) => {
+                if st.multiplayer.kick_peer(peer_id) {
+                    st.menus.set_status_message("Kicked player from session.");
+                } else {
+                    st.menus.set_status_message("Could not kick player.");
+                }
+                Self::mp_sync_menu_snapshot(st, true);
+            }
+            MenuCommand::CopyJoinCode(code) => {
+                DisplayServer::singleton().clipboard_set(&code);
+                st.menus.set_status_message("Join code copied!");
+            }
+            MenuCommand::RefreshLanDiscovery => {
+                st.multiplayer.refresh_lan_discovery();
+                Self::mp_sync_menu_snapshot(st, true);
+                st.menus.set_status_message("Scanning LAN for lobbies...");
+            }
+            MenuCommand::UpdatePlayerProfile { name, color_idx } => {
+                st.mp_prefs.player_name = sanitize_player_name(&name);
+                st.mp_prefs.color_idx = clamp_color_idx(color_idx);
+                Self::mp_save_prefs(st);
+                let appearance = Self::mp_local_appearance(st);
+                st.multiplayer.set_local_appearance(appearance);
+                Self::mp_sync_menu_snapshot(st, true);
+            }
+            MenuCommand::ReturnToMainMenu => {
+                Self::open_main_menu(st);
+            }
+            MenuCommand::QuitGame => {
+                st.debug_quit_requested = true;
+                if !st.debug_intercept_quit {
+                    PhysicsServer3D::singleton().set_active(true);
+                    host.get_tree().quit();
+                }
+            }
+        }
+    }
+
+    #[inline]
     fn is_modal_open(st: &GameState) -> bool {
-        st.hud.map_visible
+        st.menus.is_open()
+            || st.controls_return_target.is_some()
+            || st.hud.map_visible
             || st.activity_journal.is_visible()
             || st.wardrobe.is_visible()
             || st.controls_menu.is_visible()
+            || st.elevator_picker.is_open()
     }
 
     fn close_all_modals(st: &mut GameState) {
@@ -4646,25 +6981,113 @@ impl FrizzyFoeGame {
         if st.controls_menu.is_visible() {
             st.controls_menu.set_visible(false, &st.input);
         }
+        if st.elevator_picker.is_open() {
+            st.elevator_picker.close();
+            st.active_elevator_picker_idx = None;
+        }
         st.input.cancel_capture();
     }
 
-    fn sync_mouse_capture(modal_open: bool) {
-        Input::singleton().set_mouse_mode(if modal_open {
+    fn open_elevator_picker(st: &mut GameState, elev_idx: usize) {
+        let Some((title, labels, cur_floor, target_floor)) = st.elevators.picker_payload(elev_idx)
+        else {
+            return;
+        };
+        let title_owned = title.to_owned();
+        let labels_copy: Vec<&'static str> = labels.to_vec();
+        Self::close_all_modals(st);
+        st.elevator_picker
+            .open(&title_owned, &labels_copy, cur_floor, target_floor);
+        st.active_elevator_picker_idx = Some(elev_idx);
+        st.audio.play(SfxKind::ElevatorButton, 0.0, -7.0);
+        Self::sync_mouse_capture(st, true);
+        st.hud.mark_dirty();
+    }
+
+    fn apply_elevator_picker_action(st: &mut GameState, action: ElevatorPickerAction) {
+        match action {
+            ElevatorPickerAction::SelectFloor(floor_idx) => {
+                if let Some(elev_idx) = st.active_elevator_picker_idx {
+                    if st.multiplayer.role() == SessionRole::Client {
+                        if let Some(bidx) = st.elevators.building_idx(elev_idx) {
+                            st.multiplayer.send_elevator_call(bidx, floor_idx as u8);
+                            st.audio.play(SfxKind::ElevatorButton, 0.0, -5.5);
+                        }
+                    } else if st.elevators.select_floor(elev_idx, floor_idx) {
+                        st.audio.play(SfxKind::ElevatorButton, 0.0, -5.5);
+                    }
+                }
+                st.elevator_picker.close();
+                st.active_elevator_picker_idx = None;
+                Self::sync_mouse_capture(st, false);
+                st.hud.mark_dirty();
+            }
+            ElevatorPickerAction::Close => {
+                st.elevator_picker.close();
+                st.active_elevator_picker_idx = None;
+                Self::sync_mouse_capture(st, false);
+                st.hud.mark_dirty();
+            }
+        }
+    }
+
+    fn sync_mouse_capture(st: &mut GameState, modal_open: bool) {
+        Self::sync_touch_overlay(st);
+        let keep_visible = modal_open
+            || st.touch_controls.is_visible()
+            || st.input.should_show_touch_controls()
+            || st.input.platform_caps().is_mobile_os;
+        Input::singleton().set_mouse_mode(if keep_visible {
             MouseMode::VISIBLE
         } else {
             MouseMode::CAPTURED
         });
     }
 
+    fn sync_touch_overlay(st: &mut GameState) {
+        let modal_open = Self::is_modal_open(st) || st.input.is_capturing() || Self::is_automated_run(st);
+        let should_show = st.input.should_show_touch_controls();
+        st.touch_controls
+            .sync_visibility(should_show, modal_open, &mut st.input);
+        st.hud
+            .set_touch_controls_visible(st.touch_controls.is_visible());
+        if st.touch_controls.is_visible() || st.input.platform_caps().is_mobile_os {
+            Input::singleton().set_mouse_mode(MouseMode::VISIBLE);
+        }
+    }
+
+    fn drain_input_notices(st: &mut GameState) {
+        while let Some(notice) = st.input.take_pending_notice() {
+            st.chaos.toast = Some(ToastMessage {
+                title: notice.title().to_owned(),
+                subtitle: notice.subtitle(),
+                timer: 3.4,
+                is_celebration: false,
+            });
+            st.hud.mark_dirty();
+        }
+    }
+
     fn set_controls_menu_visible(st: &mut GameState, show: bool) {
         if show {
             Self::close_all_modals(st);
-        } else {
-            st.input.cancel_capture();
+            st.controls_menu.set_visible(true, &st.input);
+            Self::sync_menu_pause_and_audio(st, true);
+            Self::sync_mouse_capture(st, true);
+            st.hud.mark_dirty();
+            return;
         }
-        st.controls_menu.set_visible(show, &st.input);
-        Self::sync_mouse_capture(show);
+        st.input.cancel_capture();
+        st.controls_menu.set_visible(false, &st.input);
+        if let Some(return_to) = st.controls_return_target.take() {
+            st.menus.open_settings(return_to);
+            st.hud.set_gameplay_hud_visible(false);
+            Self::sync_menu_pause_and_audio(st, true);
+            Self::sync_mouse_capture(st, true);
+            return;
+        }
+        Self::sync_menu_pause_and_audio(st, false);
+        Self::sync_mouse_capture(st, false);
         st.hud.mark_dirty();
     }
 
@@ -4672,12 +7095,12 @@ impl FrizzyFoeGame {
         match action {
             JournalAction::Teleport(pos) => {
                 st.activity_journal.set_visible(false);
-                Self::sync_mouse_capture(false);
+                Self::sync_mouse_capture(st, false);
                 Self::teleport_to_world_pos(st, Vector3::new(pos[0], pos[1], pos[2]), false);
             }
             JournalAction::Close => {
                 st.activity_journal.set_visible(false);
-                Self::sync_mouse_capture(false);
+                Self::sync_mouse_capture(st, false);
             }
         }
     }
@@ -4686,6 +7109,9 @@ impl FrizzyFoeGame {
         match action {
             ControlsMenuAction::Close => {
                 Self::set_controls_menu_visible(st, false);
+            }
+            ControlsMenuAction::OpenEscapeMenu => {
+                Self::open_escape_menu(st);
             }
             ControlsMenuAction::BeginCapture(target_action, slot) => {
                 st.input.begin_capture(target_action, slot);
@@ -4725,11 +7151,14 @@ impl FrizzyFoeGame {
             }
             ControlsMenuAction::ResetAll => {
                 st.input.profile.reset_all();
+                let default_mode = st.input.touch_controls_mode();
+                st.input.set_touch_controls_mode(default_mode);
                 if let Err(err) = st.input.save_config() {
                     godot_error!("controls_config save failed: {err}");
                 }
                 st.controls_menu
                     .set_status_message("All controls reset to defaults • Saved!");
+                Self::sync_touch_overlay(st);
                 st.hud.mark_dirty();
             }
             ControlsMenuAction::ApplyPreset(preset) => {
@@ -4749,6 +7178,7 @@ impl FrizzyFoeGame {
                 }
                 st.controls_menu
                     .set_status_message("Controller settings saved.");
+                Self::sync_touch_overlay(st);
                 st.hud.mark_dirty();
             }
         }
@@ -4772,6 +7202,7 @@ impl FrizzyFoeGame {
         match action {
             WardrobeAction::ToggleEquip(kind) => {
                 st.ferret.gear.toggle(kind);
+                Self::cancel_unequipped_abilities(st);
                 st.ferret.refresh_gear_visuals();
                 st.audio.play(SfxKind::Dook, 0.22, -7.0);
                 st.activities.on_gear_toggled();
@@ -4786,6 +7217,7 @@ impl FrizzyFoeGame {
             }
             WardrobeAction::EquipStarterKit => {
                 st.ferret.gear.equip_starter_kit();
+                Self::cancel_unequipped_abilities(st);
                 st.ferret.refresh_gear_visuals();
                 st.audio.play(SfxKind::ActivityChime, 0.08, -5.0);
                 st.activities.on_gear_toggled();
@@ -4794,13 +7226,14 @@ impl FrizzyFoeGame {
             }
             WardrobeAction::UnequipAll => {
                 st.ferret.gear.unequip_all();
+                Self::cancel_unequipped_abilities(st);
                 st.ferret.refresh_gear_visuals();
                 st.audio.play(SfxKind::Dook, -0.15, -7.0);
                 st.hud.mark_dirty();
             }
             WardrobeAction::Close => {
                 st.wardrobe.set_visible(false, &st.ferret.gear, &st.input);
-                Self::sync_mouse_capture(false);
+                Self::sync_mouse_capture(st, false);
                 st.hud.mark_dirty();
             }
         }
@@ -4825,6 +7258,7 @@ impl FrizzyFoeGame {
             st.nearest_landmark,
         );
         if act.is_some() {
+            Self::mp_flush_ability_events(st);
             Self::process_activity_notifications(st);
             st.hud.mark_dirty();
         }
@@ -4845,6 +7279,7 @@ impl FrizzyFoeGame {
             st.nearest_landmark,
         );
         if count > 0 {
+            Self::mp_flush_ability_events(st);
             Self::process_activity_notifications(st);
             st.hud.mark_dirty();
         }
@@ -5146,15 +7581,65 @@ impl FrizzyFoeGame {
         if !Self::is_automated_run(st) && st.ability_vfx.juice.consume_hitstop(dt) {
             st.ability_vfx.juice.step(dt);
             let fpos = st.ferret.pos();
-            let cam_exclude_rid = st
-                .ferret
-                .mounted_vehicle_idx
-                .and_then(|i| st.vehicles.mounted_vehicle_rid(i));
-            st.camera
-                .update_collision_ray(dt, fpos, host, cam_exclude_rid);
+            Self::update_camera_collision_ray(st, dt, fpos, host);
             timings.total_physics_ms = total_start.elapsed().as_secs_f32() * MS_PER_SEC_F32;
             st.last_timings = timings;
             return;
+        }
+
+        // Step elevators on the fixed 60 Hz tick BEFORE ferret locomotion so cab floor motion,
+        // hoistway doors, priority floor pins, and rider carrying stay locked in phase.
+        let pre_pos = st.ferret.pos();
+        let elev_res = st
+            .elevators
+            .step(dt, pre_pos, st.streamer.building_streamer_mut());
+        if elev_res.ding {
+            st.audio.play(SfxKind::ElevatorDing, 0.0, -3.5);
+        }
+        if elev_res.door_sfx {
+            st.audio.play(SfxKind::ElevatorDoor, 0.0, -7.0);
+        }
+        if let Some(ride) = elev_res.active_ride
+            && st.ferret.mounted_vehicle_idx.is_none()
+        {
+            if let Some(rag) = &mut st.ferret.ragdoll {
+                let min_y = ride.new_cab_floor_top_y_m + 0.22;
+                let max_y = ride.new_cab_floor_top_y_m + ELEVATOR_CAB_CLEAR_H_M - 0.25;
+                for rb in [
+                    &mut rag.pelvis,
+                    &mut rag.chest,
+                    &mut rag.head,
+                    &mut rag.tail1,
+                    &mut rag.tail2,
+                ] {
+                    if rb.is_instance_valid() && rb.is_inside_tree() {
+                        let wp = rb.get_global_position();
+                        let lp = ride.building_inv_xform * wp;
+                        let ny = (lp.y + ride.dy_m).clamp(min_y, max_y);
+                        let nw = ride.building_xform * Vector3::new(lp.x, ny, lp.z);
+                        rb.set_global_position(nw);
+                    }
+                }
+            } else if st.ferret.body.is_instance_valid() && st.ferret.body.is_inside_tree() {
+                let wp = st.ferret.body.get_global_position();
+                let lp = ride.building_inv_xform * wp;
+                if should_carry_standing_ferret(
+                    lp.y,
+                    ride.old_cab_floor_top_y_m,
+                    st.ferret.body.is_on_floor(),
+                    st.ferret.velocity.y,
+                ) {
+                    let ny = (lp.y + ride.dy_m).max(ride.new_cab_floor_top_y_m);
+                    let nw = ride.building_xform * Vector3::new(lp.x, ny, lp.z);
+                    st.ferret.body.set_global_position(nw);
+                    if st.ferret.velocity.y < 0.0 {
+                        st.ferret.velocity.y = 0.0;
+                    }
+                }
+            }
+        }
+        if st.elevators.has_moving_cabs() {
+            st.elevators.carry_props_in_moving_cabs(&mut st.props);
         }
 
         // Step ferret movement / ragdoll & record airtime, jump/splash/landing feedback.
@@ -5233,10 +7718,16 @@ impl FrizzyFoeGame {
             st.ferret.is_underwater,
             st.ferret.water_depth_m,
         );
-        RenderingServer::singleton().global_shader_parameter_set(
-            &st.shader_globals.ferret_pos,
-            &post_step_pos.to_variant(),
-        );
+        let pos_changed = st
+            .last_shader_ferret_pos
+            .is_none_or(|prev| (post_step_pos - prev).length_squared() > FERRET_POS_SHADER_EPS_SQ_M);
+        if pos_changed {
+            st.last_shader_ferret_pos = Some(post_step_pos);
+            RenderingServer::singleton().global_shader_parameter_set(
+                &st.shader_globals.ferret_pos,
+                &post_step_pos.to_variant(),
+            );
+        }
         if is_airborne {
             st.activities.on_air_time(dt);
         }
@@ -5270,13 +7761,9 @@ impl FrizzyFoeGame {
         st.vehicle_ram_cooldown_secs = (st.vehicle_ram_cooldown_secs - dt).max(0.0);
         let veh_res: VehicleStepResult =
             if world_dt > 0.0 || st.ferret.mounted_vehicle_idx.is_some() {
-                let veh_dt = if st.ferret.mounted_vehicle_idx.is_some() {
-                    dt
-                } else {
-                    world_dt
-                };
                 st.vehicles.update(
-                    veh_dt,
+                    dt,
+                    world_dt,
                     &st.map,
                     post_step_pos,
                     st.ferret.mounted_vehicle_idx,
@@ -5354,18 +7841,10 @@ impl FrizzyFoeGame {
         }
         if let Some(bail) = veh_res.trick_bail {
             let fpos_now = st.ferret.pos();
-            st.ferret.set_mounted_vehicle(None);
-            st.ferret.enter_ragdoll(Vector3::new(
-                bail.launch_vel[0],
-                bail.launch_vel[1],
-                bail.launch_vel[2],
-            ));
-            st.prev_vehicle_pos = None;
-            st.last_rider_vel = Vector3::ZERO;
-            st.last_mounted_is_trick_ride = false;
-            st.last_trick_in_air = false;
-            st.last_trick_combo_count = 0;
-            st.last_trick_hint = None;
+            Self::enter_ragdoll_clean(
+                st,
+                Vector3::new(bail.launch_vel[0], bail.launch_vel[1], bail.launch_vel[2]),
+            );
             st.chaos
                 .award_stunt(bail.label, 25, Some(st.nearest_landmark));
             st.audio.play(SfxKind::WoodCrash, -0.04, -3.5);
@@ -5408,19 +7887,20 @@ impl FrizzyFoeGame {
                     &mut st.time_stop_queue,
                 );
                 if p_hits > 0 || !n_hits.is_empty() {
+                    Self::mp_broadcast_radial_impulse(st, ram_pos, VEHICLE_RAM_RADIUS_M, ram_power);
                     st.vehicle_ram_cooldown_secs = VEHICLE_RAM_COOLDOWN_SECS;
+                    let mut played_chicken = false;
+                    let mut played_yelp = false;
                     for (lm_opt, is_chicken) in &n_hits {
                         let pts = if *is_chicken { 160 } else { 220 };
                         st.chaos.award_ragdoll("ROAD RAGE!", pts, *lm_opt);
-                        st.audio.play(
-                            if *is_chicken {
-                                SfxKind::ChickenCluck
-                            } else {
-                                SfxKind::NpcYelp
-                            },
-                            0.08,
-                            -4.0,
-                        );
+                        if *is_chicken && !played_chicken {
+                            played_chicken = true;
+                            st.audio.play(SfxKind::ChickenCluck, 0.08, -4.0);
+                        } else if !*is_chicken && !played_yelp {
+                            played_yelp = true;
+                            st.audio.play(SfxKind::NpcYelp, 0.08, -4.0);
+                        }
                     }
                     if !n_hits.is_empty() {
                         st.activities.on_ragdoll(n_hits.len() as u32);
@@ -5486,24 +7966,27 @@ impl FrizzyFoeGame {
                     &mut st.time_stop_queue,
                 );
                 if p_hits > 0 || !n_hits.is_empty() {
+                    if is_ragdoll_bowl {
+                        Self::mp_broadcast_radial_impulse(st, fpos, TACKLE_RADIUS_M, power);
+                    }
                     st.tackle_cooldown_secs = TACKLE_COOLDOWN_SECS;
                     let label = if is_ragdoll_bowl {
                         "FERRET BOWLING!"
                     } else {
                         "FERRET TACKLE!"
                     };
+                    let mut played_chicken = false;
+                    let mut played_yelp = false;
                     for (lm_opt, is_chicken) in &n_hits {
                         let pts = if *is_chicken { 150 } else { 210 };
                         st.chaos.award_ragdoll(label, pts, *lm_opt);
-                        st.audio.play(
-                            if *is_chicken {
-                                SfxKind::ChickenCluck
-                            } else {
-                                SfxKind::NpcYelp
-                            },
-                            0.10,
-                            -4.5,
-                        );
+                        if *is_chicken && !played_chicken {
+                            played_chicken = true;
+                            st.audio.play(SfxKind::ChickenCluck, 0.10, -4.5);
+                        } else if !*is_chicken && !played_yelp {
+                            played_yelp = true;
+                            st.audio.play(SfxKind::NpcYelp, 0.10, -4.5);
+                        }
                     }
                     if !n_hits.is_empty() {
                         st.activities.on_ragdoll(n_hits.len() as u32);
@@ -5686,21 +8169,26 @@ impl FrizzyFoeGame {
         if world_dt > 0.0 {
             st.props.step_gag_launches();
             let mut impact_count = 0_u32;
+            let mut any_glass = false;
+            let mut any_wood = false;
             for ev in st.props.update(world_dt) {
                 st.chaos.award_stunt(ev.stunt, ev.points, Some(ev.landmark));
                 impact_count = impact_count.saturating_add(1);
-                st.audio.play(
-                    if ev.is_glass {
-                        SfxKind::GlassShatter
-                    } else {
-                        SfxKind::WoodCrash
-                    },
-                    0.08,
-                    -7.0,
-                );
-                st.camera.add_shake(0.18);
+                if ev.is_glass {
+                    any_glass = true;
+                } else {
+                    any_wood = true;
+                }
+            }
+            if any_glass {
+                st.audio.play(SfxKind::GlassShatter, 0.08, -7.0);
+            }
+            if any_wood {
+                st.audio.play(SfxKind::WoodCrash, 0.08, -7.0);
             }
             if impact_count > 0 {
+                let agg_shake = (0.18 + (impact_count.saturating_sub(1) as f32) * 0.04).min(0.38);
+                st.camera.add_shake(agg_shake);
                 st.activities.on_prop_impact(impact_count);
             }
         }
@@ -5724,7 +8212,8 @@ impl FrizzyFoeGame {
         } else {
             st.ep1_lookout_points.dog_start_pos
         };
-        st.stray_dog.update(dt, dog_target);
+        st.stray_dog
+            .update_grounded(world_dt, dog_target, &st.map);
         if dog_gate_open
             && !ep1_completed
             && let Some(dog_node) = &st.stray_dog_node
@@ -5900,7 +8389,10 @@ impl FrizzyFoeGame {
             }
         }
         Self::sync_story_bots(st, fpos);
-        if let Some(nudge) = st.cleaning_bots.update(dt, fpos, st.ferret.live_velocity()) {
+        if let Some(nudge) = st
+            .cleaning_bots
+            .update(world_dt, fpos, st.ferret.live_velocity())
+        {
             if st.ferret.is_ragdolled() {
                 st.ferret.apply_ragdoll_launch(nudge);
             } else if st.ferret.mounted_vehicle_idx.is_none() {
@@ -5987,106 +8479,163 @@ impl FrizzyFoeGame {
             }
         }
 
-        // Build contextual [E] prompt into reused scratch buffer (dirty-checked in HudController).
-        // Matches trigger_interact priority identically so prompt text always matches [E] action.
-        st.prompt_buf.clear();
-        if st.ferret.mounted_vehicle_idx.is_some() {
-            if st.last_mounted_is_trick_ride {
-                if let Some(hint) = st.last_trick_hint {
+        // Keep the open elevator floor picker synced to live cab movement or auto-close if exited.
+        if st.elevator_picker.is_open() {
+            let cur_cab = if !st.ferret.is_ragdolled() && st.ferret.mounted_vehicle_idx.is_none() {
+                st.elevators
+                    .ferret_cab_index(fpos, st.streamer.building_streamer())
+            } else {
+                None
+            };
+            if cur_cab.is_none() || cur_cab != st.active_elevator_picker_idx {
+                st.elevator_picker.close();
+                st.active_elevator_picker_idx = None;
+                Self::sync_mouse_capture(st, false);
+                st.hud.mark_dirty();
+            } else if let Some(eidx) = st.active_elevator_picker_idx
+                && let Some((cur, target, move_dir)) = st.elevators.live_floor_state(eidx)
+            {
+                st.elevator_picker.sync_live_floor(cur, target, move_dir);
+            }
+        }
+
+        // Build contextual interact prompt into reused scratch buffer at 12 Hz (matching HUD rate)
+        // or immediately when input device/bindings change, skipped while any modal is open.
+        // Matches trigger_interact priority identically so prompt text always matches the interact action.
+        st.prompt_scan_accum_secs += dt;
+        let prompt_input_rev = st.input.display_revision();
+        let refresh_prompt = !Self::is_modal_open(st)
+            && (st.prompt_scan_accum_secs >= PROMPT_SCAN_INTERVAL_SECS
+                || st.last_prompt_input_rev != prompt_input_rev);
+        if refresh_prompt {
+            st.prompt_scan_accum_secs = 0.0;
+            st.last_prompt_input_rev = prompt_input_rev;
+            st.prompt_buf.clear();
+            if st.ferret.mounted_vehicle_idx.is_some() {
+                if st.last_mounted_is_trick_ride {
+                    if let Some(hint) = st.last_trick_hint {
+                        write_fmt(&mut st.prompt_buf, format_args!("{hint}  |  "));
+                    }
+                    st.input.write_badge(GameAction::Jump, &mut st.prompt_buf);
+                    st.prompt_buf.push_str(" Hop  ");
+                    st.input.write_badge(GameAction::Attack, &mut st.prompt_buf);
+                    st.prompt_buf.push_str(" Whip  ");
+                    st.input.write_badge(GameAction::Sprint, &mut st.prompt_buf);
+                    st.prompt_buf.push_str(" Bar  ");
+                    st.input.write_badge(GameAction::Crouch, &mut st.prompt_buf);
+                    st.prompt_buf.push_str(" Manual  ");
+                    st.input
+                        .write_badge(GameAction::Interact, &mut st.prompt_buf);
+                    st.prompt_buf.push_str(" Off");
+                } else {
+                    st.input
+                        .write_badge(GameAction::Interact, &mut st.prompt_buf);
+                    st.prompt_buf.push_str(" Hop Off Vehicle");
+                }
+                st.has_prompt = true;
+            } else if st.ferret.grabbed_prop_idx.is_some() {
+                st.input
+                    .write_badge(GameAction::Interact, &mut st.prompt_buf);
+                st.prompt_buf.push_str(" Drop  |  ");
+                st.input.write_badge(GameAction::Attack, &mut st.prompt_buf);
+                st.prompt_buf
+                    .push_str(" Yeet!  (Bring to Golden Hoard Den!)");
+                st.has_prompt = true;
+            } else if st.ferret.grabbed_npc_id.is_some() {
+                let label = st.ferret.grabbed_npc_label.unwrap_or("Person");
+                st.input
+                    .write_badge(GameAction::Interact, &mut st.prompt_buf);
+                write_fmt(&mut st.prompt_buf, format_args!(" Drop {label}  |  "));
+                st.input.write_badge(GameAction::Attack, &mut st.prompt_buf);
+                st.prompt_buf.push_str(" Yeet!");
+                st.has_prompt = true;
+            } else if !st.elevator_picker.is_open()
+                && let Some(target) = st
+                    .elevators
+                    .find_interact_target(fpos, st.streamer.building_streamer())
+                && format_elevator_prompt(target, st.elevator_picker.is_open(), &mut st.prompt_buf)
+            {
+                replace_leading_interact_badge(&mut st.prompt_buf, &st.input);
+                st.has_prompt = true;
+            } else if let Some(near) = st
+                .activities
+                .nearest_interactable(fpos_arr, BEACON_INTERACT_RADIUS_M)
+            {
+                let kind_label = match near.kind {
+                    InteractableKind::Challenge(_) => "Trial",
+                    InteractableKind::Race(_) => "Race",
+                };
+                st.input
+                    .write_badge(GameAction::Interact, &mut st.prompt_buf);
+                if near.best_medal.is_earned() {
                     write_fmt(
                         &mut st.prompt_buf,
                         format_args!(
-                            "{hint}  |  [Space] Hop  [F] Whip  [Shift] Bar  [C] Manual  [G] No-Hand  [E] Off"
+                            " Replay {kind_label}: {} ({})",
+                            near.title,
+                            near.best_medal.short_label()
                         ),
                     );
                 } else {
-                    st.prompt_buf.push_str(
-                        "[Space] Hop  [F/RMB] Whip  [Shift] Barspin  [C] Manual/Style  [G] No-Hander  [E] Off",
+                    write_fmt(
+                        &mut st.prompt_buf,
+                        format_args!(" Start {kind_label}: {}", near.title),
                     );
                 }
+                st.has_prompt = true;
+            } else if let Some(g) = st.props.gags.iter().find(|g| {
+                let r = g.radius + 1.8;
+                (fpos - g.pos).length_squared() <= r * r
+                    && matches!(
+                        g.kind,
+                        GagKind::Cannon
+                            | GagKind::SonicAmp
+                            | GagKind::FireAlarm
+                            | GagKind::AquariumValve
+                            | GagKind::BellShockwave
+                    )
+            }) {
+                st.input
+                    .write_badge(GameAction::Interact, &mut st.prompt_buf);
+                write_fmt(&mut st.prompt_buf, format_args!(" Trigger: {}", g.label));
+                st.has_prompt = true;
+            } else if let Some((_, vlabel, _)) = st.vehicles.find_nearest(fpos, 5.5) {
+                st.input
+                    .write_badge(GameAction::Interact, &mut st.prompt_buf);
+                write_fmt(&mut st.prompt_buf, format_args!(" Ride {vlabel}"));
+                st.has_prompt = true;
             } else {
-                st.prompt_buf.push_str("[E] Hop Off Vehicle");
-            }
-            st.has_prompt = true;
-        } else if st.ferret.grabbed_prop_idx.is_some() {
-            st.prompt_buf
-                .push_str("[E] Drop  |  [F] Yeet!  (Bring to Golden Hoard Den!)");
-            st.has_prompt = true;
-        } else if st.ferret.grabbed_npc_id.is_some() {
-            let label = st.ferret.grabbed_npc_label.unwrap_or("Person");
-            write_fmt(
-                &mut st.prompt_buf,
-                format_args!("[E] Drop {label}  |  [F] Yeet!"),
-            );
-            st.has_prompt = true;
-        } else if let Some(near) = st
-            .activities
-            .nearest_interactable(fpos_arr, BEACON_INTERACT_RADIUS_M)
-        {
-            let kind_label = match near.kind {
-                InteractableKind::Challenge(_) => "Trial",
-                InteractableKind::Race(_) => "Race",
-            };
-            if near.best_medal.is_earned() {
-                write_fmt(
-                    &mut st.prompt_buf,
-                    format_args!(
-                        "[E] Replay {kind_label}: {} ({})",
-                        near.title,
-                        near.best_medal.short_label()
-                    ),
-                );
-            } else {
-                write_fmt(
-                    &mut st.prompt_buf,
-                    format_args!("[E] Start {kind_label}: {}", near.title),
-                );
-            }
-            st.has_prompt = true;
-        } else if let Some(g) = st.props.gags.iter().find(|g| {
-            let r = g.radius + 1.8;
-            (fpos - g.pos).length_squared() <= r * r
-                && matches!(
-                    g.kind,
-                    GagKind::Cannon
-                        | GagKind::SonicAmp
-                        | GagKind::FireAlarm
-                        | GagKind::AquariumValve
-                        | GagKind::BellShockwave
-                )
-        }) {
-            write_fmt(&mut st.prompt_buf, format_args!("[E] Trigger: {}", g.label));
-            st.has_prompt = true;
-        } else if let Some((_, vlabel, _)) = st.vehicles.find_nearest(fpos, 5.5) {
-            write_fmt(&mut st.prompt_buf, format_args!("[E] Ride {vlabel}"));
-            st.has_prompt = true;
-        } else {
-            let near_prop = st.props.find_nearest_prop(fpos, PROP_BITE_RADIUS_M);
-            let near_npc = st.npcs.find_nearest_biteable_npc(fpos, NPC_BITE_RADIUS_M);
-            match select_bite_target(near_prop.map(|p| p.2), near_npc.map(|n| n.dist_m)) {
-                Some(BiteTargetChoice::Prop) => {
-                    if let Some((_, plabel, _)) = near_prop {
-                        write_fmt(&mut st.prompt_buf, format_args!("[E] Bite {plabel}"));
-                        st.has_prompt = true;
-                    } else {
-                        st.has_prompt = false;
-                    }
-                }
-                Some(BiteTargetChoice::Npc) => {
-                    if let Some(n) = near_npc {
-                        let verb = if n.is_ragdolled {
-                            "Drag"
+                let near_prop = st.props.find_nearest_prop(fpos, PROP_BITE_RADIUS_M);
+                let near_npc = st.npcs.find_nearest_biteable_npc(fpos, NPC_BITE_RADIUS_M);
+                match select_bite_target(near_prop.map(|p| p.2), near_npc.map(|n| n.dist_m)) {
+                    Some(BiteTargetChoice::Prop) => {
+                        if let Some((_, plabel, _)) = near_prop {
+                            st.input
+                                .write_badge(GameAction::Interact, &mut st.prompt_buf);
+                            write_fmt(&mut st.prompt_buf, format_args!(" Bite {plabel}"));
+                            st.has_prompt = true;
                         } else {
-                            "Bite & Drag"
-                        };
-                        write_fmt(&mut st.prompt_buf, format_args!("[E] {verb} {}", n.label));
-                        st.has_prompt = true;
-                    } else {
+                            st.has_prompt = false;
+                        }
+                    }
+                    Some(BiteTargetChoice::Npc) => {
+                        if let Some(n) = near_npc {
+                            let verb = if n.is_ragdolled {
+                                "Drag"
+                            } else {
+                                "Bite & Drag"
+                            };
+                            st.input
+                                .write_badge(GameAction::Interact, &mut st.prompt_buf);
+                            write_fmt(&mut st.prompt_buf, format_args!(" {verb} {}", n.label));
+                            st.has_prompt = true;
+                        } else {
+                            st.has_prompt = false;
+                        }
+                    }
+                    None => {
                         st.has_prompt = false;
                     }
-                }
-                None => {
-                    st.has_prompt = false;
                 }
             }
         }
@@ -6105,12 +8654,7 @@ impl FrizzyFoeGame {
         let hud_pre_camera_ms = hud_t0.elapsed().as_secs_f32() * MS_PER_SEC_F32;
 
         let cam_t0 = Instant::now();
-        let cam_exclude_rid = st
-            .ferret
-            .mounted_vehicle_idx
-            .and_then(|i| st.vehicles.mounted_vehicle_rid(i));
-        st.camera
-            .update_collision_ray(dt, fpos, host, cam_exclude_rid);
+        Self::update_camera_collision_ray(st, dt, fpos, host);
         timings.camera_ms = cam_t0.elapsed().as_secs_f32() * MS_PER_SEC_F32;
 
         timings.hud_ms = hud_pre_camera_ms + st.last_hud_render_ms;
@@ -6128,6 +8672,11 @@ impl FrizzyFoeGame {
         sync_all: bool,
     ) {
         Self::clear_grabs(st);
+        if st.elevator_picker.is_open() {
+            st.elevator_picker.close();
+            st.active_elevator_picker_idx = None;
+            Self::sync_mouse_capture(st, false);
+        }
         if st.props.is_time_frozen() || st.npcs.is_time_frozen() {
             st.time_stop_queue.clear();
             st.props.set_time_frozen(false, &mut st.time_stop_queue);
@@ -6141,6 +8690,7 @@ impl FrizzyFoeGame {
             .release_mjolnir_pin(&mut st.props, &mut st.npcs);
         st.ability_vfx.reset();
         st.ferret.set_mounted_vehicle(None);
+        st.ferret.recover_from_ragdoll();
         st.ferret.teleport(pos, ferret_yaw);
         st.prev_vehicle_pos = None;
         st.last_mounted_is_trick_ride = false;
@@ -6151,8 +8701,11 @@ impl FrizzyFoeGame {
         st.camera.yaw = cam_yaw;
         st.camera.smooth_target = pos + Vector3::new(0.0, 1.1, 0.0);
 
+        st.streamer.set_elevator_priority_floor(None);
         let sev = st.streamer.update(pos, sync_all);
         Self::apply_stream_event(st, sev);
+        st.elevators
+            .sync_runtime_lifecycle(st.streamer.building_streamer_mut());
         st.ambient_stream_accum_secs = 0.0;
         st.npcs.update_ambient_streaming(pos);
 
@@ -6265,11 +8818,20 @@ impl FrizzyFoeGame {
     }
 
     fn teleport_to_exact_or_dry_pos(st: &mut GameState, pos: [f32; 3]) {
-        let ground_y = st.map.height(pos[0], pos[2]);
-        let y = if pos[1].is_finite() && pos[1] >= ground_y.max(TELEPORT_MIN_DRY_Y_M) {
+        Self::teleport_to_exact_or_dry_pos_ex(st, pos, false);
+    }
+
+    fn teleport_to_exact_or_dry_pos_ex(st: &mut GameState, pos: [f32; 3], sync_all: bool) {
+        let raw = Vector3::new(pos[0], pos[1], pos[2]);
+        let y = if pos[1].is_finite() && st.streamer.is_pos_in_cave_or_interior(raw) {
             pos[1]
         } else {
-            ground_y.max(TELEPORT_MIN_DRY_Y_M) + TELEPORT_GROUND_OFFSET_Y_M
+            let ground_y = st.map.height(pos[0], pos[2]);
+            if pos[1].is_finite() && pos[1] >= ground_y.max(TELEPORT_MIN_DRY_Y_M) {
+                pos[1]
+            } else {
+                ground_y.max(TELEPORT_MIN_DRY_Y_M) + TELEPORT_GROUND_OFFSET_Y_M
+            }
         };
         let ferret_yaw = st.ferret.yaw;
         let cam_yaw = st.camera.yaw;
@@ -6279,7 +8841,7 @@ impl FrizzyFoeGame {
             ferret_yaw,
             cam_yaw,
             None,
-            false,
+            sync_all,
         );
     }
 
@@ -6388,6 +8950,9 @@ impl FrizzyFoeGame {
         );
         let is_frozen = st.ferret.ability_state.is_time_stopped();
         let chaos_mult = st.ferret.gear.chaos_score_mult();
+        let mut played_freeze = false;
+        let mut played_chicken = false;
+        let mut played_yelp = false;
         for (lm_opt, is_chicken) in &n_hits {
             let pts = scale_chaos_points(if *is_chicken { 140 } else { 200 }, chaos_mult);
             st.chaos.award_ragdoll(
@@ -6401,17 +8966,20 @@ impl FrizzyFoeGame {
                 pts,
                 *lm_opt,
             );
-            st.audio.play(
-                if is_frozen {
-                    SfxKind::TimeStopTick
-                } else if *is_chicken {
-                    SfxKind::ChickenCluck
-                } else {
-                    SfxKind::NpcYelp
-                },
-                if is_frozen { 0.34 } else { 0.08 },
-                -4.0,
-            );
+            if is_frozen {
+                if !played_freeze {
+                    played_freeze = true;
+                    st.audio.play(SfxKind::TimeStopTick, 0.34, -4.0);
+                }
+            } else if *is_chicken {
+                if !played_chicken {
+                    played_chicken = true;
+                    st.audio.play(SfxKind::ChickenCluck, 0.08, -4.0);
+                }
+            } else if !played_yelp {
+                played_yelp = true;
+                st.audio.play(SfxKind::NpcYelp, 0.08, -4.0);
+            }
         }
         if !n_hits.is_empty() {
             st.activities.on_ragdoll(n_hits.len() as u32);
@@ -6420,6 +8988,7 @@ impl FrizzyFoeGame {
             st.activities.on_prop_impact(p_hits as u32);
         }
         if p_hits > 0 || !n_hits.is_empty() || has_ladle {
+            Self::mp_broadcast_radial_impulse(st, hit_center, 4.6, power);
             st.audio.play(
                 if has_ladle {
                     SfxKind::LadleClang
@@ -6462,6 +9031,12 @@ impl FrizzyFoeGame {
             3.8,
             0.10,
         );
+        if st.multiplayer.is_active() && st.mp_dook_broadcast_timer <= 0.0 {
+            st.multiplayer.send_gameplay_event(GameplayNetEvent::Dook {
+                pos_m: [fpos.x, fpos.y, fpos.z],
+            });
+            st.mp_dook_broadcast_timer = MP_DOOK_BROADCAST_COOLDOWN_SECS;
+        }
     }
 
     fn trigger_interact(st: &mut GameState) {
@@ -6491,6 +9066,37 @@ impl FrizzyFoeGame {
             return;
         }
         let fpos = st.ferret.pos();
+
+        // Interact with nearby elevator call panel or open the in-cab floor picker.
+        if let Some(target) = st
+            .elevators
+            .find_interact_target(fpos, st.streamer.building_streamer())
+        {
+            if st.multiplayer.role() == SessionRole::Client
+                && let ElevatorInteractTarget::OutsideCall {
+                    elev_idx,
+                    floor_idx,
+                    ..
+                } = target
+            {
+                if let Some(bidx) = st.elevators.building_idx(elev_idx) {
+                    st.multiplayer.send_elevator_call(bidx, floor_idx as u8);
+                    st.audio.play(SfxKind::ElevatorButton, 0.0, -6.0);
+                    return;
+                }
+            }
+            match st.elevators.interact(target) {
+                ElevatorInteractOutcome::OpenedPicker { elev_idx } => {
+                    Self::open_elevator_picker(st, elev_idx);
+                    return;
+                }
+                ElevatorInteractOutcome::Called => {
+                    st.audio.play(SfxKind::ElevatorButton, 0.0, -6.0);
+                    return;
+                }
+                ElevatorInteractOutcome::None => {}
+            }
+        }
 
         // Start a nearby timed district challenge trial or sprint race beacon!
         if let Some(near) = st
@@ -6541,6 +9147,7 @@ impl FrizzyFoeGame {
                 g.power,
                 &mut st.time_stop_queue,
             );
+            Self::mp_broadcast_radial_impulse(st, g.pos, g.radius.max(8.0), g.power);
             if p_hits > 0 {
                 st.activities.on_prop_impact(p_hits as u32);
             }
@@ -6565,8 +9172,7 @@ impl FrizzyFoeGame {
                 );
             }
             if g.kind == GagKind::Cannon {
-                Self::clear_grabs(st);
-                st.ferret.enter_ragdoll(g.dir * g.power);
+                Self::enter_ragdoll_clean(st, g.dir * g.power);
                 st.audio.play(SfxKind::CannonBoom, 0.0, -1.0);
                 st.ferret
                     .spawn_burst(g.pos, 16, Color::from_rgb(0.95, 0.85, 0.72), 9.0, 0.25);
@@ -6747,8 +9353,7 @@ impl FrizzyFoeGame {
             Self::trigger_attack(st);
         }
         if let Some(imp) = cmd.enter_ragdoll_impulse {
-            st.ferret
-                .enter_ragdoll(Vector3::new(imp[0], imp[1], imp[2]));
+            Self::enter_ragdoll_clean(st, Vector3::new(imp[0], imp[1], imp[2]));
         }
 
         let move_world = Vector3::new(
@@ -6810,8 +9415,7 @@ impl FrizzyFoeGame {
         }
         if f == 32 {
             let fwd = st.ferret.forward();
-            st.ferret
-                .enter_ragdoll(fwd * 6.0 + Vector3::new(0.0, 5.0, 0.0));
+            Self::enter_ragdoll_clean(st, fwd * 6.0 + Vector3::new(0.0, 5.0, 0.0));
         }
         if f == 44 {
             st.ferret.recover_from_ragdoll();
@@ -7041,7 +9645,7 @@ impl FrizzyFoeGame {
                     let (origin, _) = st.streamer.landmark_world_pose(lm);
                     st.ferret
                         .teleport(Vector3::new(origin.x, origin.y + 1.2, origin.z + 10.0), 0.3);
-                    st.ferret.enter_ragdoll(Vector3::new(2.0, 5.5, 3.0));
+                    Self::enter_ragdoll_clean(st, Vector3::new(2.0, 5.5, 3.0));
                     st.camera.override_pose = Some((
                         Vector3::new(origin.x - 16.0, origin.y + 11.0, origin.z + 32.0),
                         Vector3::new(origin.x, origin.y + 2.0, origin.z - 2.0),
@@ -8355,6 +10959,39 @@ impl FrizzyFoeGame {
     }
 }
 
+/// Returns `true` for durable story milestones that should trigger a disk autosave.
+/// Transient PA lines, camera beats, and sub-beat transitions skip synchronous disk I/O.
+#[inline]
+const fn is_autosave_milestone(event: &StoryEvent) -> bool {
+    matches!(
+        event,
+        StoryEvent::EpisodeCompleted(_)
+            | StoryEvent::ShinyCollected(_)
+            | StoryEvent::HoardDenStageAdvanced(_)
+            | StoryEvent::BiomeShifted { .. }
+            | StoryEvent::SecretRelicNod(_)
+            | StoryEvent::DomeConsoleShattered
+            | StoryEvent::PostGameStarted
+    )
+}
+
+/// Replaces a leading hardcoded `"[E]"` prompt prefix with the active device's live `Interact` badge.
+fn replace_leading_interact_badge(buf: &mut String, input: &InputManager) {
+    if !buf.starts_with("[E]") {
+        return;
+    }
+    if input.active_device() == InputDeviceKind::KeyboardMouse
+        && input.profile.binding_label_kbm(GameAction::Interact) == "E"
+    {
+        return;
+    }
+    let mut badge = String::with_capacity(12);
+    input.write_badge(GameAction::Interact, &mut badge);
+    if badge != "[E]" && !badge.is_empty() {
+        buf.replace_range(0..3, &badge);
+    }
+}
+
 /// Compute smooth perimeter speed-line intensity (`0.0..=1.0`) for `screen_fx.gdshader`.
 ///
 /// Always returns `0.0` while any modal menu/wardrobe overlay is open or during calm movement.
@@ -8391,7 +11028,7 @@ mod tests {
         assert_eq!(compute_screen_speed_lines(40.0, true, true), 0.0);
         assert_eq!(compute_screen_speed_lines(f32::NAN, false, false), 0.0);
 
-        let mid = compute_screen_speed_lines(25.25, false, false);
+        let mid = compute_screen_speed_lines(20.2, false, false);
         assert!(
             (mid - 0.5).abs() < 1e-3,
             "expected ~0.5 mid speed lines, got {mid}"
@@ -8400,5 +11037,19 @@ mod tests {
         assert!(
             (compute_screen_speed_lines(8.0, true, false) - SPEED_LINES_BOOST_FLOOR).abs() < 1e-5
         );
+    }
+
+    #[test]
+    fn autosave_milestone_filter_gates_transient_story_events() {
+        assert!(is_autosave_milestone(&StoryEvent::EpisodeCompleted(EpisodeId::Ep1)));
+        assert!(is_autosave_milestone(&StoryEvent::ShinyCollected(ShinyKind::CrackedTeacup)));
+        assert!(is_autosave_milestone(&StoryEvent::HoardDenStageAdvanced(2)));
+        assert!(is_autosave_milestone(&StoryEvent::DomeConsoleShattered));
+        assert!(is_autosave_milestone(&StoryEvent::PostGameStarted));
+        assert!(!is_autosave_milestone(&StoryEvent::PaLineQueued(PaLineId::Line1)));
+        assert!(!is_autosave_milestone(&StoryEvent::CameraBeatRequested(
+            CameraBeatKind::DenTreehouseReveal
+        )));
+        assert!(!is_autosave_milestone(&StoryEvent::ClimaxBeatEntered(ClimaxBeat::Beat2)));
     }
 }

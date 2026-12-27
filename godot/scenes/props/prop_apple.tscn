@@ -9,7 +9,7 @@ bounce = 0.48
 [sub_resource type="SphereShape3D" id="SphereShape3D_lg7g0"]
 radius = 0.22
 
-[node name="Prop_Apple" type="RigidBody3D" unique_id=1581834058]
+[node name="Prop_Apple" type="RigidBody3D" unique_id=1138547906]
 mass = 0.7
 physics_material_override = SubResource("PhysicsMaterial_2ihym")
 continuous_cd = true
@@ -18,12 +18,12 @@ angular_damp = 0.16
 metadata/prop_kind = "apple"
 metadata/_edit_group_ = true
 
-[node name="Collision" type="CollisionShape3D" parent="." unique_id=643317098]
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1979263805]
 shape = SubResource("SphereShape3D_lg7g0")
 
-[node name="Visuals" type="Node3D" parent="." unique_id=804526134]
+[node name="Visuals" type="Node3D" parent="." unique_id=1685458633]
 
-[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=1505395554]
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=1188117766]
 cast_shadow = 0
 visibility_range_end = 85.0
 mesh = ExtResource("1_2ihym")

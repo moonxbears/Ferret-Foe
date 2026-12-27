@@ -8,39 +8,39 @@
 [ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/suburban_culdesac_01/suburban_culdesac_01_curb_02.res" id="5_e86vc"]
 [ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/suburban_culdesac_01/suburban_culdesac_01_bulb_curb.res" id="6_5fbh5"]
 
-[node name="SuburbanCulDeSac_01" type="Node3D" unique_id=1313059194]
+[node name="SuburbanCulDeSac_01" type="Node3D" unique_id=732765845]
 
-[node name="Stem" type="Node3D" parent="." unique_id=141696306]
+[node name="Stem" type="Node3D" parent="." unique_id=1315838981]
 
-[node name="Seg_01" type="MeshInstance3D" parent="Stem" unique_id=1307293087]
+[node name="Seg_01" type="MeshInstance3D" parent="Stem" unique_id=672439805]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.820221, -0.6580534, 14.69421)
 material_override = ExtResource("1_rborq")
 cast_shadow = 0
 mesh = ExtResource("2_e86vc")
 
-[node name="StemCurbs" type="Node3D" parent="." unique_id=2017141751]
+[node name="StemCurbs" type="Node3D" parent="." unique_id=1315662313]
 
-[node name="Curb_01" type="MeshInstance3D" parent="StemCurbs" unique_id=1300714039]
+[node name="Curb_01" type="MeshInstance3D" parent="StemCurbs" unique_id=275569224]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.41571, -0.56450176, 11.6008835)
 material_override = ExtResource("3_pqi10")
 cast_shadow = 0
 visibility_range_end = 750.0
 mesh = ExtResource("4_i28bq")
 
-[node name="Curb_02" type="MeshInstance3D" parent="StemCurbs" unique_id=484420710]
+[node name="Curb_02" type="MeshInstance3D" parent="StemCurbs" unique_id=282285444]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7851563, -0.54612255, 14.093782)
 material_override = ExtResource("3_pqi10")
 cast_shadow = 0
 visibility_range_end = 750.0
 mesh = ExtResource("5_e86vc")
 
-[node name="Bulb" type="MeshInstance3D" parent="." unique_id=1383825857]
+[node name="Bulb" type="MeshInstance3D" parent="." unique_id=2064473162]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.796753, 2.4914064, -31.774715)
 material_override = ExtResource("1_rborq")
 cast_shadow = 0
 mesh = ExtResource("5_7q5h2")
 
-[node name="BulbCurb" type="MeshInstance3D" parent="." unique_id=1835100483]
+[node name="BulbCurb" type="MeshInstance3D" parent="." unique_id=1370828672]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.796753, 2.6686468, -32.23968)
 material_override = ExtResource("3_pqi10")
 cast_shadow = 0

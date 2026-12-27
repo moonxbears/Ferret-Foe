@@ -283,9 +283,12 @@ fn story_save_round_trips_and_recovers_from_corrupt_lines() {
     original.derailed_loops = 2;
 
     let text = serialize_story_save(&original);
-    let (loaded, warnings) = deserialize_story_save(&text);
+    let (loaded, warnings) = deserialize_story_save(&text).expect("valid story save");
     assert!(warnings.is_empty(), "unexpected warnings: {warnings:?}");
     assert_eq!(loaded, original);
+
+    assert!(deserialize_story_save("").is_err());
+    assert!(deserialize_story_save("[state]\nphase = EpisodePlay\n").is_err());
 
     let corrupt = "\
 [meta]
@@ -301,7 +304,7 @@ skip_cinematics = true
 [shinies]
 ep1_deposited = true
 ";
-    let (repaired, corrupt_warnings) = deserialize_story_save(corrupt);
+    let (repaired, corrupt_warnings) = deserialize_story_save(corrupt).expect("partial story load");
     assert!(!corrupt_warnings.is_empty());
     assert_eq!(repaired.phase, StoryPhase::EpisodePlay);
     assert!(repaired.skip_cinematics);
@@ -1387,7 +1390,7 @@ fn climax_beats_1_through_8_and_2_4s_unlock_wave() {
 
     // Verify PostGameSandbox persists across INI save/load round-trip.
     let saved = serialize_story_save(&state);
-    let (loaded, warnings) = deserialize_story_save(&saved);
+    let (loaded, warnings) = deserialize_story_save(&saved).expect("valid postgame story save");
     assert!(warnings.is_empty(), "unexpected warnings: {warnings:?}");
     assert_eq!(loaded, state);
     assert!(is_postgame_sandbox(&loaded));

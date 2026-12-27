@@ -5,15 +5,15 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_yp4ff"]
 size = Vector3(3.2, 2.95, 2.2)
 
-[node name="BoardwalkKiosk" type="StaticBody3D" unique_id=1698719468]
+[node name="BoardwalkKiosk" type="StaticBody3D" unique_id=704459940]
 metadata/_edit_group_ = true
 metadata/catalog_id = "boardwalk_kiosk"
 metadata/catalog_category = "outdoor"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1065238981]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=173411564]
 visibility_range_end = 220.0
 mesh = ExtResource("1_yp4ff")
 
-[node name="KioskCol" type="CollisionShape3D" parent="." unique_id=1923420505]
+[node name="KioskCol" type="CollisionShape3D" parent="." unique_id=1502457720]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.475, 0)
 shape = SubResource("BoxShape3D_yp4ff")

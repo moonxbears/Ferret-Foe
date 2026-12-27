@@ -35,7 +35,11 @@ use std::collections::BTreeMap;
 /// Explicit deterministic RNG seed for island-wide natural dressing scatter.
 pub const WORLD_DRESSING_SEED: u64 = 0x4652_495A_5A59_4452;
 
-// Visibility cull ranges per dressing class (meters).
+/// Sub-grid divisions per axis inside each `400 × 400 m` tile for ground cover (`2×2 = 200 m` cells).
+const DRESSING_GROUND_COVER_SUB_GRID_DIVS: usize = 2;
+
+// Minimum guaranteed per-instance visibility ranges per dressing class (meters).
+// `scene.rs` expands each emitted batch's `visibility_range_end` by its 3D bounding radius.
 const VIS_RANGE_PINE_GROVE_M: f32 = 950.0;
 const VIS_RANGE_OAK_GROVE_M: f32 = 800.0;
 const VIS_RANGE_ROCK_OUTCROP_M: f32 = 800.0;
@@ -145,7 +149,9 @@ impl DressingKind {
         }
     }
 
-    /// Distance cull radius in meters for this batched `MultiMeshInstance3D`.
+    /// Minimum guaranteed per-instance visibility distance in meters for this dressing kind.
+    /// `scene.rs` adds each emitted batch's 3D bounding radius so Godot's AABB-centered distance
+    /// check never hides instances inside their own visibility radius.
     pub const fn vis_range_end_m(self) -> f32 {
         match self {
             Self::PineGrove => VIS_RANGE_PINE_GROVE_M,
@@ -171,6 +177,18 @@ impl DressingKind {
             Self::Wildflower => VIS_RANGE_WILDFLOWERS_M,
             Self::CattailReed => VIS_RANGE_REEDS_M,
             Self::CoastalBoat => VIS_RANGE_BOATS_M,
+        }
+    }
+
+    /// Sub-grid divisions per axis inside each `400 × 400 m` dressing tile.
+    /// Ground cover uses `2×2` (`200 × 200 m` cells) to shrink bounding-radius compensation;
+    /// trees, rocks, and macro structures stay `1×1` to preserve exact node names and draw calls.
+    pub const fn sub_grid_divs(self) -> usize {
+        match self {
+            Self::Bush | Self::GrassTuft | Self::Wildflower | Self::CattailReed => {
+                DRESSING_GROUND_COVER_SUB_GRID_DIVS
+            }
+            _ => 1,
         }
     }
 

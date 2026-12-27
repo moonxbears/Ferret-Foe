@@ -111,44 +111,58 @@ void fragment() {
 	float crown_grad = smoothstep(0.06, 0.90, mix(v_height_mask, up_fac, 0.58));
 
 	// Rotated multi-axis painterly leaf-cluster breakup + analytic normal gradient (kills plastic blobs).
-	vec3 dp_b = v_world_pos * 1.18;
-	float c0 = eval_leaf_cluster(dp_b);
-	float cx = eval_leaf_cluster(dp_b + vec3(0.14, 0.0, 0.0));
-	float cy = eval_leaf_cluster(dp_b + vec3(0.0, 0.14, 0.0));
-	float cz = eval_leaf_cluster(dp_b + vec3(0.0, 0.0, 0.14));
-	float cluster_step = (smoothstep(-0.34, 0.42, c0) * 2.0 - 1.0) * broad_fade;
-
-	vec3 dp_f = v_world_pos * 3.65;
-	float fine_sprig = eval_leaf_cluster(dp_f) * fine_fade;
+	float cluster_step = 0.0;
+	float fine_sprig = 0.0;
+	vec3 tuft_n = vec3(0.0);
+	if (is_leaf > 0.01 && broad_fade > 0.001) {
+		vec3 dp_b = v_world_pos * 1.18;
+		float c0 = eval_leaf_cluster(dp_b);
+		float cx = eval_leaf_cluster(dp_b + vec3(0.14, 0.0, 0.0));
+		float cy = eval_leaf_cluster(dp_b + vec3(0.0, 0.14, 0.0));
+		float cz = eval_leaf_cluster(dp_b + vec3(0.0, 0.0, 0.14));
+		cluster_step = (smoothstep(-0.34, 0.42, c0) * 2.0 - 1.0) * broad_fade;
+		vec3 tuft_grad = vec3(c0 - cx, c0 - cy, c0 - cz);
+		float tg_len = length(tuft_grad);
+		tuft_n = tg_len > 1e-4 ? (tuft_grad / tg_len) : vec3(0.0);
+		if (fine_fade > 0.001) {
+			fine_sprig = eval_leaf_cluster(v_world_pos * 3.65) * fine_fade;
+		}
+	}
 	float dapple = cluster_step * 0.72 + fine_sprig * 0.28;
 	float pocket_ao = mix(0.76, 1.06, smoothstep(-0.65, 0.35, cluster_step) * broad_fade + (1.0 - broad_fade) * 0.85);
 
 	// Rich painterly canopy grading in linear space: cool pine-emerald shadows -> sunlit olive-chartreuse tips.
-	float crown_ao = mix(1.0 - min(ao_darkness * 1.38, 0.52), 1.06, smoothstep(0.06, 0.86, v_height_mask));
-	vec3 crown_tint = mix(vec3(0.52, 0.78, 0.86), vec3(1.16, 1.10, 0.64), crown_grad);
-	vec3 dapple_tint = mix(vec3(0.74, 0.88, 0.84), vec3(1.14, 1.10, 0.78), clamp(dapple * 0.5 + 0.5, 0.0, 1.0));
-	float dapple_strength = min(leaf_dapple_amp * 1.55, 0.34);
-	vec3 leaf_col = v_albedo * crown_ao * pocket_ao * crown_tint * dapple_tint * (1.0 + dapple * dapple_strength);
+	vec3 leaf_col = vec3(0.0);
+	if (is_leaf > 0.01) {
+		float crown_ao = mix(1.0 - min(ao_darkness * 1.38, 0.52), 1.06, smoothstep(0.06, 0.86, v_height_mask));
+		vec3 crown_tint = mix(vec3(0.52, 0.78, 0.86), vec3(1.16, 1.10, 0.64), crown_grad);
+		vec3 dapple_tint = mix(vec3(0.74, 0.88, 0.84), vec3(1.14, 1.10, 0.78), clamp(dapple * 0.5 + 0.5, 0.0, 1.0));
+		float dapple_strength = min(leaf_dapple_amp * 1.55, 0.34);
+		leaf_col = v_albedo * crown_ao * pocket_ao * crown_tint * dapple_tint * (1.0 + dapple * dapple_strength);
+	}
 
 	// Soft matte painted-clay pastel petals with clean separation (no leaf dapple).
 	vec3 blossom_col = v_albedo * mix(0.90, 1.06, up_fac);
 
 	// Cylindrical furrowed chestnut bark with stronger root-grounding contact AO.
-	float root_ao = mix(0.60, 1.04, smoothstep(0.0, 1.35, v_local_pos.y));
-	float ang = atan(v_local_pos.z, v_local_pos.x + 1e-5);
-	float bark_warp = sin(v_local_pos.y * 2.4 + ang * 2.0) * 0.45;
-	float furrow = (sin(ang * 11.0 + bark_warp) * 0.62 + cos(ang * 23.0 - v_local_pos.y * 1.5) * 0.38) * broad_fade;
-	float bark_strength = bark_grain_amp * 1.65;
-	vec3 bark_col = v_albedo * root_ao * (1.0 + furrow * bark_strength);
+	vec3 bark_col = vec3(0.0);
+	if (is_bark > 0.01) {
+		float root_ao = mix(0.60, 1.04, smoothstep(0.0, 1.35, v_local_pos.y));
+		float furrow = 0.0;
+		if (broad_fade > 0.001) {
+			float ang = atan(v_local_pos.z, v_local_pos.x + 1e-5);
+			float bark_warp = sin(v_local_pos.y * 2.4 + ang * 2.0) * 0.45;
+			furrow = (sin(ang * 11.0 + bark_warp) * 0.62 + cos(ang * 23.0 - v_local_pos.y * 1.5) * 0.38) * broad_fade;
+		}
+		float bark_strength = bark_grain_amp * 1.65;
+		bark_col = v_albedo * root_ao * (1.0 + furrow * bark_strength);
+	}
 
 	vec3 final_col = leaf_col * is_leaf + blossom_col * is_blossom + bark_col * is_bark;
 
 	// World-locked analytic tuft normal relief + soft upward sunlight wrap so crowns read lush & leafy.
 	mat3 view_rot = mat3(VIEW_MATRIX);
 	vec3 view_up = normalize(view_rot * vec3(0.0, 1.0, 0.0));
-	vec3 tuft_grad = vec3(c0 - cx, c0 - cy, c0 - cz);
-	float tg_len = length(tuft_grad);
-	vec3 tuft_n = tg_len > 1e-4 ? (tuft_grad / tg_len) : vec3(0.0);
 	vec3 leaf_bump = (view_rot * tuft_n) * (0.48 * broad_fade * is_leaf);
 	float soft_up_w = 0.24 * is_leaf + 0.14 * is_blossom;
 	NORMAL = normalize(mix(NORMAL + leaf_bump, view_up, soft_up_w));

@@ -11,7 +11,7 @@ bounce = 0.48
 height = 0.7
 radius = 0.24
 
-[node name="Prop_PuddleCone" type="RigidBody3D" unique_id=1523194155]
+[node name="Prop_PuddleCone" type="RigidBody3D" unique_id=544639724]
 mass = 1.4
 physics_material_override = SubResource("PhysicsMaterial_lxe3r")
 linear_damp = 0.16
@@ -19,12 +19,12 @@ angular_damp = 0.2
 metadata/prop_kind = "puddle_cone"
 metadata/_edit_group_ = true
 
-[node name="Collision" type="CollisionShape3D" parent="." unique_id=824076445]
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=369663746]
 shape = SubResource("CylinderShape3D_xxeya")
 
-[node name="Visuals" type="Node3D" parent="." unique_id=1009141162]
+[node name="Visuals" type="Node3D" parent="." unique_id=1815784450]
 
-[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=727040024]
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=691746004]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.35, 0)
 material_override = ExtResource("1_ygmdd")
 cast_shadow = 0

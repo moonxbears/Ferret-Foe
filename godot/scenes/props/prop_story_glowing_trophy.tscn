@@ -16,7 +16,7 @@ bounce = 0.36
 height = 0.56
 radius = 0.24
 
-[node name="Prop_StoryGlowingTrophy" type="RigidBody3D" unique_id=1557962797]
+[node name="Prop_StoryGlowingTrophy" type="RigidBody3D" unique_id=1917808175]
 mass = 2.2
 physics_material_override = SubResource("PhysicsMaterial_8f0sb")
 continuous_cd = true
@@ -26,44 +26,44 @@ metadata/prop_kind = "story_glowing_trophy"
 metadata/story_shiny_id = "glowing_kids_trophy"
 metadata/_edit_group_ = true
 
-[node name="Collision" type="CollisionShape3D" parent="." unique_id=212227174]
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=859633282]
 shape = SubResource("CylinderShape3D_44f5l")
 
-[node name="Visuals" type="Node3D" parent="." unique_id=777591670]
+[node name="Visuals" type="Node3D" parent="." unique_id=828277690]
 
-[node name="Base" type="MeshInstance3D" parent="Visuals" unique_id=1527209786]
+[node name="Base" type="MeshInstance3D" parent="Visuals" unique_id=2035836548]
 transform = Transform3D(0.34, 0, 0, 0, 0.12, 0, 0, 0, 0.34, 0, -0.22, 0)
 material_override = ExtResource("1_55qyy")
 visibility_range_end = 85.0
 mesh = ExtResource("2_wcb6g")
 
-[node name="Stem" type="MeshInstance3D" parent="Visuals" unique_id=201756059]
+[node name="Stem" type="MeshInstance3D" parent="Visuals" unique_id=1829955349]
 transform = Transform3D(0.18, 0, 0, 0, 0.2, 0, 0, 0, 0.18, 0, -0.06, 0)
 material_override = ExtResource("3_8f0sb")
 visibility_range_end = 85.0
 mesh = ExtResource("4_44f5l")
 
-[node name="Cup" type="MeshInstance3D" parent="Visuals" unique_id=1601254348]
+[node name="Cup" type="MeshInstance3D" parent="Visuals" unique_id=1433351708]
 transform = Transform3D(0.34, 0, 0, 0, 0.26, 0, 0, 0, 0.34, 0, 0.15, 0)
 material_override = ExtResource("3_8f0sb")
 visibility_range_end = 85.0
 mesh = ExtResource("5_qv4rn")
 
-[node name="GlowCore" type="MeshInstance3D" parent="Visuals" unique_id=1606579089]
+[node name="GlowCore" type="MeshInstance3D" parent="Visuals" unique_id=1348753606]
 transform = Transform3D(0.26, 0, 0, 0, 0.2, 0, 0, 0, 0.26, 0, 0.27, 0)
 material_override = ExtResource("6_8f0sb")
 cast_shadow = 0
 visibility_range_end = 85.0
 mesh = ExtResource("7_44f5l")
 
-[node name="HandleL" type="MeshInstance3D" parent="Visuals" unique_id=1970944488]
+[node name="HandleL" type="MeshInstance3D" parent="Visuals" unique_id=100133282]
 transform = Transform3D(0.1, 0, 0, 0, 0.14, 0, 0, 0, 0.04, -0.2, 0.16, 0)
 material_override = ExtResource("3_8f0sb")
 cast_shadow = 0
 visibility_range_end = 85.0
 mesh = ExtResource("2_wcb6g")
 
-[node name="HandleR" type="MeshInstance3D" parent="Visuals" unique_id=3555400]
+[node name="HandleR" type="MeshInstance3D" parent="Visuals" unique_id=1951530248]
 transform = Transform3D(0.1, 0, 0, 0, 0.14, 0, 0, 0, 0.04, 0.2, 0.16, 0)
 material_override = ExtResource("3_8f0sb")
 cast_shadow = 0

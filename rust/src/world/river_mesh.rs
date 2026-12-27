@@ -11,10 +11,15 @@
 //!   (rivers sliced into `120 m` `StreamSeg_01..N` ribbons, ponds as `WaterSheet` + subtle gravel `BankRim`),
 //!   all `ShadowCastingSetting::OFF`.
 
+use crate::world::map::coastline::smoothstep;
+use crate::world::map::hydrology::{
+    POND_MESH_TUCK_EXTRA_M, STREAM_RESAMPLE_STEP_M, StreamId, pond_radius_scale, pond_shape_phase,
+    resample_stream_3d, stream_half_widths_at,
+};
 use crate::world::map::{IslandMap, PondSpec, SEA_LEVEL, lerp};
 use crate::world::materials::MaterialPalette;
 use crate::world::mesh_batch::{MeshBuffer, combined_aabb_center};
-use crate::world::road_mesh::BakedNetworkObject;
+use crate::world::road_mesh::{BakedNetworkObject, sample_terrain_mesh_y};
 use godot::builtin::Vector3;
 use godot::classes::geometry_instance_3d::ShadowCastingSetting;
 use godot::classes::{Material, MeshInstance3D, Node3D};
@@ -25,32 +30,21 @@ use godot::prelude::Gd;
 pub const RIVER_SECTION_LEN_M: f32 = 120.0;
 /// Match `water.gdshader`'s river world-scale (`uv_scale = wave_scale * 14.0 = 0.12 * 14.0`).
 const RIVER_UV_METERS_PER_UNIT: f32 = 14.0;
-const RIVER_MAX_SEG_LEN_M: f32 = 7.0;
 const RIVER_STREAM_VIS_RANGE_END_M: f32 = 650.0;
 const WATERFALL_SHEET_VIS_RANGE_END_M: f32 = 1400.0;
 const PLUNGE_POOL_VIS_RANGE_END_M: f32 = 650.0;
-/// Bank tuck widening so water ribbons slide cleanly underneath carved banks without edge gaps.
-const MAIN_HALF_W_M: f32 = 25.5;
-const TRIB_HALF_W_M: f32 = 12.6;
-const WATERFALL_STREAM_HALF_W_M: f32 = 10.6;
-const RIDGE_CASCADE_HALF_W_M: f32 = 9.0;
 
-/// Slope drop (`dy / horiz_m`) above which a waterfall stream emits a vertical plunge sheet.
-const WATERFALL_SHEET_MIN_SLOPE: f32 = 0.14;
-const WATERFALL_SHEET_MIN_DROP_M: f32 = 3.5;
 const WATERFALL_SHEET_COLS: usize = 6;
-const WATERFALL_SHEET_ROWS: usize = 8;
-/// Lift of ocean-level plunge pools above `SEA_LEVEL` to prevent z-fighting with wave crests (`±0.22 m`).
-const COVE_POOL_Y_M: f32 = SEA_LEVEL + 0.28;
-const POOL_SEGS: usize = 16;
+const WATERFALL_SHEET_ROWS: usize = 14;
+const POOL_SEGS: usize = 24;
+const POOL_MID_RING_SCALE: f32 = 0.58;
 
 /// Standalone inland pond oval mesh and pebble rim geometry constants.
 const POND_SEGS: usize = 32;
 const POND_WATER_MID_SCALE: f32 = 0.62;
-const POND_WATER_OUTER_SCALE: f32 = 1.06;
-const POND_RIM_INNER_SCALE: f32 = 0.86;
-const POND_RIM_OUTER_SCALE: f32 = 1.18;
-const POND_RIM_INNER_DROP_M: f32 = 0.38;
+const POND_RIM_INNER_SCALE: f32 = 0.88;
+const POND_RIM_OUTER_SCALE: f32 = 1.12;
+const POND_RIM_INNER_DROP_M: f32 = 0.36;
 const POND_RIM_OUTER_LIFT_M: f32 = 0.045;
 const POND_RIM_FLOOR_CLEAR_M: f32 = 0.03;
 const POND_RIM_UV_METERS_PER_UNIT: f32 = 4.0;
@@ -71,7 +65,6 @@ pub struct PondParts {
 #[derive(Debug, Clone, Default)]
 pub struct StreamParts {
     pub stream_sections: Vec<MeshBuffer>,
-    pub riverbed_sections: Vec<MeshBuffer>,
     pub falls_sheets: Vec<MeshBuffer>,
     pub plunge_pools: Vec<MeshBuffer>,
     /// Resampled vertical profile recorded for monotonicity unit testing.
@@ -100,12 +93,10 @@ pub struct RiverNetworkBuffers {
 }
 
 #[derive(Clone, Copy)]
-struct StreamSpec<'a> {
+struct StreamEmitSpec<'a> {
+    id: StreamId,
     pts: &'a [[f32; 2]],
     ys: &'a [f32],
-    half_width_m: f32,
-    taper_start_frac: f32,
-    is_waterfall_source: bool,
 }
 
 #[inline]
@@ -127,86 +118,46 @@ fn normalize3(v: [f32; 3]) -> [f32; 3] {
     [v[0] * inv, v[1] * inv, v[2] * inv]
 }
 
-/// Resample a `(pts, ys)` polyline strictly monotonically with max horizontal segment spacing.
-fn resample_stream(pts: &[[f32; 2]], ys: &[f32], max_seg_m: f32) -> (Vec<[f32; 3]>, Vec<f32>) {
-    if pts.len() < 2 || ys.len() != pts.len() {
-        return (Vec::new(), Vec::new());
-    }
-    let mut out_pts = Vec::with_capacity(pts.len() * 2);
-    let mut out_y = Vec::with_capacity(pts.len() * 2);
-    out_pts.push([pts[0][0], ys[0], pts[0][1]]);
-    out_y.push(ys[0]);
-    for i in 0..pts.len() - 1 {
-        let a = pts[i];
-        let b = pts[i + 1];
-        let ya = ys[i];
-        let yb = ys[i + 1];
-        let dist = (b[0] - a[0]).hypot(b[1] - a[1]);
-        if dist < 0.05 {
-            continue;
-        }
-        let steps = (dist / max_seg_m).ceil().max(1.0) as usize;
-        for s in 1..=steps {
-            let t = s as f32 / steps as f32;
-            let y = lerp(ya, yb, t);
-            out_pts.push([lerp(a[0], b[0], t), y, lerp(a[1], b[1], t)]);
-            out_y.push(y);
-        }
-    }
-    (out_pts, out_y)
-}
-
-fn push_cw_quad_up(
+fn push_cw_quad_up_smooth(
     buf: &mut MeshBuffer,
     l0: [f32; 3],
     r0: [f32; 3],
     l1: [f32; 3],
     r1: [f32; 3],
+    n0: [f32; 3],
+    n1: [f32; 3],
     uv_l0: [f32; 2],
     uv_r0: [f32; 2],
     uv_l1: [f32; 2],
     uv_r1: [f32; 2],
 ) {
-    let e1 = [l1[0] - l0[0], l1[1] - l0[1], l1[2] - l0[2]];
-    let e2 = [r1[0] - l0[0], r1[1] - l0[1], r1[2] - l0[2]];
-    let n = normalize3(cross3(e2, e1));
     let base = buf.positions.len() as i32;
     buf.positions.extend_from_slice(&[l0, r0, l1, r1]);
-    buf.normals.extend_from_slice(&[n, n, n, n]);
+    buf.normals.extend_from_slice(&[n0, n0, n1, n1]);
     buf.uvs.extend_from_slice(&[uv_l0, uv_r0, uv_l1, uv_r1]);
     buf.indices
         .extend_from_slice(&[base, base + 2, base + 3, base, base + 3, base + 1]);
 }
 
-/// Riverbed stone ribbon drop beneath inland river water surfaces in meters.
-const RIVERBED_DROP_M: f32 = 1.35;
 /// Extra margin keeping shelf stream ribbons clear of open cove ocean beyond cliff plunge bases.
 const WATERFALL_COVE_CUTOFF_Y_M: f32 = SEA_LEVEL + 0.45;
-/// Small distance past the dry cliff shoreline where an ocean waterfall plunge sheet enters the surf pool.
-const WATERFALL_OCEAN_PLUNGE_PAST_SHORE_M: f32 = 1.6;
-/// Maximum forward cliff clearance nudge so curved waterfall sheets never clip rock ledges.
-const WATERFALL_CLIFF_CLEARANCE_M: f32 = 0.65;
-const WATERFALL_CLIFF_PUSH_MAX_M: f32 = 4.0;
-/// Final vertical tuck distance so tributaries enter `river_main` without a raised step edge.
-const TRIBUTARY_CONFLUENCE_TUCK_M: f32 = 0.05;
+/// Gentle cliff clearance so curved waterfall sheets pour cleanly over rock brows without poking rock.
+const WATERFALL_CLIFF_CLEARANCE_M: f32 = 0.45;
+const WATERFALL_CLIFF_PUSH_MAX_M: f32 = 2.80;
+/// Upstream overlap anchoring the waterfall sheet's `v=0` fade-in seamlessly inside the shelf ribbon.
+const WATERFALL_TOP_OVERLAP_M: f32 = 3.2;
+/// Final vertical tuck distance so tributaries enter receiving streams without a raised step edge.
+const TRIBUTARY_CONFLUENCE_TUCK_M: f32 = 0.03;
 
-fn emit_stream_parts(map: &IslandMap, spec: StreamSpec<'_>) -> StreamParts {
+fn emit_stream_parts(map: &IslandMap, spec: StreamEmitSpec<'_>) -> StreamParts {
     let mut out = StreamParts::default();
-    let (pts, ys) = resample_stream(spec.pts, spec.ys, RIVER_MAX_SEG_LEN_M);
+    let (pts, ys, arcs) = resample_stream_3d(spec.pts, spec.ys, STREAM_RESAMPLE_STEP_M);
     let n = pts.len();
     if n < 2 {
         return out;
     }
     out.profile = ys;
-
-    let mut arc = 0.0_f32;
-    let mut arcs = Vec::with_capacity(n);
-    arcs.push(0.0);
-    for i in 1..n {
-        arc += (pts[i][0] - pts[i - 1][0]).hypot(pts[i][2] - pts[i - 1][2]);
-        arcs.push(arc);
-    }
-    let total_len = arc.max(1.0);
+    let total_len = arcs.last().copied().unwrap_or(1.0).max(1.0);
 
     let mut rights = Vec::with_capacity(n);
     for i in 0..n {
@@ -218,48 +169,40 @@ fn emit_stream_parts(map: &IslandMap, spec: StreamSpec<'_>) -> StreamParts {
         rights.push([-dz / len, dx / len]);
     }
 
-    // For waterfall streams, identify steep drop spans so flat stream bars never slice through
-    // plunging waterfall sheets or jut out across open SW cove water as rigid straight bars.
+    // Skip stream segments covered by canonical waterfall plunge drops or extending into open SW cove.
     let mut skip_seg = vec![false; n - 1];
-    if spec.is_waterfall_source {
-        let mut i = 0;
-        while i + 1 < n {
-            let horiz = (pts[i + 1][0] - pts[i][0]).hypot(pts[i + 1][2] - pts[i][2]).max(0.1);
-            let drop = pts[i][1] - pts[i + 1][1];
-            if drop / horiz >= WATERFALL_SHEET_MIN_SLOPE {
-                let start = i;
-                while i + 1 < n {
-                    let h = (pts[i + 1][0] - pts[i][0]).hypot(pts[i + 1][2] - pts[i][2]).max(0.1);
-                    let d = pts[i][1] - pts[i + 1][1];
-                    if d / h < WATERFALL_SHEET_MIN_SLOPE * 0.72 {
-                        break;
-                    }
-                    i += 1;
-                }
-                let end = i;
-                if pts[start][1] - pts[end][1] >= WATERFALL_SHEET_MIN_DROP_M {
-                    // Skip the full steep span so no rigid sloping ribbon slices through the plunging sheet;
-                    // the upstream shelf connects at `start` and the plunge pool covers `end`.
-                    for s in start..end {
-                        skip_seg[s] = true;
-                    }
-                }
-            } else {
-                i += 1;
+    let stream_drops: Vec<_> = map
+        .hydrology
+        .drops
+        .iter()
+        .filter(|d| d.stream_id == spec.id)
+        .copied()
+        .collect();
+    for drop in &stream_drops {
+        for i in 0..n - 1 {
+            let mid_arc = (arcs[i] + arcs[i + 1]) * 0.5;
+            if mid_arc >= drop.start_arc_m - 0.1 && mid_arc <= drop.end_arc_m + 0.1 {
+                skip_seg[i] = true;
+            }
+            if drop.reaches_ocean && mid_arc >= drop.end_arc_m - 0.1 {
+                skip_seg[i] = true;
             }
         }
-        // Trim any cove-level segment where the centerline or either bank corner enters open ocean.
+    }
+    if spec.id.is_waterfall_source() {
         for i in 0..n - 1 {
+            if skip_seg[i] {
+                continue;
+            }
             let p0 = pts[i];
             let p1 = pts[i + 1];
-            let min_y = p0[1].min(p1[1]);
-            if min_y > WATERFALL_COVE_CUTOFF_Y_M {
+            if p0[1].min(p1[1]) > WATERFALL_COVE_CUTOFF_Y_M {
                 continue;
             }
             let frac0 = (arcs[i] / total_len).clamp(0.0, 1.0);
             let frac1 = (arcs[i + 1] / total_len).clamp(0.0, 1.0);
-            let hw0 = spec.half_width_m * lerp(spec.taper_start_frac, 1.0, (frac0 * 2.5).clamp(0.0, 1.0));
-            let hw1 = spec.half_width_m * lerp(spec.taper_start_frac, 1.0, (frac1 * 2.5).clamp(0.0, 1.0));
+            let (_, hw0) = stream_half_widths_at(spec.id, frac0);
+            let (_, hw1) = stream_half_widths_at(spec.id, frac1);
             let [r0x, r0z] = rights[i];
             let [r1x, r1z] = rights[i + 1];
             let mx = (p0[0] + p1[0]) * 0.5;
@@ -277,26 +220,73 @@ fn emit_stream_parts(map: &IslandMap, spec: StreamSpec<'_>) -> StreamParts {
         }
     }
 
+    // Precompute smooth C1-continuous per-station normals so consecutive quads share identical
+    // boundary normals with zero horizontal Fresnel shading stripes across bends or slope changes.
+    let mut station_normals = vec![[0.0_f32, 1.0_f32, 0.0_f32]; n];
+    for i in 0..n {
+        let p_prev = if i > 0 && !skip_seg[i - 1] { pts[i - 1] } else { pts[i] };
+        let p_next = if i + 1 < n && !skip_seg[i] { pts[i + 1] } else { pts[i] };
+        let fwd = [p_next[0] - p_prev[0], p_next[1] - p_prev[1], p_next[2] - p_prev[2]];
+        let right = [rights[i][0], 0.0, rights[i][1]];
+        let n_raw = normalize3(cross3(right, fwd));
+        station_normals[i] = if n_raw[1] > 0.1 { n_raw } else { [0.0, 1.0, 0.0] };
+    }
+    for _ in 0..4 {
+        let prev_n = station_normals.clone();
+        for i in 0..n {
+            let has_prev = i > 0 && !skip_seg[i - 1];
+            let has_next = i + 1 < n && !skip_seg[i];
+            let (mut sx, mut sy, mut sz) = (prev_n[i][0] * 0.50, prev_n[i][1] * 0.50, prev_n[i][2] * 0.50);
+            if has_prev {
+                sx += prev_n[i - 1][0] * 0.25;
+                sy += prev_n[i - 1][1] * 0.25;
+                sz += prev_n[i - 1][2] * 0.25;
+            } else {
+                sx += prev_n[i][0] * 0.25;
+                sy += prev_n[i][1] * 0.25;
+                sz += prev_n[i][2] * 0.25;
+            }
+            if has_next {
+                sx += prev_n[i + 1][0] * 0.25;
+                sy += prev_n[i + 1][1] * 0.25;
+                sz += prev_n[i + 1][2] * 0.25;
+            } else {
+                sx += prev_n[i][0] * 0.25;
+                sy += prev_n[i][1] * 0.25;
+                sz += prev_n[i][2] * 0.25;
+            }
+            station_normals[i] = normalize3([sx, sy, sz]);
+        }
+    }
+    // Blend tributary confluence tails smoothly toward horizontal river_main normal `(0, 1, 0)`
+    // so Fresnel sky reflections merge invisibly across the Y-confluence and RidgeCascade mouth.
+    if !spec.id.is_main() && !spec.id.has_ocean_outlet() {
+        let blend_count = 5.min(n);
+        for k in 0..blend_count {
+            let idx = n - 1 - k;
+            let w = 1.0 - (k as f32 / blend_count as f32);
+            let s = w * w * (3.0 - 2.0 * w);
+            let cur = station_normals[idx];
+            station_normals[idx] = normalize3([lerp(cur[0], 0.0, s), lerp(cur[1], 1.0, s), lerp(cur[2], 0.0, s)]);
+        }
+    }
+
     let mut current = MeshBuffer::new();
-    let mut bed_current = MeshBuffer::new();
     let mut section_start_arc = arcs[0];
-    let flush_pair = |current: &mut MeshBuffer, bed_current: &mut MeshBuffer, out: &mut StreamParts| {
+    let flush = |current: &mut MeshBuffer, out: &mut StreamParts| {
         if !current.is_empty() {
             out.stream_sections.push(std::mem::take(current));
-        }
-        if !bed_current.is_empty() {
-            out.riverbed_sections.push(std::mem::take(bed_current));
         }
     };
 
     for i in 0..n - 1 {
         if skip_seg[i] {
-            flush_pair(&mut current, &mut bed_current, &mut out);
+            flush(&mut current, &mut out);
             section_start_arc = arcs[i + 1];
             continue;
         }
         if !current.is_empty() && arcs[i + 1] - section_start_arc > RIVER_SECTION_LEN_M {
-            flush_pair(&mut current, &mut bed_current, &mut out);
+            flush(&mut current, &mut out);
             section_start_arc = arcs[i];
         } else if current.is_empty() {
             section_start_arc = arcs[i];
@@ -305,8 +295,8 @@ fn emit_stream_parts(map: &IslandMap, spec: StreamSpec<'_>) -> StreamParts {
         let p1 = pts[i + 1];
         let frac0 = (arcs[i] / total_len).clamp(0.0, 1.0);
         let frac1 = (arcs[i + 1] / total_len).clamp(0.0, 1.0);
-        let hw0 = spec.half_width_m * lerp(spec.taper_start_frac, 1.0, (frac0 * 2.5).clamp(0.0, 1.0));
-        let hw1 = spec.half_width_m * lerp(spec.taper_start_frac, 1.0, (frac1 * 2.5).clamp(0.0, 1.0));
+        let (_, hw0) = stream_half_widths_at(spec.id, frac0);
+        let (_, hw1) = stream_half_widths_at(spec.id, frac1);
         let [r0x, r0z] = rights[i];
         let [r1x, r1z] = rights[i + 1];
 
@@ -322,119 +312,42 @@ fn emit_stream_parts(map: &IslandMap, spec: StreamSpec<'_>) -> StreamParts {
         let u_r0 = hw0 / RIVER_UV_METERS_PER_UNIT;
         let u_l1 = -hw1 / RIVER_UV_METERS_PER_UNIT;
         let u_r1 = hw1 / RIVER_UV_METERS_PER_UNIT;
-        push_cw_quad_up(&mut current, l0, r0, l1, r1, [u_l0, v0], [u_r0, v0], [u_l1, v1], [u_r1, v1]);
+        push_cw_quad_up_smooth(
+            &mut current,
+            l0,
+            r0,
+            l1,
+            r1,
+            station_normals[i],
+            station_normals[i + 1],
+            [u_l0, v0],
+            [u_r0, v0],
+            [u_l1, v1],
+            [u_r1, v1],
+        );
+    }
+    flush(&mut current, &mut out);
 
-        if !spec.is_waterfall_source {
-            let bed_l0 = [l0[0], p0[1] - RIVERBED_DROP_M, l0[2]];
-            let bed_r0 = [r0[0], p0[1] - RIVERBED_DROP_M, r0[2]];
-            let bed_l1 = [l1[0], p1[1] - RIVERBED_DROP_M, l1[2]];
-            let bed_r1 = [r1[0], p1[1] - RIVERBED_DROP_M, r1[2]];
-            push_cw_quad_up(
-                &mut bed_current,
-                bed_l0,
-                bed_r0,
-                bed_l1,
-                bed_r1,
-                [u_l0, v0],
-                [u_r0, v0],
-                [u_l1, v1],
-                [u_r1, v1],
-            );
+    // Emit waterfall plunge sheets & plunge pools directly from canonical `map.hydrology`.
+    for drop in &stream_drops {
+        let mut sheet = MeshBuffer::new();
+        emit_plunge_sheet(map, &mut sheet, drop.top, drop.bot, drop.fwd_xz, drop.half_width_m);
+        if !sheet.is_empty() {
+            out.falls_sheets.push(sheet);
         }
     }
-    flush_pair(&mut current, &mut bed_current, &mut out);
-
-    if spec.is_waterfall_source {
-        emit_waterfall_drops_from_profile(map, &pts, spec.half_width_m * 0.92, &mut out);
+    for pool in map.hydrology.plunge_pools.iter().filter(|p| p.stream_id == spec.id) {
+        let mut buf = MeshBuffer::new();
+        emit_plunge_pool(&mut buf, pool.cx, pool.water_y_m, pool.cz, pool.mesh_radius_m);
+        if !buf.is_empty() {
+            out.plunge_pools.push(buf);
+        }
     }
     out
 }
 
-/// Detect contiguous steep drop spans along a stream profile and drape permanent vertical plunge sheets.
-fn emit_waterfall_drops_from_profile(
-    map: &IslandMap,
-    pts: &[[f32; 3]],
-    half_width_m: f32,
-    out: &mut StreamParts,
-) {
-    let n = pts.len();
-    let mut i = 0;
-    while i + 1 < n {
-        let horiz = (pts[i + 1][0] - pts[i][0]).hypot(pts[i + 1][2] - pts[i][2]).max(0.1);
-        let drop = pts[i][1] - pts[i + 1][1];
-        if drop / horiz < WATERFALL_SHEET_MIN_SLOPE {
-            i += 1;
-            continue;
-        }
-        let start = i;
-        while i + 1 < n {
-            let h = (pts[i + 1][0] - pts[i][0]).hypot(pts[i + 1][2] - pts[i][2]).max(0.1);
-            let d = pts[i][1] - pts[i + 1][1];
-            if d / h < WATERFALL_SHEET_MIN_SLOPE * 0.72 {
-                break;
-            }
-            i += 1;
-        }
-        let end = i;
-        let total_drop = pts[start][1] - pts[end][1];
-        if total_drop < WATERFALL_SHEET_MIN_DROP_M {
-            continue;
-        }
-
-        let top = pts[start];
-        let mut bot = pts[end];
-        let fx = bot[0] - top[0];
-        let fz = bot[2] - top[2];
-        let flen = fx.hypot(fz).max(0.1);
-        let fwd = [fx / flen, fz / flen];
-        let reaches_ocean = bot[1] <= SEA_LEVEL + 1.0;
-        if reaches_ocean {
-            // Pull ocean-bound plunge sheets back to the actual dry cliff shoreline so they never ramp over open sea.
-            let mut shore_idx = start;
-            for k in (start..=end).rev() {
-                if map.is_land(pts[k][0], pts[k][2]) {
-                    shore_idx = k;
-                    break;
-                }
-            }
-            bot = [
-                pts[shore_idx][0] + fwd[0] * WATERFALL_OCEAN_PLUNGE_PAST_SHORE_M,
-                SEA_LEVEL,
-                pts[shore_idx][2] + fwd[1] * WATERFALL_OCEAN_PLUNGE_PAST_SHORE_M,
-            ];
-        }
-        let pool_y = if reaches_ocean {
-            COVE_POOL_Y_M
-        } else {
-            bot[1] + 0.14
-        };
-        let mut sheet = MeshBuffer::new();
-        emit_plunge_sheet(
-            map,
-            &mut sheet,
-            top,
-            [bot[0], pool_y - 0.18, bot[2]],
-            fwd,
-            half_width_m,
-        );
-        if !sheet.is_empty() {
-            out.falls_sheets.push(sheet);
-        }
-        let pool_radius_m = if reaches_ocean {
-            half_width_m * 1.95
-        } else {
-            half_width_m * 1.75
-        };
-        let mut pool = MeshBuffer::new();
-        emit_plunge_pool(&mut pool, bot[0], pool_y, bot[2], pool_radius_m);
-        if !pool.is_empty() {
-            out.plunge_pools.push(pool);
-        }
-    }
-}
-
-/// Emit a slightly arched curved waterfall plunge sheet with `UV.y = 0` (top crest) -> `1` (bottom base),
-/// clearing cliff rock faces smoothly so sheets drape naturally into plunge pools.
+/// Emit a cliff-hugging curved waterfall plunge sheet with `UV.y = 0` (top crest) -> `1` (bottom base),
+/// overlapping the upstream shelf lip smoothly and clearing left/center/right sculpted rock brows.
 fn emit_plunge_sheet(
     map: &IslandMap,
     buf: &mut MeshBuffer,
@@ -446,30 +359,86 @@ fn emit_plunge_sheet(
     // Sheet horizontal right axis when looking from +fwd back at the waterfall face: up x fwd = (fz, 0, -fx).
     let sx = fwd_xz[1];
     let sz = -fwd_xz[0];
-    let drop_h = (top[1] - bot[1]).max(1.0);
-    let bulge_m = (drop_h * 0.08).clamp(0.8, 2.2);
+    // Overlap the sheet's `v=0` fade-in upstream into the flat shelf ribbon so zero rock gap shows at the crest.
+    let start_top = [
+        top[0] - fwd_xz[0] * WATERFALL_TOP_OVERLAP_M,
+        top[1] + 0.03,
+        top[2] - fwd_xz[1] * WATERFALL_TOP_OVERLAP_M,
+    ];
+    let drop_h = (start_top[1] - bot[1]).max(1.0);
+    let bulge_m = (drop_h * 0.045).clamp(0.55, 1.35);
 
-    let mut grid = Vec::with_capacity((WATERFALL_SHEET_ROWS + 1) * (WATERFALL_SHEET_COLS + 1));
+    // Pass 1: Compute terrain-clearing centerline curve across all rows (horizontal pour over brow -> gravity drop).
+    let mut row_centers: Vec<[f32; 3]> = Vec::with_capacity(WATERFALL_SHEET_ROWS + 1);
+    let mut row_flares: Vec<f32> = Vec::with_capacity(WATERFALL_SHEET_ROWS + 1);
+    let mut prev_s = -1.0e6_f32;
+    let mut prev_y = f32::INFINITY;
     for r in 0..=WATERFALL_SHEET_ROWS {
         let v = r as f32 / WATERFALL_SHEET_ROWS as f32;
-        // Steep cliff-hugging falling-water lip clearing rock ledges cleanly into the surf line.
-        let arch = v.powf(0.45);
+        let flare = lerp(1.02, 1.16, v);
+        // Pour horizontally out over the brow before accelerating downward so rock shelves never poke through.
+        let arch = v.powf(0.72);
         let bulge = (v * std::f32::consts::PI).sin() * bulge_m;
-        let base_cx = lerp(top[0], bot[0], arch) + fwd_xz[0] * bulge;
-        let base_cz = lerp(top[2], bot[2], arch) + fwd_xz[1] * bulge;
-        let cy = lerp(top[1], bot[1], v * v * 0.45 + v * 0.55);
+        let base_cx = lerp(start_top[0], bot[0], arch) + fwd_xz[0] * bulge;
+        let base_cz = lerp(start_top[2], bot[2], arch) + fwd_xz[1] * bulge;
+        let mut cy = lerp(start_top[1], bot[1], v.powf(1.85));
         let mut extra_push = 0.0_f32;
-        if v > 0.05 && v < 0.95 {
-            let terrain_y = map.height(base_cx, base_cz);
-            if terrain_y + WATERFALL_CLIFF_CLEARANCE_M > cy {
-                extra_push = (terrain_y + WATERFALL_CLIFF_CLEARANCE_M - cy)
-                    .clamp(0.0, WATERFALL_CLIFF_PUSH_MAX_M);
+        if r > 0 && r < WATERFALL_SHEET_ROWS {
+            // Probe left/center/right inside the carved cliff chute (keeping clear of raised side banks).
+            let mut max_terr_y = f32::NEG_INFINITY;
+            for lat_frac in [-0.55_f32, 0.0, 0.55] {
+                let across = lat_frac * half_width_m * flare;
+                let ty = sample_terrain_mesh_y(map, base_cx + sx * across, base_cz + sz * across);
+                if ty > max_terr_y {
+                    max_terr_y = ty;
+                }
+            }
+            let target_y = max_terr_y + WATERFALL_CLIFF_CLEARANCE_M;
+            if target_y > cy {
+                let deficit = target_y - cy;
+                // Lift over the flat upper brow (`v < 0.56`) and push forward along the steep cliff face.
+                let brow_w = 1.0 - smoothstep(0.12, 0.56, v);
+                let face_w = 1.0 - brow_w * 0.60;
+                cy += (deficit * brow_w).min(3.6);
+                extra_push = (deficit * face_w).clamp(0.0, WATERFALL_CLIFF_PUSH_MAX_M);
             }
         }
-        let cx = base_cx + fwd_xz[0] * extra_push;
-        let cz = base_cz + fwd_xz[1] * extra_push;
-        let flare = lerp(0.92, 1.24, v);
-        let n = normalize3([fwd_xz[0], 0.24, fwd_xz[1]]);
+        let mut cx = base_cx + fwd_xz[0] * extra_push;
+        let mut cz = base_cz + fwd_xz[1] * extra_push;
+        // Enforce strictly monotonic forward & downward progression so zero sheet triangles ever fold.
+        let cur_s = (cx - start_top[0]) * fwd_xz[0] + (cz - start_top[2]) * fwd_xz[1];
+        if r > 0 && cur_s < prev_s + 0.08 {
+            let nudge = (prev_s + 0.08) - cur_s;
+            cx += fwd_xz[0] * nudge;
+            cz += fwd_xz[1] * nudge;
+            prev_s += 0.08;
+        } else {
+            prev_s = cur_s;
+        }
+        if r > 0 && r < WATERFALL_SHEET_ROWS {
+            cy = cy.min(prev_y - 0.02).max(bot[1] + 0.02);
+        }
+        prev_y = cy;
+        row_centers.push([cx, cy, cz]);
+        row_flares.push(flare);
+    }
+
+    // Pass 2: Emit vertices with smooth outward normals derived directly from row tangents
+    // (rotates smoothly from upward `(0,1,0)` at the pouring crest lip to `+fwd` down the curtain).
+    let mut grid = Vec::with_capacity((WATERFALL_SHEET_ROWS + 1) * (WATERFALL_SHEET_COLS + 1));
+    let side_vec = [sx, 0.0, sz];
+    for r in 0..=WATERFALL_SHEET_ROWS {
+        let v = r as f32 / WATERFALL_SHEET_ROWS as f32;
+        let c_prev = row_centers[r.saturating_sub(1)];
+        let c_next = row_centers[(r + 1).min(WATERFALL_SHEET_ROWS)];
+        let tangent_down = [
+            c_next[0] - c_prev[0],
+            c_next[1] - c_prev[1],
+            c_next[2] - c_prev[2],
+        ];
+        let n = normalize3(cross3(tangent_down, side_vec));
+        let [cx, cy, cz] = row_centers[r];
+        let flare = row_flares[r];
         for c in 0..=WATERFALL_SHEET_COLS {
             let u = c as f32 / WATERFALL_SHEET_COLS as f32;
             let across = (u - 0.5) * 2.0 * half_width_m * flare;
@@ -488,7 +457,7 @@ fn emit_plunge_sheet(
             let t1 = grid[r * stride + c + 1];
             let b0 = grid[(r + 1) * stride + c];
             let b1 = grid[(r + 1) * stride + c + 1];
-            // Godot CW outward facing +fwd: (t0, b1, b0) and (t0, t1, b1).
+            // Godot CW outward facing +fwd: (t0, t1, b1) and (t0, b1, b0).
             buf.indices.extend_from_slice(&[t0, t1, b1, t0, b1, b0]);
         }
     }
@@ -500,19 +469,29 @@ fn emit_plunge_pool(buf: &mut MeshBuffer, cx: f32, y: f32, cz: f32, radius_m: f3
     buf.normals.push([0.0, 1.0, 0.0]);
     buf.uvs.push([0.5, 0.5]);
 
-    let mut rim = Vec::with_capacity(POOL_SEGS + 1);
+    let mut mid_ring = Vec::with_capacity(POOL_SEGS + 1);
+    let mut out_ring = Vec::with_capacity(POOL_SEGS + 1);
     for k in 0..=POOL_SEGS {
         let ang = (k % POOL_SEGS) as f32 / POOL_SEGS as f32 * std::f32::consts::TAU;
         let (sa, ca) = ang.sin_cos();
-        let idx = buf.positions.len() as i32;
+        let mr = radius_m * POOL_MID_RING_SCALE;
+        let mi = buf.positions.len() as i32;
+        buf.positions.push([cx + ca * mr, y, cz + sa * mr]);
+        buf.normals.push([0.0, 1.0, 0.0]);
+        buf.uvs.push([0.5 + ca * 0.5 * POOL_MID_RING_SCALE, 0.5 + sa * 0.5 * POOL_MID_RING_SCALE]);
+        mid_ring.push(mi);
+
+        let oi = buf.positions.len() as i32;
         buf.positions.push([cx + ca * radius_m, y, cz + sa * radius_m]);
         buf.normals.push([0.0, 1.0, 0.0]);
         buf.uvs.push([0.5 + ca * 0.5, 0.5 + sa * 0.5]);
-        rim.push(idx);
+        out_ring.push(oi);
     }
     for k in 0..POOL_SEGS {
         // Increasing angle in XZ gives CW upward triangles.
-        buf.indices.extend_from_slice(&[center_idx, rim[k], rim[k + 1]]);
+        buf.indices.extend_from_slice(&[center_idx, mid_ring[k], mid_ring[k + 1]]);
+        buf.indices.extend_from_slice(&[mid_ring[k], out_ring[k], out_ring[k + 1]]);
+        buf.indices.extend_from_slice(&[mid_ring[k], out_ring[k + 1], mid_ring[k + 1]]);
     }
 }
 
@@ -546,12 +525,10 @@ fn tuck_tributary_end(ys: &[f32], main_start_y: f32) -> Vec<f32> {
 pub fn build_river_network_parts(map: &IslandMap) -> RiverNetworkParts {
     let river_main = emit_stream_parts(
         map,
-        StreamSpec {
+        StreamEmitSpec {
+            id: StreamId::RiverMain,
             pts: &map.river_main,
             ys: &map.river_main_y,
-            half_width_m: MAIN_HALF_W_M,
-            taper_start_frac: 0.85,
-            is_waterfall_source: false,
         },
     );
     let main_start_y = map.river_main_y.first().copied().unwrap_or(SEA_LEVEL);
@@ -559,52 +536,44 @@ pub fn build_river_network_parts(map: &IslandMap) -> RiverNetworkParts {
     let river_branch_s_y: Vec<f32> = tuck_tributary_end(&map.river_branch_s_y, main_start_y);
     let river_branch_n = emit_stream_parts(
         map,
-        StreamSpec {
+        StreamEmitSpec {
+            id: StreamId::RiverBranchNorth,
             pts: &map.river_branch_n,
             ys: &river_branch_n_y,
-            half_width_m: TRIB_HALF_W_M,
-            taper_start_frac: 0.65,
-            is_waterfall_source: false,
         },
     );
     let river_branch_s = emit_stream_parts(
         map,
-        StreamSpec {
+        StreamEmitSpec {
+            id: StreamId::RiverBranchSouth,
             pts: &map.river_branch_s,
             ys: &river_branch_s_y,
-            half_width_m: TRIB_HALF_W_M,
-            taper_start_frac: 0.65,
-            is_waterfall_source: false,
         },
     );
     let waterfall_west = emit_stream_parts(
         map,
-        StreamSpec {
+        StreamEmitSpec {
+            id: StreamId::WaterfallWest,
             pts: &map.waterfall_west,
             ys: &map.waterfall_west_y,
-            half_width_m: WATERFALL_STREAM_HALF_W_M,
-            taper_start_frac: 0.72,
-            is_waterfall_source: true,
         },
     );
     let waterfall_east = emit_stream_parts(
         map,
-        StreamSpec {
+        StreamEmitSpec {
+            id: StreamId::WaterfallEast,
             pts: &map.waterfall_east,
             ys: &map.waterfall_east_y,
-            half_width_m: WATERFALL_STREAM_HALF_W_M,
-            taper_start_frac: 0.72,
-            is_waterfall_source: true,
         },
     );
+    let rc_end_y = map.ridge_cascade_y.last().copied().unwrap_or(main_start_y);
+    let ridge_cascade_y = tuck_tributary_end(&map.ridge_cascade_y, rc_end_y);
     let ridge_cascade = emit_stream_parts(
         map,
-        StreamSpec {
+        StreamEmitSpec {
+            id: StreamId::RidgeCascade,
             pts: &map.ridge_cascade,
-            ys: &map.ridge_cascade_y,
-            half_width_m: RIDGE_CASCADE_HALF_W_M,
-            taper_start_frac: 0.60,
-            is_waterfall_source: true,
+            ys: &ridge_cascade_y,
         },
     );
 
@@ -678,12 +647,10 @@ fn build_stream_object(
     slug: &str,
     parts: StreamParts,
     river_m: &Gd<Material>,
-    bed_m: &Gd<Material>,
     wf_m: &Gd<Material>,
     pool_m: &Gd<Material>,
 ) -> Option<BakedNetworkObject> {
     let mut refs: Vec<&MeshBuffer> = parts.stream_sections.iter().collect();
-    refs.extend(parts.riverbed_sections.iter());
     refs.extend(parts.falls_sheets.iter());
     refs.extend(parts.plunge_pools.iter());
     if refs.is_empty() {
@@ -699,16 +666,6 @@ fn build_stream_object(
             &format!("StreamSeg_{:02}", i + 1),
             sec,
             river_m,
-            origin,
-            RIVER_STREAM_VIS_RANGE_END_M,
-        );
-    }
-    for (i, bed) in parts.riverbed_sections.into_iter().enumerate() {
-        spawn_water_node(
-            &mut node,
-            &format!("RiverBed_{:02}", i + 1),
-            bed,
-            bed_m,
             origin,
             RIVER_STREAM_VIS_RANGE_END_M,
         );
@@ -745,11 +702,6 @@ fn build_stream_object(
     }
 }
 
-#[inline]
-fn pond_radius_scale(angle_rad: f32, phase: f32) -> f32 {
-    1.0 + 0.045 * (angle_rad * 3.0 + phase).sin() + 0.03 * (angle_rad * 2.0 - phase * 0.7).cos()
-}
-
 fn node_ident_from_name(name: &str) -> String {
     let mut out = String::with_capacity(name.len());
     for token in name.split(|c: char| !c.is_ascii_alphanumeric()) {
@@ -769,11 +721,12 @@ fn node_ident_from_name(name: &str) -> String {
 }
 
 fn emit_pond_parts(map: &IslandMap, spec: &PondSpec) -> PondParts {
-    let phase = spec.x * 0.017 + spec.z * 0.023;
+    let phase = pond_shape_phase(spec);
     let mut water_sheet = MeshBuffer::new();
     let mut bank_rim = MeshBuffer::new();
 
-    // Softly rounded 2-ring oval water surface sheet at `spec.water_y_m` (Godot CW upward).
+    // Softly rounded 2-ring oval water surface sheet at `spec.water_y_m` (Godot CW upward),
+    // with outer ring tucked `POND_MESH_TUCK_EXTRA_M` solidly inside the carved dry bank rim.
     let center_idx = water_sheet.positions.len() as i32;
     water_sheet.positions.push([spec.x, spec.water_y_m, spec.z]);
     water_sheet.normals.push([0.0, 1.0, 0.0]);
@@ -785,6 +738,8 @@ fn emit_pond_parts(map: &IslandMap, spec: &PondSpec) -> PondParts {
         let ang = (k % POND_SEGS) as f32 / POND_SEGS as f32 * std::f32::consts::TAU;
         let (sa, ca) = ang.sin_cos();
         let shape = pond_radius_scale(ang, phase);
+        let dir_r_m = (ca * spec.rx_m).hypot(sa * spec.rz_m) * shape;
+        let outer_scale = 1.0 + POND_MESH_TUCK_EXTRA_M / dir_r_m.max(1.0);
 
         let mx = ca * spec.rx_m * shape * POND_WATER_MID_SCALE;
         let mz = sa * spec.rz_m * shape * POND_WATER_MID_SCALE;
@@ -798,8 +753,8 @@ fn emit_pond_parts(map: &IslandMap, spec: &PondSpec) -> PondParts {
             .push([mx / RIVER_UV_METERS_PER_UNIT, mz / RIVER_UV_METERS_PER_UNIT]);
         mid_ring.push(mi);
 
-        let ox = ca * spec.rx_m * shape * POND_WATER_OUTER_SCALE;
-        let oz = sa * spec.rz_m * shape * POND_WATER_OUTER_SCALE;
+        let ox = ca * spec.rx_m * shape * outer_scale;
+        let oz = sa * spec.rz_m * shape * outer_scale;
         let oi = water_sheet.positions.len() as i32;
         water_sheet
             .positions
@@ -822,7 +777,7 @@ fn emit_pond_parts(map: &IslandMap, spec: &PondSpec) -> PondParts {
             .extend_from_slice(&[mid_ring[k], out_ring[k + 1], mid_ring[k + 1]]);
     }
 
-    // Subtle gravel/pebble shoreline rim tucked from submerged basin floor to dry outer lip.
+    // Subtle gravel/pebble shoreline rim hugging the baked 6.25 m terrain triangles cleanly.
     let mut rim_inner = Vec::with_capacity(POND_SEGS + 1);
     let mut rim_outer = Vec::with_capacity(POND_SEGS + 1);
     let mut rim_arc = 0.0_f32;
@@ -843,8 +798,8 @@ fn emit_pond_parts(map: &IslandMap, spec: &PondSpec) -> PondParts {
         prev_ox = ox;
         prev_oz = oz;
 
-        let inner_g = map.height(ix, iz);
-        let outer_g = map.height(ox, oz);
+        let inner_g = sample_terrain_mesh_y(map, ix, iz);
+        let outer_g = sample_terrain_mesh_y(map, ox, oz);
         let inner_y = (spec.water_y_m - POND_RIM_INNER_DROP_M).max(inner_g + POND_RIM_FLOOR_CLEAR_M);
         let outer_y = outer_g + POND_RIM_OUTER_LIFT_M;
 
@@ -852,14 +807,39 @@ fn emit_pond_parts(map: &IslandMap, spec: &PondSpec) -> PondParts {
         rim_inner.push(([ix, inner_y, iz], [0.0, v]));
         rim_outer.push(([ox, outer_y, oz], [1.0, v]));
     }
+    let mut quad_normals = Vec::with_capacity(POND_SEGS);
+    for k in 0..POND_SEGS {
+        let (o0, _) = rim_outer[k];
+        let (i1, _) = rim_inner[k + 1];
+        let (o1, _) = rim_outer[k + 1];
+        let e1 = [o1[0] - o0[0], o1[1] - o0[1], o1[2] - o0[2]];
+        let e2 = [i1[0] - o0[0], i1[1] - o0[1], i1[2] - o0[2]];
+        quad_normals.push(normalize3(cross3(e2, e1)));
+    }
+    let mut ring_normals = Vec::with_capacity(POND_SEGS + 1);
+    for k in 0..=POND_SEGS {
+        let prev = quad_normals[(k + POND_SEGS - 1) % POND_SEGS];
+        let next = quad_normals[k % POND_SEGS];
+        ring_normals.push(normalize3([prev[0] + next[0], prev[1] + next[1], prev[2] + next[2]]));
+    }
     for k in 0..POND_SEGS {
         let (i0, uvi0) = rim_inner[k];
         let (o0, uvo0) = rim_outer[k];
         let (i1, uvi1) = rim_inner[k + 1];
         let (o1, uvo1) = rim_outer[k + 1];
-        // For increasing angle in XZ, outward is (o - i) and tangent is (i1 - i0).
-        // `push_cw_quad_up` uses cross(r1-l0, l1-l0) with l=i, r=o; verify upward normal by passing (o0, i0, o1, i1).
-        push_cw_quad_up(&mut bank_rim, o0, i0, o1, i1, uvo0, uvi0, uvo1, uvi1);
+        push_cw_quad_up_smooth(
+            &mut bank_rim,
+            o0,
+            i0,
+            o1,
+            i1,
+            ring_normals[k],
+            ring_normals[k + 1],
+            uvo0,
+            uvi0,
+            uvo1,
+            uvi1,
+        );
     }
 
     PondParts {
@@ -919,7 +899,6 @@ pub fn build_river_network_objects(
 ) -> Vec<BakedNetworkObject> {
     let parts = build_river_network_parts(map);
     let river_m: Gd<Material> = mats.water_river.clone().upcast();
-    let bed_m: Gd<Material> = mats.gravel_trail.clone().upcast();
     let wf_m: Gd<Material> = mats.water_waterfall.clone().upcast();
     let pool_m: Gd<Material> = mats.water_pool.clone().upcast();
     let rim_m: Gd<Material> = mats.gravel_trail.clone().upcast();
@@ -934,7 +913,7 @@ pub fn build_river_network_objects(
     ]
     .into_iter()
     .filter_map(|(name, slug, stream)| {
-        build_stream_object(name, slug, stream, &river_m, &bed_m, &wf_m, &pool_m)
+        build_stream_object(name, slug, stream, &river_m, &wf_m, &pool_m)
     })
     .collect();
 
@@ -1063,6 +1042,16 @@ mod tests {
                     w <= MAX_SECTION_XZ_M && d <= MAX_SECTION_XZ_M,
                     "{name}.stream[{i}]: XZ extent ({w:.1} x {d:.1} m) exceeds {MAX_SECTION_XZ_M:.1} m"
                 );
+                // Consecutive quads inside a section share exact smooth boundary normals (zero Fresnel stripes).
+                for q in sec.normals.chunks_exact(4).collect::<Vec<_>>().windows(2) {
+                    let n_end = q[0][2];
+                    let n_start = q[1][0];
+                    let ndot = n_end[0] * n_start[0] + n_end[1] * n_start[1] + n_end[2] * n_start[2];
+                    assert!(
+                        ndot > 0.9999,
+                        "{name}.stream[{i}]: flat normal step between adjacent quads (dot={ndot:.5})"
+                    );
+                }
             }
             for (i, sheet) in p.falls_sheets.iter().enumerate() {
                 let (min, max) = sheet.aabb().expect("falls sheet non-empty");
@@ -1108,6 +1097,13 @@ mod tests {
                         "{name}: seam gap between stream sections"
                     );
                 }
+                let prev_n = prev.normals[prev_end - 1];
+                let next_n = next.normals[0];
+                let ndot = prev_n[0] * next_n[0] + prev_n[1] * next_n[1] + prev_n[2] * next_n[2];
+                assert!(
+                    ndot > 0.9999,
+                    "{name}: normal seam discontinuity across stream sections (dot={ndot:.5})"
+                );
                 let prev_v = prev.uvs[prev_end - 1][1];
                 let next_v = next.uvs[0][1];
                 assert!(
@@ -1182,5 +1178,283 @@ mod tests {
                 );
             }
         }
+    }
+
+    fn tri_bary_y_xz(a: [f32; 3], b: [f32; 3], c: [f32; 3], wx: f32, wz: f32) -> Option<f32> {
+        let v0x = b[0] - a[0];
+        let v0z = b[2] - a[2];
+        let v1x = c[0] - a[0];
+        let v1z = c[2] - a[2];
+        let det = v0x * v1z - v1x * v0z;
+        if det.abs() < 1.0e-5 {
+            return None;
+        }
+        let px = wx - a[0];
+        let pz = wz - a[2];
+        let u = (px * v1z - v1x * pz) / det;
+        let v = (v0x * pz - px * v0z) / det;
+        let w = 1.0 - u - v;
+        if u >= -0.02 && v >= -0.02 && w >= -0.02 {
+            Some(w * a[1] + u * b[1] + v * c[1])
+        } else {
+            None
+        }
+    }
+
+    #[test]
+    fn all_water_bodies_are_strictly_contained_below_baked_terrain_banks() {
+        use crate::world::map::WaterBodyKind;
+
+        let map = IslandMap::new();
+        let parts = build_river_network_parts(&map);
+        let ponds = build_pond_parts(&map);
+
+        // Index every water surface triangle so junction/confluence/spillway vertices can be recognized.
+        struct WaterTri {
+            body: &'static str,
+            mesh_idx: usize,
+            is_stream: bool,
+            a: [f32; 3],
+            b: [f32; 3],
+            c: [f32; 3],
+            aabb: [f32; 4],
+        }
+        let mut all_tris: Vec<WaterTri> = Vec::new();
+        let mut push_buf = |body: &'static str, mesh_idx: usize, is_stream: bool, buf: &MeshBuffer| {
+            for tri in buf.indices.chunks_exact(3) {
+                let a = buf.positions[tri[0] as usize];
+                let b = buf.positions[tri[1] as usize];
+                let c = buf.positions[tri[2] as usize];
+                all_tris.push(WaterTri {
+                    body,
+                    mesh_idx,
+                    is_stream,
+                    a,
+                    b,
+                    c,
+                    aabb: [
+                        a[0].min(b[0]).min(c[0]) - 0.5,
+                        a[0].max(b[0]).max(c[0]) + 0.5,
+                        a[2].min(b[2]).min(c[2]) - 0.5,
+                        a[2].max(b[2]).max(c[2]) + 0.5,
+                    ],
+                });
+            }
+        };
+
+        let streams: [(&'static str, &StreamParts); 6] = [
+            ("river_main", &parts.river_main),
+            ("river_branch_n", &parts.river_branch_n),
+            ("river_branch_s", &parts.river_branch_s),
+            ("waterfall_west", &parts.waterfall_west),
+            ("waterfall_east", &parts.waterfall_east),
+            ("ridge_cascade", &parts.ridge_cascade),
+        ];
+        for (name, p) in streams {
+            for (i, sec) in p.stream_sections.iter().enumerate() {
+                push_buf(name, i, true, sec);
+            }
+            for (i, pool) in p.plunge_pools.iter().enumerate() {
+                push_buf(name, 100 + i, false, pool);
+            }
+        }
+        for pond in &ponds {
+            push_buf(pond.slug, 200, false, &pond.water_sheet);
+        }
+
+        let covered_by_flush_water = |src_body: &'static str, src_idx: usize, src_is_stream: bool, p: [f32; 3]| -> bool {
+            for t in &all_tris {
+                if t.body == src_body && t.mesh_idx == src_idx {
+                    continue;
+                }
+                if t.body == src_body && t.is_stream && src_is_stream {
+                    continue;
+                }
+                if p[0] < t.aabb[0] || p[0] > t.aabb[1] || p[2] < t.aabb[2] || p[2] > t.aabb[3] {
+                    continue;
+                }
+                if let Some(oy) = tri_bary_y_xz(t.a, t.b, t.c, p[0], p[2])
+                    && (oy - p[1]).abs() <= 0.45
+                {
+                    return true;
+                }
+            }
+            false
+        };
+
+        let mut failures: Vec<String> = Vec::new();
+        const MAX_EDGE_OVERHANG_M: f32 = 0.05;
+        const OCEAN_MOUTH_Y_M: f32 = 0.35;
+
+        // 1. Check all 6 streams: outer edges tucked inside baked 6.25 m terrain + recessed centerlines.
+        for (name, p) in streams {
+            for (si, sec) in p.stream_sections.iter().enumerate() {
+                for &v in &sec.positions {
+                    let mesh_y = sample_terrain_mesh_y(&map, v[0], v[2]);
+                    if v[1] <= OCEAN_MOUTH_Y_M && mesh_y <= SEA_LEVEL + 0.05 {
+                        continue;
+                    }
+                    let over = v[1] - mesh_y;
+                    if over > MAX_EDGE_OVERHANG_M && !covered_by_flush_water(name, si, true, v) {
+                        failures.push(format!(
+                            "{name}.StreamSeg_{:02}: edge overhang {over:+.2}m at ({:.1},{:.1}) wy={:.2} mesh_y={mesh_y:.2} raw_h={:.2}",
+                            si + 1, v[0], v[2], v[1], map.height(v[0], v[2])
+                        ));
+                    }
+                }
+                for q in sec.positions.chunks_exact(4) {
+                    let cx = (q[0][0] + q[1][0] + q[2][0] + q[3][0]) * 0.25;
+                    let cy = (q[0][1] + q[1][1] + q[2][1] + q[3][1]) * 0.25;
+                    let cz = (q[0][2] + q[1][2] + q[2][2] + q[3][2]) * 0.25;
+                    let bed_y = sample_terrain_mesh_y(&map, cx, cz);
+                    let depth = cy - bed_y;
+                    if depth < 0.25 {
+                        failures.push(format!(
+                            "{name}.StreamSeg_{:02}: shallow/poking bed depth={depth:+.2}m at ({cx:.1},{cz:.1}) wy={cy:.2} bed_y={bed_y:.2}",
+                            si + 1
+                        ));
+                    }
+                }
+            }
+            // Check plunge pools (center depth + outer rim containment).
+            for (pi, pool) in p.plunge_pools.iter().enumerate() {
+                let pool_y = pool.positions[0][1];
+                let cx = pool.positions[0][0];
+                let cz = pool.positions[0][2];
+                let is_ocean = pool_y <= OCEAN_MOUTH_Y_M;
+                if is_ocean {
+                    if pool_y > 0.18 {
+                        failures.push(format!("{name}.PlungePool_{:02}: ocean pool hovers at y={pool_y:.2}m", pi + 1));
+                    }
+                } else {
+                    let center_y = sample_terrain_mesh_y(&map, cx, cz);
+                    if pool_y - center_y < 0.60 {
+                        failures.push(format!(
+                            "{name}.PlungePool_{:02}: center shallow depth={:.2}m at ({cx:.1},{cz:.1})",
+                            pi + 1, pool_y - center_y
+                        ));
+                    }
+                }
+                // Outer ring vertices sit at indices `2, 4, ..., 2*(POOL_SEGS+1)` (every odd-offset pair after center).
+                for k in 0..POOL_SEGS {
+                    let v = pool.positions[2 + k * 2];
+                    let mesh_y = sample_terrain_mesh_y(&map, v[0], v[2]);
+                    if is_ocean && mesh_y <= SEA_LEVEL + 0.05 {
+                        continue;
+                    }
+                    let over = v[1] - mesh_y;
+                    if over > MAX_EDGE_OVERHANG_M && !covered_by_flush_water(name, 100 + pi, false, v) {
+                        failures.push(format!(
+                            "{name}.PlungePool_{:02}: rim overhang {over:+.2}m at ({:.1},{:.1}) wy={:.2} mesh_y={mesh_y:.2}",
+                            pi + 1, v[0], v[2], v[1]
+                        ));
+                    }
+                }
+            }
+        }
+
+        // 2. Check all 3 ponds: recessed center + outer WaterSheet rim tucked below dry bank.
+        for (spec, pond) in map.ponds.iter().zip(ponds.iter()) {
+            let center_y = sample_terrain_mesh_y(&map, spec.x, spec.z);
+            if spec.water_y_m - center_y < 0.80 {
+                failures.push(format!(
+                    "{}: pond center too shallow ({:.2}m)",
+                    pond.slug,
+                    spec.water_y_m - center_y
+                ));
+            }
+            for k in 0..POND_SEGS {
+                let v = pond.water_sheet.positions[2 + k * 2];
+                let mesh_y = sample_terrain_mesh_y(&map, v[0], v[2]);
+                let over = v[1] - mesh_y;
+                if over > MAX_EDGE_OVERHANG_M && !covered_by_flush_water(pond.slug, 200, false, v) {
+                    failures.push(format!(
+                        "{}: pond rim overhang {over:+.2}m at ({:.1},{:.1}) wy={:.2} mesh_y={mesh_y:.2}",
+                        pond.slug, v[0], v[2], v[1]
+                    ));
+                }
+            }
+        }
+
+        // 3. Check all 3 coastal outlets (RiverMain, WaterfallWest, WaterfallEast) stay open to sea.
+        for (name, p) in [
+            ("river_main", &parts.river_main),
+            ("waterfall_west", &parts.waterfall_west),
+            ("waterfall_east", &parts.waterfall_east),
+        ] {
+            let mut mouth = [0.0_f32, 0.0_f32, f32::NEG_INFINITY];
+            for buf in p.stream_sections.iter().chain(p.plunge_pools.iter()) {
+                let n = buf.positions.len().max(1) as f32;
+                let mut sum = [0.0_f32; 3];
+                for v in &buf.positions {
+                    sum[0] += v[0];
+                    sum[1] += v[1];
+                    sum[2] += v[2];
+                }
+                let cent = [sum[0] / n, sum[1] / n, sum[2] / n];
+                if cent[2] > mouth[2] {
+                    mouth = cent;
+                }
+            }
+            for s in 0..=16 {
+                let zs = mouth[2] + s as f32 * 4.0;
+                let ty = sample_terrain_mesh_y(&map, mouth[0], zs);
+                if ty > 0.05 {
+                    failures.push(format!(
+                        "{name}: coastal outlet blocked by berm ty={ty:+.2}m at ({:.1},{zs:.1})",
+                        mouth[0]
+                    ));
+                }
+            }
+        }
+
+        // 4. Junction continuity & water_surface_at dry-bank / plunge-pool parity.
+        let main0 = map.river_main_y[0];
+        let bn_end = *map.river_branch_n_y.last().unwrap();
+        let bs_end = *map.river_branch_s_y.last().unwrap();
+        assert!((bn_end - main0).abs() <= 0.10, "branch_n confluence mismatch: {bn_end} vs {main0}");
+        assert!((bs_end - main0).abs() <= 0.10, "branch_s confluence mismatch: {bs_end} vs {main0}");
+
+        let tarn = map.ponds.iter().find(|p| p.slug == "frontier_alpine_tarn").unwrap();
+        assert!(
+            (map.waterfall_west_y[0] - tarn.water_y_m).abs() <= 0.05,
+            "WaterfallWest start {:.2}m must match AlpineTarn {:.2}m",
+            map.waterfall_west_y[0],
+            tarn.water_y_m
+        );
+
+        // Dry bank 7 m outside RiverMain's wetted channel at CoveredBridge must report None (not River).
+        let dry_bank = map.water_surface_at(-425.0 + 29.0, 225.0);
+        assert_eq!(
+            dry_bank.body_kind,
+            WaterBodyKind::None,
+            "Dry raised bank beside RiverMain falsely detected as {:?}",
+            dry_bank.body_kind
+        );
+
+        // Every inland plunge pool center must report WaterBodyKind::River matching pool.water_y_m.
+        for pool in map.hydrology.plunge_pools.iter().filter(|p| !p.is_ocean_pool) {
+            let ws = map.water_surface_at(pool.cx, pool.cz);
+            assert_eq!(
+                ws.body_kind,
+                WaterBodyKind::River,
+                "Inland plunge pool ({:.1},{:.1}) not detected as River",
+                pool.cx,
+                pool.cz
+            );
+            assert!(
+                (ws.surface_y_m - pool.water_y_m).abs() <= 0.15,
+                "Inland plunge pool surface mismatch: query={:.2} vs pool={:.2}",
+                ws.surface_y_m,
+                pool.water_y_m
+            );
+        }
+
+        assert!(
+            failures.is_empty(),
+            "{} water-vs-terrain containment failure(s) (first 24):\n{}",
+            failures.len(),
+            failures.iter().take(24).cloned().collect::<Vec<_>>().join("\n")
+        );
     }
 }

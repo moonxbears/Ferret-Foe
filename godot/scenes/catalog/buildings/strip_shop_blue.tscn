@@ -32,7 +32,7 @@ size = Vector3(0.35, 5.2, 11.5)
 [sub_resource type="BoxShape3D" id="BoxShape3D_8tx4r"]
 size = Vector3(4.2, 1.9999998, 0.35)
 
-[node name="StripShopBlue" type="Node3D" unique_id=646286668]
+[node name="StripShopBlue" type="Node3D" unique_id=226233185]
 metadata/_edit_group_ = true
 metadata/catalog_id = "strip_shop_blue"
 metadata/catalog_category = "buildings"
@@ -44,50 +44,50 @@ metadata/floor_scene_paths = PackedStringArray("res://scenes/world/interiors/str
 metadata/footprint_radius_m = 8.867074
 metadata/allow_interior_lights = true
 
-[node name="ShellMesh" type="MeshInstance3D" parent="." unique_id=1655797004]
+[node name="ShellMesh" type="MeshInstance3D" parent="." unique_id=145840780]
 visibility_range_end = 285.0
 mesh = ExtResource("1_6cnx6")
 
-[node name="ShellCollision" type="StaticBody3D" parent="." unique_id=1142546940]
+[node name="ShellCollision" type="StaticBody3D" parent="." unique_id=126829420]
 
-[node name="Floor" type="CollisionShape3D" parent="ShellCollision" unique_id=999434223]
+[node name="Floor" type="CollisionShape3D" parent="ShellCollision" unique_id=906720715]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
 shape = SubResource("BoxShape3D_6cnx6")
 
-[node name="Roof" type="CollisionShape3D" parent="ShellCollision" unique_id=1820371087]
+[node name="Roof" type="CollisionShape3D" parent="ShellCollision" unique_id=1470092743]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.3799996, 0)
 shape = SubResource("BoxShape3D_5d5k2")
 
-[node name="FrontWallLeft" type="CollisionShape3D" parent="ShellCollision" unique_id=668796966]
+[node name="FrontWallLeft" type="CollisionShape3D" parent="ShellCollision" unique_id=1106540942]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.425, 2.6, 5.75)
 shape = SubResource("BoxShape3D_ipahs")
 
-[node name="FrontWallRight" type="CollisionShape3D" parent="ShellCollision" unique_id=568733434]
+[node name="FrontWallRight" type="CollisionShape3D" parent="ShellCollision" unique_id=1587734160]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.425, 2.6, 5.75)
 shape = SubResource("BoxShape3D_bsrtp")
 
-[node name="BackWall" type="CollisionShape3D" parent="ShellCollision" unique_id=883464127]
+[node name="BackWall" type="CollisionShape3D" parent="ShellCollision" unique_id=134585390]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -5.75)
 shape = SubResource("BoxShape3D_5biyi")
 
-[node name="LeftWallFront" type="CollisionShape3D" parent="ShellCollision" unique_id=386743643]
+[node name="LeftWallFront" type="CollisionShape3D" parent="ShellCollision" unique_id=55853144]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.75, 2.6, 3.1499999)
 shape = SubResource("BoxShape3D_1oiss")
 
-[node name="LeftWallBack" type="CollisionShape3D" parent="ShellCollision" unique_id=373607677]
+[node name="LeftWallBack" type="CollisionShape3D" parent="ShellCollision" unique_id=841593511]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.75, 2.6, -3.1499999)
 shape = SubResource("BoxShape3D_1htyu")
 
-[node name="LeftVentLintel" type="CollisionShape3D" parent="ShellCollision" unique_id=1048463537]
+[node name="LeftVentLintel" type="CollisionShape3D" parent="ShellCollision" unique_id=662463991]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.75, 3.1249998, 0)
 shape = SubResource("BoxShape3D_6uxhh")
 
-[node name="RightWall" type="CollisionShape3D" parent="ShellCollision" unique_id=669033434]
+[node name="RightWall" type="CollisionShape3D" parent="ShellCollision" unique_id=1005648812]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.75, 2.6, 0)
 shape = SubResource("BoxShape3D_lfeet")
 
-[node name="FrontLintel" type="CollisionShape3D" parent="ShellCollision" unique_id=1121427009]
+[node name="FrontLintel" type="CollisionShape3D" parent="ShellCollision" unique_id=42472042]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 5.75)
 shape = SubResource("BoxShape3D_8tx4r")
 
-[node name="InteriorMount" type="Node3D" parent="." unique_id=1333321690]
+[node name="InteriorMount" type="Node3D" parent="." unique_id=1936721439]

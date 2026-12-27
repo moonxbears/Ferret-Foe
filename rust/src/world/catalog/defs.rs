@@ -35,17 +35,20 @@ macro_rules! spec {
         vis: $vis:expr,
         shadow: $shadow:expr
     ) => {
-        &CatalogAssetSpec {
-            id: CatalogAssetId::$id,
-            slug: $slug,
-            category: CatalogCategory::$cat,
-            origin_kind: CatalogOriginKind::$orig,
-            is_indoor: $indoor,
-            local_bounds_min_m: [$minx, $miny, $minz],
-            local_bounds_max_m: [$maxx, $maxy, $maxz],
-            colliders: $cols,
-            visibility_range_end_m: $vis,
-            cast_shadow: $shadow,
+        {
+            const SPEC: CatalogAssetSpec = CatalogAssetSpec {
+                id: CatalogAssetId::$id,
+                slug: $slug,
+                category: CatalogCategory::$cat,
+                origin_kind: CatalogOriginKind::$orig,
+                is_indoor: $indoor,
+                local_bounds_min_m: [$minx, $miny, $minz],
+                local_bounds_max_m: [$maxx, $maxy, $maxz],
+                colliders: $cols,
+                visibility_range_end_m: $vis,
+                cast_shadow: $shadow && !$indoor,
+            };
+            &SPEC
         }
     };
 }

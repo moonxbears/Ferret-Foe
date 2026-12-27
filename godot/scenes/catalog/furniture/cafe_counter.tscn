@@ -5,15 +5,15 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_lky6n"]
 size = Vector3(2.4, 0.94, 0.84)
 
-[node name="CafeCounter" type="StaticBody3D" unique_id=2071219237]
+[node name="CafeCounter" type="StaticBody3D" unique_id=147464092]
 metadata/_edit_group_ = true
 metadata/catalog_id = "cafe_counter"
 metadata/catalog_category = "furniture"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1150052384]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=318060683]
 visibility_range_end = 95.0
 mesh = ExtResource("1_lky6n")
 
-[node name="CounterCol" type="CollisionShape3D" parent="." unique_id=248350601]
+[node name="CounterCol" type="CollisionShape3D" parent="." unique_id=475848876]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.47, 0)
 shape = SubResource("BoxShape3D_lky6n")

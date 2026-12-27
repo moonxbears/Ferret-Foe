@@ -9,6 +9,7 @@
 //! - Units: meters (`_M`), meters/second (`_MPS`), seconds (`_SECS`), radians (`_RAD`).
 
 use crate::physics::tuning::wrap_angle_rad;
+use crate::world::map::IslandMap;
 use crate::world::materials::{MaterialKey, MaterialPalette};
 use crate::world::mesh_cache::MeshCache;
 use godot::classes::geometry_instance_3d::ShadowCastingSetting;
@@ -207,7 +208,8 @@ pub fn eval_dog_pose(clip: DogAnimClip, t_secs: f32, tackle_t_secs: f32) -> DogR
             pose.root_pitch_rad = 0.06;
             pose.parts[DogPart::Body as usize].rot_rad = [0.06, 0.0, 0.0];
             pose.parts[DogPart::Chest as usize].rot_rad = [-0.04, 0.0, 0.0];
-            pose.parts[DogPart::Head as usize].rot_rad = [-0.14, peek_yaw, 0.08 * peek_yaw.signum()];
+            pose.parts[DogPart::Head as usize].rot_rad =
+                [-0.14, peek_yaw, 0.08 * (t * 1.1).sin()];
             pose.parts[DogPart::Snout as usize].rot_rad = [0.05 * (t * 6.5).sin(), 0.0, 0.0];
             pose.parts[DogPart::EarL as usize].rot_rad = [-ear_perk, 0.0, 0.08];
             pose.parts[DogPart::EarR as usize].rot_rad = [-ear_perk * 0.9, 0.0, -0.08];
@@ -475,6 +477,15 @@ impl StrayDogController {
 
     /// Advance chase movement, FSM transitions, and 9-part procedural transforms.
     pub fn update(&mut self, dt_secs: f32, target_pos: Vector3) {
+        self.step_update(dt_secs, target_pos, None);
+    }
+
+    /// Advance chase movement grounded cleanly to `IslandMap` terrain, FSM transitions, and 9-part transforms.
+    pub fn update_grounded(&mut self, dt_secs: f32, target_pos: Vector3, map: &IslandMap) {
+        self.step_update(dt_secs, target_pos, Some(map));
+    }
+
+    fn step_update(&mut self, dt_secs: f32, target_pos: Vector3, map: Option<&IslandMap>) {
         if !self.mounted || !self.active || !self.root.is_instance_valid() {
             return;
         }
@@ -483,8 +494,19 @@ impl StrayDogController {
         } else {
             0.0
         };
-        let dx = target_pos.x - self.world_pos.x;
-        let dz = target_pos.z - self.world_pos.z;
+        if !self.world_pos.is_finite() {
+            self.world_pos = Vector3::ZERO;
+        }
+        if !self.yaw_rad.is_finite() {
+            self.yaw_rad = 0.0;
+        }
+        let safe_target = if target_pos.is_finite() {
+            target_pos
+        } else {
+            self.world_pos
+        };
+        let dx = safe_target.x - self.world_pos.x;
+        let dz = safe_target.z - self.world_pos.z;
         let horiz_dist = dx.hypot(dz);
 
         if self.fsm.clip() == DogAnimClip::EchoChase && horiz_dist > DOG_REUNION_TACKLE_DIST_M * 0.6
@@ -493,11 +515,19 @@ impl StrayDogController {
             let inv = horiz_dist.max(1e-4).recip();
             self.world_pos.x += dx * inv * step;
             self.world_pos.z += dz * inv * step;
-            self.world_pos.y += (target_pos.y - self.world_pos.y) * (6.0 * dt).clamp(0.0, 1.0);
+            if let Some(island) = map {
+                let ground_y = island.height(self.world_pos.x, self.world_pos.z);
+                if ground_y.is_finite() {
+                    self.world_pos.y = ground_y;
+                }
+            } else {
+                self.world_pos.y += (safe_target.y - self.world_pos.y) * (6.0 * dt).clamp(0.0, 1.0);
+            }
 
             let desired_yaw = dx.atan2(dz);
             let diff = wrap_angle_rad(desired_yaw - self.yaw_rad);
-            self.yaw_rad = wrap_angle_rad(self.yaw_rad + diff * (DOG_TURN_RATE_PER_S * dt).clamp(0.0, 1.0));
+            self.yaw_rad =
+                wrap_angle_rad(self.yaw_rad + diff * (DOG_TURN_RATE_PER_S * dt).clamp(0.0, 1.0));
         }
 
         let pose = self.fsm.step(dt, horiz_dist);
@@ -661,6 +691,33 @@ mod tests {
         }
         assert_eq!(DogAnimClip::TreelineLurk.id(), "treeline_lurk");
         assert_eq!(DogAnimClip::HappyTailWag.id(), "happy_tail_wag");
+    }
+
+    #[test]
+    fn treeline_lurk_head_roll_is_continuous_across_zero_crossing() {
+        let t_zero = PI / 1.1;
+        let eps = 1.0e-3_f32;
+        let before = eval_dog_pose(DogAnimClip::TreelineLurk, t_zero - eps, 0.0);
+        let after = eval_dog_pose(DogAnimClip::TreelineLurk, t_zero + eps, 0.0);
+        let roll_delta = (after.parts[DogPart::Head as usize].rot_rad[2]
+            - before.parts[DogPart::Head as usize].rot_rad[2])
+            .abs();
+        assert!(
+            roll_delta < 0.01,
+            "TreelineLurk head roll snapped across zero: delta={roll_delta}"
+        );
+    }
+
+    #[test]
+    fn dog_fsm_sanitizes_non_finite_dt_and_distance() {
+        let mut fsm = DogFsmState::new();
+        fsm.set_clip(DogAnimClip::EchoChase);
+        let p = fsm.step(f32::NAN, f32::NAN);
+        assert_eq!(fsm.clip(), DogAnimClip::EchoChase);
+        assert_pose_finite(&p);
+        let p2 = fsm.step(f32::INFINITY, f32::NEG_INFINITY);
+        assert_eq!(fsm.clip(), DogAnimClip::EchoChase);
+        assert_pose_finite(&p2);
     }
 
     fn assert_pose_finite(pose: &DogRigPose) {

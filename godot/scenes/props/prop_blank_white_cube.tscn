@@ -11,7 +11,7 @@ bounce = 0.2
 [sub_resource type="BoxShape3D" id="BoxShape3D_c04lh"]
 size = Vector3(0.64, 0.64, 0.64)
 
-[node name="Prop_BlankWhiteCube" type="RigidBody3D" unique_id=317468184]
+[node name="Prop_BlankWhiteCube" type="RigidBody3D" unique_id=1894976618]
 mass = 4.8
 physics_material_override = SubResource("PhysicsMaterial_2lh6j")
 linear_damp = 0.14
@@ -19,18 +19,18 @@ angular_damp = 0.3
 metadata/prop_kind = "blank_white_cube"
 metadata/_edit_group_ = true
 
-[node name="Collision" type="CollisionShape3D" parent="." unique_id=974450050]
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=803607986]
 shape = SubResource("BoxShape3D_c04lh")
 
-[node name="Visuals" type="Node3D" parent="." unique_id=2130646113]
+[node name="Visuals" type="Node3D" parent="." unique_id=1630084582]
 
-[node name="Cube" type="MeshInstance3D" parent="Visuals" unique_id=1602283035]
+[node name="Cube" type="MeshInstance3D" parent="Visuals" unique_id=271047145]
 transform = Transform3D(0.64, 0, 0, 0, 0.64, 0, 0, 0, 0.64, 0, 0, 0)
 material_override = ExtResource("1_2lh6j")
 visibility_range_end = 85.0
 mesh = ExtResource("2_c04lh")
 
-[node name="CornerRibbon" type="MeshInstance3D" parent="Visuals" unique_id=1967504000]
+[node name="CornerRibbon" type="MeshInstance3D" parent="Visuals" unique_id=236362650]
 transform = Transform3D(0.06, 0, 0, 0, 0.06, 0, 0, 0, 0.06, 0.32, 0.32, 0.32)
 material_override = ExtResource("3_tku3m")
 cast_shadow = 0

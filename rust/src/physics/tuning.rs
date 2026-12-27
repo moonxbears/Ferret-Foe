@@ -14,11 +14,17 @@ pub const FIXED_PHYSICS_DT_SECS: f32 = 1.0 / 60.0;
 pub const COLLISION_LAYER_WORLD: u32 = 1 << 0;
 /// Physics collision layer bit for solid `AnimatableBody3D` vehicles.
 pub const COLLISION_LAYER_VEHICLES: u32 = 1 << 1;
+/// Physics collision layer bit for dynamic `RigidBody3D` chaos props.
+pub const COLLISION_LAYER_PROPS: u32 = 1 << 2;
+/// Collision mask assigned to dynamic chaos props and active NPC ragdolls.
+pub const PROP_COLLISION_MASK: u32 =
+    COLLISION_LAYER_WORLD | COLLISION_LAYER_VEHICLES | COLLISION_LAYER_PROPS;
 /// Collision layer assigned to solid vehicles so world queries, props, NPCs, and bumpers hit them.
 pub const VEHICLE_COLLISION_LAYER: u32 = COLLISION_LAYER_WORLD | COLLISION_LAYER_VEHICLES;
 /// Collision mask assigned to solid vehicles for world and vehicle-to-vehicle interaction.
 pub const VEHICLE_COLLISION_MASK: u32 = COLLISION_LAYER_WORLD | COLLISION_LAYER_VEHICLES;
 /// Raycast mask used by vehicle bumper checks against static walls and other solid vehicles.
+/// Intentionally excludes `COLLISION_LAYER_PROPS` so cars smash through light props instead of bouncing off them.
 pub const VEHICLE_BUMPER_MASK: u32 = COLLISION_LAYER_WORLD | COLLISION_LAYER_VEHICLES;
 /// Raycast mask used by vehicle downward surface probes against static world geometry.
 pub const VEHICLE_SURFACE_MASK: u32 = COLLISION_LAYER_WORLD;
@@ -485,15 +491,29 @@ pub fn compute_prop_throw_vel(
     power: f32,
 ) -> [f32; 3] {
     let dir = normalize_or(aim_dir, [0.0, 0.0, -1.0]);
-    let safe_mass = mass_kg.max(0.25);
+    let safe_mass = if mass_kg.is_finite() {
+        mass_kg.max(0.25)
+    } else {
+        1.0
+    };
+    let safe_power = if power.is_finite() {
+        power.clamp(0.0, 20.0)
+    } else {
+        1.0
+    };
+    let safe_ferret_vel = if is_finite_vec3(ferret_vel) {
+        clamp_vec3_len(ferret_vel, PROP_THROW_MAX_SPEED_MPS)
+    } else {
+        [0.0; 3]
+    };
     let mass_scale = (2.2 / safe_mass.max(0.8)).powf(0.32).clamp(0.55, 1.35);
-    let launch_speed = (PROP_THROW_SPEED_BASE_MPS * power.max(0.0)) * mass_scale;
+    let launch_speed = (PROP_THROW_SPEED_BASE_MPS * safe_power) * mass_scale;
     let raw = [
-        ferret_vel[0] * PROP_THROW_VELOCITY_INHERIT + dir[0] * launch_speed,
-        ferret_vel[1] * PROP_THROW_VELOCITY_INHERIT
+        safe_ferret_vel[0] * PROP_THROW_VELOCITY_INHERIT + dir[0] * launch_speed,
+        safe_ferret_vel[1] * PROP_THROW_VELOCITY_INHERIT
             + dir[1] * launch_speed
             + PROP_THROW_LIFT_MPS * mass_scale,
-        ferret_vel[2] * PROP_THROW_VELOCITY_INHERIT + dir[2] * launch_speed,
+        safe_ferret_vel[2] * PROP_THROW_VELOCITY_INHERIT + dir[2] * launch_speed,
     ];
     clamp_vec3_len(raw, PROP_THROW_MAX_SPEED_MPS)
 }
@@ -502,7 +522,12 @@ pub fn compute_prop_throw_vel(
 pub fn compute_prop_throw_spin(aim_dir: [f32; 3], mass_kg: f32) -> [f32; 3] {
     let dir = normalize_or(aim_dir, [0.0, 0.0, -1.0]);
     let axis = normalize_or(cross([0.0, 1.0, 0.0], dir), [1.0, 0.0, 0.0]);
-    let inv_weight = (2.0 / mass_kg.max(0.4)).sqrt().clamp(0.5, 1.35);
+    let safe_mass = if mass_kg.is_finite() {
+        mass_kg.max(0.4)
+    } else {
+        1.0
+    };
+    let inv_weight = (2.0 / safe_mass).sqrt().clamp(0.5, 1.35);
     scale(axis, PROP_THROW_SPIN_RAD_PER_S * inv_weight)
 }
 
@@ -890,5 +915,18 @@ mod tests {
             )
             .is_none()
         );
+    }
+
+    #[test]
+    fn prop_throw_helpers_sanitize_non_finite_ferret_vel_power_and_mass() {
+        let v = compute_prop_throw_vel([f32::NAN, 0.0, 0.0], [0.0, 0.0, 1.0], 2.0, f32::NAN);
+        assert!(v[0].is_finite() && v[1].is_finite() && v[2].is_finite());
+        assert!(v[2] > 5.0, "NaN ferret_vel must not zero out prop throw along aim_dir: {v:?}");
+
+        let v_bad_mass = compute_prop_throw_vel([2.0, 0.0, 0.0], [0.0, 0.0, 1.0], f32::NAN, 1.2);
+        assert!(v_bad_mass.iter().all(|c| c.is_finite()) && v_bad_mass[2] > 5.0);
+
+        let spin = compute_prop_throw_spin([0.0, 0.0, 1.0], f32::NAN);
+        assert!(spin.iter().all(|c| c.is_finite()));
     }
 }

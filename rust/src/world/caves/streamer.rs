@@ -9,6 +9,7 @@
 //! and tracks collected/spinning relics.
 
 use crate::physics::props::{ScenePropHandle, prop_collider_offset_y, prop_kind_from_slug};
+use crate::physics::tuning::COLLISION_LAYER_WORLD;
 use crate::world::builders::PropKind;
 use crate::world::buildings::streaming_policy::select_nearest_light_indices;
 use crate::world::caves::builder::{
@@ -44,8 +45,8 @@ const CAVE_CACHE_EVICT_DISTANCE_M: f32 = 240.0;
 const LIGHT_REFRESH_MOVE_THRESHOLD_M: f32 = 0.25;
 
 const CAVES_ROOT_NAME: &str = "Caves";
-const PROP_COLLISION_LAYER: u32 = 1;
-const PROP_COLLISION_MASK: u32 = 1;
+const PROP_COLLISION_LAYER: u32 = COLLISION_LAYER_WORLD;
+const PROP_COLLISION_MASK: u32 = COLLISION_LAYER_WORLD;
 const PROP_SCALE_EPSILON: f32 = 0.001;
 const RELIC_SPIN_SPEED_RAD_PS: f32 = 1.65;
 const RELIC_BOB_SPEED_RAD_PS: f32 = 2.4;
@@ -195,6 +196,20 @@ impl CaveStreamingPolicy {
     /// When `sync_all` is `true`, per-tick load throttling is bypassed so teleports and initial
     /// boot converge in a single tick while still enforcing `MAX_ACTIVE_CAVES`.
     pub fn plan_tick(&mut self, focus_pos_m: [f32; 3], sync_all: bool) -> CaveStreamPlan {
+        self.plan_tick_filtered(focus_pos_m, sync_all, |_| true)
+    }
+
+    /// Runs one deterministic scheduling tick while checking `is_ready_to_mount` for async cave
+    /// loads so an active cave is never evicted before its replacement finishes loading.
+    pub fn plan_tick_filtered<F>(
+        &mut self,
+        focus_pos_m: [f32; 3],
+        sync_all: bool,
+        mut is_ready_to_mount: F,
+    ) -> CaveStreamPlan
+    where
+        F: FnMut(usize) -> bool,
+    {
         if !focus_pos_m[0].is_finite()
             || !focus_pos_m[1].is_finite()
             || !focus_pos_m[2].is_finite()
@@ -277,6 +292,9 @@ impl CaveStreamingPolicy {
         for &candidate in &load_candidates {
             if loads_done >= load_budget {
                 break;
+            }
+            if !sync_all && !is_ready_to_mount(candidate.cave_idx) {
+                continue;
             }
             if self.loaded.len() >= MAX_ACTIVE_CAVES {
                 let Some(worst) = self.find_worst_loaded() else {
@@ -364,13 +382,16 @@ pub struct CaveStreamEvent {
     pub deactivated: Vec<SecretSiteId>,
 }
 
+/// Minimum focus movement in meters before re-evaluating cave streaming policy when converged.
+const CAVE_PLAN_MOVE_THRESHOLD_M: f32 = 0.75;
+
 struct RegisteredCave {
     id: SecretSiteId,
     slug: String,
     mount: Gd<Node3D>,
     scene_path: String,
     world_origin: Vector3,
-    yaw_rad: f32,
+    cached_gags: Vec<CaveGagSpec>,
 }
 
 struct MountedCave {
@@ -404,6 +425,8 @@ pub struct CaveStreamer {
     collected_relics: [bool; SECRET_SITE_COUNT],
     active_cave_lights: usize,
     last_light_focus_pos: Vector3,
+    last_plan_focus_pos: Vector3,
+    policy_dirty: bool,
     lights_dirty: bool,
     relic_phase_rad: f32,
     light_candidates_scratch: Vec<(f32, usize)>,
@@ -432,6 +455,8 @@ impl CaveStreamer {
             collected_relics: [false; SECRET_SITE_COUNT],
             active_cave_lights: 0,
             last_light_focus_pos: Vector3::new(f32::NAN, f32::NAN, f32::NAN),
+            last_plan_focus_pos: Vector3::new(f32::NAN, f32::NAN, f32::NAN),
+            policy_dirty: true,
             lights_dirty: true,
             relic_phase_rad: 0.0,
             light_candidates_scratch: Vec::new(),
@@ -461,6 +486,17 @@ impl CaveStreamer {
     /// Advances cave streaming policy for `focus_pos`, unloads distant interiors, preloads/mounts
     /// newly active interiors, enforces `MAX_ACTIVE_CAVE_LIGHTS`, and reports activation deltas.
     pub fn update(&mut self, focus_pos: Vector3, sync_all: bool) -> CaveStreamEvent {
+        self.update_with_budget(focus_pos, sync_all, true)
+    }
+
+    /// Budget-aware cave streaming tick: when `allow_mount` is `false` on an async tick, distant
+    /// caves still unload and background preloads continue while new instantiations defer by 1 tick.
+    pub fn update_with_budget(
+        &mut self,
+        focus_pos: Vector3,
+        sync_all: bool,
+        allow_mount: bool,
+    ) -> CaveStreamEvent {
         let mut event = CaveStreamEvent::default();
         if !focus_pos.is_finite() {
             return event;
@@ -468,38 +504,77 @@ impl CaveStreamer {
         let focus_xz = [focus_pos.x, focus_pos.z];
         self.scene_cache.begin_tick(focus_xz);
 
-        let plan = self
+        let moved_sq = if self.last_plan_focus_pos.is_finite() {
+            (focus_pos - self.last_plan_focus_pos).length_squared()
+        } else {
+            f32::INFINITY
+        };
+        let has_unmounted_desired = self
             .policy
-            .plan_tick([focus_pos.x, focus_pos.y, focus_pos.z], sync_all);
+            .desired_cave_indices()
+            .any(|idx| !self.mounted.contains_key(&idx));
+        let need_plan = sync_all
+            || self.policy_dirty
+            || self.scene_cache.has_pending()
+            || has_unmounted_desired
+            || moved_sq >= CAVE_PLAN_MOVE_THRESHOLD_M * CAVE_PLAN_MOVE_THRESHOLD_M;
 
-        for cave_idx in plan.to_unload {
-            if let Some(id) = self.unload_cave(cave_idx) {
-                event.deactivated.push(id);
+        if need_plan {
+            self.last_plan_focus_pos = focus_pos;
+            self.policy_dirty = false;
+
+            let plan = if sync_all {
+                self.policy
+                    .plan_tick([focus_pos.x, focus_pos.y, focus_pos.z], true)
+            } else {
+                let caves = &self.caves;
+                let scene_cache = &self.scene_cache;
+                self.policy.plan_tick_filtered(
+                    [focus_pos.x, focus_pos.y, focus_pos.z],
+                    false,
+                    |cave_idx| {
+                        allow_mount
+                            && caves
+                                .get(cave_idx)
+                                .is_some_and(|c| scene_cache.is_cached(&c.scene_path))
+                    },
+                )
+            };
+
+            for cave_idx in plan.to_unload {
+                if let Some(id) = self.unload_cave(cave_idx) {
+                    event.deactivated.push(id);
+                }
             }
-        }
 
-        if !sync_all {
-            for cave_idx in self.policy.desired_cave_indices() {
-                if self.mounted.contains_key(&cave_idx) {
+            if !sync_all {
+                for cave_idx in self.policy.desired_cave_indices() {
+                    if self.mounted.contains_key(&cave_idx) {
+                        continue;
+                    }
+                    if let Some(cave) = self.caves.get(cave_idx) {
+                        self.scene_cache.request_preload(
+                            &cave.scene_path,
+                            [cave.world_origin.x, cave.world_origin.z],
+                        );
+                    }
+                }
+            }
+
+            for cave_idx in plan.to_load {
+                if !sync_all && !allow_mount {
+                    self.policy.mark_load_failed(cave_idx);
                     continue;
                 }
-                if let Some(cave) = self.caves.get(cave_idx) {
-                    self.scene_cache.request_preload(
-                        &cave.scene_path,
-                        [cave.world_origin.x, cave.world_origin.z],
-                    );
+                match self.load_cave(cave_idx, sync_all) {
+                    Some(activation) => event.activated.push(activation),
+                    None => self.policy.mark_load_failed(cave_idx),
                 }
             }
+
+            self.scene_cache.reclaim_far_unused(focus_xz, sync_all);
         }
 
-        for cave_idx in plan.to_load {
-            match self.load_cave(cave_idx, sync_all) {
-                Some(activation) => event.activated.push(activation),
-                None => self.policy.mark_load_failed(cave_idx),
-            }
-        }
-
-        self.scene_cache.reclaim_far_unused(focus_xz);
         self.refresh_active_lights(focus_pos);
         event
     }
@@ -548,6 +623,24 @@ impl CaveStreamer {
         }
     }
 
+    /// Returns `true` when world-space `pos` lies inside any registered cave or secret area shell.
+    pub fn is_pos_in_cave(&self, pos: Vector3) -> bool {
+        if !pos.is_finite() {
+            return false;
+        }
+        for rec in &self.policy.caves {
+            let dx = pos.x - rec.origin_m[0];
+            let dz = pos.z - rec.origin_m[2];
+            if dx * dx + dz * dz <= rec.exterior_radius_m * rec.exterior_radius_m
+                && pos.y >= rec.origin_m[1] - 2.0
+                && pos.y <= rec.origin_m[1] + 12.0
+            {
+                return true;
+            }
+        }
+        false
+    }
+
     /// Returns live cave streaming counters for telemetry, HUD, and headless tests.
     pub fn stats(&self) -> CaveStreamStats {
         CaveStreamStats {
@@ -568,6 +661,8 @@ impl CaveStreamer {
         self.policy.clear_loaded();
         self.active_cave_lights = 0;
         self.last_light_focus_pos = Vector3::new(f32::NAN, f32::NAN, f32::NAN);
+        self.last_plan_focus_pos = Vector3::new(f32::NAN, f32::NAN, f32::NAN);
+        self.policy_dirty = true;
         self.lights_dirty = true;
         self.light_candidates_scratch.clear();
         self.light_refs_scratch.clear();
@@ -633,13 +728,15 @@ impl CaveStreamer {
             return;
         };
         debug_assert_eq!(idx, self.caves.len());
+        let plan = generate_cave_interior(id.spec());
+        let cached_gags = transform_cave_gags(&plan.gags, world_origin, yaw_rad);
         self.caves.push(RegisteredCave {
             id,
             slug,
             mount,
             scene_path,
             world_origin,
-            yaw_rad,
+            cached_gags,
         });
     }
 
@@ -647,7 +744,7 @@ impl CaveStreamer {
         if self.mounted.contains_key(&cave_idx) {
             return None;
         }
-        let (id, slug, scene_path, world_origin, yaw_rad, mut mount_ref) = self
+        let (id, slug, scene_path, world_origin, cached_gags, mut mount_ref) = self
             .caves
             .get(cave_idx)
             .map(|c| {
@@ -656,7 +753,7 @@ impl CaveStreamer {
                     c.slug.clone(),
                     c.scene_path.clone(),
                     c.world_origin,
-                    c.yaw_rad,
+                    c.cached_gags.clone(),
                     c.mount.clone(),
                 )
             })?;
@@ -689,6 +786,9 @@ impl CaveStreamer {
         interior_node.set_name("Interior");
         mount_ref.add_child(&interior_node);
 
+        // Underground cave interiors are occluded from outdoor sun cascades — disable shadows.
+        crate::world::scene_batcher::disable_all_shadows_recursive(&interior_node.clone().upcast());
+
         let mut lights = Vec::new();
         let mut probes = Vec::new();
         let mut relic: Option<Gd<Node3D>> = None;
@@ -705,6 +805,7 @@ impl CaveStreamer {
             probe.set_visible(false);
         }
         let relic_base_y = if let Some(r) = &mut relic {
+            r.set_physics_interpolation_mode(godot::classes::node::PhysicsInterpolationMode::OFF);
             if self.collected_relics[id as usize] {
                 r.set_visible(false);
             }
@@ -714,8 +815,7 @@ impl CaveStreamer {
         };
 
         let scene_props = activate_cave_props(&slug, &interior_node);
-        let plan = generate_cave_interior(id.spec());
-        let gags = transform_cave_gags(&plan.gags, world_origin, yaw_rad);
+        let gags = cached_gags;
         let light_count = lights.len();
 
         self.mounted.insert(
@@ -1121,7 +1221,35 @@ mod tests {
         assert_eq!(loaded.to_load, vec![c]);
         policy.mark_load_failed(c);
         assert!(!policy.is_cave_loaded(c));
-        assert_eq!(policy.loaded_caves(), 0);
+        assert!(policy.loaded_caves() == 0);
+    }
+
+    #[test]
+    fn filtered_plan_does_not_evict_active_cave_before_replacement_is_ready() {
+        let mut policy = CaveStreamingPolicy::new();
+        for i in 0..4 {
+            policy
+                .register_cave(cave_at(i as f32 * 10.0, 0.0, 5.0))
+                .expect("valid cave");
+        }
+        // Fill all 3 active cave slots with caves 0, 1, 2.
+        policy.plan_tick([0.0, 0.0, 0.0], true);
+        assert_eq!(policy.loaded_caves(), MAX_ACTIVE_CAVES);
+
+        // Move right next to cave 3 while its scene is NOT yet cached/ready.
+        // Cave 0 must stay loaded so there is zero pop-out window.
+        let unready = policy.plan_tick_filtered([30.0, 0.0, 0.0], false, |_| false);
+        assert!(unready.to_unload.is_empty());
+        assert!(unready.to_load.is_empty());
+        assert!(policy.is_cave_loaded(0));
+        assert!(!policy.is_cave_loaded(3));
+
+        // Once cave 3 becomes cached/ready, cave 0 evicts and cave 3 mounts atomically.
+        let ready = policy.plan_tick_filtered([30.0, 0.0, 0.0], false, |idx| idx == 3);
+        assert_eq!(ready.to_unload, vec![0]);
+        assert_eq!(ready.to_load, vec![3]);
+        assert!(!policy.is_cave_loaded(0));
+        assert!(policy.is_cave_loaded(3));
     }
 
     #[test]

@@ -323,7 +323,7 @@ pub const LANDMARKS: [LandmarkSpec; 33] = [
         z: 690.0,
         yaw: 1.57,
         flatten_radius: 34.0,
-        spawn_offset: [-14.0, 0.5, 10.0],
+        spawn_offset: [4.0, 0.5, -10.0],
         hoard_offset: [-10.0, 0.28, -5.2],
         gag_label: "Hijack a buoyant river kayak!",
         quest_title: "Rapid Escape",

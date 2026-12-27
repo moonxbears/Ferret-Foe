@@ -11,7 +11,7 @@ bounce = 0.36
 height = 0.94
 radius = 0.34
 
-[node name="Prop_TrashCan" type="RigidBody3D" unique_id=1238128961]
+[node name="Prop_TrashCan" type="RigidBody3D" unique_id=2044146571]
 mass = 5.8
 physics_material_override = SubResource("PhysicsMaterial_5gku1")
 linear_damp = 0.12
@@ -19,12 +19,12 @@ angular_damp = 0.22
 metadata/prop_kind = "trash_can"
 metadata/_edit_group_ = true
 
-[node name="Collision" type="CollisionShape3D" parent="." unique_id=1898166022]
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1356527784]
 shape = SubResource("CylinderShape3D_cywd6")
 
-[node name="Visuals" type="Node3D" parent="." unique_id=953192193]
+[node name="Visuals" type="Node3D" parent="." unique_id=425823052]
 
-[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=594608493]
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=1724316692]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.49, 0)
 material_override = ExtResource("1_cywd6")
 cast_shadow = 0

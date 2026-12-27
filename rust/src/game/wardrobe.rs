@@ -29,7 +29,7 @@
 use crate::game::input::{GameAction, InputDeviceKind, InputManager, UiNavState};
 use crate::game::ui_art::{
     PuffyShape, StickerIcon, clear_ui_art_cache, make_minimap_sheen_texture, make_puffy_stylebox,
-    make_sticker_icon_rect,
+    make_sticker_icon_rect, make_sticker_texture,
 };
 #[cfg(test)]
 use crate::game::ui_theme::{BASE_VIEWPORT_H_PX, BASE_VIEWPORT_W_PX};
@@ -43,10 +43,11 @@ use crate::game::ui_theme::{
     PALETTE_CREAM, PALETTE_CREAM_HOVER, PALETTE_GOLD, PALETTE_GOLD_CARD, PALETTE_LIME,
     PALETTE_MINT_CARD, PALETTE_PURPLE, PALETTE_SAGE_SLOT, PALETTE_TEAL, PURPLE_INK_RGB,
     RADIUS_BADGE_PX, RADIUS_CARD_PX, RADIUS_HUD_SM_PX, RADIUS_PIN_PX, RADIUS_SLOT_PX, TEAL_INK_RGB,
-    VIOLET_BG_RGB, VIOLET_RGB, WARN_BG_RGB, add_modal_header_ribbon, apply_tab_state,
-    clear_ui_theme_cache, make_action_button, make_bold_label, make_box_style, make_focus_style,
-    make_label, make_modal_board_style, make_progress_bar, make_recessed_well_style,
-    make_tray_style, rgb, rgba, set_control_rect, step_scroll_offset_px, style_toybox_scrollbar,
+    VIOLET_BG_RGB, VIOLET_RGB, WARN_BG_RGB, UiAnchor, add_modal_header_ribbon, apply_tab_state,
+    attach_button_icon, clear_ui_theme_cache, make_action_button, make_bold_label, make_box_style,
+    make_focus_style, make_label, make_modal_board_style, make_progress_bar,
+    make_recessed_well_style, make_tray_style, rgb, rgba, set_anchored_rect, set_control_rect,
+    step_scroll_offset_px, style_toybox_scrollbar, sync_button_icon_margins, update_button_icon,
 };
 use crate::game::vfx_shaders::{VfxShaderPalette, apply_material_recursive};
 use crate::player::ferret::animation::FerretAnimator;
@@ -96,8 +97,8 @@ const CARD_W_PX: f32 = 1180.0;
 const CARD_H_PX: f32 = 652.0;
 
 const HEADER_TITLE_RECT_PX: [f32; 4] = [52.0, 14.0, 560.0, 42.0];
-const HEADER_SUMMARY_RECT_PX: [f32; 4] = [566.0, 18.0, 1040.0, 40.0];
-const HEADER_CLOSE_RECT_PX: [f32; 4] = [1048.0, 14.0, 1160.0, 42.0];
+const HEADER_SUMMARY_RECT_PX: [f32; 4] = [566.0, 18.0, 1024.0, 40.0];
+const HEADER_CLOSE_RECT_PX: [f32; 4] = [1032.0, 14.0, 1160.0, 42.0];
 
 // Left pane (x = 20..620, w = 600 px; y = 58..618, h = 560 px).
 const LEFT_PANE_X_PX: f32 = 20.0;
@@ -127,9 +128,9 @@ const ITEM_CD_RECT_PX: [f32; 4] = [218.0, 51.0, 276.0, 69.0];
 
 // Bottom-left Equipped Slots Bar (600x92 px).
 const SLOTS_BAR_RECT_PX: [f32; 4] = [20.0, 526.0, 620.0, 618.0];
-const SLOTS_HDR_RECT_PX: [f32; 4] = [10.0, 5.0, 374.0, 25.0];
-const STARTER_BTN_RECT_PX: [f32; 4] = [382.0, 4.0, 484.0, 26.0];
-const UNEQUIP_ALL_BTN_RECT_PX: [f32; 4] = [492.0, 4.0, 590.0, 26.0];
+const SLOTS_HDR_RECT_PX: [f32; 4] = [28.0, 5.0, 344.0, 25.0];
+const STARTER_BTN_RECT_PX: [f32; 4] = [352.0, 4.0, 466.0, 26.0];
+const UNEQUIP_ALL_BTN_RECT_PX: [f32; 4] = [474.0, 4.0, 590.0, 26.0];
 const SLOT_MINI_X0_PX: f32 = 10.0;
 const SLOT_MINI_Y0_PX: f32 = 32.0;
 const SLOT_MINI_W_PX: f32 = 110.0;
@@ -142,7 +143,7 @@ const PREVIEW_STAGE_RECT_PX: [f32; 4] = [14.0, 12.0, 510.0, 280.0]; // 496x268 p
 const PREVIEW_VP_W_PX: i32 = 492;
 const PREVIEW_VP_H_PX: i32 = 264;
 const PREVIEW_TIME_OVERLAY_RECT_PX: [f32; 4] = [2.0, 2.0, 494.0, 266.0];
-const PREVIEW_LIVE_BADGE_RECT_PX: [f32; 4] = [8.0, 8.0, 184.0, 28.0];
+const PREVIEW_LIVE_BADGE_RECT_PX: [f32; 4] = [8.0, 8.0, 160.0, 28.0];
 const PREVIEW_TIME_BADGE_RECT_PX: [f32; 4] = [188.0, 8.0, 404.0, 28.0];
 const PREVIEW_REPLAY_MINI_RECT_PX: [f32; 4] = [408.0, 8.0, 488.0, 30.0];
 const PREVIEW_PHASE_STRIP_RECT_PX: [f32; 4] = [2.0, 226.0, 494.0, 266.0];
@@ -154,12 +155,12 @@ const DETAIL_TITLE_RECT_PX: [f32; 4] = [14.0, 285.0, 396.0, 310.0];
 const DETAIL_SLOT_PILL_RECT_PX: [f32; 4] = [404.0, 287.0, 510.0, 309.0];
 const DETAIL_TAGLINE_RECT_PX: [f32; 4] = [14.0, 311.0, 510.0, 329.0];
 const ABILITY_BOX_RECT_PX: [f32; 4] = [14.0, 333.0, 510.0, 437.0];
-const ABILITY_TITLE_RECT_PX: [f32; 4] = [10.0, 5.0, 396.0, 24.0];
+const ABILITY_TITLE_RECT_PX: [f32; 4] = [29.0, 5.0, 396.0, 24.0];
 const ABILITY_CD_PILL_RECT_PX: [f32; 4] = [402.0, 5.0, 486.0, 24.0];
 const ABILITY_DESC_RECT_PX: [f32; 4] = [10.0, 27.0, 486.0, 76.0];
 const ABILITY_CTRL_HINT_RECT_PX: [f32; 4] = [10.0, 79.0, 486.0, 99.0];
 const PASSIVE_BOX_RECT_PX: [f32; 4] = [14.0, 443.0, 510.0, 493.0];
-const PASSIVE_HDR_RECT_PX: [f32; 4] = [10.0, 4.0, 240.0, 19.0];
+const PASSIVE_HDR_RECT_PX: [f32; 4] = [27.0, 4.0, 240.0, 19.0];
 const PASSIVE_DESC_RECT_PX: [f32; 4] = [10.0, 21.0, 486.0, 46.0];
 const BTN_EQUIP_RECT_PX: [f32; 4] = [14.0, 500.0, 214.0, 548.0];
 const BTN_BIND_V_RECT_PX: [f32; 4] = [224.0, 500.0, 374.0, 548.0];
@@ -284,6 +285,27 @@ impl WardrobeTab {
             Self::Slot(GearSlot::Paws) => "PAWS (30)",
             Self::Slot(GearSlot::Hand) => "HAND (30)",
         }
+    }
+}
+
+/// Canonical sticker icon for a wearable slot category.
+#[inline]
+const fn slot_sticker_icon(slot: GearSlot) -> StickerIcon {
+    match slot {
+        GearSlot::Head => StickerIcon::SlotHead,
+        GearSlot::Face => StickerIcon::SlotFace,
+        GearSlot::Back => StickerIcon::SlotBack,
+        GearSlot::Paws => StickerIcon::SlotFeet,
+        GearSlot::Hand => StickerIcon::SlotHand,
+    }
+}
+
+/// Canonical sticker icon for a Wardrobe slot filter tab.
+#[inline]
+const fn tab_sticker_icon(tab: WardrobeTab) -> StickerIcon {
+    match tab {
+        WardrobeTab::All => StickerIcon::Sparkle,
+        WardrobeTab::Slot(slot) => slot_sticker_icon(slot),
     }
 }
 
@@ -1125,6 +1147,7 @@ struct ItemCardNodes {
 struct SlotMiniCardNodes {
     button: Gd<Button>,
     header_label: Gd<Label>,
+    active_star_icon: Gd<TextureRect>,
     item_label: Gd<Label>,
 }
 
@@ -1953,6 +1976,8 @@ impl PreviewStage3D {
 
         let mut stage_root = Node3D::new_alloc();
         stage_root.set_name("WardrobePreviewStage");
+        stage_root
+            .set_physics_interpolation_mode(godot::classes::node::PhysicsInterpolationMode::OFF);
 
         // Studio camera framing the entire action arena.
         let mut camera = Camera3D::new_alloc();
@@ -2008,15 +2033,12 @@ impl PreviewStage3D {
         stage_root.add_child(&accent_light);
 
         // Cheerful sunlit meadow diorama plinth framed by warm stone/gold ring over the island sky.
-        let mut meadow_mat = StandardMaterial3D::new_gd();
-        meadow_mat.set_albedo(Color::from_rgb(0.42, 0.67, 0.27));
-        meadow_mat.set_roughness(0.92);
-        meadow_mat.set_specular(0.10);
+        // Reuses canonical `MaterialPalette.foliage_meadow` to avoid a first-open pipeline compile.
         add_static_stage_mesh(
             &mut stage_root,
             "StudioPedestal",
             &mesh_cache.cyl_12,
-            &meadow_mat,
+            &mats.foliage_meadow,
             Vector3::new(0.0, -0.07, 0.0),
             Vector3::new(6.2, 0.14, 6.2),
             false,
@@ -3258,6 +3280,7 @@ pub struct WardrobeOverlay {
     phase_bar_fill: Gd<ColorRect>,
     detail_title_label: Gd<Label>,
     detail_slot_pill: Gd<Panel>,
+    detail_slot_icon: Gd<TextureRect>,
     detail_slot_label: Gd<Label>,
     detail_tagline_label: Gd<Label>,
     ability_title_label: Gd<Label>,
@@ -3356,34 +3379,58 @@ fn build_item_cards(
         slot_pill.set_mouse_filter(MouseFilter::IGNORE);
         set_control_rect(&mut slot_pill, ITEM_SLOT_PILL_RECT_PX);
         slot_pill.add_theme_stylebox_override("panel", &styles.slot_pills[spec.slot.index()]);
+        let pill_w = ITEM_SLOT_PILL_RECT_PX[2] - ITEM_SLOT_PILL_RECT_PX[0];
+        let pill_h = ITEM_SLOT_PILL_RECT_PX[3] - ITEM_SLOT_PILL_RECT_PX[1];
+        let slot_icon = make_sticker_icon_rect(
+            slot_sticker_icon(spec.slot),
+            Vector2::new(4.0, (pill_h - 13.0) * 0.5),
+            Vector2::new(13.0, 13.0),
+        );
+        slot_pill.add_child(&slot_icon);
         let mut slot_lbl = make_bold_label(spec.slot.short_label(), FONT_BADGE_PX, slot_ink);
-        slot_lbl.set_position(Vector2::ZERO);
-        slot_lbl.set_size(Vector2::new(
-            ITEM_SLOT_PILL_RECT_PX[2] - ITEM_SLOT_PILL_RECT_PX[0],
-            ITEM_SLOT_PILL_RECT_PX[3] - ITEM_SLOT_PILL_RECT_PX[1],
-        ));
+        slot_lbl.set_position(Vector2::new(18.0, 0.0));
+        slot_lbl.set_size(Vector2::new(pill_w - 20.0, pill_h));
         slot_lbl.set_horizontal_alignment(HorizontalAlignment::CENTER);
         slot_lbl.set_vertical_alignment(VerticalAlignment::CENTER);
         slot_pill.add_child(&slot_lbl);
         button.add_child(&slot_pill);
 
+        let ability_icon = make_sticker_icon_rect(
+            StickerIcon::Sparkle,
+            Vector2::new(ITEM_ABILITY_RECT_PX[0], ITEM_ABILITY_RECT_PX[1] + 2.5),
+            Vector2::new(13.0, 13.0),
+        );
+        button.add_child(&ability_icon);
         ability_buf.clear();
-        write_fmt(&mut ability_buf, format_args!("✦ {}", spec.ability_name));
+        ability_buf.push_str(spec.ability_name);
         let mut ability_lbl = make_bold_label(&ability_buf, FONT_SMALL_PX, rgb(TEAL_INK_RGB));
         ability_lbl.set_clip_text(true);
-        set_control_rect(&mut ability_lbl, ITEM_ABILITY_RECT_PX);
+        set_control_rect(
+            &mut ability_lbl,
+            [
+                ITEM_ABILITY_RECT_PX[0] + 16.0,
+                ITEM_ABILITY_RECT_PX[1],
+                ITEM_ABILITY_RECT_PX[2],
+                ITEM_ABILITY_RECT_PX[3],
+            ],
+        );
         button.add_child(&ability_lbl);
 
         let mut equipped_badge = Panel::new_alloc();
         equipped_badge.set_mouse_filter(MouseFilter::IGNORE);
         set_control_rect(&mut equipped_badge, ITEM_EQUIPPED_BADGE_RECT_PX);
         equipped_badge.add_theme_stylebox_override("panel", &equipped_pill_style);
+        let eq_w = ITEM_EQUIPPED_BADGE_RECT_PX[2] - ITEM_EQUIPPED_BADGE_RECT_PX[0];
+        let eq_h = ITEM_EQUIPPED_BADGE_RECT_PX[3] - ITEM_EQUIPPED_BADGE_RECT_PX[1];
+        let eq_icon = make_sticker_icon_rect(
+            StickerIcon::CheckBadge,
+            Vector2::new(4.0, (eq_h - 13.0) * 0.5),
+            Vector2::new(13.0, 13.0),
+        );
+        equipped_badge.add_child(&eq_icon);
         let mut eq_lbl = make_bold_label("EQUIPPED", FONT_BADGE_PX, rgb(LIME_INK_RGB));
-        eq_lbl.set_position(Vector2::ZERO);
-        eq_lbl.set_size(Vector2::new(
-            ITEM_EQUIPPED_BADGE_RECT_PX[2] - ITEM_EQUIPPED_BADGE_RECT_PX[0],
-            ITEM_EQUIPPED_BADGE_RECT_PX[3] - ITEM_EQUIPPED_BADGE_RECT_PX[1],
-        ));
+        eq_lbl.set_position(Vector2::new(18.0, 0.0));
+        eq_lbl.set_size(Vector2::new(eq_w - 20.0, eq_h));
         eq_lbl.set_horizontal_alignment(HorizontalAlignment::CENTER);
         eq_lbl.set_vertical_alignment(VerticalAlignment::CENTER);
         equipped_badge.add_child(&eq_lbl);
@@ -3394,13 +3441,18 @@ fn build_item_cards(
         active_badge.set_mouse_filter(MouseFilter::IGNORE);
         set_control_rect(&mut active_badge, ITEM_ACTIVE_BADGE_RECT_PX);
         active_badge.add_theme_stylebox_override("panel", &active_pill_style);
-        let active_badge_label = make_bold_label("★ ACTIVE [V]", FONT_BADGE_PX, rgb(GOLD_INK_RGB));
+        let act_w = ITEM_ACTIVE_BADGE_RECT_PX[2] - ITEM_ACTIVE_BADGE_RECT_PX[0];
+        let act_h = ITEM_ACTIVE_BADGE_RECT_PX[3] - ITEM_ACTIVE_BADGE_RECT_PX[1];
+        let act_icon = make_sticker_icon_rect(
+            StickerIcon::PopupStar,
+            Vector2::new(4.0, (act_h - 13.0) * 0.5),
+            Vector2::new(13.0, 13.0),
+        );
+        active_badge.add_child(&act_icon);
+        let active_badge_label = make_bold_label("ACTIVE [V]", FONT_BADGE_PX, rgb(GOLD_INK_RGB));
         let mut act_lbl = active_badge_label.clone();
-        act_lbl.set_position(Vector2::ZERO);
-        act_lbl.set_size(Vector2::new(
-            ITEM_ACTIVE_BADGE_RECT_PX[2] - ITEM_ACTIVE_BADGE_RECT_PX[0],
-            ITEM_ACTIVE_BADGE_RECT_PX[3] - ITEM_ACTIVE_BADGE_RECT_PX[1],
-        ));
+        act_lbl.set_position(Vector2::new(18.0, 0.0));
+        act_lbl.set_size(Vector2::new(act_w - 20.0, act_h));
         act_lbl.set_horizontal_alignment(HorizontalAlignment::CENTER);
         act_lbl.set_vertical_alignment(VerticalAlignment::CENTER);
         active_badge.add_child(&act_lbl);
@@ -3441,12 +3493,20 @@ fn build_slots_bar(
     set_control_rect(&mut bar, SLOTS_BAR_RECT_PX);
     bar.add_theme_stylebox_override("panel", &make_tray_style(14, 0.78));
 
+    let hdr_icon = make_sticker_icon_rect(
+        StickerIcon::GearRollerSkates,
+        Vector2::new(10.0, 8.0),
+        Vector2::new(14.0, 14.0),
+    );
+    bar.add_child(&hdr_icon);
+
     let mut hdr = make_bold_label(
         "EQUIPPED LOADOUT  •  CLICK A SLOT TO INSPECT",
         FONT_CAPTION_PX,
         rgb(GOLD_INK_RGB),
     );
     hdr.set_vertical_alignment(VerticalAlignment::CENTER);
+    hdr.set_clip_text(true);
     set_control_rect(&mut hdr, SLOTS_HDR_RECT_PX);
     bar.add_child(&hdr);
 
@@ -3467,6 +3527,7 @@ fn build_slots_bar(
     );
     starter_kit_button.set_focus_mode(FocusMode::NONE);
     set_control_rect(&mut starter_kit_button, STARTER_BTN_RECT_PX);
+    attach_button_icon(&mut starter_kit_button, StickerIcon::Sparkle, 14.0, 7.0);
     bar.add_child(&starter_kit_button);
 
     let mut unequip_all_button = make_action_button(
@@ -3482,6 +3543,7 @@ fn build_slots_bar(
     );
     unequip_all_button.set_focus_mode(FocusMode::NONE);
     set_control_rect(&mut unequip_all_button, UNEQUIP_ALL_BTN_RECT_PX);
+    attach_button_icon(&mut unequip_all_button, StickerIcon::MenuTrash, 14.0, 7.0);
     bar.add_child(&unequip_all_button);
 
     let slot_hover = make_puffy_stylebox(PALETTE_CREAM_HOVER, PuffyShape::SlimPill, 0.0);
@@ -3504,10 +3566,27 @@ fn build_slots_bar(
         button.set_focus_mode(FocusMode::NONE);
         set_control_rect(&mut button, slot_mini_card_rect_px(idx));
 
+        let slot_icon = make_sticker_icon_rect(
+            slot_sticker_icon(slot),
+            Vector2::new(7.0, 5.5),
+            Vector2::new(15.0, 15.0),
+        );
+        button.add_child(&slot_icon);
+
         let mut header_label = make_bold_label(slot.short_label(), FONT_BADGE_PX, slot_ink);
-        header_label.set_position(Vector2::new(8.0, 7.0));
-        header_label.set_size(Vector2::new(SLOT_MINI_W_PX - 16.0, 14.0));
+        header_label.set_position(Vector2::new(25.0, 6.0));
+        header_label.set_size(Vector2::new(SLOT_MINI_W_PX - 49.0, 14.0));
+        header_label.set_vertical_alignment(VerticalAlignment::CENTER);
+        header_label.set_clip_text(true);
         button.add_child(&header_label);
+
+        let mut active_star_icon = make_sticker_icon_rect(
+            StickerIcon::PopupStar,
+            Vector2::new(SLOT_MINI_W_PX - 22.0, 7.5),
+            Vector2::new(14.0, 14.0),
+        );
+        active_star_icon.set_visible(false);
+        button.add_child(&active_star_icon);
 
         let mut item_label = make_label("Empty", FONT_CAPTION_PX, rgb(COCOA_MUTED_RGB));
         item_label.set_position(Vector2::new(8.0, 22.0));
@@ -3520,6 +3599,7 @@ fn build_slots_bar(
         SlotMiniCardNodes {
             button,
             header_label,
+            active_star_icon,
             item_label,
         }
     });
@@ -3540,6 +3620,7 @@ struct RightPaneWidgets {
     phase_bar_fill: Gd<ColorRect>,
     detail_title_label: Gd<Label>,
     detail_slot_pill: Gd<Panel>,
+    detail_slot_icon: Gd<TextureRect>,
     detail_slot_label: Gd<Label>,
     detail_tagline_label: Gd<Label>,
     ability_title_label: Gd<Label>,
@@ -3644,21 +3725,26 @@ fn build_right_pane(
             0.0,
         ),
     );
+    let live_w = PREVIEW_LIVE_BADGE_RECT_PX[2] - PREVIEW_LIVE_BADGE_RECT_PX[0];
+    let live_h = PREVIEW_LIVE_BADGE_RECT_PX[3] - PREVIEW_LIVE_BADGE_RECT_PX[1];
+    let live_icon = make_sticker_icon_rect(
+        StickerIcon::CameraLens,
+        Vector2::new(6.0, (live_h - 13.0) * 0.5),
+        Vector2::new(13.0, 13.0),
+    );
+    live_badge.add_child(&live_icon);
     let mut live_lbl = make_bold_label(
         if has_gpu {
-            "● LIVE 3D ABILITY PREVIEW"
+            "LIVE 3D ABILITY PREVIEW"
         } else {
-            "● ABILITY SIM PREVIEW"
+            "ABILITY SIM PREVIEW"
         },
         FONT_CAPTION_PX,
         rgb(GOLD_INK_RGB),
     );
-    live_lbl.set_position(Vector2::ZERO);
-    live_lbl.set_size(Vector2::new(
-        PREVIEW_LIVE_BADGE_RECT_PX[2] - PREVIEW_LIVE_BADGE_RECT_PX[0],
-        PREVIEW_LIVE_BADGE_RECT_PX[3] - PREVIEW_LIVE_BADGE_RECT_PX[1],
-    ));
-    live_lbl.set_horizontal_alignment(HorizontalAlignment::CENTER);
+    live_lbl.set_position(Vector2::new(23.0, 0.0));
+    live_lbl.set_size(Vector2::new(live_w - 29.0, live_h));
+    live_lbl.set_horizontal_alignment(HorizontalAlignment::LEFT);
     live_lbl.set_vertical_alignment(VerticalAlignment::CENTER);
     live_badge.add_child(&live_lbl);
     preview_frame.add_child(&live_badge);
@@ -3686,7 +3772,7 @@ fn build_right_pane(
     let replay_hover = make_puffy_stylebox(PALETTE_GOLD, PuffyShape::SlimPill, 0.0);
     let replay_focus: Gd<StyleBox> = make_focus_style(rgb(CYAN_RGB), RADIUS_BADGE_PX, 0.0).upcast();
     let mut preview_replay_mini_button = make_action_button(
-        "↻ Replay",
+        "Replay",
         FONT_CAPTION_PX,
         &replay_normal,
         &replay_hover,
@@ -3698,6 +3784,7 @@ fn build_right_pane(
     );
     preview_replay_mini_button.set_focus_mode(FocusMode::NONE);
     set_control_rect(&mut preview_replay_mini_button, PREVIEW_REPLAY_MINI_RECT_PX);
+    attach_button_icon(&mut preview_replay_mini_button, StickerIcon::MenuRefresh, 14.0, 6.0);
     preview_frame.add_child(&preview_replay_mini_button);
 
     // Bottom phase caption & animated progress bar inside preview frame.
@@ -3754,16 +3841,21 @@ fn build_right_pane(
     set_control_rect(&mut detail_slot_pill, DETAIL_SLOT_PILL_RECT_PX);
     detail_slot_pill
         .add_theme_stylebox_override("panel", &styles.slot_pills[init_spec.slot.index()]);
+    let d_pill_w = DETAIL_SLOT_PILL_RECT_PX[2] - DETAIL_SLOT_PILL_RECT_PX[0];
+    let d_pill_h = DETAIL_SLOT_PILL_RECT_PX[3] - DETAIL_SLOT_PILL_RECT_PX[1];
+    let detail_slot_icon = make_sticker_icon_rect(
+        slot_sticker_icon(init_spec.slot),
+        Vector2::new(6.0, (d_pill_h - 14.0) * 0.5),
+        Vector2::new(14.0, 14.0),
+    );
+    detail_slot_pill.add_child(&detail_slot_icon);
     let mut detail_slot_label = make_bold_label(
         "HEAD SLOT",
         FONT_CAPTION_PX,
         rgb(slot_ink_rgb(init_spec.slot)),
     );
-    detail_slot_label.set_position(Vector2::ZERO);
-    detail_slot_label.set_size(Vector2::new(
-        DETAIL_SLOT_PILL_RECT_PX[2] - DETAIL_SLOT_PILL_RECT_PX[0],
-        DETAIL_SLOT_PILL_RECT_PX[3] - DETAIL_SLOT_PILL_RECT_PX[1],
-    ));
+    detail_slot_label.set_position(Vector2::new(22.0, 0.0));
+    detail_slot_label.set_size(Vector2::new(d_pill_w - 26.0, d_pill_h));
     detail_slot_label.set_horizontal_alignment(HorizontalAlignment::CENTER);
     detail_slot_label.set_vertical_alignment(VerticalAlignment::CENTER);
     detail_slot_pill.add_child(&detail_slot_label);
@@ -3789,6 +3881,13 @@ fn build_right_pane(
             0.0,
         ),
     );
+
+    let ability_hdr_icon = make_sticker_icon_rect(
+        StickerIcon::LightningBurst,
+        Vector2::new(10.0, 7.0),
+        Vector2::new(15.0, 15.0),
+    );
+    ability_box.add_child(&ability_hdr_icon);
 
     let mut ability_title_label = make_bold_label(
         "ACTIVE [V]  •  Party Popper",
@@ -3871,6 +3970,13 @@ fn build_right_pane(
         ),
     );
 
+    let passive_hdr_icon = make_sticker_icon_rect(
+        StickerIcon::Sparkle,
+        Vector2::new(10.0, 5.0),
+        Vector2::new(13.0, 13.0),
+    );
+    passive_box.add_child(&passive_hdr_icon);
+
     let mut passive_hdr = make_bold_label("PASSIVE PERK", FONT_CAPTION_PX, rgb(LIME_INK_RGB));
     set_control_rect(&mut passive_hdr, PASSIVE_HDR_RECT_PX);
     passive_box.add_child(&passive_hdr);
@@ -3899,6 +4005,7 @@ fn build_right_pane(
     );
     equip_button.set_focus_mode(FocusMode::NONE);
     set_control_rect(&mut equip_button, BTN_EQUIP_RECT_PX);
+    attach_button_icon(&mut equip_button, StickerIcon::CheckBadge, 18.0, 12.0);
     right_pane.add_child(&equip_button);
 
     let mut bind_v_button = make_action_button(
@@ -3914,6 +4021,7 @@ fn build_right_pane(
     );
     bind_v_button.set_focus_mode(FocusMode::NONE);
     set_control_rect(&mut bind_v_button, BTN_BIND_V_RECT_PX);
+    attach_button_icon(&mut bind_v_button, StickerIcon::Sparkle, 16.0, 8.0);
     right_pane.add_child(&bind_v_button);
 
     let replay_big_normal = make_puffy_stylebox(PALETTE_PURPLE, PuffyShape::CompactPill, 4.0);
@@ -3933,6 +4041,7 @@ fn build_right_pane(
     );
     replay_button.set_focus_mode(FocusMode::NONE);
     set_control_rect(&mut replay_button, BTN_REPLAY_RECT_PX);
+    attach_button_icon(&mut replay_button, StickerIcon::MenuRefresh, 18.0, 9.0);
     right_pane.add_child(&replay_button);
 
     card.add_child(&right_pane);
@@ -3948,6 +4057,7 @@ fn build_right_pane(
         phase_bar_fill,
         detail_title_label,
         detail_slot_pill,
+        detail_slot_icon,
         detail_slot_label,
         detail_tagline_label,
         ability_title_label,
@@ -3984,8 +4094,11 @@ impl WardrobeOverlay {
         root.add_child(&dim);
 
         let mut card = Panel::new_alloc();
-        card.set_position(Vector2::new(CARD_X_PX, CARD_Y_PX));
-        card.set_size(Vector2::new(CARD_W_PX, CARD_H_PX));
+        set_anchored_rect(
+            &mut card,
+            [CARD_X_PX, CARD_Y_PX, CARD_X_PX + CARD_W_PX, CARD_Y_PX + CARD_H_PX],
+            UiAnchor::Center,
+        );
         let card_style = make_modal_board_style();
         card.add_theme_stylebox_override("panel", &card_style);
 
@@ -4031,6 +4144,7 @@ impl WardrobeOverlay {
         );
         close_button.set_focus_mode(FocusMode::NONE);
         set_control_rect(&mut close_button, HEADER_CLOSE_RECT_PX);
+        attach_button_icon(&mut close_button, StickerIcon::CancelCross, 15.0, 8.0);
         card.add_child(&close_button);
 
         // Left pane: 6 clickable slot filter tabs dynamically labeled from `GearKind::COUNT`.
@@ -4041,7 +4155,7 @@ impl WardrobeOverlay {
             write_tab_label(tab, &mut tab_label_buf);
             let mut btn = make_action_button(
                 &tab_label_buf,
-                FONT_SMALL_PX,
+                FONT_CAPTION_PX,
                 &styles.common.tab_inactive,
                 &styles.common.tab_hover,
                 &styles.common.tab_focus,
@@ -4050,6 +4164,7 @@ impl WardrobeOverlay {
                 rgb(COCOA_MUTED_RGB),
                 false,
             );
+            attach_button_icon(&mut btn, tab_sticker_icon(tab), 15.0, 5.0);
             apply_tab_state(&mut btn, &styles.common, is_first);
             set_control_rect(&mut btn, tab_rect_px(idx));
             card.add_child(&btn);
@@ -4146,6 +4261,7 @@ impl WardrobeOverlay {
             phase_bar_fill: right.phase_bar_fill,
             detail_title_label: right.detail_title_label,
             detail_slot_pill: right.detail_slot_pill,
+            detail_slot_icon: right.detail_slot_icon,
             detail_slot_label: right.detail_slot_label,
             detail_tagline_label: right.detail_tagline_label,
             ability_title_label: right.ability_title_label,
@@ -4705,7 +4821,8 @@ impl WardrobeOverlay {
         self.force_dirty = false;
         self.last_dirty_key = Some(key);
 
-        let is_pad = input.active_device() == InputDeviceKind::Gamepad;
+        let device = input.active_device();
+        let fam = input.resolved_family();
         self.ability_badge_buf.clear();
         input.write_badge(GameAction::WearableAbility, &mut self.ability_badge_buf);
         self.detonate_badge_buf.clear();
@@ -4713,41 +4830,80 @@ impl WardrobeOverlay {
 
         // Header close button & footer legends.
         self.scratch_buf.clear();
-        self.scratch_buf.push_str("Close ");
-        if is_pad {
-            input.write_badge(GameAction::PauseBack, &mut self.scratch_buf);
-        } else {
-            input.write_badge(GameAction::ToggleWardrobe, &mut self.scratch_buf);
-            self.scratch_buf.push('/');
-            input.write_badge(GameAction::PauseBack, &mut self.scratch_buf);
+        match device {
+            InputDeviceKind::Gamepad => {
+                write_fmt(
+                    &mut self.scratch_buf,
+                    format_args!("Close [{}]", fam.ui_cancel_label()),
+                );
+            }
+            InputDeviceKind::KeyboardMouse => {
+                self.scratch_buf.push_str("Close ");
+                input.write_badge(GameAction::ToggleWardrobe, &mut self.scratch_buf);
+                self.scratch_buf.push('/');
+                input.write_badge(GameAction::PauseBack, &mut self.scratch_buf);
+            }
+            InputDeviceKind::Touch => {
+                self.scratch_buf.push_str("Close");
+            }
         }
         self.close_button.set_text(&self.scratch_buf);
 
         self.scratch_buf.clear();
-        if is_pad {
-            self.scratch_buf
-                .push_str("[LB/RB] Tabs  •  [D-Pad/Stick] Browse  •  [A] Equip  •  [X] Bind ");
-            self.scratch_buf.push_str(&self.ability_badge_buf);
-            self.scratch_buf.push_str("  •  [Y] Replay");
-        } else {
-            self.scratch_buf
-                .push_str("Click or Arrows + Enter to browse/equip  •  Press ");
-            self.scratch_buf.push_str(&self.ability_badge_buf);
-            self.scratch_buf
-                .push_str(" in world to trigger active ability");
+        match device {
+            InputDeviceKind::Gamepad => {
+                write_fmt(
+                    &mut self.scratch_buf,
+                    format_args!(
+                        "[{}/{}] Tabs  •  [D-Pad/Stick] Browse  •  [{}] Equip  •  [{}] Bind {}  •  [{}] Replay",
+                        fam.ui_tab_prev_label(),
+                        fam.ui_tab_next_label(),
+                        fam.ui_confirm_label(),
+                        fam.ui_secondary_label(),
+                        self.ability_badge_buf,
+                        fam.ui_tertiary_label()
+                    ),
+                );
+            }
+            InputDeviceKind::KeyboardMouse => {
+                self.scratch_buf
+                    .push_str("Click or Arrows + Enter to browse/equip  •  Press ");
+                self.scratch_buf.push_str(&self.ability_badge_buf);
+                self.scratch_buf
+                    .push_str(" in world to trigger active ability");
+            }
+            InputDeviceKind::Touch => {
+                self.scratch_buf
+                    .push_str("Tap wearables to preview & equip  •  Tap Ability in world to trigger");
+            }
         }
         self.footer_left_label.set_text(&self.scratch_buf);
 
         self.scratch_buf.clear();
-        if !is_pad {
-            input.write_badge(GameAction::ToggleWardrobe, &mut self.scratch_buf);
-            self.scratch_buf.push_str(" / ");
+        match device {
+            InputDeviceKind::Gamepad => {
+                write_fmt(
+                    &mut self.scratch_buf,
+                    format_args!("[{}] Close  •  ", fam.ui_cancel_label()),
+                );
+                input.write_badge(GameAction::CycleAbility, &mut self.scratch_buf);
+                self.scratch_buf.push_str(" Cycle ");
+                self.scratch_buf.push_str(&self.ability_badge_buf);
+            }
+            InputDeviceKind::KeyboardMouse => {
+                input.write_badge(GameAction::ToggleWardrobe, &mut self.scratch_buf);
+                self.scratch_buf.push_str(" / ");
+                input.write_badge(GameAction::PauseBack, &mut self.scratch_buf);
+                self.scratch_buf.push_str(" Close  •  ");
+                input.write_badge(GameAction::CycleAbility, &mut self.scratch_buf);
+                self.scratch_buf.push_str(" Cycle ");
+                self.scratch_buf.push_str(&self.ability_badge_buf);
+            }
+            InputDeviceKind::Touch => {
+                self.scratch_buf
+                    .push_str("Tap tabs to filter slots  •  Tap Close to return");
+            }
         }
-        input.write_badge(GameAction::PauseBack, &mut self.scratch_buf);
-        self.scratch_buf.push_str(" Close  •  ");
-        input.write_badge(GameAction::CycleAbility, &mut self.scratch_buf);
-        self.scratch_buf.push_str(" Cycle ");
-        self.scratch_buf.push_str(&self.ability_badge_buf);
         self.footer_right_label.set_text(&self.scratch_buf);
 
         // Header summary counter.
@@ -4779,7 +4935,7 @@ impl WardrobeOverlay {
         self.scratch_buf.clear();
         write_fmt(
             &mut self.scratch_buf,
-            format_args!("★ ACTIVE {}", self.ability_badge_buf),
+            format_args!("ACTIVE {}", self.ability_badge_buf),
         );
         for kind in GearKind::ALL {
             let idx = kind as usize;
@@ -4848,10 +5004,11 @@ impl WardrobeOverlay {
             self.scratch_buf.clear();
             self.scratch_buf.push_str(slot.short_label());
             if is_active_slot {
-                self.scratch_buf.push_str(" ★");
+                self.scratch_buf.push(' ');
                 self.scratch_buf.push_str(&self.ability_badge_buf);
             }
             card.header_label.set_text(&self.scratch_buf);
+            card.active_star_icon.set_visible(is_active_slot);
 
             if let Some(kind) = equipped {
                 card.item_label.set_text(kind.name());
@@ -4878,6 +5035,9 @@ impl WardrobeOverlay {
         self.detail_title_label.set_text(spec.name);
         self.detail_slot_pill
             .add_theme_stylebox_override("panel", &self.styles.slot_pills[spec.slot.index()]);
+        if let Some(tex) = make_sticker_texture(slot_sticker_icon(spec.slot)) {
+            self.detail_slot_icon.set_texture(&tex);
+        }
         self.scratch_buf.clear();
         write_fmt(
             &mut self.scratch_buf,
@@ -4915,6 +5075,7 @@ impl WardrobeOverlay {
         // EQUIP / UNEQUIP button styling.
         if selected_equipped {
             self.equip_button.set_text("UNEQUIP");
+            update_button_icon(&mut self.equip_button, StickerIcon::CancelCross);
             self.equip_button
                 .add_theme_stylebox_override("normal", &self.styles.unequip_btn_normal);
             self.equip_button
@@ -4925,6 +5086,7 @@ impl WardrobeOverlay {
                 .add_theme_color_override("font_color", Color::WHITE);
         } else {
             self.equip_button.set_text("EQUIP");
+            update_button_icon(&mut self.equip_button, StickerIcon::CheckBadge);
             self.equip_button
                 .add_theme_stylebox_override("normal", &self.styles.equip_btn_normal);
             self.equip_button
@@ -4934,15 +5096,17 @@ impl WardrobeOverlay {
             self.equip_button
                 .add_theme_color_override("font_color", Color::WHITE);
         }
+        sync_button_icon_margins(&mut self.equip_button);
 
         // BIND TO active-ability button state.
         self.scratch_buf.clear();
         if selected_is_active_v {
             write_fmt(
                 &mut self.scratch_buf,
-                format_args!("★ ACTIVE ON {}", self.ability_badge_buf),
+                format_args!("ACTIVE ON {}", self.ability_badge_buf),
             );
             self.bind_v_button.set_text(&self.scratch_buf);
+            update_button_icon(&mut self.bind_v_button, StickerIcon::PopupStar);
             self.bind_v_button
                 .add_theme_stylebox_override("normal", &self.styles.bind_active_normal);
             self.bind_v_button
@@ -4957,6 +5121,7 @@ impl WardrobeOverlay {
                 format_args!("BIND TO {}", self.ability_badge_buf),
             );
             self.bind_v_button.set_text(&self.scratch_buf);
+            update_button_icon(&mut self.bind_v_button, StickerIcon::Sparkle);
             self.bind_v_button
                 .add_theme_stylebox_override("normal", &self.styles.bind_idle_normal);
             self.bind_v_button
@@ -4971,6 +5136,7 @@ impl WardrobeOverlay {
                 format_args!("EQUIP & BIND {}", self.ability_badge_buf),
             );
             self.bind_v_button.set_text(&self.scratch_buf);
+            update_button_icon(&mut self.bind_v_button, StickerIcon::Sparkle);
             self.bind_v_button
                 .add_theme_stylebox_override("normal", &self.styles.bind_idle_normal);
             self.bind_v_button
@@ -4980,6 +5146,7 @@ impl WardrobeOverlay {
             self.bind_v_button
                 .add_theme_color_override("font_color", Color::WHITE);
         }
+        sync_button_icon_margins(&mut self.bind_v_button);
     }
 }
 

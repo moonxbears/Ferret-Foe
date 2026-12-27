@@ -9,7 +9,7 @@ bounce = 0.22
 [sub_resource type="BoxShape3D" id="BoxShape3D_p0qo1"]
 size = Vector3(1, 0.65, 0.75)
 
-[node name="Prop_SeafoodCrate" type="RigidBody3D" unique_id=272967928]
+[node name="Prop_SeafoodCrate" type="RigidBody3D" unique_id=1590686995]
 mass = 5.0
 physics_material_override = SubResource("PhysicsMaterial_0l3gg")
 linear_damp = 0.14
@@ -17,11 +17,11 @@ angular_damp = 0.3
 metadata/prop_kind = "seafood_crate"
 metadata/_edit_group_ = true
 
-[node name="Collision" type="CollisionShape3D" parent="." unique_id=597713594]
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=496189134]
 shape = SubResource("BoxShape3D_p0qo1")
 
-[node name="Visuals" type="Node3D" parent="." unique_id=1916205762]
+[node name="Visuals" type="Node3D" parent="." unique_id=1165377327]
 
-[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=1454099408]
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=1024768813]
 visibility_range_end = 85.0
 mesh = ExtResource("1_0l3gg")

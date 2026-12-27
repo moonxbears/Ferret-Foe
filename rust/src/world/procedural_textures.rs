@@ -21,7 +21,7 @@ pub struct PbrTextureSet {
     pub roughness_rgba: Vec<u8>,
 }
 
-/// Packed `256x256 RGBA8` terrain detail maps (`RGB = tangent normal`, `A = height`) for `terrain.gdshader`.
+/// Packed `512x512 RGBA8` terrain detail maps (`RGB = tangent normal`, `A = height`) for `terrain.gdshader`.
 #[derive(Debug, Clone)]
 pub struct TerrainDetailMaps {
     pub width: u32,

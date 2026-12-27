@@ -33,8 +33,8 @@ use std::f32::consts::TAU;
 /// Vertical distance from `FrontPaw*`/`RearPaw*` bone centers to the flat paw sole (`Y = 0.0`).
 pub(super) const PAW_SOLE_OFFSET_M: f32 = 0.042;
 pub(super) const IDLE_SPEED_THRESHOLD_MPS: f32 = 0.35;
-pub(super) const GALLOP_BLEND_START_MPS: f32 = 5.2;
-pub(super) const GALLOP_BLEND_END_MPS: f32 = 9.0;
+pub(super) const GALLOP_BLEND_START_MPS: f32 = 4.2;
+pub(super) const GALLOP_BLEND_END_MPS: f32 = 7.2;
 pub(super) const IDLE_SPLOOT_DELAY_SECS: f32 = 7.5;
 pub(super) const STARTLE_DURATION_SECS: f32 = 0.58;
 pub(super) const AIR_FLIP_DURATION_SECS: f32 = 0.42;
@@ -225,7 +225,7 @@ impl FerretAnimator {
 
         // Detect hard sprint braking -> brief startled skid-stop.
         let decel = (self.prev_hspeed - hspeed) / dt;
-        if input.just_startled || (input.on_floor && self.prev_hspeed > 10.5 && decel > 34.0) {
+        if input.just_startled || (input.on_floor && self.prev_hspeed > 8.4 && decel > 28.0) {
             self.startle_timer = STARTLE_DURATION_SECS;
         }
         self.prev_hspeed = hspeed;
@@ -252,11 +252,11 @@ impl FerretAnimator {
             let cadence = if input.is_crouching {
                 7.2 + hspeed * 0.72
             } else if input.has_skates {
-                5.4 + hspeed * 0.58
+                (5.4 + hspeed * 0.58) * 0.68
             } else {
                 lerp(6.8 + hspeed * 1.25, 10.2 + hspeed * 0.55, gallop_t)
             };
-            self.gait_phase = (self.gait_phase + dt * cadence) % TAU;
+            self.gait_phase = (self.gait_phase + dt * cadence).rem_euclid(2.0 * TAU);
         }
         if input.in_water {
             let base_swim_rate = if input.is_underwater {
@@ -267,7 +267,7 @@ impl FerretAnimator {
             let speed_swim_gain = if input.is_swim_boosting { 0.68 } else { 0.45 };
             self.swim_phase = (self.swim_phase
                 + dt * (base_swim_rate + hspeed * speed_swim_gain))
-                % TAU;
+                .rem_euclid(2.0 * TAU);
         }
 
         // Calm idle tracking drives personality micro-behaviors before the 7.5 s sleepy sploot.
@@ -297,7 +297,7 @@ impl FerretAnimator {
         } else {
             7.5
         };
-        self.sploot_blend += (target_sploot - self.sploot_blend) * (dt * sploot_rate).min(1.0);
+        self.sploot_blend += (target_sploot - self.sploot_blend) * (1.0 - (-sploot_rate * dt).exp());
 
         // Update 2nd-order damped springs, slope alignment, blink, ear twitches, and eye gaze.
         let (blink_val, ear_twitch_l, ear_twitch_r) =
@@ -400,7 +400,7 @@ impl FerretAnimator {
             14.0
         };
         self.current_pose
-            .blend_toward(&target, (dt * blend_speed).min(1.0));
+            .blend_toward(&target, 1.0 - (-blend_speed * dt).exp());
         self.current_pose
     }
 }
@@ -1238,5 +1238,61 @@ mod tests {
             },
         );
         assert_all_finite(&nan_pose.compute_world_positions());
+    }
+
+    #[test]
+    fn locomotion_and_swim_poses_are_continuous_across_phase_wraps() {
+        let max_pose_delta = |a: &FerretPose, b: &FerretPose| -> (f32, f32) {
+            let mut max_pos = 0.0_f32;
+            let mut max_rot = 0.0_f32;
+            for i in 0..a.delta_pos_m.len() {
+                for k in 0..3 {
+                    max_pos = max_pos.max((a.delta_pos_m[i][k] - b.delta_pos_m[i][k]).abs());
+                }
+                let qa = a.rot[i];
+                let qb = b.rot[i];
+                let dot = (qa.x * qb.x + qa.y * qb.y + qa.z * qb.z + qa.w * qb.w)
+                    .abs()
+                    .clamp(0.0, 1.0);
+                max_rot = max_rot.max(2.0 * dot.acos());
+            }
+            (max_pos, max_rot)
+        };
+
+        let eps = 1.0e-3_f32;
+        let bound_boundaries = [
+            0.38 * TAU,
+            TAU,
+            1.38 * TAU,
+            2.0 * TAU,
+        ];
+        for b in bound_boundaries {
+            let p0 = locomotion::build_half_bound_pose((b - eps).rem_euclid(2.0 * TAU), 15.2, true, [0.0, 0.0]);
+            let p1 = locomotion::build_half_bound_pose((b + eps).rem_euclid(2.0 * TAU), 15.2, true, [0.0, 0.0]);
+            let (dp, dr) = max_pose_delta(&p0, &p1);
+            assert!(dp < 0.01 && dr < 0.08, "half-bound discontinuity at {b}: dp={dp} dr={dr}");
+        }
+
+        for b in [TAU, 2.0 * TAU] {
+            let r0 = locomotion::build_run_pose((b - eps).rem_euclid(2.0 * TAU), 12.0, 0.85, true, [0.0, 0.0]);
+            let r1 = locomotion::build_run_pose((b + eps).rem_euclid(2.0 * TAU), 12.0, 0.85, true, [0.0, 0.0]);
+            let (dp, dr) = max_pose_delta(&r0, &r1);
+            assert!(dp < 0.01 && dr < 0.08, "run discontinuity at {b}: dp={dp} dr={dr}");
+
+            let s0 = locomotion::build_skating_pose((b - eps).rem_euclid(2.0 * TAU), 18.0, 0.15, [0.0, 0.0]);
+            let s1 = locomotion::build_skating_pose((b + eps).rem_euclid(2.0 * TAU), 18.0, 0.15, [0.0, 0.0]);
+            let (dp, dr) = max_pose_delta(&s0, &s1);
+            assert!(dp < 0.01 && dr < 0.08, "skate discontinuity at {b}: dp={dp} dr={dr}");
+
+            let w0 = locomotion::build_swim_pose((b - eps).rem_euclid(2.0 * TAU), 8.0);
+            let w1 = locomotion::build_swim_pose((b + eps).rem_euclid(2.0 * TAU), 8.0);
+            let (dp, dr) = max_pose_delta(&w0, &w1);
+            assert!(dp < 0.01 && dr < 0.08, "swim discontinuity at {b}: dp={dp} dr={dr}");
+
+            let u0 = locomotion::build_underwater_swim_pose((b - eps).rem_euclid(2.0 * TAU), 9.0, 0.1, true, [0.0, 0.0]);
+            let u1 = locomotion::build_underwater_swim_pose((b + eps).rem_euclid(2.0 * TAU), 9.0, 0.1, true, [0.0, 0.0]);
+            let (dp, dr) = max_pose_delta(&u0, &u1);
+            assert!(dp < 0.01 && dr < 0.08, "underwater swim discontinuity at {b}: dp={dp} dr={dr}");
+        }
     }
 }

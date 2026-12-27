@@ -7,6 +7,7 @@ use crate::world::map::coastline::{
     open_polyline_len, polyline_dist, polyline_dist_sq, segment_dist,
 };
 use crate::world::map::heightfield::raw_height_with_mask;
+use crate::world::map::hydrology::{StreamId, stream_spec};
 use crate::world::map::road_spec::{
     CorridorDisc, CorridorSegment, MEGA_GRID_ANGLE_RAD, MEGA_GRID_PERIOD_M, MEGA_GRID_PHASE_M,
     RAIL_GRADE_FLAT_HALF_W_M, RAIL_GRADE_OUTER_HALF_W_M, RAIL_GRADE_PRIORITY, RoadCorridorIndex,
@@ -62,8 +63,8 @@ const CULDESAC_MIN_LOT_SPACING_M: f32 = 21.0;
 const URBAN_ARTERIAL_START_IDX: usize = 13;
 const MEGA_ARTERIAL_START_IDX: usize = 19;
 const URBAN_RAIL_DIAGONAL_KU: f32 = 12.1;
-const RIVER_MAIN_HALF_W_M: f32 = 22.0;
-const WATERFALL_HALF_W_M: f32 = 9.0;
+const RIVER_MAIN_HALF_W_M: f32 = stream_spec(StreamId::RiverMain).wetted_half_w_m;
+const WATERFALL_HALF_W_M: f32 = stream_spec(StreamId::WaterfallEast).wetted_half_w_m;
 const HIGHWAY_RIVER_BRIDGE_HALF_W_M: f32 = 9.0;
 const LOCAL_RIVER_BRIDGE_HALF_W_M: f32 = 5.0;
 const RIVER_BRIDGE_ABUTMENT_PAD_M: f32 = 16.0;
@@ -160,7 +161,7 @@ pub fn build_network_layout() -> NetworkLayout {
             [-1255.0, -295.0],
             [-1165.0, -175.0],
             [-1045.0, -65.0],
-            [-910.0, 48.0],
+            [-906.0, 48.0], // Enters cleanly inside river_main's flat Y-confluence mouth
         ],
         RIVER_SUBDIVS,
         false,
@@ -171,14 +172,14 @@ pub fn build_network_layout() -> NetworkLayout {
             [-1305.0, 95.0],
             [-1155.0, 72.0],
             [-1025.0, 65.0],
-            [-910.0, 48.0],
+            [-906.0, 48.0], // Enters cleanly inside river_main's flat Y-confluence mouth
         ],
         RIVER_SUBDIVS,
         false,
     );
     let river_main = catmull_rom_resample(
         &[
-            [-910.0, 48.0],
+            [-914.0, 48.0],  // Flat eastward Y-confluence mouth receiving both branches seamlessly
             [-695.0, 72.0],  // RuralHighwayRiverBridge crossing (E-W river under N-S highway)
             [-555.0, 92.0],
             [-442.0, 142.0],
@@ -196,7 +197,7 @@ pub fn build_network_layout() -> NetworkLayout {
     );
     let waterfall_west = catmull_rom_resample(
         &[
-            [-1272.0, 305.0], // Flows directly from Frontier Alpine Tarn (-1285, 290)
+            [-1266.0, 306.0], // Spillway outlet seamlessly starting inside Frontier Alpine Tarn (-1285, 290)
             [-1240.0, 385.0],
             [-1260.0, 475.0],
             [-1230.0, 560.0],
@@ -218,14 +219,15 @@ pub fn build_network_layout() -> NetworkLayout {
         RIVER_SUBDIVS,
         false,
     );
+    let rc_end = nearest_point_on_polyline(&river_main, [-875.0, 52.0]);
     let ridge_cascade = catmull_rom_resample(
         &[
-            [-1245.0, -495.0], // High Frontier ridge shoulder below FireLookout
-            [-1150.0, -410.0],
-            [-1065.0, -345.0], // Bluff crest lip
-            [-1035.0, -255.0], // East-facing cascade drop
-            [-1038.0, -155.0],
-            [-1045.0, -65.0],  // Joins river_branch_n cleanly
+            [-1175.0, -445.0], // High Frontier alpine shelf below FireLookout (clear of frontier_ridge_trail)
+            [-1120.0, -400.0],
+            [-1065.0, -358.0], // Bluff crest lip (idx 8: unobstructed LOS from AppleOrchardMarket)
+            [-955.0, -255.0],  // East-facing rocky bluff cascade base (55 m clear of WildernessLodge)
+            [-915.0, -105.0],  // Lower foothill glen flowing south toward wide flat Rural valley
+            rc_end,            // Near-perpendicular flush confluence into wide flat river_main
         ],
         4,
         false,
@@ -429,7 +431,7 @@ pub fn build_network_layout() -> NetworkLayout {
             false,
         ),
     );
-    // 1: Frontier west ridge trail (FireLookout -> HistoricCaveMine -> alpine tarn -> ScenicFallsViewpoint west rim).
+    // 1: Frontier west ridge trail (FireLookout -> HistoricCaveMine -> north overlook above Alpine Tarn -> ScenicFallsViewpoint).
     push_sec(
         "Frontier Mine Trail",
         "frontier_mine_trail",
@@ -441,10 +443,12 @@ pub fn build_network_layout() -> NetworkLayout {
                 [-1485.0, -240.0],
                 [-1535.0, -55.0],
                 [-1520.0, 125.0],
-                [-1415.0, 260.0],
-                [-1340.0, 395.0],
-                [-1260.0, 482.0],
-                [-1198.0, 492.0],
+                [-1475.0, 185.0],
+                [-1395.0, 165.0], // Passes cleanly north of AlpineTarnShrine (-1350,210) & south of river_branch_s
+                [-1280.0, 180.0], // Scenic dry ridge overlook north of Frontier Alpine Tarn (-1285,290)
+                [-1195.0, 285.0], // Dry saddle between Alpine Tarn & WaterfallEast
+                [-1182.0, 385.0], // Dry alpine meadow between WaterfallWest & WaterfallEast
+                [-1188.0, 472.0], // Connects cleanly to Rural Scenic Falls Spur & ScenicFallsViewpoint apron
             ],
             SECONDARY_SUBDIVS,
             false,
@@ -1079,21 +1083,25 @@ fn river_bridge_touchdown_points_raw(spec: &RiverBridgeSpec) -> ([f32; 2], [f32;
     )
 }
 
-/// Finalize standalone river-bridge deck elevations after `landmark_pad_heights` and river water profiles settle.
+/// Finalize standalone river-bridge deck elevations after `landmark_pad_heights`, river water
+/// profiles, and valley hydrology sculpting settle.
 pub fn finalize_river_bridge_heights(map: &mut IslandMap) {
     let mut updated = Vec::with_capacity(map.river_bridges.len());
     for mut rb in map.river_bridges.iter().copied() {
         let mid_x = (rb.start[0] + rb.end[0]) * 0.5;
         let mid_z = (rb.start[1] + rb.end[1]) * 0.5;
-        let hs = map.height_base_with_pads(rb.start[0], rb.start[1]);
-        let he = map.height_base_with_pads(rb.end[0], rb.end[1]);
+        let (ts, te) = river_bridge_touchdown_points_raw(&rb);
+        let hs = map.height_with_hydrology(rb.start[0], rb.start[1]);
+        let he = map.height_with_hydrology(rb.end[0], rb.end[1]);
+        let hts = map.height_with_hydrology(ts[0], ts[1]);
+        let hte = map.height_with_hydrology(te[0], te[1]);
         let water_y = map.river_water_y(mid_x, mid_z);
         let clear = if rb.is_highway {
             RIVER_BRIDGE_DECK_CLEAR_HWY_M
         } else {
             RIVER_BRIDGE_DECK_CLEAR_LOCAL_M
         };
-        rb.deck_height = hs.max(he).max(water_y + clear);
+        rb.deck_height = hs.max(he).max(hts.max(hte)).max(water_y + clear);
         updated.push(rb);
     }
     map.river_bridges = updated;
@@ -1154,7 +1162,10 @@ pub fn build_road_corridor_index(map: &IslandMap) -> RoadCorridorIndex {
             return;
         }
         let prof = corridor_profile(kind);
-        let base_ys: Vec<f32> = pts.iter().map(|p| map.height_base_with_pads(p[0], p[1])).collect();
+        let base_ys: Vec<f32> = pts
+            .iter()
+            .map(|p| map.height_with_hydrology(p[0], p[1]).max(map.height_base_with_pads(p[0], p[1])))
+            .collect();
         let mut ys = base_ys.clone();
         smooth_polyline_elevations(&mut ys, smooth_passes);
         for (y, base_y) in ys.iter_mut().zip(base_ys.iter()) {
@@ -1186,6 +1197,7 @@ pub fn build_road_corridor_index(map: &IslandMap) -> RoadCorridorIndex {
                 || mask_a <= 0.005
                 || mask_b <= 0.005
                 || rd < rw + 14.0
+                || map.hydrology.road_and_lot_gate(mx, mz) < 0.25
                 || near_bridge
                 || near_river_bridge
                 || near_cb;
@@ -1211,7 +1223,10 @@ pub fn build_road_corridor_index(map: &IslandMap) -> RoadCorridorIndex {
         if n < 2 {
             return;
         }
-        let base_ys: Vec<f32> = pts.iter().map(|p| map.height_base_with_pads(p[0], p[1])).collect();
+        let base_ys: Vec<f32> = pts
+            .iter()
+            .map(|p| map.height_with_hydrology(p[0], p[1]).max(map.height_base_with_pads(p[0], p[1])))
+            .collect();
         let mut ys = base_ys.clone();
         smooth_polyline_elevations(&mut ys, ROADBED_SMOOTH_PASSES);
         for (y, base_y) in ys.iter_mut().zip(base_ys.iter()) {
@@ -1292,7 +1307,10 @@ pub fn build_road_corridor_index(map: &IslandMap) -> RoadCorridorIndex {
         .culdesac_stems
         .iter()
         .map(|s| {
-            let base_ys: Vec<f32> = s.iter().map(|p| map.height_base_with_pads(p[0], p[1])).collect();
+            let base_ys: Vec<f32> = s
+                .iter()
+                .map(|p| map.height_with_hydrology(p[0], p[1]).max(map.height_base_with_pads(p[0], p[1])))
+                .collect();
             let mut ys = base_ys.clone();
             smooth_polyline_elevations(&mut ys, ROADBED_SMOOTH_PASSES);
             if let (Some(last_y), Some(last_base)) = (ys.last_mut(), base_ys.last()) {
@@ -1305,7 +1323,7 @@ pub fn build_road_corridor_index(map: &IslandMap) -> RoadCorridorIndex {
         let y = stem_end_ys
             .get(idx)
             .copied()
-            .unwrap_or_else(|| map.height_base_with_pads(b.x, b.z));
+            .unwrap_or_else(|| map.height_with_hydrology(b.x, b.z).max(map.height_base_with_pads(b.x, b.z)));
         discs.push(CorridorDisc {
             x: b.x,
             z: b.z,
@@ -1327,7 +1345,7 @@ pub fn build_road_corridor_index(map: &IslandMap) -> RoadCorridorIndex {
         discs.push(CorridorDisc {
             x: h0[0],
             z: h0[1],
-            y: map.height_base_with_pads(h0[0], h0[1]),
+            y: map.height_with_hydrology(h0[0], h0[1]),
             kind: RoadCorridorKind::Turnaround,
             asphalt_radius_m: r,
             outer_radius_m: r + turn_prof.inner_curb_w_m,

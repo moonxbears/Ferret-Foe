@@ -10,7 +10,7 @@
 use crate::world::builders::PropKind;
 use crate::world::catalog::companions::{
     BATHROOM_VANITY_RECIPE, BOUTIQUE_DISPLAY_RECIPE, CAFE_SERVICE_BAR_RECIPE,
-    DRESSING_VANITY_RECIPE, ELEVATOR_BANK_RECIPE, HEARTH_FIREPLACE_RECIPE, KAYAK_RACK_RECIPE,
+    DRESSING_VANITY_RECIPE, HEARTH_FIREPLACE_RECIPE, KAYAK_RACK_RECIPE,
     LIVESTOCK_STALL_RECIPE, POTTING_BENCH_RECIPE, STORAGE_RACK_RECIPE, WORKBENCH_RECIPE,
     bistro_table_recipe, checkout_counter_recipe, coffee_table_recipe, conference_table_recipe,
     dining_table_recipe, dresser_recipe, expand_companion_placements, kitchen_counter_recipe,
@@ -1780,11 +1780,31 @@ fn fill_concourse(placer: &mut Placer<'_>, archetype: BuildingArchetype, room: &
     let [cx, cz] = room.center_xz();
     match archetype {
         BuildingArchetype::MegaBlockCorporateLobby => {
-            let elevators = PlacementGroup::from_recipe(ELEVATOR_BANK_RECIPE);
-            let _ = placer.try_place(&elevators, cx, room.min_z_m + 0.36, 0.0);
+            // Functional hoistway elevators replace the legacy fake elevator-door bank; furnish
+            // the concourse focal wall with a directory board, seating bench, and marble planters.
+            let bench = PlacementGroup::single(CatalogAssetId::CommuterBench);
+            let _ = placer.try_place_any(
+                &bench,
+                &[
+                    (cx, room.min_z_m + 0.85, 0.0),
+                    (cx + 2.2, room.min_z_m + 0.85, 0.0),
+                    (cx - 2.2, room.min_z_m + 0.85, 0.0),
+                    (room.max_x_m - 1.2, cz, -FRAC_PI_2),
+                ],
+            );
+            let board = presentation_board_group(2.2);
+            let _ = placer.try_place_any(
+                &board,
+                &[
+                    (cx, room.min_z_m + 0.22, 0.0),
+                    (cx + 2.2, room.min_z_m + 0.22, 0.0),
+                    (room.max_x_m - 0.22, cz, -FRAC_PI_2),
+                ],
+            );
             let planter = PlacementGroup::single(CatalogAssetId::FloorPlanterMarble);
             let _ = placer.try_place(&planter, room.min_x_m + 0.8, room.min_z_m + 0.8, 0.0);
             let _ = placer.try_place(&planter, room.max_x_m - 0.8, room.min_z_m + 0.8, 0.0);
+            let _ = placer.try_place(&planter, room.max_x_m - 0.8, room.max_z_m - 0.8, 0.0);
         }
         BuildingArchetype::RedBarn => {
             placer.try_floor_prop(cx - 0.8, cz, 0.2, PropKind::HayBale, 1.0);

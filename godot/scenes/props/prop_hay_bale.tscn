@@ -9,7 +9,7 @@ bounce = 0.2
 [sub_resource type="BoxShape3D" id="BoxShape3D_a2kiq"]
 size = Vector3(1.15, 0.72, 0.78)
 
-[node name="Prop_HayBale" type="RigidBody3D" unique_id=756836789]
+[node name="Prop_HayBale" type="RigidBody3D" unique_id=1836079564]
 mass = 8.0
 physics_material_override = SubResource("PhysicsMaterial_qb3ed")
 linear_damp = 0.18
@@ -17,11 +17,11 @@ angular_damp = 0.38
 metadata/prop_kind = "hay_bale"
 metadata/_edit_group_ = true
 
-[node name="Collision" type="CollisionShape3D" parent="." unique_id=1458295221]
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=300485661]
 shape = SubResource("BoxShape3D_a2kiq")
 
-[node name="Visuals" type="Node3D" parent="." unique_id=2139605048]
+[node name="Visuals" type="Node3D" parent="." unique_id=322305515]
 
-[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=558741785]
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=809126156]
 visibility_range_end = 85.0
 mesh = ExtResource("1_qb3ed")

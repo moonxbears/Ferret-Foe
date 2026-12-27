@@ -20,6 +20,7 @@ use crate::world::landmarks::{LANDMARKS, LandmarkId};
 use crate::world::map::coastline::{
     WORLD_D, WORLD_HALF_D, WORLD_HALF_W, WORLD_W, segment_dist_sq, smoothstep, value_noise2,
 };
+use crate::world::map::hydrology::{StreamId, stream_spec};
 use crate::world::map::networks::{STATION_HALF_L_M, STATION_HALF_W_M, bridge_touchdown_points};
 use crate::world::map::{
     District, IslandMap, RAIL_BALLAST_HALF_W_M, SKYLINE_SPIRE_PLINTH_EXTRA_M,
@@ -170,14 +171,15 @@ impl PolylineGrid {
             true,
         );
 
-        for (pts, half_w) in [
-            (&map.river_main, 22.0_f32),
-            (&map.river_branch_n, 10.0_f32),
-            (&map.river_branch_s, 10.0_f32),
-            (&map.waterfall_west, 9.0_f32),
-            (&map.waterfall_east, 9.0_f32),
-            (&map.ridge_cascade, 8.0_f32),
+        for (pts, id) in [
+            (&map.river_main, StreamId::RiverMain),
+            (&map.river_branch_n, StreamId::RiverBranchNorth),
+            (&map.river_branch_s, StreamId::RiverBranchSouth),
+            (&map.waterfall_west, StreamId::WaterfallWest),
+            (&map.waterfall_east, StreamId::WaterfallEast),
+            (&map.ridge_cascade, StreamId::RidgeCascade),
         ] {
+            let half_w = stream_spec(id).wetted_half_w_m;
             grid.insert_polyline(
                 pts,
                 false,
@@ -817,6 +819,12 @@ fn splat_pond_exclusions(dens: &mut [f32], map: &IslandMap) {
                 }
             }
         }
+    }
+    // Clear GPU grass inside carved waterfall plunge pool basins & wet edges.
+    for pool in &map.hydrology.plunge_pools {
+        let inner_r = pool.wetted_radius_m + 1.5;
+        let outer_r = pool.wetted_radius_m + 4.2;
+        splat_clear_disk(dens, pool.cx, pool.cz, inner_r, outer_r);
     }
 }
 

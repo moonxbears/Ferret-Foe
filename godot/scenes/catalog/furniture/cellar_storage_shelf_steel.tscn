@@ -5,15 +5,15 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_kllcf"]
 size = Vector3(0.95, 1.3, 2.8)
 
-[node name="CellarStorageShelfSteel" type="StaticBody3D" unique_id=1841922819]
+[node name="CellarStorageShelfSteel" type="StaticBody3D" unique_id=1135834298]
 metadata/_edit_group_ = true
 metadata/catalog_id = "cellar_storage_shelf_steel"
 metadata/catalog_category = "furniture"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1311327329]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1136935151]
 visibility_range_end = 95.0
 mesh = ExtResource("1_w1yw6")
 
-[node name="ShelfCol" type="CollisionShape3D" parent="." unique_id=737551422]
+[node name="ShelfCol" type="CollisionShape3D" parent="." unique_id=123643758]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
 shape = SubResource("BoxShape3D_kllcf")

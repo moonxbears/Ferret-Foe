@@ -2,19 +2,18 @@
 
 [ext_resource type="ArrayMesh" path="res://assets/world/meshes/catalog/rail_grade_crossing.res" id="1_3b2p4"]
 
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_3b2p4"]
-height = 3.2
-radius = 0.15
+[sub_resource type="BoxShape3D" id="BoxShape3D_3b2p4"]
+size = Vector3(4.6, 0.16, 9)
 
-[node name="RailGradeCrossing" type="StaticBody3D" unique_id=1994075430]
+[node name="RailGradeCrossing" type="StaticBody3D" unique_id=446724170]
 metadata/_edit_group_ = true
 metadata/catalog_id = "rail_grade_crossing"
 metadata/catalog_category = "outdoor"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1946601895]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=150257662]
 visibility_range_end = 180.0
 mesh = ExtResource("1_3b2p4")
 
-[node name="PostCol" type="CollisionShape3D" parent="." unique_id=908821645]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
-shape = SubResource("CylinderShape3D_3b2p4")
+[node name="DeckCol" type="CollisionShape3D" parent="." unique_id=1621465918]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+shape = SubResource("BoxShape3D_3b2p4")

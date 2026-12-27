@@ -766,9 +766,11 @@ pub(crate) fn clears_transport_and_water(
     }
     if !allow_riverbank {
         let (rd, rw, _) = map.river_dist(x, z);
-        if rd < rw + riv_m {
+        if rd < rw + riv_m || map.hydrology.in_any_plunge_pool(x, z, riv_m) {
             return false;
         }
+    } else if map.hydrology.in_any_plunge_pool(x, z, 1.5) {
+        return false;
     }
     true
 }
@@ -854,6 +856,7 @@ pub(crate) fn validate_coastal_crag_footprint(
             || near_any_bridge_or_approach(map, px, pz, 24.0)
             || map.near_urban_seawall_or_boardwalk(px, pz, 5.0)
             || in_any_pond(map, px, pz, 2.0)
+            || map.hydrology.in_any_plunge_pool(px, pz, 2.0)
             || map.rail_dist(px, pz) < 12.0
             || map.road_corridor.query_outer_clearance(px, pz, 5.0).0 < 3.5
         {

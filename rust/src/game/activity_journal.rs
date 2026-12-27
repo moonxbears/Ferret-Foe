@@ -16,21 +16,24 @@ use crate::game::activities::{
     TASK_COUNT, TASK_SPECS, TROPHY_REWARD_POINTS, TaskCategory, TaskMetric, WorldActivitiesLayout,
 };
 use crate::game::input::{GameAction, InputDeviceKind, InputManager, UiNavState};
-use crate::game::ui_art::{PuffyShape, StickerIcon, make_puffy_stylebox, make_sticker_icon_rect};
+use crate::game::ui_art::{
+    PuffyShape, StickerIcon, make_puffy_stylebox, make_sticker_icon_rect, make_sticker_texture,
+};
 use crate::game::ui_theme::{
-    BERRY_INK_RGB, BORDER_HAIRLINE_PX, BORDER_STANDARD_PX, CARD_INNER_RGB,
-    CARD_WELL_RGB, CARAMEL_BORDER_RGB, COCOA_MUTED_RGB, CommonButtonStyles,
-    CYAN_RGB, DANGER_RGB, EMERALD_BG_RGB, EMERALD_RGB, ESPRESSO_INK_RGB, FONT_BODY_PX,
-    FONT_BUTTON_PX, FONT_CAPTION_PX, FONT_EMPHASIS_PX, FONT_SMALL_PX, FONT_SUBHEAD_PX,
-    FONT_TITLE_LG_PX, FONT_TITLE_MD_PX, GOLD_BG_RGB, GOLD_INK_RGB, GOLD_RGB, LIME_INK_RGB,
-    MEDAL_BRONZE_BG_RGB, MEDAL_BRONZE_RGB, MEDAL_SILVER_BG_RGB, MEDAL_SILVER_RGB, MODAL_DIM_ALPHA,
-    MODAL_DIM_RGB, ORANGE_INK_RGB, PALETTE_CARD_IVORY, PALETTE_DISABLED,
-    PALETTE_GOLD, PALETTE_GOLD_CARD, PALETTE_LIME, PALETTE_MINT_CARD, PALETTE_PURPLE, PALETTE_TEAL,
-    PALETTE_WARM_CARD, PURPLE_INK_RGB, RADIUS_BADGE_PX, RADIUS_BTN_PX, RADIUS_CARD_PX,
-    TEAL_INK_RGB, VIOLET_BG_RGB, VIOLET_RGB, WARN_INK_RGB, WARN_RGB, add_modal_header_ribbon,
-    apply_tab_state, make_action_button, make_bold_label, make_box_style, make_disabled_style,
-    make_focus_style, make_label, make_modal_board_style, make_progress_bar,
-    make_recessed_well_style, rgb, rgba, step_scroll_offset_px, style_toybox_scrollbar,
+    BERRY_INK_RGB, BORDER_HAIRLINE_PX, BORDER_STANDARD_PX, CARD_INNER_RGB, CARD_WELL_RGB,
+    CARAMEL_BORDER_RGB, COCOA_MUTED_RGB, CommonButtonStyles, CYAN_RGB, DANGER_RGB,
+    EMERALD_BG_RGB, EMERALD_RGB, ESPRESSO_INK_RGB, FONT_BODY_PX, FONT_BUTTON_PX, FONT_CAPTION_PX,
+    FONT_EMPHASIS_PX, FONT_SMALL_PX, FONT_SUBHEAD_PX, FONT_TITLE_MD_PX, GOLD_BG_RGB, GOLD_INK_RGB,
+    GOLD_RGB, LIME_INK_RGB, MEDAL_BRONZE_BG_RGB, MEDAL_BRONZE_RGB, MEDAL_SILVER_BG_RGB,
+    MEDAL_SILVER_RGB, MODAL_DIM_ALPHA, MODAL_DIM_RGB, ORANGE_INK_RGB, PALETTE_CARD_IVORY,
+    PALETTE_CREAM, PALETTE_DISABLED, PALETTE_GOLD, PALETTE_GOLD_CARD, PALETTE_LIME,
+    PALETTE_MINT_CARD, PALETTE_PURPLE, PALETTE_TEAL, PALETTE_WARM_CARD, PURPLE_INK_RGB,
+    RADIUS_BADGE_PX, RADIUS_BTN_PX, RADIUS_CARD_PX, TEAL_INK_RGB, UiAnchor, VIOLET_BG_RGB,
+    VIOLET_RGB, WARN_INK_RGB, WARN_RGB, add_modal_header_ribbon, apply_tab_state,
+    attach_button_icon, make_action_button, make_bold_label, make_box_style, make_disabled_style,
+    make_focus_style, make_icon_pill, make_label, make_modal_board_style, make_progress_bar,
+    make_recessed_well_style, rgb, rgba, set_anchored_rect, step_scroll_offset_px,
+    style_toybox_scrollbar, sync_button_icon_margins, update_button_icon,
 };
 #[cfg(test)]
 use crate::game::ui_theme::{BASE_VIEWPORT_H_PX, BASE_VIEWPORT_W_PX};
@@ -40,6 +43,7 @@ use godot::classes::scroll_container::ScrollMode;
 use godot::classes::text_server::AutowrapMode;
 use godot::classes::{
     Button, CanvasLayer, ColorRect, Control, Label, Panel, ScrollContainer, StyleBox, StyleBoxFlat,
+    TextureRect,
 };
 use godot::global::{HorizontalAlignment, VerticalAlignment};
 use godot::prelude::*;
@@ -54,10 +58,23 @@ const PAD_X_PX: f32 = 24.0;
 const CONTENT_W_PX: f32 = CARD_W_PX - PAD_X_PX * 2.0; // 1072 px
 const CONTENT_Y_PX: f32 = 108.0;
 const CONTENT_H_PX: f32 = 496.0;
-const CLOSE_BTN_W_PX: f32 = 116.0;
-const HEADER_TITLE_RECT_PX: [f32; 4] = [PAD_X_PX + 30.0, 15.0, 524.0, 42.0];
-const HEADER_SUMMARY_RECT_PX: [f32; 4] = [530.0, 19.0, CARD_W_PX - PAD_X_PX - CLOSE_BTN_W_PX - 12.0, 41.0];
-const HEADER_CLOSE_RECT_PX: [f32; 4] = [CARD_W_PX - PAD_X_PX - CLOSE_BTN_W_PX, 14.0, CARD_W_PX - PAD_X_PX, 42.0];
+const CLOSE_BTN_W_PX: f32 = 138.0;
+const HEADER_TITLE_RECT_PX: [f32; 4] = [PAD_X_PX + 30.0, 14.0, 480.0, 42.0];
+const HEADER_SUMMARY_RECT_PX: [f32; 4] = [
+    496.0,
+    15.0,
+    CARD_W_PX - PAD_X_PX - CLOSE_BTN_W_PX - 14.0,
+    41.0,
+];
+const HEADER_CLOSE_RECT_PX: [f32; 4] = [
+    CARD_W_PX - PAD_X_PX - CLOSE_BTN_W_PX,
+    13.0,
+    CARD_W_PX - PAD_X_PX,
+    43.0,
+];
+const SUMMARY_PILL_GAP_PX: f32 = 6.0;
+const SUMMARY_PILL_WIDTHS_PX: [f32; 5] = [78.0, 78.0, 70.0, 78.0, 62.0];
+const SUMMARY_PILL_H_PX: f32 = 26.0;
 const TAB_ROW_Y_PX: f32 = 56.0;
 const TAB_ROW_H_PX: f32 = 34.0;
 const DIVIDER_RECT_PX: [f32; 4] = [PAD_X_PX, 98.0, PAD_X_PX + CONTENT_W_PX, 100.0];
@@ -74,7 +91,7 @@ const GRID_GAP_X_PX: f32 = 14.0;
 const GRID_GAP_Y_PX: f32 = 14.0;
 const GRID_COL_W_PX: f32 = (SCROLL_INNER_W_PX - GRID_GAP_X_PX) * 0.5; // 516 px
 const TASK_CARD_H_PX: f32 = 68.0;
-const TASK_BAR_MAX_W_PX: f32 = GRID_COL_W_PX - 20.0; // 496 px
+const TASK_BAR_MAX_W_PX: f32 = GRID_COL_W_PX - 24.0; // 492 px
 
 // Scrollable 2-column Challenges grid geometry (14 challenges = 7 rows x 2 cols).
 const CHALLENGE_CARD_H_PX: f32 = 84.0;
@@ -139,6 +156,8 @@ enum ActiveEventKey {
 
 struct TaskRowNodes {
     card: Gd<Panel>,
+    done_icon: Gd<TextureRect>,
+    todo_ring: Gd<Panel>,
     title_label: Gd<Label>,
     reward_label: Gd<Label>,
     progress_label: Gd<Label>,
@@ -148,8 +167,10 @@ struct TaskRowNodes {
 struct ChallengeRowNodes {
     pos: [f32; 3],
     card: Gd<Panel>,
+    status_icon: Gd<TextureRect>,
     title_label: Gd<Label>,
     medal_panel: Gd<Panel>,
+    medal_icon: Gd<TextureRect>,
     medal_label: Gd<Label>,
     go_button: Gd<Button>,
 }
@@ -157,8 +178,10 @@ struct ChallengeRowNodes {
 struct RaceRowNodes {
     pos: [f32; 3],
     card: Gd<Panel>,
+    status_icon: Gd<TextureRect>,
     title_label: Gd<Label>,
     medal_panel: Gd<Panel>,
+    medal_icon: Gd<TextureRect>,
     medal_label: Gd<Label>,
     best_label: Gd<Label>,
     go_button: Gd<Button>,
@@ -172,9 +195,11 @@ struct SecretRowNodes {
     lore: &'static str,
     relic_name: &'static str,
     card: Gd<Panel>,
+    kind_icon: Gd<TextureRect>,
     title_label: Gd<Label>,
     body_label: Gd<Label>,
     relic_panel: Gd<Panel>,
+    relic_icon: Gd<TextureRect>,
     relic_label: Gd<Label>,
     go_button: Gd<Button>,
     last_state_key: Option<(bool, bool, bool)>,
@@ -209,7 +234,7 @@ struct JournalStyles {
 /// Interactive Activities, Challenges, Races & Secrets Journal overlay.
 pub struct ActivityJournal {
     root: Gd<Control>,
-    summary_label: Gd<Label>,
+    summary_counter_labels: [Option<Gd<Label>>; 5],
     close_button: Gd<Button>,
     tab_buttons: [Gd<Button>; 4],
     tasks_page: Gd<ScrollContainer>,
@@ -430,6 +455,178 @@ fn category_ink_color(cat: TaskCategory) -> Color {
     }
 }
 
+fn task_category_icon(cat: TaskCategory) -> StickerIcon {
+    match cat {
+        TaskCategory::Mayhem => StickerIcon::LightningBurst,
+        TaskCategory::Acrobatics => StickerIcon::StuntRing,
+        TaskCategory::Heist => StickerIcon::HoardDen,
+        TaskCategory::Explorer => StickerIcon::PawMapPin,
+        TaskCategory::Gadgets => StickerIcon::GearSodaJetpack,
+        TaskCategory::Champion => StickerIcon::Trophy,
+    }
+}
+
+fn tab_sticker_icon(tab: JournalTab) -> StickerIcon {
+    match tab {
+        JournalTab::Tasks => StickerIcon::Checklist,
+        JournalTab::Challenges => StickerIcon::Target,
+        JournalTab::RacesAndCollectibles => StickerIcon::CheckeredFlag,
+        JournalTab::Secrets => StickerIcon::Magnifier,
+    }
+}
+
+fn medal_sticker_icon(medal: MedalTier) -> (StickerIcon, f32) {
+    match medal {
+        MedalTier::None => (StickerIcon::MedalEmpty, 0.9),
+        MedalTier::Bronze => (StickerIcon::MedalBronze, 1.0),
+        MedalTier::Silver => (StickerIcon::MedalSilver, 1.0),
+        MedalTier::Gold => (StickerIcon::MedalGold, 1.0),
+    }
+}
+
+fn medal_display_text(medal: MedalTier) -> &'static str {
+    match medal {
+        MedalTier::None => "--",
+        _ => medal.short_label(),
+    }
+}
+
+fn set_texture_rect_icon(rect: &mut Gd<TextureRect>, icon: StickerIcon, alpha: f32) {
+    if let Some(tex) = make_sticker_texture(icon) {
+        rect.set_texture(&tex);
+    }
+    rect.set_modulate(Color::from_rgba(1.0, 1.0, 1.0, alpha));
+}
+
+fn build_district_pin_pill(
+    district_label: &str,
+    dist_col: Color,
+    pos: Vector2,
+    width: f32,
+) -> Gd<Panel> {
+    let mut dist_pill = Panel::new_alloc();
+    dist_pill.set_mouse_filter(MouseFilter::IGNORE);
+    dist_pill.set_position(pos);
+    dist_pill.set_size(Vector2::new(width, 20.0));
+    dist_pill.add_theme_stylebox_override(
+        "panel",
+        &make_box_style(dist_col, rgb(CARAMEL_BORDER_RGB), 1, 8, 0.0),
+    );
+    let pin = make_sticker_icon_rect(
+        StickerIcon::PawMapPin,
+        Vector2::new(4.0, 3.0),
+        Vector2::new(14.0, 14.0),
+    );
+    dist_pill.add_child(&pin);
+    let mut dist_lbl = make_bold_label(district_label, FONT_CAPTION_PX, rgb(ESPRESSO_INK_RGB));
+    dist_lbl.set_position(Vector2::new(20.0, 0.0));
+    dist_lbl.set_size(Vector2::new((width - 24.0).max(1.0), 20.0));
+    dist_lbl.set_horizontal_alignment(HorizontalAlignment::CENTER);
+    dist_lbl.set_vertical_alignment(VerticalAlignment::CENTER);
+    dist_lbl.set_clip_text(true);
+    dist_pill.add_child(&dist_lbl);
+    dist_pill
+}
+
+fn build_medal_badge(
+    styles: &JournalStyles,
+    pos: Vector2,
+    size: Vector2,
+) -> (Gd<Panel>, Gd<TextureRect>, Gd<Label>) {
+    let mut medal_panel = Panel::new_alloc();
+    medal_panel.set_mouse_filter(MouseFilter::IGNORE);
+    medal_panel.set_position(pos);
+    medal_panel.set_size(size);
+    medal_panel.add_theme_stylebox_override("panel", &styles.medal_none);
+    let icon_sz = (size.y - 6.0).max(12.0);
+    let (init_sticker, init_alpha) = medal_sticker_icon(MedalTier::None);
+    let mut medal_icon = make_sticker_icon_rect(
+        init_sticker,
+        Vector2::new(5.0, (size.y - icon_sz) * 0.5),
+        Vector2::new(icon_sz, icon_sz),
+    );
+    medal_icon.set_modulate(Color::from_rgba(1.0, 1.0, 1.0, init_alpha));
+    medal_panel.add_child(&medal_icon);
+    let mut medal_label = make_bold_label(
+        medal_display_text(MedalTier::None),
+        FONT_CAPTION_PX,
+        medal_text_color(MedalTier::None),
+    );
+    let lx = 5.0 + icon_sz + 3.0;
+    medal_label.set_position(Vector2::new(lx, 0.0));
+    medal_label.set_size(Vector2::new((size.x - lx - 4.0).max(1.0), size.y));
+    medal_label.set_horizontal_alignment(HorizontalAlignment::CENTER);
+    medal_label.set_vertical_alignment(VerticalAlignment::CENTER);
+    medal_panel.add_child(&medal_label);
+    (medal_panel, medal_icon, medal_label)
+}
+
+fn update_medal_badge(
+    styles: &JournalStyles,
+    panel: &mut Gd<Panel>,
+    icon: &mut Gd<TextureRect>,
+    label: &mut Gd<Label>,
+    medal: MedalTier,
+) {
+    panel.add_theme_stylebox_override("panel", medal_style(styles, medal));
+    let (sticker, alpha) = medal_sticker_icon(medal);
+    set_texture_rect_icon(icon, sticker, alpha);
+    label.set_text(medal_display_text(medal));
+    label.add_theme_color_override("font_color", medal_text_color(medal));
+}
+
+fn update_event_status_icon(
+    status_icon: &mut Gd<TextureRect>,
+    title_label: &mut Gd<Label>,
+    base_x: f32,
+    base_w: f32,
+    y: f32,
+    h: f32,
+    active: bool,
+    completed: bool,
+) {
+    if active {
+        set_texture_rect_icon(status_icon, StickerIcon::MenuPlay, 1.0);
+        status_icon.set_visible(true);
+        title_label.set_position(Vector2::new(base_x + 20.0, y));
+        title_label.set_size(Vector2::new((base_w - 20.0).max(1.0), h));
+    } else if completed {
+        set_texture_rect_icon(status_icon, StickerIcon::CheckBadge, 1.0);
+        status_icon.set_visible(true);
+        title_label.set_position(Vector2::new(base_x + 20.0, y));
+        title_label.set_size(Vector2::new((base_w - 20.0).max(1.0), h));
+    } else {
+        status_icon.set_visible(false);
+        title_label.set_position(Vector2::new(base_x, y));
+        title_label.set_size(Vector2::new(base_w, h));
+    }
+}
+
+fn make_summary_pill(
+    parent: &mut Gd<Panel>,
+    x: f32,
+    y: f32,
+    w: f32,
+    icon: StickerIcon,
+    init_text: &str,
+    text_color: Color,
+) -> Option<Gd<Label>> {
+    let pill = make_icon_pill(
+        Vector2::new(x, y),
+        Vector2::new(w, SUMMARY_PILL_H_PX),
+        icon,
+        16.0,
+        init_text,
+        FONT_SMALL_PX,
+        PALETTE_CREAM,
+        text_color,
+        false,
+    );
+    let label = pill.get_child(1).and_then(|n| n.try_cast::<Label>().ok());
+    parent.add_child(&pill);
+    label
+}
+
 fn medal_style(styles: &JournalStyles, medal: MedalTier) -> &Gd<StyleBoxFlat> {
     match medal {
         MedalTier::None => &styles.medal_none,
@@ -548,10 +745,28 @@ fn build_tasks_page(row_style: &Gd<StyleBox>) -> (Gd<ScrollContainer>, Vec<TaskR
         stripe.add_theme_stylebox_override("panel", &make_box_style(cat_col, cat_col, 0, 2, 0.0));
         card.add_child(&stripe);
 
+        let mut todo_ring = Panel::new_alloc();
+        todo_ring.set_mouse_filter(MouseFilter::IGNORE);
+        todo_ring.set_position(Vector2::new(14.0, 10.0));
+        todo_ring.set_size(Vector2::new(18.0, 18.0));
+        todo_ring.add_theme_stylebox_override(
+            "panel",
+            &make_box_style(rgb(CARD_WELL_RGB), rgb(CARAMEL_BORDER_RGB), 2, 9, 0.0),
+        );
+        card.add_child(&todo_ring);
+
+        let mut done_icon = make_sticker_icon_rect(
+            StickerIcon::CheckBadge,
+            Vector2::new(13.0, 9.0),
+            Vector2::new(20.0, 20.0),
+        );
+        done_icon.set_visible(false);
+        card.add_child(&done_icon);
+
         let mut cat_pill = Panel::new_alloc();
         cat_pill.set_mouse_filter(MouseFilter::IGNORE);
-        cat_pill.set_position(Vector2::new(10.0, 9.0));
-        cat_pill.set_size(Vector2::new(72.0, 20.0));
+        cat_pill.set_position(Vector2::new(36.0, 9.0));
+        cat_pill.set_size(Vector2::new(92.0, 20.0));
         cat_pill.add_theme_stylebox_override(
             "panel",
             &make_box_style(
@@ -567,30 +782,38 @@ fn build_tasks_page(row_style: &Gd<StyleBox>) -> (Gd<ScrollContainer>, Vec<TaskR
                 0.0,
             ),
         );
+        let cat_icon = make_sticker_icon_rect(
+            task_category_icon(spec.category),
+            Vector2::new(5.0, 3.0),
+            Vector2::new(14.0, 14.0),
+        );
+        cat_pill.add_child(&cat_icon);
         let mut cat_lbl = make_bold_label(spec.category.short_tag(), FONT_CAPTION_PX, cat_ink);
-        cat_lbl.set_position(Vector2::new(0.0, 0.0));
-        cat_lbl.set_size(Vector2::new(72.0, 20.0));
+        cat_lbl.set_position(Vector2::new(24.0, 0.0));
+        cat_lbl.set_size(Vector2::new(63.0, 20.0));
         cat_lbl.set_horizontal_alignment(HorizontalAlignment::CENTER);
         cat_lbl.set_vertical_alignment(VerticalAlignment::CENTER);
+        cat_lbl.set_clip_text(true);
         cat_pill.add_child(&cat_lbl);
         card.add_child(&cat_pill);
 
         let mut title_label = make_bold_label(spec.title, FONT_SUBHEAD_PX, rgb(ESPRESSO_INK_RGB));
-        title_label.set_position(Vector2::new(88.0, 8.0));
-        title_label.set_size(Vector2::new(300.0, 22.0));
+        title_label.set_position(Vector2::new(132.0, 8.0));
+        title_label.set_size(Vector2::new(260.0, 22.0));
+        title_label.set_clip_text(true);
         card.add_child(&title_label);
 
         let mut reward_buf = String::with_capacity(24);
         write_fmt(&mut reward_buf, format_args!("+{} pts", spec.reward_points));
         let mut reward_label = make_bold_label(&reward_buf, FONT_SMALL_PX, rgb(GOLD_INK_RGB));
-        reward_label.set_position(Vector2::new(392.0, 9.0));
-        reward_label.set_size(Vector2::new(114.0, 20.0));
+        reward_label.set_position(Vector2::new(396.0, 9.0));
+        reward_label.set_size(Vector2::new(110.0, 20.0));
         reward_label.set_horizontal_alignment(HorizontalAlignment::RIGHT);
         card.add_child(&reward_label);
 
         let mut desc_label = make_label(spec.description, FONT_SMALL_PX, rgb(COCOA_MUTED_RGB));
-        desc_label.set_position(Vector2::new(10.0, 34.0));
-        desc_label.set_size(Vector2::new(374.0, 20.0));
+        desc_label.set_position(Vector2::new(14.0, 34.0));
+        desc_label.set_size(Vector2::new(370.0, 20.0));
         card.add_child(&desc_label);
 
         let mut prog_buf = String::with_capacity(24);
@@ -602,7 +825,7 @@ fn build_tasks_page(row_style: &Gd<StyleBox>) -> (Gd<ScrollContainer>, Vec<TaskR
         card.add_child(&progress_label);
 
         let (bar_track, bar_fill) = make_progress_bar(
-            Vector2::new(10.0, 56.0),
+            Vector2::new(14.0, 56.0),
             Vector2::new(TASK_BAR_MAX_W_PX, 8.0),
             cat_col,
         );
@@ -611,6 +834,8 @@ fn build_tasks_page(row_style: &Gd<StyleBox>) -> (Gd<ScrollContainer>, Vec<TaskR
         canvas.add_child(&card);
         rows.push(TaskRowNodes {
             card,
+            done_icon,
+            todo_ring,
             title_label,
             reward_label,
             progress_label,
@@ -656,48 +881,35 @@ fn build_challenges_page(
         stripe.add_theme_stylebox_override("panel", &make_box_style(dist_col, dist_col, 0, 2, 0.0));
         card.add_child(&stripe);
 
-        let mut dist_pill = Panel::new_alloc();
-        dist_pill.set_mouse_filter(MouseFilter::IGNORE);
-        dist_pill.set_position(Vector2::new(10.0, 8.0));
-        dist_pill.set_size(Vector2::new(92.0, 20.0));
-        dist_pill.add_theme_stylebox_override(
-            "panel",
-            &make_box_style(dist_col, rgb(CARAMEL_BORDER_RGB), 1, 8, 0.0),
+        let dist_pill = build_district_pin_pill(
+            ch.district.short_label(),
+            dist_col,
+            Vector2::new(10.0, 8.0),
+            104.0,
         );
-        let mut dist_lbl =
-            make_bold_label(ch.district.short_label(), FONT_CAPTION_PX, rgb(ESPRESSO_INK_RGB));
-        dist_lbl.set_position(Vector2::new(0.0, 0.0));
-        dist_lbl.set_size(Vector2::new(92.0, 20.0));
-        dist_lbl.set_horizontal_alignment(HorizontalAlignment::CENTER);
-        dist_lbl.set_vertical_alignment(VerticalAlignment::CENTER);
-        dist_pill.add_child(&dist_lbl);
         card.add_child(&dist_pill);
 
+        let mut status_icon = make_sticker_icon_rect(
+            StickerIcon::CheckBadge,
+            Vector2::new(118.0, 10.0),
+            Vector2::new(16.0, 16.0),
+        );
+        status_icon.set_visible(false);
+        card.add_child(&status_icon);
+
         let mut title_label = make_bold_label(ch.title, FONT_SUBHEAD_PX, rgb(ESPRESSO_INK_RGB));
-        title_label.set_position(Vector2::new(108.0, 7.0));
-        title_label.set_size(Vector2::new(244.0, 22.0));
+        title_label.set_position(Vector2::new(120.0, 7.0));
+        title_label.set_size(Vector2::new(218.0, 22.0));
+        title_label.set_clip_text(true);
         card.add_child(&title_label);
 
-        let mut medal_panel = Panel::new_alloc();
-        medal_panel.set_mouse_filter(MouseFilter::IGNORE);
-        medal_panel.set_position(Vector2::new(356.0, 8.0));
-        medal_panel.set_size(Vector2::new(78.0, 20.0));
-        medal_panel.add_theme_stylebox_override("panel", &styles.medal_none);
-        let mut medal_label = make_bold_label(
-            MedalTier::None.short_label(),
-            FONT_CAPTION_PX,
-            medal_text_color(MedalTier::None),
-        );
-        medal_label.set_position(Vector2::new(0.0, 0.0));
-        medal_label.set_size(Vector2::new(78.0, 20.0));
-        medal_label.set_horizontal_alignment(HorizontalAlignment::CENTER);
-        medal_label.set_vertical_alignment(VerticalAlignment::CENTER);
-        medal_panel.add_child(&medal_label);
+        let (medal_panel, medal_icon, medal_label) =
+            build_medal_badge(styles, Vector2::new(342.0, 7.0), Vector2::new(82.0, 22.0));
         card.add_child(&medal_panel);
 
         let mut sub_label = make_label(ch.subtitle, FONT_SMALL_PX, rgb(COCOA_MUTED_RGB));
         sub_label.set_position(Vector2::new(10.0, 33.0));
-        sub_label.set_size(Vector2::new(424.0, 20.0));
+        sub_label.set_size(Vector2::new(414.0, 20.0));
         card.add_child(&sub_label);
 
         meta_buf.clear();
@@ -713,7 +925,7 @@ fn build_challenges_page(
         );
         let mut meta_label = make_bold_label(&meta_buf, FONT_SMALL_PX, rgb(WARN_INK_RGB));
         meta_label.set_position(Vector2::new(10.0, 56.0));
-        meta_label.set_size(Vector2::new(424.0, 20.0));
+        meta_label.set_size(Vector2::new(414.0, 20.0));
         card.add_child(&meta_label);
 
         let mut go_button = make_action_button(
@@ -727,16 +939,19 @@ fn build_challenges_page(
             Color::WHITE,
             true,
         );
-        go_button.set_position(Vector2::new(442.0, 23.0));
-        go_button.set_size(Vector2::new(64.0, 38.0));
+        go_button.set_position(Vector2::new(432.0, 23.0));
+        go_button.set_size(Vector2::new(76.0, 38.0));
+        let _ = attach_button_icon(&mut go_button, StickerIcon::CompassGo, 18.0, 8.0);
         card.add_child(&go_button);
 
         canvas.add_child(&card);
         rows.push(ChallengeRowNodes {
             pos: ch.pos,
             card,
+            status_icon,
             title_label,
             medal_panel,
+            medal_icon,
             medal_label,
             go_button,
         });
@@ -860,7 +1075,7 @@ fn build_races_page(
         "Finish Challenges & Races fast to earn Gold",
         rgb(EMERALD_RGB),
         rgb(LIME_INK_RGB),
-        Some(StickerIcon::PopupStar),
+        Some(StickerIcon::MedalGold),
     );
 
     let races_hdr_text = format!("SPRINT CHECKPOINT RACES ({RACE_COUNT} ROUTES)");
@@ -905,48 +1120,35 @@ fn build_races_page(
 
         let dist_rgb = atlas_district_color(race.district);
         let dist_col = Color::from_rgb(dist_rgb[0], dist_rgb[1], dist_rgb[2]);
-        let mut dist_pill = Panel::new_alloc();
-        dist_pill.set_mouse_filter(MouseFilter::IGNORE);
-        dist_pill.set_position(Vector2::new(10.0, 9.0));
-        dist_pill.set_size(Vector2::new(92.0, 20.0));
-        dist_pill.add_theme_stylebox_override(
-            "panel",
-            &make_box_style(dist_col, rgb(CARAMEL_BORDER_RGB), 1, 8, 0.0),
+        let dist_pill = build_district_pin_pill(
+            race.district.short_label(),
+            dist_col,
+            Vector2::new(10.0, 9.0),
+            104.0,
         );
-        let mut dist_lbl =
-            make_bold_label(race.district.short_label(), FONT_CAPTION_PX, rgb(ESPRESSO_INK_RGB));
-        dist_lbl.set_position(Vector2::new(0.0, 0.0));
-        dist_lbl.set_size(Vector2::new(92.0, 20.0));
-        dist_lbl.set_horizontal_alignment(HorizontalAlignment::CENTER);
-        dist_lbl.set_vertical_alignment(VerticalAlignment::CENTER);
-        dist_pill.add_child(&dist_lbl);
         card.add_child(&dist_pill);
 
+        let mut status_icon = make_sticker_icon_rect(
+            StickerIcon::CheckBadge,
+            Vector2::new(118.0, 11.0),
+            Vector2::new(16.0, 16.0),
+        );
+        status_icon.set_visible(false);
+        card.add_child(&status_icon);
+
         let mut title_label = make_bold_label(race.title, FONT_SUBHEAD_PX, rgb(ESPRESSO_INK_RGB));
-        title_label.set_position(Vector2::new(108.0, 8.0));
-        title_label.set_size(Vector2::new(262.0, 22.0));
+        title_label.set_position(Vector2::new(120.0, 8.0));
+        title_label.set_size(Vector2::new(230.0, 22.0));
+        title_label.set_clip_text(true);
         card.add_child(&title_label);
 
-        let mut medal_panel = Panel::new_alloc();
-        medal_panel.set_mouse_filter(MouseFilter::IGNORE);
-        medal_panel.set_position(Vector2::new(374.0, 9.0));
-        medal_panel.set_size(Vector2::new(74.0, 20.0));
-        medal_panel.add_theme_stylebox_override("panel", &styles.medal_none);
-        let mut medal_label = make_bold_label(
-            MedalTier::None.short_label(),
-            FONT_CAPTION_PX,
-            medal_text_color(MedalTier::None),
-        );
-        medal_label.set_position(Vector2::new(0.0, 0.0));
-        medal_label.set_size(Vector2::new(74.0, 20.0));
-        medal_label.set_horizontal_alignment(HorizontalAlignment::CENTER);
-        medal_label.set_vertical_alignment(VerticalAlignment::CENTER);
-        medal_panel.add_child(&medal_label);
+        let (medal_panel, medal_icon, medal_label) =
+            build_medal_badge(styles, Vector2::new(355.0, 8.0), Vector2::new(82.0, 22.0));
         card.add_child(&medal_panel);
 
         let mut route_label = make_label(race.subtitle, FONT_BODY_PX, rgb(COCOA_MUTED_RGB));
         route_label.set_position(Vector2::new(10.0, 36.0));
-        route_label.set_size(Vector2::new(438.0, 22.0));
+        route_label.set_size(Vector2::new(428.0, 22.0));
         route_label.set_autowrap_mode(AutowrapMode::OFF);
         card.add_child(&route_label);
 
@@ -963,7 +1165,7 @@ fn build_races_page(
         );
         let mut par_label = make_bold_label(&par_buf, FONT_SMALL_PX, rgb(WARN_INK_RGB));
         par_label.set_position(Vector2::new(10.0, 62.0));
-        par_label.set_size(Vector2::new(438.0, 20.0));
+        par_label.set_size(Vector2::new(428.0, 20.0));
         card.add_child(&par_label);
 
         best_buf.clear();
@@ -973,7 +1175,7 @@ fn build_races_page(
         );
         let mut best_label = make_bold_label(&best_buf, FONT_BODY_PX, rgb(TEAL_INK_RGB));
         best_label.set_position(Vector2::new(10.0, 86.0));
-        best_label.set_size(Vector2::new(438.0, 22.0));
+        best_label.set_size(Vector2::new(428.0, 22.0));
         card.add_child(&best_label);
 
         let mut go_button = make_action_button(
@@ -987,16 +1189,19 @@ fn build_races_page(
             Color::WHITE,
             true,
         );
-        go_button.set_position(Vector2::new(452.0, 33.0));
-        go_button.set_size(Vector2::new(64.0, 38.0));
+        go_button.set_position(Vector2::new(444.0, 39.0));
+        go_button.set_size(Vector2::new(76.0, 38.0));
+        let _ = attach_button_icon(&mut go_button, StickerIcon::CompassGo, 18.0, 8.0);
         card.add_child(&go_button);
 
         page.add_child(&card);
         rows.push(RaceRowNodes {
             pos: race.start_pos,
             card,
+            status_icon,
             title_label,
             medal_panel,
+            medal_icon,
             medal_label,
             best_label,
             go_button,
@@ -1038,22 +1243,21 @@ fn build_secrets_page(
 
         let dist_rgb = atlas_district_color(site.district);
         let dist_col = Color::from_rgb(dist_rgb[0], dist_rgb[1], dist_rgb[2]);
-        let mut dist_pill = Panel::new_alloc();
-        dist_pill.set_mouse_filter(MouseFilter::IGNORE);
-        dist_pill.set_position(Vector2::new(10.0, 9.0));
-        dist_pill.set_size(Vector2::new(92.0, 20.0));
-        dist_pill.add_theme_stylebox_override(
-            "panel",
-            &make_box_style(dist_col, rgb(CARAMEL_BORDER_RGB), 1, 8, 0.0),
+        let dist_pill = build_district_pin_pill(
+            site.district.short_label(),
+            dist_col,
+            Vector2::new(10.0, 9.0),
+            98.0,
         );
-        let mut dist_lbl =
-            make_bold_label(site.district.short_label(), FONT_CAPTION_PX, rgb(ESPRESSO_INK_RGB));
-        dist_lbl.set_position(Vector2::ZERO);
-        dist_lbl.set_size(Vector2::new(92.0, 20.0));
-        dist_lbl.set_horizontal_alignment(HorizontalAlignment::CENTER);
-        dist_lbl.set_vertical_alignment(VerticalAlignment::CENTER);
-        dist_pill.add_child(&dist_lbl);
         card.add_child(&dist_pill);
+
+        let mut kind_icon = make_sticker_icon_rect(
+            StickerIcon::Magnifier,
+            Vector2::new(112.0, 11.0),
+            Vector2::new(16.0, 16.0),
+        );
+        kind_icon.set_modulate(Color::from_rgba(1.0, 1.0, 1.0, 0.72));
+        card.add_child(&kind_icon);
 
         let hidden_title = match site.kind {
             SecretSiteKind::CaveSystem => "??? — Hidden Cave System",
@@ -1061,19 +1265,26 @@ fn build_secrets_page(
         };
         let mut title_label =
             make_bold_label(hidden_title, FONT_SUBHEAD_PX, rgb(ESPRESSO_INK_RGB));
-        title_label.set_position(Vector2::new(108.0, 8.0));
-        title_label.set_size(Vector2::new(222.0, 22.0));
+        title_label.set_position(Vector2::new(132.0, 8.0));
+        title_label.set_size(Vector2::new(186.0, 22.0));
+        title_label.set_clip_text(true);
         card.add_child(&title_label);
 
         let mut relic_panel = Panel::new_alloc();
         relic_panel.set_mouse_filter(MouseFilter::IGNORE);
-        relic_panel.set_position(Vector2::new(334.0, 9.0));
-        relic_panel.set_size(Vector2::new(98.0, 20.0));
+        relic_panel.set_position(Vector2::new(322.0, 8.0));
+        relic_panel.set_size(Vector2::new(102.0, 22.0));
         relic_panel.add_theme_stylebox_override("panel", &styles.medal_none);
-        let mut relic_label =
-            make_bold_label("UNDISCOVERED", FONT_CAPTION_PX, rgb(COCOA_MUTED_RGB));
-        relic_label.set_position(Vector2::ZERO);
-        relic_label.set_size(Vector2::new(98.0, 20.0));
+        let mut relic_icon = make_sticker_icon_rect(
+            StickerIcon::Magnifier,
+            Vector2::new(5.0, 4.0),
+            Vector2::new(14.0, 14.0),
+        );
+        relic_icon.set_modulate(Color::from_rgba(1.0, 1.0, 1.0, 0.7));
+        relic_panel.add_child(&relic_icon);
+        let mut relic_label = make_bold_label("HIDDEN", FONT_CAPTION_PX, rgb(COCOA_MUTED_RGB));
+        relic_label.set_position(Vector2::new(22.0, 0.0));
+        relic_label.set_size(Vector2::new(76.0, 22.0));
         relic_label.set_horizontal_alignment(HorizontalAlignment::CENTER);
         relic_label.set_vertical_alignment(VerticalAlignment::CENTER);
         relic_panel.add_child(&relic_label);
@@ -1081,7 +1292,7 @@ fn build_secrets_page(
 
         let mut body_label = make_label(site.clue, FONT_SMALL_PX, rgb(COCOA_MUTED_RGB));
         body_label.set_position(Vector2::new(10.0, 35.0));
-        body_label.set_size(Vector2::new(422.0, 58.0));
+        body_label.set_size(Vector2::new(410.0, 58.0));
         body_label.set_autowrap_mode(AutowrapMode::WORD_SMART);
         card.add_child(&body_label);
 
@@ -1099,8 +1310,11 @@ fn build_secrets_page(
             Color::WHITE,
             true,
         );
-        go_button.set_position(Vector2::new(438.0, 34.0));
-        go_button.set_size(Vector2::new(68.0, 36.0));
+        go_button.set_position(Vector2::new(428.0, 34.0));
+        go_button.set_size(Vector2::new(82.0, 36.0));
+        go_button.add_theme_color_override("font_disabled_color", rgb(COCOA_MUTED_RGB));
+        go_button.add_theme_constant_override("outline_size", 0);
+        let _ = attach_button_icon(&mut go_button, StickerIcon::LockBadge, 16.0, 7.0);
         go_button.set_disabled(true);
         card.add_child(&go_button);
 
@@ -1113,9 +1327,11 @@ fn build_secrets_page(
             lore: site.lore,
             relic_name: site.relic_name,
             card,
+            kind_icon,
             title_label,
             body_label,
             relic_panel,
+            relic_icon,
             relic_label,
             go_button,
             last_state_key: None,
@@ -1143,23 +1359,26 @@ impl ActivityJournal {
         root.add_child(&dim);
 
         let mut card = Panel::new_alloc();
-        card.set_position(Vector2::new(CARD_X_PX, CARD_Y_PX));
-        card.set_size(Vector2::new(CARD_W_PX, CARD_H_PX));
+        set_anchored_rect(
+            &mut card,
+            [CARD_X_PX, CARD_Y_PX, CARD_X_PX + CARD_W_PX, CARD_Y_PX + CARD_H_PX],
+            UiAnchor::Center,
+        );
         let card_style = make_modal_board_style();
         card.add_theme_stylebox_override("panel", &card_style);
 
         add_modal_header_ribbon(&mut card, CARD_W_PX, 46.0);
 
         let title_icon = make_sticker_icon_rect(
-            StickerIcon::Trophy,
-            Vector2::new(PAD_X_PX, 15.0),
+            StickerIcon::Checklist,
+            Vector2::new(PAD_X_PX, 16.0),
             Vector2::new(24.0, 24.0),
         );
         card.add_child(&title_icon);
 
         let mut title = make_bold_label(
             "ISLAND ACTIVITIES, CHALLENGES & TASKS",
-            FONT_TITLE_LG_PX,
+            FONT_TITLE_MD_PX,
             rgb(ESPRESSO_INK_RGB),
         );
         title.set_position(Vector2::new(HEADER_TITLE_RECT_PX[0], HEADER_TITLE_RECT_PX[1]));
@@ -1167,22 +1386,44 @@ impl ActivityJournal {
             HEADER_TITLE_RECT_PX[2] - HEADER_TITLE_RECT_PX[0],
             HEADER_TITLE_RECT_PX[3] - HEADER_TITLE_RECT_PX[1],
         ));
+        title.set_vertical_alignment(VerticalAlignment::CENTER);
+        title.set_clip_text(true);
         card.add_child(&title);
 
-        let init_summary = format!(
-            "Tasks 0/{TASK_COUNT} • Challenges 0/{CHALLENGE_COUNT} • Races 0/{RACE_COUNT} • Secrets: 0/{SECRET_SITE_COUNT} • Gold: 0"
-        );
-        let mut summary_label = make_bold_label(&init_summary, FONT_CAPTION_PX, rgb(TEAL_INK_RGB));
-        summary_label.set_position(Vector2::new(
-            HEADER_SUMMARY_RECT_PX[0],
-            HEADER_SUMMARY_RECT_PX[1],
-        ));
-        summary_label.set_size(Vector2::new(
-            HEADER_SUMMARY_RECT_PX[2] - HEADER_SUMMARY_RECT_PX[0],
-            HEADER_SUMMARY_RECT_PX[3] - HEADER_SUMMARY_RECT_PX[1],
-        ));
-        summary_label.set_horizontal_alignment(HorizontalAlignment::RIGHT);
-        card.add_child(&summary_label);
+        let summary_total_w = SUMMARY_PILL_WIDTHS_PX.iter().sum::<f32>()
+            + SUMMARY_PILL_GAP_PX * (SUMMARY_PILL_WIDTHS_PX.len() as f32 - 1.0);
+        let mut pill_x = HEADER_SUMMARY_RECT_PX[2] - summary_total_w;
+        let pill_y = HEADER_SUMMARY_RECT_PX[1];
+        let summary_defs: [(StickerIcon, String, Color); 5] = [
+            (
+                StickerIcon::Checklist,
+                format!("0/{TASK_COUNT}"),
+                rgb(ESPRESSO_INK_RGB),
+            ),
+            (
+                StickerIcon::Target,
+                format!("0/{CHALLENGE_COUNT}"),
+                rgb(TEAL_INK_RGB),
+            ),
+            (
+                StickerIcon::CheckeredFlag,
+                format!("0/{RACE_COUNT}"),
+                rgb(LIME_INK_RGB),
+            ),
+            (
+                StickerIcon::Magnifier,
+                format!("0/{SECRET_SITE_COUNT}"),
+                rgb(PURPLE_INK_RGB),
+            ),
+            (StickerIcon::MedalGold, String::from("0"), rgb(GOLD_INK_RGB)),
+        ];
+        let summary_counter_labels: [Option<Gd<Label>>; 5] = std::array::from_fn(|i| {
+            let w = SUMMARY_PILL_WIDTHS_PX[i];
+            let (icon, ref init_txt, color) = summary_defs[i];
+            let lbl = make_summary_pill(&mut card, pill_x, pill_y, w, icon, init_txt, color);
+            pill_x += w + SUMMARY_PILL_GAP_PX;
+            lbl
+        });
 
         let mut close_button = make_action_button(
             "Close [J / Esc]",
@@ -1204,6 +1445,7 @@ impl ActivityJournal {
             HEADER_CLOSE_RECT_PX[2] - HEADER_CLOSE_RECT_PX[0],
             HEADER_CLOSE_RECT_PX[3] - HEADER_CLOSE_RECT_PX[1],
         ));
+        let _ = attach_button_icon(&mut close_button, StickerIcon::CancelCross, 16.0, 8.0);
         card.add_child(&close_button);
 
         // 4 Tab Buttons across the top of the card.
@@ -1216,6 +1458,7 @@ impl ActivityJournal {
             format!("SECRETS (0/{SECRET_SITE_COUNT})"),
         ];
         let tab_buttons: [Gd<Button>; 4] = std::array::from_fn(|idx| {
+            let tab = JournalTab::ALL[idx];
             let is_first = idx == 0;
             let mut btn = make_action_button(
                 &tab_titles[idx],
@@ -1229,6 +1472,7 @@ impl ActivityJournal {
                 false,
             );
             apply_tab_state(&mut btn, &styles.common, is_first);
+            let _ = attach_button_icon(&mut btn, tab_sticker_icon(tab), 18.0, 12.0);
             btn.set_position(Vector2::new(
                 PAD_X_PX + idx as f32 * (tab_w + tab_gap),
                 TAB_ROW_Y_PX,
@@ -1311,7 +1555,7 @@ impl ActivityJournal {
 
         Self {
             root,
-            summary_label,
+            summary_counter_labels,
             close_button,
             tab_buttons,
             tasks_page,
@@ -1375,12 +1619,6 @@ impl ActivityJournal {
             self.reset_button_edges();
             if visible {
                 self.force_dirty = true;
-                let idx = self.active_tab.index();
-                if self.tab_buttons[idx].is_instance_valid()
-                    && self.tab_buttons[idx].is_inside_tree()
-                {
-                    self.tab_buttons[idx].grab_focus();
-                }
             }
         }
     }
@@ -1667,32 +1905,52 @@ impl ActivityJournal {
     }
 
     fn refresh_input_hints(&mut self, input: &InputManager) {
-        let is_pad = input.active_device() == InputDeviceKind::Gamepad;
+        let device = input.active_device();
+        let fam = input.resolved_family();
 
         self.scratch_buf.clear();
-        self.scratch_buf.push_str("Close ");
-        if is_pad {
-            input.write_badge(GameAction::PauseBack, &mut self.scratch_buf);
-        } else {
-            input.write_badge(GameAction::ToggleJournal, &mut self.scratch_buf);
-            self.scratch_buf.push('/');
-            input.write_badge(GameAction::PauseBack, &mut self.scratch_buf);
+        match device {
+            InputDeviceKind::Gamepad => {
+                write_fmt(
+                    &mut self.scratch_buf,
+                    format_args!("Close [{}]", fam.ui_cancel_label()),
+                );
+            }
+            InputDeviceKind::KeyboardMouse => {
+                self.scratch_buf.push_str("Close ");
+                input.write_badge(GameAction::ToggleJournal, &mut self.scratch_buf);
+                self.scratch_buf.push('/');
+                input.write_badge(GameAction::PauseBack, &mut self.scratch_buf);
+            }
+            InputDeviceKind::Touch => {
+                self.scratch_buf.push_str("Close");
+            }
         }
         self.close_button.set_text(&self.scratch_buf);
 
         self.scratch_buf.clear();
-        if is_pad {
-            self.scratch_buf.push_str("Press ");
-            input.write_badge(GameAction::Jump, &mut self.scratch_buf);
-            self.scratch_buf
-                .push_str(" to fast-travel to selected Start Arch, then ");
-            input.write_badge(GameAction::Interact, &mut self.scratch_buf);
-            self.scratch_buf.push_str(" to race!");
-        } else {
-            self.scratch_buf
-                .push_str("Click GO or Enter to fast-travel to a Start Arch, then ");
-            input.write_badge(GameAction::Interact, &mut self.scratch_buf);
-            self.scratch_buf.push_str(" to race!");
+        match device {
+            InputDeviceKind::Gamepad => {
+                write_fmt(
+                    &mut self.scratch_buf,
+                    format_args!(
+                        "Press [{}] to fast-travel to selected Start Arch, then ",
+                        fam.ui_confirm_label()
+                    ),
+                );
+                input.write_badge(GameAction::Interact, &mut self.scratch_buf);
+                self.scratch_buf.push_str(" to race!");
+            }
+            InputDeviceKind::KeyboardMouse => {
+                self.scratch_buf
+                    .push_str("Click GO or Enter to fast-travel to a Start Arch, then ");
+                input.write_badge(GameAction::Interact, &mut self.scratch_buf);
+                self.scratch_buf.push_str(" to race!");
+            }
+            InputDeviceKind::Touch => {
+                self.scratch_buf
+                    .push_str("Tap GO to fast-travel to a Start Arch, then tap Bite near it to race!");
+            }
         }
         self.section_hint_label.set_text(&self.scratch_buf);
 
@@ -1700,20 +1958,40 @@ impl ActivityJournal {
         self.footer_left_label.set_text(&self.scratch_buf);
 
         self.scratch_buf.clear();
-        if !is_pad {
-            input.write_badge(GameAction::ToggleJournal, &mut self.scratch_buf);
-            self.scratch_buf.push_str(" / ");
-        }
-        input.write_badge(GameAction::PauseBack, &mut self.scratch_buf);
-        self.scratch_buf.push_str(" Close");
-        let len_before = self.scratch_buf.len();
-        self.scratch_buf.push_str("  •  ");
-        let badge_start = self.scratch_buf.len();
-        input.write_badge(GameAction::CancelEvent, &mut self.scratch_buf);
-        if &self.scratch_buf[badge_start..] == "[Unbound]" {
-            self.scratch_buf.truncate(len_before);
-        } else {
-            self.scratch_buf.push_str(" Cancel Active Event");
+        match device {
+            InputDeviceKind::Gamepad => {
+                write_fmt(
+                    &mut self.scratch_buf,
+                    format_args!("[{}] Close", fam.ui_cancel_label()),
+                );
+                let len_before = self.scratch_buf.len();
+                self.scratch_buf.push_str("  •  ");
+                let badge_start = self.scratch_buf.len();
+                input.write_badge(GameAction::CancelEvent, &mut self.scratch_buf);
+                if &self.scratch_buf[badge_start..] == "[Unbound]" {
+                    self.scratch_buf.truncate(len_before);
+                } else {
+                    self.scratch_buf.push_str(" Cancel Active Event");
+                }
+            }
+            InputDeviceKind::KeyboardMouse => {
+                input.write_badge(GameAction::ToggleJournal, &mut self.scratch_buf);
+                self.scratch_buf.push_str(" / ");
+                input.write_badge(GameAction::PauseBack, &mut self.scratch_buf);
+                self.scratch_buf.push_str(" Close");
+                let len_before = self.scratch_buf.len();
+                self.scratch_buf.push_str("  •  ");
+                let badge_start = self.scratch_buf.len();
+                input.write_badge(GameAction::CancelEvent, &mut self.scratch_buf);
+                if &self.scratch_buf[badge_start..] == "[Unbound]" {
+                    self.scratch_buf.truncate(len_before);
+                } else {
+                    self.scratch_buf.push_str(" Cancel Active Event");
+                }
+            }
+            InputDeviceKind::Touch => {
+                self.scratch_buf.push_str("Tap Close to return");
+            }
         }
         self.footer_right_label.set_text(&self.scratch_buf);
     }
@@ -1757,14 +2035,26 @@ impl ActivityJournal {
         let secrets_done = tracker.secrets_discovered_count();
         let gold_medals = tracker.gold_medals_count();
 
-        self.scratch_buf.clear();
-        write_fmt(
-            &mut self.scratch_buf,
-            format_args!(
-                "Tasks {tasks_done}/{TASK_COUNT} • Challenges {challenges_done}/{CHALLENGE_COUNT} • Races {races_done}/{RACE_COUNT} • Secrets: {secrets_done}/{SECRET_SITE_COUNT} • Gold: {gold_medals}"
-            ),
-        );
-        self.summary_label.set_text(&self.scratch_buf);
+        let counts: [(usize, Option<usize>); 5] = [
+            (tasks_done, Some(TASK_COUNT)),
+            (challenges_done, Some(CHALLENGE_COUNT)),
+            (races_done, Some(RACE_COUNT)),
+            (secrets_done, Some(SECRET_SITE_COUNT)),
+            (gold_medals, None),
+        ];
+        for (i, (done, total)) in counts.into_iter().enumerate() {
+            if let Some(lbl) = self.summary_counter_labels[i].as_mut()
+                && lbl.is_instance_valid()
+            {
+                self.scratch_buf.clear();
+                if let Some(max) = total {
+                    write_fmt(&mut self.scratch_buf, format_args!("{done}/{max}"));
+                } else {
+                    write_fmt(&mut self.scratch_buf, format_args!("{done}"));
+                }
+                lbl.set_text(&self.scratch_buf);
+            }
+        }
 
         self.scratch_buf.clear();
         write_fmt(
@@ -1812,12 +2102,9 @@ impl ActivityJournal {
             };
             row.card.add_theme_stylebox_override("panel", card_style);
 
-            self.scratch_buf.clear();
-            if view.completed {
-                self.scratch_buf.push_str("✓ ");
-            }
-            self.scratch_buf.push_str(view.title);
-            row.title_label.set_text(&self.scratch_buf);
+            row.done_icon.set_visible(view.completed);
+            row.todo_ring.set_visible(!view.completed);
+            row.title_label.set_text(view.title);
             row.title_label.add_theme_color_override(
                 "font_color",
                 if view.completed {
@@ -1844,9 +2131,6 @@ impl ActivityJournal {
 
             self.scratch_buf.clear();
             write_task_progress(&mut self.scratch_buf, view.id, view.progress, view.target);
-            if view.completed {
-                self.scratch_buf.push_str(" ✓");
-            }
             row.progress_label.set_text(&self.scratch_buf);
             row.progress_label.add_theme_color_override(
                 "font_color",
@@ -1892,20 +2176,24 @@ impl ActivityJournal {
             };
             row.card.add_theme_stylebox_override("panel", card_style);
 
-            self.scratch_buf.clear();
-            if view.active {
-                self.scratch_buf.push_str("▶ ");
-            } else if view.completed {
-                self.scratch_buf.push_str("✓ ");
-            }
-            self.scratch_buf.push_str(view.title);
-            row.title_label.set_text(&self.scratch_buf);
-
-            let m_style = medal_style(&self.styles, view.best_medal);
-            row.medal_panel.add_theme_stylebox_override("panel", m_style);
-            row.medal_label.set_text(view.best_medal.short_label());
-            row.medal_label
-                .add_theme_color_override("font_color", medal_text_color(view.best_medal));
+            row.title_label.set_text(view.title);
+            update_event_status_icon(
+                &mut row.status_icon,
+                &mut row.title_label,
+                120.0,
+                218.0,
+                7.0,
+                22.0,
+                view.active,
+                view.completed,
+            );
+            update_medal_badge(
+                &self.styles,
+                &mut row.medal_panel,
+                &mut row.medal_icon,
+                &mut row.medal_label,
+                view.best_medal,
+            );
         }
     }
 
@@ -1965,20 +2253,24 @@ impl ActivityJournal {
             };
             row.card.add_theme_stylebox_override("panel", card_style);
 
-            self.scratch_buf.clear();
-            if view.active {
-                self.scratch_buf.push_str("▶ ");
-            } else if view.completed {
-                self.scratch_buf.push_str("✓ ");
-            }
-            self.scratch_buf.push_str(view.title);
-            row.title_label.set_text(&self.scratch_buf);
-
-            let m_style = medal_style(&self.styles, view.best_medal);
-            row.medal_panel.add_theme_stylebox_override("panel", m_style);
-            row.medal_label.set_text(view.best_medal.short_label());
-            row.medal_label
-                .add_theme_color_override("font_color", medal_text_color(view.best_medal));
+            row.title_label.set_text(view.title);
+            update_event_status_icon(
+                &mut row.status_icon,
+                &mut row.title_label,
+                120.0,
+                230.0,
+                8.0,
+                22.0,
+                view.active,
+                view.completed,
+            );
+            update_medal_badge(
+                &self.styles,
+                &mut row.medal_panel,
+                &mut row.medal_icon,
+                &mut row.medal_label,
+                view.best_medal,
+            );
 
             self.scratch_buf.clear();
             if let Some(best_secs) = view.best_time_secs {
@@ -2025,13 +2317,15 @@ impl ActivityJournal {
             row.card.add_theme_stylebox_override("panel", card_style);
 
             if discovered {
-                self.scratch_buf.clear();
-                match row.kind {
-                    SecretSiteKind::CaveSystem => self.scratch_buf.push_str("◆ "),
-                    SecretSiteKind::SecretArea => self.scratch_buf.push_str("✦ "),
-                }
-                self.scratch_buf.push_str(row.name);
-                row.title_label.set_text(&self.scratch_buf);
+                set_texture_rect_icon(
+                    &mut row.kind_icon,
+                    match row.kind {
+                        SecretSiteKind::CaveSystem => StickerIcon::Sparkle,
+                        SecretSiteKind::SecretArea => StickerIcon::CheckBadge,
+                    },
+                    1.0,
+                );
+                row.title_label.set_text(row.name);
                 row.title_label.add_theme_color_override(
                     "font_color",
                     match row.kind {
@@ -2052,20 +2346,26 @@ impl ActivityJournal {
                 if relic_found {
                     row.relic_panel
                         .add_theme_stylebox_override("panel", &self.styles.medal_gold);
+                    set_texture_rect_icon(&mut row.relic_icon, StickerIcon::CheckBadge, 1.0);
                     row.relic_label.set_text("RELIC FOUND");
                     row.relic_label
                         .add_theme_color_override("font_color", rgb(GOLD_INK_RGB));
                 } else {
                     row.relic_panel
                         .add_theme_stylebox_override("panel", &self.styles.medal_none);
+                    set_texture_rect_icon(&mut row.relic_icon, StickerIcon::Magnifier, 0.8);
                     row.relic_label.set_text("RELIC HIDDEN");
                     row.relic_label
                         .add_theme_color_override("font_color", rgb(COCOA_MUTED_RGB));
                 }
 
                 row.go_button.set_disabled(false);
+                row.go_button.add_theme_constant_override("outline_size", 2);
                 row.go_button.set_text("GO");
+                update_button_icon(&mut row.go_button, StickerIcon::CompassGo);
+                sync_button_icon_margins(&mut row.go_button);
             } else {
+                set_texture_rect_icon(&mut row.kind_icon, StickerIcon::Magnifier, 0.72);
                 let hidden_title = match row.kind {
                     SecretSiteKind::CaveSystem => "??? — Hidden Cave System",
                     SecretSiteKind::SecretArea => "??? — Hidden Secret Area",
@@ -2078,57 +2378,99 @@ impl ActivityJournal {
                     .add_theme_color_override("font_color", rgb(COCOA_MUTED_RGB));
                 row.relic_panel
                     .add_theme_stylebox_override("panel", &self.styles.medal_none);
-                row.relic_label.set_text("UNDISCOVERED");
+                set_texture_rect_icon(&mut row.relic_icon, StickerIcon::Magnifier, 0.7);
+                row.relic_label.set_text("HIDDEN");
                 row.relic_label
                     .add_theme_color_override("font_color", rgb(COCOA_MUTED_RGB));
                 row.go_button.set_disabled(true);
+                row.go_button.add_theme_constant_override("outline_size", 0);
                 row.go_button.set_text("LOCKED");
+                update_button_icon(&mut row.go_button, StickerIcon::LockBadge);
+                sync_button_icon_margins(&mut row.go_button);
             }
         }
     }
 }
 
 fn write_footer_left_hint(buf: &mut String, tab: JournalTab, input: &InputManager) {
-    let is_pad = input.active_device() == InputDeviceKind::Gamepad;
+    let device = input.active_device();
+    let fam = input.resolved_family();
     buf.clear();
-    match (tab, is_pad) {
-        (JournalTab::Tasks, true) => {
-            buf.push_str("[LB/RB] Tabs  •  [D-Pad/Stick] Browse Tasks");
+    match (tab, device) {
+        (JournalTab::Tasks, InputDeviceKind::Gamepad) => {
+            write_fmt(
+                buf,
+                format_args!(
+                    "[{}/{}] Tabs  •  [D-Pad/Stick] Browse Tasks",
+                    fam.ui_tab_prev_label(),
+                    fam.ui_tab_next_label()
+                ),
+            );
         }
-        (JournalTab::Tasks, false) => {
+        (JournalTab::Tasks, InputDeviceKind::KeyboardMouse) => {
             buf.push_str("Arrows / Scroll to browse tasks  •  Complete objectives across the island for bonus pts!");
         }
-        (JournalTab::Challenges, true) => {
-            buf.push_str("[LB/RB] Tabs  •  [D-Pad/Stick] Browse  •  ");
-            input.write_badge(GameAction::Jump, buf);
-            buf.push_str(" Go to Beacon  •  ");
+        (JournalTab::Tasks, InputDeviceKind::Touch) => {
+            buf.push_str("Tap tabs to switch  •  Scroll tasks & complete objectives across the island!");
+        }
+        (JournalTab::Challenges, InputDeviceKind::Gamepad) => {
+            write_fmt(
+                buf,
+                format_args!(
+                    "[{}/{}] Tabs  •  [D-Pad/Stick] Browse  •  [{}] Go to Beacon  •  ",
+                    fam.ui_tab_prev_label(),
+                    fam.ui_tab_next_label(),
+                    fam.ui_confirm_label()
+                ),
+            );
             input.write_badge(GameAction::Interact, buf);
             buf.push_str(" Start");
         }
-        (JournalTab::Challenges, false) => {
+        (JournalTab::Challenges, InputDeviceKind::KeyboardMouse) => {
             buf.push_str("Click GO or Arrows + Enter to fast-travel  •  ");
             input.write_badge(GameAction::Interact, buf);
             buf.push_str(" near a beacon to start");
         }
-        (JournalTab::RacesAndCollectibles, true) => {
-            buf.push_str("[LB/RB] Tabs  •  [D-Pad/Stick] Browse  •  ");
-            input.write_badge(GameAction::Jump, buf);
-            buf.push_str(" Go to Start Arch  •  ");
+        (JournalTab::Challenges, InputDeviceKind::Touch) => {
+            buf.push_str("Tap GO to fast-travel  •  Tap Bite near a beacon to start");
+        }
+        (JournalTab::RacesAndCollectibles, InputDeviceKind::Gamepad) => {
+            write_fmt(
+                buf,
+                format_args!(
+                    "[{}/{}] Tabs  •  [D-Pad/Stick] Browse  •  [{}] Go to Start Arch  •  ",
+                    fam.ui_tab_prev_label(),
+                    fam.ui_tab_next_label(),
+                    fam.ui_confirm_label()
+                ),
+            );
             input.write_badge(GameAction::Interact, buf);
             buf.push_str(" Race");
         }
-        (JournalTab::RacesAndCollectibles, false) => {
+        (JournalTab::RacesAndCollectibles, InputDeviceKind::KeyboardMouse) => {
             buf.push_str("Click GO or Arrows + Enter to fast-travel to a Start Arch  •  ");
             input.write_badge(GameAction::Interact, buf);
             buf.push_str(" to race!");
         }
-        (JournalTab::Secrets, true) => {
-            buf.push_str("[LB/RB] Tabs  •  [D-Pad/Stick] Browse  •  ");
-            input.write_badge(GameAction::Jump, buf);
-            buf.push_str(" Fast-Travel (Discovered)");
+        (JournalTab::RacesAndCollectibles, InputDeviceKind::Touch) => {
+            buf.push_str("Tap GO to fast-travel to a Start Arch  •  Tap Bite to race!");
         }
-        (JournalTab::Secrets, false) => {
+        (JournalTab::Secrets, InputDeviceKind::Gamepad) => {
+            write_fmt(
+                buf,
+                format_args!(
+                    "[{}/{}] Tabs  •  [D-Pad/Stick] Browse  •  [{}] Fast-Travel (Discovered)",
+                    fam.ui_tab_prev_label(),
+                    fam.ui_tab_next_label(),
+                    fam.ui_confirm_label()
+                ),
+            );
+        }
+        (JournalTab::Secrets, InputDeviceKind::KeyboardMouse) => {
             buf.push_str("Follow clues to discover hidden sites  •  Click GO on discovered sites to fast-travel");
+        }
+        (JournalTab::Secrets, InputDeviceKind::Touch) => {
+            buf.push_str("Follow clues to discover hidden sites  •  Tap GO on discovered sites to fast-travel");
         }
     }
 }
@@ -2207,6 +2549,12 @@ mod tests {
             ("footer_left", FOOTER_LEFT_RECT_PX),
             ("footer_right", FOOTER_RIGHT_RECT_PX),
         ];
+        assert!(
+            HEADER_SUMMARY_RECT_PX[2] - HEADER_SUMMARY_RECT_PX[0]
+                >= SUMMARY_PILL_WIDTHS_PX.iter().sum::<f32>()
+                    + SUMMARY_PILL_GAP_PX * (SUMMARY_PILL_WIDTHS_PX.len() as f32 - 1.0),
+            "summary pills must fit inside HEADER_SUMMARY_RECT_PX without clipping"
+        );
         for (i, &(a_name, a)) in chrome.iter().enumerate() {
             assert!(
                 a[0] >= 0.0 && a[2] <= CARD_W_PX + 0.01 && a[1] >= 0.0 && a[3] <= CARD_H_PX + 0.01,

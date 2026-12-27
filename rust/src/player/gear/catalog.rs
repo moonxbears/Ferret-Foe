@@ -2066,6 +2066,23 @@ impl GearLoadout {
         mask
     }
 
+    /// Restores equipped wearables from a persisted 192-bit mask and optional active ability index.
+    pub fn restore_from_mask(&mut self, words: [u64; 3], active_ability_index: Option<u16>) {
+        let mask = GearMask::from_words(words);
+        self.unequip_all();
+        for kind in GearKind::ALL {
+            if mask.contains(kind) && self.unlocked[kind as usize] {
+                self.equip(kind);
+            }
+        }
+        if let Some(idx) = active_ability_index
+            && let Some(&kind) = GearKind::ALL.get(idx as usize)
+            && self.equipped[kind as usize]
+        {
+            self.active_ability = Some(kind);
+        }
+    }
+
     /// Return the currently equipped wearable bound to the active `[V]` ability key, if any.
     pub fn active_ability_gear(&self) -> Option<GearKind> {
         if let Some(kind) = self.active_ability

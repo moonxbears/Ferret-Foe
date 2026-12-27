@@ -5,15 +5,15 @@
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_dwmx8"]
 radius = 0.11
 
-[node name="CaveClueSignpost" type="StaticBody3D" unique_id=914300848]
+[node name="CaveClueSignpost" type="StaticBody3D" unique_id=927829861]
 metadata/_edit_group_ = true
 metadata/catalog_id = "cave_clue_signpost"
 metadata/catalog_category = "outdoor"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1774156825]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1449444126]
 visibility_range_end = 110.0
 mesh = ExtResource("1_dwmx8")
 
-[node name="PostCol" type="CollisionShape3D" parent="." unique_id=2116609442]
+[node name="PostCol" type="CollisionShape3D" parent="." unique_id=679814609]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("CylinderShape3D_dwmx8")

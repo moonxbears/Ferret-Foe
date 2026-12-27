@@ -27,15 +27,15 @@ use crate::physics::time_freeze::{
 };
 use crate::physics::tuning::{
     FIXED_PHYSICS_DT_SECS, GAG_LAUNCH_COOLDOWN_SECS, NPC_BITE_TRIP_SPEED_MPS,
-    NPC_RAGDOLL_BODY_COUNT, NPC_RAGDOLL_MAX_ANGULAR_SPEED_RAD_S, RAGDOLL_ANGULAR_DAMP,
-    RAGDOLL_BOUNCE, RAGDOLL_DRAG_ANGULAR_DAMP, RAGDOLL_FRICTION, RAGDOLL_LINEAR_DAMP,
-    RAGDOLL_MAX_SPEED_MPS, TetherStep, clamp_vec3_len, compute_gag_launch_vel,
-    compute_ragdoll_drag_vel, compute_ragdoll_part_velocities, should_ragdoll_recover,
-    wrap_angle_rad,
+    NPC_RAGDOLL_BODY_COUNT, NPC_RAGDOLL_MAX_ANGULAR_SPEED_RAD_S, PROP_COLLISION_MASK,
+    RAGDOLL_ANGULAR_DAMP, RAGDOLL_BOUNCE, RAGDOLL_DRAG_ANGULAR_DAMP, RAGDOLL_FRICTION,
+    RAGDOLL_LINEAR_DAMP, RAGDOLL_MAX_SPEED_MPS, TetherStep, clamp_vec3_len,
+    compute_gag_launch_vel, compute_ragdoll_drag_vel, compute_ragdoll_part_velocities,
+    should_ragdoll_recover, wrap_angle_rad,
 };
 use crate::world::builders::{GagKind, GagTrigger, NpcActivity, NpcRole, NpcSpawn};
 use crate::world::landmarks::LandmarkId;
-use crate::world::map::{District, IslandMap};
+use crate::world::map::{District, IslandMap, SEA_LEVEL};
 use crate::world::materials::MaterialPalette;
 use crate::world::mesh_cache::MeshCache;
 use crate::world::pedestrian_paths::{
@@ -73,9 +73,20 @@ const CHICKEN_VIS_RANGE_M: f32 = 65.0;
 const PED_SPAWN_RADIUS_M: f32 = 135.0;
 const PED_DESPAWN_RADIUS_M: f32 = 170.0;
 
-// Skeletal animation LOD & ferret proximity look-at constants.
-const ANIM_LOD_FULL_DIST_M: f32 = 55.0;
-const ANIM_LOD_HALF_DIST_M: f32 = 95.0;
+// Skeletal animation LOD, visibility/shadow culling, & ferret proximity look-at constants.
+const ANIM_LOD_FULL_DIST_M: f32 = 24.0;
+const ANIM_LOD_HALF_DIST_M: f32 = 48.0;
+const ANIM_LOD_QUARTER_DIST_M: f32 = 95.0;
+const NPC_SHADOW_ENABLE_DIST_M: f32 = 36.0;
+const NPC_SHADOW_DISABLE_DIST_M: f32 = 42.0;
+const NPC_VIS_SHOW_MARGIN_M: f32 = 5.0;
+const NPC_VIS_HIDE_MARGIN_M: f32 = 15.0;
+const DISTRICT_CACHE_REQUERY_DIST_M: f32 = 8.0;
+const TRAFFIC_YIELD_REPORT_RANGE_M: f32 = 260.0;
+const NPC_SIM_CULL_MARGIN_M: f32 = 20.0;
+const NPC_TRANSFORM_EPS_M: f32 = 1.0e-4;
+const NPC_ROT_EPS_RAD: f32 = 1.0e-4;
+const RECOVER_WATER_MARGIN_M: f32 = 0.25;
 const LOOK_AT_MAX_DIST_M: f32 = 9.5;
 const LOOK_AT_FULL_WEIGHT_DIST_M: f32 = 4.5;
 const LOOK_AT_FERRET_EYE_Y_M: f32 = 0.35;
@@ -477,6 +488,154 @@ fn arr_normalize_opt(v: [f32; 3]) -> Option<[f32; 3]> {
     }
     let inv = lsq.sqrt().recip();
     Some([v[0] * inv, v[1] * inv, v[2] * inv])
+}
+
+/// Pure-Rust radial burst ragdoll launch velocity for an NPC target inside `(center, radius)`.
+fn compute_npc_radial_kick(
+    center: [f32; 3],
+    target_pos: [f32; 3],
+    radius: f32,
+    power: f32,
+) -> Option<[f32; 3]> {
+    if !arr_is_finite(center)
+        || !arr_is_finite(target_pos)
+        || !radius.is_finite()
+        || radius <= 0.0
+        || !power.is_finite()
+        || power <= 0.0
+    {
+        return None;
+    }
+    let diff = arr_sub(target_pos, center);
+    let dist_sq = arr_dot(diff, diff);
+    if !dist_sq.is_finite() || dist_sq > radius * radius {
+        return None;
+    }
+    let dist = dist_sq.sqrt();
+    let dir = if dist > 0.05 {
+        [diff[0] / dist, diff[1] / dist, diff[2] / dist]
+    } else {
+        [0.0, 0.0, -1.0]
+    };
+    let launch_dir =
+        arr_normalize_opt([dir[0], dir[1] + 0.85, dir[2]]).unwrap_or([0.0, 1.0, 0.0]);
+    let falloff = (1.0 - dist / (radius * 1.4)).max(0.45);
+    let speed = power * falloff;
+    Some(clamp_vec3_len(
+        [
+            launch_dir[0] * speed,
+            launch_dir[1] * speed,
+            launch_dir[2] * speed,
+        ],
+        RAGDOLL_MAX_SPEED_MPS,
+    ))
+}
+
+/// Pure-Rust 3-tier skeletal animation LOD cadence: `60 Hz` within `24 m`, `30 Hz` in `24..48 m`,
+/// `15 Hz` in `48..max_anim_dist_m`, and `None` beyond `max_anim_dist_m`.
+fn compute_anim_lod_step_dt(
+    dist_sq: f32,
+    max_anim_dist_m: f32,
+    dt_secs: f32,
+    anim_tick: &mut u8,
+) -> Option<f32> {
+    if !dist_sq.is_finite()
+        || !max_anim_dist_m.is_finite()
+        || max_anim_dist_m <= 0.0
+        || !dt_secs.is_finite()
+        || dt_secs <= 0.0
+        || dist_sq > max_anim_dist_m * max_anim_dist_m
+    {
+        return None;
+    }
+    if dist_sq <= ANIM_LOD_FULL_DIST_M * ANIM_LOD_FULL_DIST_M {
+        return Some(dt_secs);
+    }
+    *anim_tick = anim_tick.wrapping_add(1);
+    if dist_sq <= ANIM_LOD_HALF_DIST_M * ANIM_LOD_HALF_DIST_M {
+        if (*anim_tick & 1) != 0 {
+            return None;
+        }
+        return Some(dt_secs * 2.0);
+    }
+    if (*anim_tick & 3) != 0 {
+        return None;
+    }
+    Some(dt_secs * 4.0)
+}
+
+/// Pure-Rust hysteresis shadow-casting state for all non-ragdolled NPCs (Showcase, Landmark,
+/// and PathPedestrian): crisp shadows within `36 m`, culled past `42 m`, always ON while ragdolled.
+fn compute_npc_shadow_enabled(
+    currently_enabled: bool,
+    is_ragdolled: bool,
+    ferret_dist_sq: f32,
+) -> bool {
+    if is_ragdolled {
+        return true;
+    }
+    if !ferret_dist_sq.is_finite() {
+        return false;
+    }
+    if ferret_dist_sq <= NPC_SHADOW_ENABLE_DIST_M * NPC_SHADOW_ENABLE_DIST_M {
+        true
+    } else if ferret_dist_sq >= NPC_SHADOW_DISABLE_DIST_M * NPC_SHADOW_DISABLE_DIST_M {
+        false
+    } else {
+        currently_enabled
+    }
+}
+
+/// Pure-Rust hysteresis visibility culling outside an NPC's `visibility_range_end` (`+5 m` show /
+/// `+15 m` hide margin) so far Showcase/Landmark NPCs incur zero RenderingServer skinning or
+/// frustum traversal across distant biomes, with zero pop-in.
+fn compute_npc_visible(
+    currently_visible: bool,
+    is_ragdolled: bool,
+    ferret_dist_sq: f32,
+    vis_range_m: f32,
+) -> bool {
+    if is_ragdolled || !ferret_dist_sq.is_finite() || !vis_range_m.is_finite() || vis_range_m <= 0.0
+    {
+        return true;
+    }
+    let show_r = vis_range_m + NPC_VIS_SHOW_MARGIN_M;
+    let hide_r = vis_range_m + NPC_VIS_HIDE_MARGIN_M;
+    if ferret_dist_sq <= show_r * show_r {
+        true
+    } else if ferret_dist_sq >= hide_r * hide_r {
+        false
+    } else {
+        currently_visible
+    }
+}
+
+/// Pure-Rust dry-shore fallback for ragdoll recovery so NPCs flung into deep ocean/water recover
+/// cleanly to dry ground instead of walking along the seabed.
+fn resolve_dry_recovery_pos(
+    recover_xz: [f32; 2],
+    recover_gy: f32,
+    home_pos: [f32; 3],
+    home_gy: f32,
+    sea_level: f32,
+) -> [f32; 3] {
+    let rec_ok = recover_xz[0].is_finite() && recover_xz[1].is_finite() && recover_gy.is_finite();
+    if rec_ok && recover_gy >= sea_level - RECOVER_WATER_MARGIN_M {
+        return [recover_xz[0], recover_gy, recover_xz[1]];
+    }
+    if arr_is_finite(home_pos) {
+        let safe_y = if home_gy.is_finite() {
+            home_pos[1].max(home_gy).max(sea_level)
+        } else {
+            home_pos[1].max(sea_level)
+        };
+        return [home_pos[0], safe_y, home_pos[2]];
+    }
+    if rec_ok {
+        [recover_xz[0], sea_level, recover_xz[1]]
+    } else {
+        [0.0, sea_level, 0.0]
+    }
 }
 
 /// Pure-Rust directional cone ragdoll launch velocity for an NPC target inside `(origin, dir, range_m, half_angle_cos)`.
@@ -1554,6 +1713,9 @@ pub struct NpcRagdoll {
 pub struct ChaosNpc {
     pub id: u64,
     pub node: Gd<Node3D>,
+    mesh_instance: Option<Gd<MeshInstance3D>>,
+    shadow_enabled: bool,
+    vis_culled: bool,
     pub skeleton: Option<Gd<Skeleton3D>>,
     pub role: NpcRole,
     pub person_kind: Option<PersonKind>,
@@ -1563,6 +1725,11 @@ pub struct ChaosNpc {
     pub pos: Vector3,
     pub yaw: f32,
     home_yaw: f32,
+    last_written_pos: Vector3,
+    last_written_rot: Vector3,
+    pose_dirty: bool,
+    cached_district: Option<District>,
+    district_sample_xz: [f32; 2],
     pub state_timer: f32,
     pub panic_timer: f32,
     panic_after_ragdoll: bool,
@@ -1604,6 +1771,8 @@ pub struct ChaosNpc {
     pub cement_timer_secs: f32,
     pub candy_scramble_timer_secs: f32,
     pub candy_target: Vector3,
+    /// True when the owning landmark unloaded while this NPC was held, so it despawns cleanly on release.
+    despawn_on_release: bool,
     pub ragdoll: Option<NpcRagdoll>,
 }
 
@@ -2146,21 +2315,32 @@ impl NpcWorld {
     }
 
     /// Despawn all non-grabbed NPCs owned by `id` and remove its cached [`BuildingInteriorNav`].
+    /// Any currently grabbed NPC owned by `id` is marked `despawn_on_release` so it cleans up
+    /// immediately when dropped/thrown instead of leaking or duplicating on landmark re-entry.
     pub fn despawn_landmark(&mut self, id: LandmarkId) {
         self.landmark_navs.remove(&id);
         let mut i = 0;
         while i < self.npcs.len() {
-            if self.npcs[i].owner == NpcOwner::Landmark(id) && !self.npcs[i].is_grabbed() {
-                let mut dead = self.swap_remove_npc(i);
-                if dead.node.is_instance_valid() {
-                    dead.node.queue_free();
-                }
-                if let Some(r) = dead.ragdoll {
-                    self.release_ragdoll_rig(r);
+            if self.npcs[i].owner == NpcOwner::Landmark(id) {
+                if self.npcs[i].is_grabbed() {
+                    self.npcs[i].despawn_on_release = true;
+                    i += 1;
+                } else {
+                    self.despawn_npc_at(i);
                 }
             } else {
                 i += 1;
             }
+        }
+    }
+
+    fn despawn_npc_at(&mut self, idx: usize) {
+        let mut dead = self.swap_remove_npc(idx);
+        if dead.node.is_instance_valid() {
+            dead.node.queue_free();
+        }
+        if let Some(r) = dead.ragdoll {
+            self.release_ragdoll_rig(r);
         }
     }
 
@@ -2276,7 +2456,12 @@ impl NpcWorld {
             NPC_VIS_RANGE_M
         };
 
-        let (node, skeleton): (Gd<Node3D>, Option<Gd<Skeleton3D>>) = if let Some(pk) = person_kind {
+        let (node, mesh_instance, shadow_enabled, skeleton): (
+            Gd<Node3D>,
+            Option<Gd<MeshInstance3D>>,
+            bool,
+            Option<Gd<Skeleton3D>>,
+        ) = if let Some(pk) = person_kind {
             // GPU-skinned multi-surface person rig sharing cached ArrayMesh & Skin with a fresh
             // lightweight per-instance Skeleton3D (never override with `vertex_color_lit`).
             let skinned = self.assets.skinned_person(pk);
@@ -2290,21 +2475,29 @@ impl NpcWorld {
             nodes.root.set_position(pos);
             nodes.root.set_rotation(Vector3::new(0.0, yaw, 0.0));
             self.root.add_child(&nodes.root);
-            (nodes.root, Some(nodes.skeleton))
+            (
+                nodes.root,
+                Some(nodes.mesh_instance),
+                true,
+                Some(nodes.skeleton),
+            )
         } else {
             let mut mi = MeshInstance3D::new_alloc();
             mi.set_name(node_name);
             mi.set_mesh(&self.assets.chicken_mesh);
             mi.set_material_override(&self.assets.vertex_color_lit);
-            mi.set_cast_shadows_setting(match owner {
-                NpcOwner::Landmark(_) | NpcOwner::Showcase(_) => ShadowCastingSetting::ON,
-                NpcOwner::PathPedestrian(_) => ShadowCastingSetting::OFF,
+            let cast_shadows = !matches!(owner, NpcOwner::PathPedestrian(_));
+            mi.set_cast_shadows_setting(if cast_shadows {
+                ShadowCastingSetting::ON
+            } else {
+                ShadowCastingSetting::OFF
             });
             mi.set_visibility_range_end(vis_range);
             mi.set_position(pos);
             mi.set_rotation(Vector3::new(0.0, yaw, 0.0));
             self.root.add_child(&mi);
-            (mi.upcast(), None)
+            let mi_ref = mi.clone();
+            (mi.upcast(), Some(mi_ref), cast_shadows, None)
         };
 
         let npc_id = self.next_npc_id;
@@ -2329,6 +2522,9 @@ impl NpcWorld {
         self.npcs.push(ChaosNpc {
             id: npc_id,
             node,
+            mesh_instance,
+            shadow_enabled,
+            vis_culled: false,
             skeleton,
             role,
             person_kind,
@@ -2338,6 +2534,11 @@ impl NpcWorld {
             pos,
             yaw,
             home_yaw: yaw,
+            last_written_pos: pos,
+            last_written_rot: Vector3::new(0.0, yaw, 0.0),
+            pose_dirty: false,
+            cached_district: None,
+            district_sample_xz: [pos.x, pos.z],
             state_timer,
             panic_timer: 0.0,
             panic_after_ragdoll: false,
@@ -2345,7 +2546,7 @@ impl NpcWorld {
             phase,
             anim,
             smoothed_speed_mps: 0.0,
-            anim_tick: (anim_seed as u8) & 1,
+            anim_tick: (anim_seed as u8) & 3,
             story_act: None,
             order_march_district: false,
             roam_prev_wp,
@@ -2379,6 +2580,7 @@ impl NpcWorld {
             cement_timer_secs: 0.0,
             candy_scramble_timer_secs: 0.0,
             candy_target: Vector3::ZERO,
+            despawn_on_release: false,
             ragdoll: None,
         });
         self.id_to_index.insert(npc_id, push_idx);
@@ -2409,6 +2611,7 @@ impl NpcWorld {
             rb.set_physics_material_override(phys_mat);
             rb.set_linear_damp(RAGDOLL_LINEAR_DAMP);
             rb.set_angular_damp(RAGDOLL_ANGULAR_DAMP * part_spec.angular_damp_mult);
+            rb.set_collision_mask(PROP_COLLISION_MASK);
             rb.set_use_continuous_collision_detection(true);
             rb.set_transform(Transform3D::new(
                 Basis::IDENTITY,
@@ -2493,6 +2696,7 @@ impl NpcWorld {
         rb.set_physics_material_override(&self.assets.ragdoll_physics_mat);
         rb.set_linear_damp(RAGDOLL_LINEAR_DAMP);
         rb.set_angular_damp(RAGDOLL_ANGULAR_DAMP);
+        rb.set_collision_mask(PROP_COLLISION_MASK);
         rb.set_use_continuous_collision_detection(true);
         rb.set_transform(Transform3D::IDENTITY);
 
@@ -2661,7 +2865,15 @@ impl NpcWorld {
         power: f32,
         mut queue: Option<&mut DeferredTimeStopQueue>,
     ) -> Vec<(Option<LandmarkId>, bool)> {
-        let radius_sq = radius * radius;
+        if !is_finite_vec3(center)
+            || !radius.is_finite()
+            || radius <= 0.0
+            || !power.is_finite()
+            || power <= 0.0
+        {
+            return Vec::new();
+        }
+        let center_arr = vec3_to_arr(center);
         let frozen = self.time_frozen;
         let mut hits = Vec::new();
         for i in 0..self.npcs.len() {
@@ -2669,26 +2881,22 @@ impl NpcWorld {
                 continue;
             }
             let npc_pos = self.npcs[i].current_pos();
-            let diff = npc_pos - center;
-            let dist_sq = diff.length_squared();
-            if dist_sq <= radius_sq {
-                let dist = dist_sq.sqrt();
-                let dir = if dist > 0.05 { diff / dist } else { Vector3::FORWARD };
-                let kick = (dir + Vector3::new(0.0, 0.85, 0.0)).normalized()
-                    * power
-                    * (1.0 - dist / (radius * 1.4)).max(0.45);
-                let is_chicken = self.npcs[i].role == NpcRole::Chicken;
-                let lm = self.npcs[i].landmark();
-                if frozen {
-                    if let Some(q) = queue.as_deref_mut() {
-                        q.record_npc_hit(self.npcs[i].id, vec3_to_arr(kick));
-                        hits.push((lm, is_chicken));
-                    }
-                    continue;
+            let Some(kick_arr) =
+                compute_npc_radial_kick(center_arr, vec3_to_arr(npc_pos), radius, power)
+            else {
+                continue;
+            };
+            let is_chicken = self.npcs[i].role == NpcRole::Chicken;
+            let lm = self.npcs[i].landmark();
+            if frozen {
+                if let Some(q) = queue.as_deref_mut() {
+                    q.record_npc_hit(self.npcs[i].id, kick_arr);
+                    hits.push((lm, is_chicken));
                 }
-                self.ragdoll_npc(i, kick);
-                hits.push((lm, is_chicken));
+                continue;
             }
+            self.ragdoll_npc(i, arr_to_vec3(kick_arr));
+            hits.push((lm, is_chicken));
         }
         hits
     }
@@ -3284,13 +3492,12 @@ impl NpcWorld {
             return;
         }
         self.npcs[idx].clear_standing_behavior_timers();
-        let scaled_kick = kick_vel * self.time_scale;
-        let scaled_spin = spin_scale * self.time_scale;
         let grav_scale = effective_npc_ragdoll_gravity_scale(
             self.npcs[idx].balloon_count,
             self.npcs[idx].balloon_timer_secs,
             self.time_scale,
         );
+        let time_scale = self.time_scale;
 
         if let NpcOwner::PathPedestrian(ped_id) = self.npcs[idx].owner
             && let Some(sim) = &mut self.ped_sim
@@ -3305,7 +3512,7 @@ impl NpcWorld {
                     rb.set_gravity_scale(grav_scale);
                 }
             }
-            apply_ragdoll_launch_velocities(r, scaled_kick, scaled_spin);
+            apply_ragdoll_launch_velocities(r, kick_vel, spin_scale, time_scale);
             r.timer = RAGDOLL_DURATION_SECS;
             return;
         }
@@ -3360,6 +3567,7 @@ impl NpcWorld {
         let root_basis = Basis::from_euler(EulerOrder::YXZ, Vector3::new(0.0, yaw, 0.0));
         r.root.set_process_mode(ProcessMode::INHERIT);
         r.root.set_transform(Transform3D::new(root_basis, origin));
+        r.root.reset_physics_interpolation();
         for (i, (rb, cs)) in r.bodies.iter_mut().zip(r.shapes.iter_mut()).enumerate() {
             let local_pos = if r.is_chicken {
                 Vector3::ZERO
@@ -3368,6 +3576,7 @@ impl NpcWorld {
             };
             if rb.is_instance_valid() {
                 rb.set_transform(Transform3D::new(Basis::IDENTITY, local_pos));
+                rb.reset_physics_interpolation();
                 rb.set_gravity_scale(grav_scale);
                 rb.set_freeze_enabled(false);
                 rb.set_sleeping(false);
@@ -3377,7 +3586,7 @@ impl NpcWorld {
                 cs.set_disabled(false);
             }
         }
-        apply_ragdoll_launch_velocities(&mut r, scaled_kick, scaled_spin);
+        apply_ragdoll_launch_velocities(&mut r, kick_vel, spin_scale, time_scale);
         if self.npcs[idx].rubber_bounce_timer_secs > 0.0 {
             apply_bouncy_material_to_ragdoll(&mut r, &self.assets.bouncy_ragdoll_physics_mat);
         } else if self.npcs[idx].cryo_timer_secs > 0.0 {
@@ -3392,9 +3601,13 @@ impl NpcWorld {
         // Keep the real sculpted character/chicken node visible and sync it immediately on frame 0!
         if self.npcs[idx].node.is_instance_valid() {
             self.npcs[idx].node.set_visible(true);
+            self.npcs[idx].vis_culled = false;
         }
         self.npcs[idx].ragdoll = Some(r);
         sync_npc_visuals_from_ragdoll(&mut self.npcs[idx], &self.assets.skinned_people);
+        if self.npcs[idx].node.is_instance_valid() {
+            self.npcs[idx].node.reset_physics_interpolation();
+        }
     }
 
     /// Find the closest biteable (standing or ragdolled, non-grabbed) NPC within `max_dist_m`.
@@ -3469,6 +3682,9 @@ impl NpcWorld {
         let newly_ragdolled = self.npcs[idx].ragdoll.is_none();
 
         if newly_ragdolled {
+            if self.time_frozen {
+                return None;
+            }
             let horiz = Vector3::new(pull_dir.x, 0.0, pull_dir.z);
             let dir = if horiz.length_squared() > 1.0e-4 {
                 horiz.normalized()
@@ -3523,6 +3739,17 @@ impl NpcWorld {
     /// solver (`compute_ragdoll_drag_vel`), pausing recovery while held. Returns `false` if invalid
     /// or snapped beyond `RAGDOLL_DRAG_BREAK_DIST_M`.
     pub fn pull_grabbed_npc(&mut self, id: u64, anchor: Vector3, anchor_vel: Vector3) -> bool {
+        if self.time_frozen {
+            return self.npc_index_by_id(id).is_some_and(|idx| {
+                self.npcs
+                    .get(idx)
+                    .and_then(|n| n.ragdoll.as_ref())
+                    .is_some_and(|r| r.is_grabbed && !r.bodies.is_empty())
+            });
+        }
+        if !is_finite_vec3(anchor) || !is_finite_vec3(anchor_vel) {
+            return false;
+        }
         let Some(idx) = self.npc_index_by_id(id) else {
             return false;
         };
@@ -3556,6 +3783,9 @@ impl NpcWorld {
             r.is_grabbed = false;
             r.grabbed_part_idx = None;
             r.timer = r.timer.min(RELEASED_RAGDOLL_RECOVERY_SECS);
+            if npc.despawn_on_release {
+                self.despawn_npc_at(idx);
+            }
             return false;
         };
 
@@ -3609,6 +3839,10 @@ impl NpcWorld {
         let Some(idx) = self.npc_index_by_id(id) else {
             return;
         };
+        if self.npcs[idx].despawn_on_release {
+            self.despawn_npc_at(idx);
+            return;
+        }
         if let Some(r) = &mut self.npcs[idx].ragdoll {
             r.is_grabbed = false;
             r.grabbed_part_idx = None;
@@ -3662,7 +3896,7 @@ impl NpcWorld {
             r.gag_cooldown = 0.0;
             return true;
         }
-        apply_ragdoll_launch_velocities(r, vel * t_scale, t_scale);
+        apply_ragdoll_launch_velocities(r, vel, 1.0, t_scale);
         r.timer = RAGDOLL_DURATION_SECS;
         r.gag_cooldown = 0.0;
         true
@@ -3717,7 +3951,7 @@ impl NpcWorld {
                 ) else {
                     continue;
                 };
-                apply_ragdoll_launch_velocities(r, arr_to_vec3(launch_vel) * t_scale, t_scale);
+                apply_ragdoll_launch_velocities(r, arr_to_vec3(launch_vel), 1.0, t_scale);
                 r.gag_cooldown = GAG_LAUNCH_COOLDOWN_SECS;
                 r.timer = r.timer.max(RAGDOLL_DURATION_SECS * 0.75);
                 launched += 1;
@@ -4092,6 +4326,8 @@ impl NpcWorld {
                 npc.pos += delta;
                 if npc.node.is_instance_valid() {
                     npc.node.set_position(npc.pos);
+                    npc.last_written_pos = npc.pos;
+                    npc.pose_dirty = false;
                 }
                 if let NpcOwner::PathPedestrian(ped_id) = npc.owner
                     && let Some(sim) = ped_sim.as_deref_mut()
@@ -4297,12 +4533,10 @@ impl NpcWorld {
                 npc.yaw = npc.walk_dir.x.atan2(npc.walk_dir.z);
             }
             if npc.node.is_instance_valid() {
-                npc.node.set_position(npc.pos);
-                npc.node.set_rotation(Vector3::new(
-                    SELFIE_POSE_PITCH_RAD,
-                    npc.yaw,
-                    SELFIE_POSE_ROLL_RAD,
-                ));
+                npc.sync_node_pose_if_changed(
+                    npc.pos,
+                    Vector3::new(SELFIE_POSE_PITCH_RAD, npc.yaw, SELFIE_POSE_ROLL_RAD),
+                );
             }
             if let NpcOwner::PathPedestrian(ped_id) = npc.owner
                 && let Some(sim) = &mut self.ped_sim
@@ -4562,7 +4796,8 @@ impl NpcWorld {
             self.npcs[idx].rubber_bounce_timer_secs.max(duration_secs);
         let frozen = self.time_frozen;
         let time_scale = self.time_scale;
-        let angle = (id as f32) * 1.618_034;
+        let golden_ratio = 0.5 * (1.0 + 5.0_f32.sqrt());
+        let angle = (id as f32) * golden_ratio;
         let kick = Vector3::new(
             angle.cos() * NPC_RUBBER_BOUNCE_HORIZ_MPS,
             NPC_RUBBER_BOUNCE_UP_MPS,
@@ -4575,8 +4810,9 @@ impl NpcWorld {
                 apply_bouncy_material_to_ragdoll(r, &self.assets.bouncy_ragdoll_physics_mat);
                 apply_ragdoll_launch_velocities(
                     r,
-                    kick * time_scale,
-                    NPC_RUBBER_BOUNCE_SPIN_SCALE * time_scale,
+                    kick,
+                    NPC_RUBBER_BOUNCE_SPIN_SCALE,
+                    time_scale,
                 );
                 r.timer = r.timer.max(duration_secs.clamp(1.2, 6.0));
             }
@@ -4660,6 +4896,8 @@ impl NpcWorld {
         self.npcs[idx].pos = new_pos;
         if self.npcs[idx].node.is_instance_valid() {
             self.npcs[idx].node.set_position(new_pos);
+            self.npcs[idx].last_written_pos = new_pos;
+            self.npcs[idx].pose_dirty = false;
         }
         if let NpcOwner::PathPedestrian(ped_id) = self.npcs[idx].owner
             && let Some(sim) = &mut self.ped_sim
@@ -4899,14 +5137,31 @@ impl NpcWorld {
             0.0
         };
 
+        let traffic_yield_range_sq = TRAFFIC_YIELD_REPORT_RANGE_M * TRAFFIC_YIELD_REPORT_RANGE_M;
+
         for (i, npc) in self.npcs.iter_mut().enumerate() {
+            let fdx = ferret_pos.x - npc.pos.x;
+            let fdz = ferret_pos.z - npc.pos.z;
+            let ferret_dist_sq = fdx * fdx + fdz * fdz;
+
+            npc.update_visibility_and_shadow_lod(ferret_dist_sq);
+
+            if npc.vis_culled
+                && npc.ragdoll.is_none()
+                && !npc.pinned_by_mjolnir
+                && !npc.has_active_standing_override()
+                && !npc.has_active_body_effect()
+            {
+                continue;
+            }
+
             let district = if let NpcOwner::PathPedestrian(ped_id) = npc.owner {
                 ped_sim
                     .as_deref()
                     .and_then(|s| s.pedestrians.get(ped_id))
-                    .map_or_else(|| map.district_at(npc.pos.x, npc.pos.z), |p| p.district)
+                    .map_or_else(|| npc.resolve_cached_district(map), |p| p.district)
             } else {
-                map.district_at(npc.pos.x, npc.pos.z)
+                npc.resolve_cached_district(map)
             };
             npc.anim.biome_mood = mood_for_district(district, &biome_moods);
             npc.order_march_district = district == District::Megalopolis;
@@ -5020,18 +5275,23 @@ impl NpcWorld {
                     npc.smoothed_speed_mps = 0.0;
                     if npc.node.is_instance_valid() {
                         let eff_scale = npc.effective_scale_vec();
+                        let safe_rot = Vector3::new(0.0, wrap_angle_rad(npc.yaw), 0.0);
                         if is_finite_vec3(npc.pos) {
                             npc.node.set_position(npc.pos);
+                            npc.last_written_pos = npc.pos;
                         }
-                        npc.node
-                            .set_rotation(Vector3::new(0.0, wrap_angle_rad(npc.yaw), 0.0));
+                        npc.node.set_rotation(safe_rot);
+                        npc.last_written_rot = safe_rot;
+                        npc.pose_dirty = false;
                         npc.node.set_scale(eff_scale);
+                        npc.node.reset_physics_interpolation();
                         if let Some(skel) = npc.skeleton.as_mut()
                             && skel.is_instance_valid()
                         {
                             skel.reset_bone_poses();
                         }
                         npc.node.set_visible(true);
+                        npc.vis_culled = false;
                     }
                     recovered.push(i);
                 } else {
@@ -5050,8 +5310,10 @@ impl NpcWorld {
             }
 
             if npc.pinned_by_mjolnir {
-                self.scratch_ped_positions
-                    .push([npc.pos.x, npc.pos.y, npc.pos.z]);
+                if ferret_dist_sq <= traffic_yield_range_sq {
+                    self.scratch_ped_positions
+                        .push([npc.pos.x, npc.pos.y, npc.pos.z]);
+                }
                 continue;
             }
 
@@ -5076,8 +5338,7 @@ impl NpcWorld {
                     (1.0 - (npc.cement_timer_secs / 2.0).clamp(0.0, 1.0)).clamp(0.0, 1.0);
                 let pitch = CEMENT_STRUGGLE_MAX_PITCH_RAD * (0.25 + 0.75 * progress);
                 let wobble = (npc.phase * 14.0).sin() * CEMENT_STRUGGLE_WOBBLE_RAD;
-                npc.node.set_position(npc.pos);
-                npc.node.set_rotation(Vector3::new(pitch, npc.yaw, wobble));
+                npc.sync_node_pose_if_changed(npc.pos, Vector3::new(pitch, npc.yaw, wobble));
                 if let Some(kind) = npc.person_kind {
                     step_human_skeleton_animation(
                         npc,
@@ -5089,26 +5350,29 @@ impl NpcWorld {
                         true,
                     );
                 }
-                self.scratch_ped_positions
-                    .push([npc.pos.x, npc.pos.y, npc.pos.z]);
+                if ferret_dist_sq <= traffic_yield_range_sq {
+                    self.scratch_ped_positions
+                        .push([npc.pos.x, npc.pos.y, npc.pos.z]);
+                }
                 continue;
             }
 
             // Selfie-Flash Mannequin Freeze: stands completely stiff in pose until timer expires.
             if npc.selfie_freeze_timer_secs > 0.0 {
                 npc.selfie_freeze_timer_secs = (npc.selfie_freeze_timer_secs - world_dt).max(0.0);
-                npc.node.set_position(npc.pos);
-                npc.node.set_rotation(Vector3::new(
-                    SELFIE_POSE_PITCH_RAD,
-                    npc.yaw,
-                    SELFIE_POSE_ROLL_RAD,
-                ));
                 if npc.selfie_freeze_timer_secs <= 0.0 {
-                    npc.node.set_rotation(Vector3::new(0.0, npc.yaw, 0.0));
+                    npc.sync_node_pose_if_changed(npc.pos, Vector3::new(0.0, npc.yaw, 0.0));
                     release_path_ped_if_idle(npc, &mut ped_sim);
+                } else {
+                    npc.sync_node_pose_if_changed(
+                        npc.pos,
+                        Vector3::new(SELFIE_POSE_PITCH_RAD, npc.yaw, SELFIE_POSE_ROLL_RAD),
+                    );
                 }
-                self.scratch_ped_positions
-                    .push([npc.pos.x, npc.pos.y, npc.pos.z]);
+                if ferret_dist_sq <= traffic_yield_range_sq {
+                    self.scratch_ped_positions
+                        .push([npc.pos.x, npc.pos.y, npc.pos.z]);
+                }
                 continue;
             }
 
@@ -5118,9 +5382,10 @@ impl NpcWorld {
                 let slump = SNOOZE_SLUMP_PITCH_RAD
                     + (npc.phase * 1.6).sin() * SNOOZE_BREATH_AMP_RAD;
                 let breathe_y = (npc.phase * 1.6).sin().abs() * 0.025;
-                npc.node
-                    .set_position(npc.pos + Vector3::new(0.0, breathe_y, 0.0));
-                npc.node.set_rotation(Vector3::new(slump, npc.yaw, 0.0));
+                npc.sync_node_pose_if_changed(
+                    npc.pos + Vector3::new(0.0, breathe_y, 0.0),
+                    Vector3::new(slump, npc.yaw, 0.0),
+                );
                 if let Some(kind) = npc.person_kind {
                     step_human_skeleton_animation(
                         npc,
@@ -5133,11 +5398,13 @@ impl NpcWorld {
                     );
                 }
                 if npc.snooze_timer_secs <= 0.0 {
-                    npc.node.set_rotation(Vector3::new(0.0, npc.yaw, 0.0));
+                    npc.sync_node_pose_if_changed(npc.pos, Vector3::new(0.0, npc.yaw, 0.0));
                     release_path_ped_if_idle(npc, &mut ped_sim);
                 }
-                self.scratch_ped_positions
-                    .push([npc.pos.x, npc.pos.y, npc.pos.z]);
+                if ferret_dist_sq <= traffic_yield_range_sq {
+                    self.scratch_ped_positions
+                        .push([npc.pos.x, npc.pos.y, npc.pos.z]);
+                }
                 continue;
             }
 
@@ -5188,10 +5455,10 @@ impl NpcWorld {
                     ground_landmark_y(npc, map, next_x, next_z)
                 };
                 npc.pos = Vector3::new(next_x, next_y, next_z);
-                npc.node
-                    .set_position(npc.pos + Vector3::new(0.0, hop.hop_y_m, 0.0));
-                npc.node
-                    .set_rotation(Vector3::new(hop.pitch_rad, npc.yaw, hop.roll_rad));
+                npc.sync_node_pose_if_changed(
+                    npc.pos + Vector3::new(0.0, hop.hop_y_m, 0.0),
+                    Vector3::new(hop.pitch_rad, npc.yaw, hop.roll_rad),
+                );
                 if let Some(kind) = npc.person_kind {
                     step_human_skeleton_animation(
                         npc,
@@ -5238,9 +5505,10 @@ impl NpcWorld {
                     ground_landmark_y(npc, map, next_x, next_z)
                 };
                 npc.pos = Vector3::new(next_x, next_y, next_z);
-                npc.node.set_position(npc.pos);
-                npc.node
-                    .set_rotation(Vector3::new(step.pitch_rad, npc.yaw, step.roll_rad));
+                npc.sync_node_pose_if_changed(
+                    npc.pos,
+                    Vector3::new(step.pitch_rad, npc.yaw, step.roll_rad),
+                );
                 if let Some(kind) = npc.person_kind {
                     step_human_skeleton_animation(
                         npc,
@@ -5287,9 +5555,10 @@ impl NpcWorld {
                     continue;
                 }
                 npc.pos = Vector3::new(next_x, next_y, next_z);
-                npc.node.set_position(npc.pos);
-                npc.node
-                    .set_rotation(Vector3::new(step.pitch_rad, npc.yaw, step.roll_rad));
+                npc.sync_node_pose_if_changed(
+                    npc.pos,
+                    Vector3::new(step.pitch_rad, npc.yaw, step.roll_rad),
+                );
                 if let Some(kind) = npc.person_kind {
                     step_human_skeleton_animation(
                         npc,
@@ -5302,7 +5571,7 @@ impl NpcWorld {
                     );
                 }
                 if npc.wifi_spin_timer_secs <= 0.0 {
-                    npc.node.set_rotation(Vector3::new(0.0, npc.yaw, 0.0));
+                    npc.sync_node_pose_if_changed(npc.pos, Vector3::new(0.0, npc.yaw, 0.0));
                     release_path_ped_if_idle(npc, &mut ped_sim);
                 }
                 self.scratch_ped_positions
@@ -5344,8 +5613,7 @@ impl NpcWorld {
                         npc.walk_dir = Vector3::new(dir_xz[0], 0.0, dir_xz[1]);
                         npc.yaw = dir_xz[0].atan2(dir_xz[1]);
                         if let Some(kind) = npc.person_kind {
-                            npc.node.set_position(npc.pos);
-                            npc.node.set_rotation(Vector3::new(0.0, npc.yaw, 0.0));
+                            npc.sync_node_pose_if_changed(npc.pos, Vector3::new(0.0, npc.yaw, 0.0));
                             step_human_skeleton_animation(
                                 npc,
                                 kind,
@@ -5357,8 +5625,10 @@ impl NpcWorld {
                             );
                         } else {
                             let hop = (npc.phase * 17.0).sin().abs() * 0.18;
-                            npc.node.set_position(npc.pos + Vector3::new(0.0, hop, 0.0));
-                            npc.node.set_rotation(Vector3::new(0.16, npc.yaw, 0.0));
+                            npc.sync_node_pose_if_changed(
+                                npc.pos + Vector3::new(0.0, hop, 0.0),
+                                Vector3::new(0.16, npc.yaw, 0.0),
+                            );
                         }
                         if npc.candy_scramble_timer_secs <= 0.0 {
                             release_path_ped_if_idle(npc, &mut ped_sim);
@@ -5399,8 +5669,7 @@ impl NpcWorld {
                         npc.walk_dir = Vector3::new(dir_xz[0], 0.0, dir_xz[1]);
                         npc.yaw = dir_xz[0].atan2(dir_xz[1]);
                         if let Some(kind) = npc.person_kind {
-                            npc.node.set_position(npc.pos);
-                            npc.node.set_rotation(Vector3::new(0.0, npc.yaw, 0.0));
+                            npc.sync_node_pose_if_changed(npc.pos, Vector3::new(0.0, npc.yaw, 0.0));
                             step_human_skeleton_animation(
                                 npc,
                                 kind,
@@ -5412,8 +5681,10 @@ impl NpcWorld {
                             );
                         } else {
                             let hop = (npc.phase * 16.0).sin().abs() * 0.16;
-                            npc.node.set_position(npc.pos + Vector3::new(0.0, hop, 0.0));
-                            npc.node.set_rotation(Vector3::new(0.14, npc.yaw, 0.0));
+                            npc.sync_node_pose_if_changed(
+                                npc.pos + Vector3::new(0.0, hop, 0.0),
+                                Vector3::new(0.14, npc.yaw, 0.0),
+                            );
                         }
                         if npc.red_dot_timer_secs <= 0.0 {
                             release_path_ped_if_idle(npc, &mut ped_sim);
@@ -5455,8 +5726,7 @@ impl NpcWorld {
                     }
                 };
                 if let Some(kind) = npc.person_kind {
-                    npc.node.set_position(npc.pos);
-                    npc.node.set_rotation(Vector3::new(0.0, npc.yaw, 0.0));
+                    npc.sync_node_pose_if_changed(npc.pos, Vector3::new(0.0, npc.yaw, 0.0));
                     step_human_skeleton_animation(
                         npc,
                         kind,
@@ -5468,9 +5738,10 @@ impl NpcWorld {
                     );
                 } else {
                     let fidget = (npc.phase * 3.5).sin().abs() * 0.04;
-                    npc.node
-                        .set_position(npc.pos + Vector3::new(0.0, fidget, 0.0));
-                    npc.node.set_rotation(Vector3::new(0.0, npc.yaw, 0.0));
+                    npc.sync_node_pose_if_changed(
+                        npc.pos + Vector3::new(0.0, fidget, 0.0),
+                        Vector3::new(0.0, npc.yaw, 0.0),
+                    );
                 }
                 if npc.vip_queue_timer_secs <= 0.0 {
                     release_path_ped_if_idle(npc, &mut ped_sim);
@@ -5501,9 +5772,10 @@ impl NpcWorld {
                 npc.walk_dir = Vector3::new(dir_xz[0], 0.0, dir_xz[1]);
                 npc.yaw = dir_xz[0].atan2(dir_xz[1]);
                 if let Some(kind) = npc.person_kind {
-                    npc.node.set_position(npc.pos);
-                    npc.node
-                        .set_rotation(Vector3::new(0.08, npc.yaw, roll_rad));
+                    npc.sync_node_pose_if_changed(
+                        npc.pos,
+                        Vector3::new(0.08, npc.yaw, roll_rad),
+                    );
                     step_human_skeleton_animation(
                         npc,
                         kind,
@@ -5515,12 +5787,13 @@ impl NpcWorld {
                     );
                 } else {
                     let hop = (npc.phase * 22.0).sin().abs() * 0.20;
-                    npc.node.set_position(npc.pos + Vector3::new(0.0, hop, 0.0));
-                    npc.node
-                        .set_rotation(Vector3::new(0.14, npc.yaw, roll_rad));
+                    npc.sync_node_pose_if_changed(
+                        npc.pos + Vector3::new(0.0, hop, 0.0),
+                        Vector3::new(0.14, npc.yaw, roll_rad),
+                    );
                 }
                 if npc.espresso_timer_secs <= 0.0 {
-                    npc.node.set_rotation(Vector3::new(0.0, npc.yaw, 0.0));
+                    npc.sync_node_pose_if_changed(npc.pos, Vector3::new(0.0, npc.yaw, 0.0));
                     release_path_ped_if_idle(npc, &mut ped_sim);
                 }
                 self.scratch_ped_positions
@@ -5534,10 +5807,10 @@ impl NpcWorld {
                 npc.disco_phase += world_dt;
                 let dance = compute_disco_dance_step(npc.disco_phase, world_dt);
                 npc.yaw = wrap_angle_rad(npc.yaw + dance.yaw_delta_rad);
-                npc.node
-                    .set_position(npc.pos + Vector3::new(0.0, dance.bounce_y_m, 0.0));
-                npc.node
-                    .set_rotation(Vector3::new(0.0, npc.yaw, dance.roll_rad));
+                npc.sync_node_pose_if_changed(
+                    npc.pos + Vector3::new(0.0, dance.bounce_y_m, 0.0),
+                    Vector3::new(0.0, npc.yaw, dance.roll_rad),
+                );
                 if let Some(kind) = npc.person_kind {
                     step_human_skeleton_animation(
                         npc,
@@ -5550,6 +5823,7 @@ impl NpcWorld {
                     );
                 }
                 if npc.disco_timer_secs <= 0.0 {
+                    npc.sync_node_pose_if_changed(npc.pos, Vector3::new(0.0, npc.yaw, 0.0));
                     release_path_ped_if_idle(npc, &mut ped_sim);
                 }
                 self.scratch_ped_positions
@@ -5602,8 +5876,7 @@ impl NpcWorld {
                 };
 
                 if let Some(kind) = npc.person_kind {
-                    npc.node.set_position(npc.pos);
-                    npc.node.set_rotation(Vector3::new(0.0, npc.yaw, 0.0));
+                    npc.sync_node_pose_if_changed(npc.pos, Vector3::new(0.0, npc.yaw, 0.0));
                     step_human_skeleton_animation(
                         npc,
                         kind,
@@ -5614,11 +5887,22 @@ impl NpcWorld {
                         false,
                     );
                 } else {
-                    npc.node.set_position(npc.pos + Vector3::new(0.0, bob, 0.0));
-                    npc.node.set_rotation(Vector3::new(pitch, npc.yaw, roll));
+                    npc.sync_node_pose_if_changed(
+                        npc.pos + Vector3::new(0.0, bob, 0.0),
+                        Vector3::new(pitch, npc.yaw, roll),
+                    );
                 }
-                self.scratch_ped_positions
-                    .push([npc.pos.x, npc.pos.y, npc.pos.z]);
+                if ferret_dist_sq <= traffic_yield_range_sq {
+                    self.scratch_ped_positions
+                        .push([npc.pos.x, npc.pos.y, npc.pos.z]);
+                }
+                continue;
+            }
+
+            // Skip behavior, terrain queries, and FFI updates for far off-visibility idle/patrol
+            // landmark and showcase NPCs (never cull active standing gags or panic).
+            let sim_cull_r = npc.sim_cull_radius_m();
+            if npc.panic_timer <= 0.0 && ferret_dist_sq > sim_cull_r * sim_cull_r {
                 continue;
             }
 
@@ -5652,8 +5936,7 @@ impl NpcWorld {
                 // Human NPCs stay cleanly grounded on root with smooth yaw; all stride bounce,
                 // lean, hip sway, gestures, and head tracking come from the live Skeleton3D!
                 let inst_speed_mps = (npc.pos.x - prev_pos.x).hypot(npc.pos.z - prev_pos.z) * inv_dt;
-                npc.node.set_position(npc.pos);
-                npc.node.set_rotation(Vector3::new(0.0, npc.yaw, 0.0));
+                npc.sync_node_pose_if_changed(npc.pos, Vector3::new(0.0, npc.yaw, 0.0));
                 step_human_skeleton_animation(
                     npc,
                     kind,
@@ -5664,11 +5947,13 @@ impl NpcWorld {
                     false,
                 );
             } else {
-                npc.node.set_position(npc.pos + Vector3::new(0.0, bob, 0.0));
-                npc.node.set_rotation(Vector3::new(pitch, npc.yaw, roll));
+                npc.sync_node_pose_if_changed(
+                    npc.pos + Vector3::new(0.0, bob, 0.0),
+                    Vector3::new(pitch, npc.yaw, roll),
+                );
             }
 
-            // Report outdoor non-indoor NPCs to `VehicleWorld` for pedestrian yielding.
+            // Report nearby outdoor non-indoor NPCs to `VehicleWorld` for pedestrian yielding.
             let is_indoor = nav_opt.is_some_and(|nav| {
                 npc.activity == NpcActivity::BuildingRoam
                     && nav
@@ -5676,7 +5961,7 @@ impl NpcWorld {
                         .get(npc.roam_target_wp)
                         .is_some_and(|w| w.is_indoor)
             });
-            if !is_indoor {
+            if !is_indoor && ferret_dist_sq <= traffic_yield_range_sq {
                 self.scratch_ped_positions
                     .push([npc.pos.x, npc.pos.y, npc.pos.z]);
             }
@@ -5685,7 +5970,9 @@ impl NpcWorld {
         self.total_roam_distance_m += roam_dist_delta;
 
         for idx in recovered.drain(..) {
-            if let Some(r) = self.npcs[idx].ragdoll.take() {
+            if self.npcs[idx].despawn_on_release {
+                self.despawn_npc_at(idx);
+            } else if let Some(r) = self.npcs[idx].ragdoll.take() {
                 self.release_ragdoll_rig(r);
             }
         }
@@ -5778,9 +6065,40 @@ fn clamp_ragdoll_body_live(rb: &mut Gd<RigidBody3D>) {
     }
 }
 
-fn apply_ragdoll_launch_velocities(r: &mut NpcRagdoll, kick_vel: Vector3, spin_scale: f32) {
-    let kick_arr = vec3_to_arr(kick_vel);
-    let (part_vels, pelvis_spin) = compute_ragdoll_part_velocities(kick_arr, kick_arr);
+/// Pure-Rust slow-mo-safe ragdoll launch velocity helper: derives pelvis tumble spin from
+/// unscaled `kick_vel`, then multiplies both linear and angular velocities once by `time_scale`.
+fn compute_scaled_ragdoll_launch(
+    kick_vel: [f32; 3],
+    spin_scale: f32,
+    time_scale: f32,
+) -> ([[f32; 3]; NPC_RAGDOLL_BODY_COUNT], [f32; 3]) {
+    let safe_scale = sanitize_time_scale(time_scale);
+    let safe_spin_scale = if spin_scale.is_finite() { spin_scale } else { 1.0 };
+    let (mut part_vels, pelvis_spin) = compute_ragdoll_part_velocities(kick_vel, kick_vel);
+    for v in &mut part_vels {
+        v[0] *= safe_scale;
+        v[1] *= safe_scale;
+        v[2] *= safe_scale;
+    }
+    let scaled_spin = clamp_vec3_len(
+        [
+            pelvis_spin[0] * safe_spin_scale * safe_scale,
+            pelvis_spin[1] * safe_spin_scale * safe_scale,
+            pelvis_spin[2] * safe_spin_scale * safe_scale,
+        ],
+        NPC_RAGDOLL_MAX_ANGULAR_SPEED_RAD_S,
+    );
+    (part_vels, scaled_spin)
+}
+
+fn apply_ragdoll_launch_velocities(
+    r: &mut NpcRagdoll,
+    kick_vel: Vector3,
+    spin_scale: f32,
+    time_scale: f32,
+) {
+    let (part_vels, scaled_spin) =
+        compute_scaled_ragdoll_launch(vec3_to_arr(kick_vel), spin_scale, time_scale);
     for (i, rb) in r.bodies.iter_mut().enumerate() {
         if !rb.is_instance_valid() || !rb.is_inside_tree() {
             continue;
@@ -5790,15 +6108,7 @@ fn apply_ragdoll_launch_velocities(r: &mut NpcRagdoll, kick_vel: Vector3, spin_s
         rb.set_linear_velocity(arr_to_vec3(v));
     }
     if r.pelvis.is_instance_valid() && r.pelvis.is_inside_tree() {
-        let scaled = [
-            pelvis_spin[0] * spin_scale,
-            pelvis_spin[1] * spin_scale,
-            pelvis_spin[2] * spin_scale,
-        ];
-        r.pelvis.set_angular_velocity(arr_to_vec3(clamp_vec3_len(
-            scaled,
-            NPC_RAGDOLL_MAX_ANGULAR_SPEED_RAD_S,
-        )));
+        r.pelvis.set_angular_velocity(arr_to_vec3(scaled_spin));
     }
 }
 
@@ -5849,6 +6159,7 @@ fn sync_npc_visuals_from_ragdoll(
         let scaled_basis = ortho_pelvis.scaled(eff_scale);
         npc.node
             .set_global_transform(Transform3D::new(scaled_basis, pelvis_xf.origin));
+        npc.pose_dirty = true;
         npc.node.set_visible(true);
         apply_pose_to_skeleton(
             skel,
@@ -5863,6 +6174,7 @@ fn sync_npc_visuals_from_ragdoll(
         let scaled_basis = ortho_pelvis.scaled(eff_scale);
         npc.node
             .set_global_transform(Transform3D::new(scaled_basis, mesh_origin));
+        npc.pose_dirty = true;
         npc.node.set_visible(true);
     }
 }
@@ -5875,6 +6187,12 @@ fn recover_npc_pose(
     landmark_navs: &HashMap<LandmarkId, BuildingInteriorNav>,
     ped_sim: &mut Option<&mut PedestrianTrafficSim>,
 ) {
+    let recover = if is_finite_vec3(recover) {
+        recover
+    } else {
+        npc.home_pos
+    };
+    npc.cached_district = None;
     let should_panic = npc.panic_after_ragdoll;
     npc.panic_after_ragdoll = false;
     npc.panic_timer = if should_panic {
@@ -5890,12 +6208,20 @@ fn recover_npc_pose(
     match npc.owner {
         NpcOwner::PathPedestrian(ped_id) => {
             let gy = pedestrian_surface_y(map, recover.x, recover.z);
-            npc.pos = Vector3::new(recover.x, gy, recover.z);
+            let home_gy = pedestrian_surface_y(map, npc.home_pos.x, npc.home_pos.z);
+            let dry = resolve_dry_recovery_pos(
+                [recover.x, recover.z],
+                gy,
+                vec3_to_arr(npc.home_pos),
+                home_gy,
+                SEA_LEVEL,
+            );
+            npc.pos = arr_to_vec3(dry);
             if let Some(sim) = ped_sim.as_deref_mut()
                 && let Some(ped) = sim.pedestrians.get_mut(ped_id)
             {
                 ped.externally_controlled = should_panic;
-                ped.pos = [recover.x, gy, recover.z];
+                ped.pos = dry;
             }
         }
         NpcOwner::Landmark(lm_id) => {
@@ -5912,16 +6238,36 @@ fn recover_npc_pose(
                 return;
             }
             let gy = pedestrian_surface_y(map, recover.x, recover.z);
-            let y = if npc.home_pos.y > gy + ELEVATED_FLOOR_PRESERVE_DELTA_M {
-                npc.home_pos.y
+            if gy < SEA_LEVEL - RECOVER_WATER_MARGIN_M {
+                let home_gy = pedestrian_surface_y(map, npc.home_pos.x, npc.home_pos.z);
+                let dry = resolve_dry_recovery_pos(
+                    [recover.x, recover.z],
+                    gy,
+                    vec3_to_arr(npc.home_pos),
+                    home_gy,
+                    SEA_LEVEL,
+                );
+                npc.pos = arr_to_vec3(dry);
             } else {
-                gy
-            };
-            npc.pos = Vector3::new(recover.x, y, recover.z);
+                let y = if npc.home_pos.y > gy + ELEVATED_FLOOR_PRESERVE_DELTA_M {
+                    npc.home_pos.y
+                } else {
+                    gy
+                };
+                npc.pos = Vector3::new(recover.x, y, recover.z);
+            }
         }
         NpcOwner::Showcase(_) => {
             let gy = map.height(recover.x, recover.z);
-            npc.pos = Vector3::new(recover.x, gy, recover.z);
+            let home_gy = map.height(npc.home_pos.x, npc.home_pos.z);
+            let dry = resolve_dry_recovery_pos(
+                [recover.x, recover.z],
+                gy,
+                vec3_to_arr(npc.home_pos),
+                home_gy,
+                SEA_LEVEL,
+            );
+            npc.pos = arr_to_vec3(dry);
         }
     }
 }
@@ -6053,8 +6399,9 @@ fn step_showcase_idle(npc: &mut ChaosNpc, dt: f32, map: &IslandMap) -> (f32, f32
     (0.0, 0.0, 0.0)
 }
 
-/// Zero-allocation skeletal animation update with distance-tiered LOD (`60 Hz` within `55 m`,
-/// `30 Hz` in `55..95 m`, skipped beyond range) and smooth player-ferret proximity look-at.
+/// Zero-allocation skeletal animation update with 3-tier distance LOD (`60 Hz` within `24 m`,
+/// `30 Hz` in `24..48 m`, `15 Hz` in `48..95 m`, skipped beyond range) and smooth player-ferret
+/// proximity look-at.
 fn step_human_skeleton_animation(
     npc: &mut ChaosNpc,
     kind: PersonKind,
@@ -6080,20 +6427,11 @@ fn step_human_skeleton_animation(
     let max_anim_dist = if matches!(npc.owner, NpcOwner::Showcase(_)) {
         SHOWCASE_NPC_VIS_RANGE_M
     } else {
-        ANIM_LOD_HALF_DIST_M
+        ANIM_LOD_QUARTER_DIST_M
     };
-    if dist_sq > max_anim_dist * max_anim_dist {
+    let Some(step_dt) = compute_anim_lod_step_dt(dist_sq, max_anim_dist, dt, &mut npc.anim_tick)
+    else {
         return;
-    }
-
-    let step_dt = if dist_sq > ANIM_LOD_FULL_DIST_M * ANIM_LOD_FULL_DIST_M {
-        npc.anim_tick = npc.anim_tick.wrapping_add(1);
-        if (npc.anim_tick & 1) != 0 {
-            return;
-        }
-        dt * 2.0
-    } else {
-        dt
     };
 
     let state = if is_dancing || npc.panic_timer > 0.0 {
@@ -6391,6 +6729,124 @@ impl Drop for NpcWorld {
 }
 
 impl ChaosNpc {
+    /// Dirty-checked root node transform update avoiding redundant Godot FFI writes when an NPC
+    /// has not moved or rotated since the previous tick.
+    #[inline]
+    fn sync_node_pose_if_changed(&mut self, pos: Vector3, rot: Vector3) {
+        if !is_finite_vec3(pos) || !is_finite_vec3(rot) {
+            return;
+        }
+        let pos_changed = self.pose_dirty
+            || (pos - self.last_written_pos).length_squared()
+                > NPC_TRANSFORM_EPS_M * NPC_TRANSFORM_EPS_M;
+        let rot_changed = self.pose_dirty
+            || (rot - self.last_written_rot).length_squared()
+                > NPC_ROT_EPS_RAD * NPC_ROT_EPS_RAD;
+        if pos_changed {
+            self.node.set_position(pos);
+            self.last_written_pos = pos;
+        }
+        if rot_changed {
+            self.node.set_rotation(rot);
+            self.last_written_rot = rot;
+        }
+        self.pose_dirty = false;
+    }
+
+    /// Cached `IslandMap::district_at` lookup that only re-queries when the NPC moves more than
+    /// `DISTRICT_CACHE_REQUERY_DIST_M` from its last sample point.
+    #[inline]
+    fn resolve_cached_district(&mut self, map: &IslandMap) -> District {
+        let dx = self.pos.x - self.district_sample_xz[0];
+        let dz = self.pos.z - self.district_sample_xz[1];
+        if let Some(d) = self.cached_district
+            && dx * dx + dz * dz
+                <= DISTRICT_CACHE_REQUERY_DIST_M * DISTRICT_CACHE_REQUERY_DIST_M
+        {
+            return d;
+        }
+        let d = map.district_at(self.pos.x, self.pos.z);
+        self.cached_district = Some(d);
+        self.district_sample_xz = [self.pos.x, self.pos.z];
+        d
+    }
+
+    /// Canonical visibility range (`visibility_range_end`) for this NPC archetype.
+    #[inline]
+    fn vis_range_m(&self) -> f32 {
+        if matches!(self.owner, NpcOwner::Showcase(_)) {
+            SHOWCASE_NPC_VIS_RANGE_M
+        } else if self.role == NpcRole::Chicken {
+            CHICKEN_VIS_RANGE_M
+        } else {
+            NPC_VIS_RANGE_M
+        }
+    }
+
+    /// Hysteresis visibility & shadow-casting toggle across all NPCs (Showcase, Landmark, and
+    /// PathPedestrian), keeping crisp shadows within `36 m` and on active ragdolls while culling
+    /// shadows past `42 m` and hiding nodes past `vis_range + 15 m`.
+    #[inline]
+    fn update_visibility_and_shadow_lod(&mut self, ferret_dist_sq: f32) {
+        let is_ragdolled = self.ragdoll.is_some();
+        let want_visible = compute_npc_visible(
+            !self.vis_culled,
+            is_ragdolled,
+            ferret_dist_sq,
+            self.vis_range_m(),
+        );
+        if want_visible == self.vis_culled && self.node.is_instance_valid() {
+            self.node.set_visible(want_visible);
+            if want_visible {
+                self.node.reset_physics_interpolation();
+            }
+            self.vis_culled = !want_visible;
+        }
+
+        // Ambient PathPedestrian chickens never cast shadows; all humans & landmark/showcase
+        // NPCs toggle shadows dynamically via hysteresis (disabled automatically while hidden).
+        let shadow_eligible =
+            self.person_kind.is_some() || !matches!(self.owner, NpcOwner::PathPedestrian(_));
+        if !shadow_eligible {
+            return;
+        }
+        let want_shadow =
+            want_visible && compute_npc_shadow_enabled(self.shadow_enabled, is_ragdolled, ferret_dist_sq);
+        if want_shadow == self.shadow_enabled {
+            return;
+        }
+        if let Some(mi) = self.mesh_instance.as_mut()
+            && mi.is_instance_valid()
+        {
+            mi.set_cast_shadows_setting(if want_shadow {
+                ShadowCastingSetting::ON
+            } else {
+                ShadowCastingSetting::OFF
+            });
+            self.shadow_enabled = want_shadow;
+        }
+    }
+
+    /// Simulation culling radius (visibility range + safety margin) for non-ragdolled landmark
+    /// and showcase NPCs.
+    #[inline]
+    fn sim_cull_radius_m(&self) -> f32 {
+        self.vis_range_m() + NPC_SIM_CULL_MARGIN_M
+    }
+
+    /// Returns `true` if any scale/material/portal body effect timer is still active.
+    #[inline]
+    fn has_active_body_effect(&self) -> bool {
+        self.portal_cooldown_secs > 0.0
+            || self.cryo_timer_secs > 0.0
+            || self.rubber_bounce_timer_secs > 0.0
+            || self.balloon_timer_secs > 0.0
+            || self.shrink_timer_secs > 0.0
+            || self.flatten_timer_secs > 0.0
+            || (self.visual_scale - 1.0).abs() > 0.001
+            || (self.current_flatten_y_scale - 1.0).abs() > 0.001
+    }
+
     /// Human-readable display label (unique `PersonKind::display_name` for people, role label for chickens).
     pub fn display_label(&self) -> &'static str {
         self.person_kind
@@ -6897,5 +7353,98 @@ mod tests {
         for (i, &id) in ids.iter().enumerate() {
             assert_eq!(map.get(&id), Some(&i));
         }
+    }
+
+    #[test]
+    fn radial_kick_rejects_zero_negative_and_nan_inputs() {
+        assert!(compute_npc_radial_kick([0.0; 3], [1.0, 0.0, 0.0], 0.0, 12.0).is_none());
+        assert!(compute_npc_radial_kick([0.0; 3], [1.0, 0.0, 0.0], -3.0, 12.0).is_none());
+        assert!(compute_npc_radial_kick([0.0; 3], [1.0, 0.0, 0.0], f32::NAN, 12.0).is_none());
+        assert!(compute_npc_radial_kick([0.0; 3], [1.0, 0.0, 0.0], 5.0, f32::NAN).is_none());
+        assert!(compute_npc_radial_kick([f32::INFINITY, 0.0, 0.0], [1.0, 0.0, 0.0], 5.0, 12.0).is_none());
+
+        let kick = compute_npc_radial_kick([0.0; 3], [2.0, 0.0, 0.0], 6.0, 14.0)
+            .expect("valid NPC inside radius receives radial launch");
+        assert!(arr_is_finite(kick) && kick[0] > 0.0 && kick[1] > 0.0);
+        assert!(arr_dot(kick, kick).sqrt() <= RAGDOLL_MAX_SPEED_MPS + 1e-4);
+    }
+
+    #[test]
+    fn anim_lod_three_tiers_and_ped_shadow_hysteresis() {
+        let dt = FIXED_PHYSICS_DT_SECS;
+        let mut tick = 0_u8;
+        // Close (<= 24 m): 60 Hz every frame.
+        for _ in 0..4 {
+            assert_eq!(compute_anim_lod_step_dt(10.0 * 10.0, 95.0, dt, &mut tick), Some(dt));
+        }
+        // Mid (24..48 m): 30 Hz (2 hits per 4 frames, dt * 2.0).
+        tick = 0;
+        let mut mid_hits = 0;
+        for _ in 0..4 {
+            if let Some(s) = compute_anim_lod_step_dt(36.0 * 36.0, 95.0, dt, &mut tick) {
+                assert!((s - dt * 2.0).abs() < 1e-6);
+                mid_hits += 1;
+            }
+        }
+        assert_eq!(mid_hits, 2);
+        // Far (48..95 m): 15 Hz (1 hit per 4 frames, dt * 4.0).
+        tick = 0;
+        let mut far_hits = 0;
+        for _ in 0..4 {
+            if let Some(s) = compute_anim_lod_step_dt(70.0 * 70.0, 95.0, dt, &mut tick) {
+                assert!((s - dt * 4.0).abs() < 1e-6);
+                far_hits += 1;
+            }
+        }
+        assert_eq!(far_hits, 1);
+        // Beyond range: skipped.
+        assert_eq!(compute_anim_lod_step_dt(100.0 * 100.0, 95.0, dt, &mut tick), None);
+
+        // Shadow hysteresis: ON <= 36 m, OFF >= 42 m, holds previous inside 36..42 m, ON while ragdolled.
+        assert!(compute_npc_shadow_enabled(false, false, 34.0 * 34.0));
+        assert!(!compute_npc_shadow_enabled(true, false, 44.0 * 44.0));
+        assert!(compute_npc_shadow_enabled(true, false, 39.0 * 39.0));
+        assert!(!compute_npc_shadow_enabled(false, false, 39.0 * 39.0));
+        assert!(compute_npc_shadow_enabled(false, true, 80.0 * 80.0));
+
+        // Visibility culling hysteresis for Showcase (140 m vis range -> 145 m show / 155 m hide).
+        assert!(compute_npc_visible(false, false, 140.0 * 140.0, SHOWCASE_NPC_VIS_RANGE_M));
+        assert!(!compute_npc_visible(true, false, 160.0 * 160.0, SHOWCASE_NPC_VIS_RANGE_M));
+        assert!(compute_npc_visible(true, false, 150.0 * 150.0, SHOWCASE_NPC_VIS_RANGE_M));
+        assert!(!compute_npc_visible(false, false, 150.0 * 150.0, SHOWCASE_NPC_VIS_RANGE_M));
+        assert!(compute_npc_visible(false, true, 500.0 * 500.0, SHOWCASE_NPC_VIS_RANGE_M));
+    }
+
+    #[test]
+    fn dry_recovery_returns_submerged_npcs_to_dry_home_shore() {
+        let dry = resolve_dry_recovery_pos([10.0, 20.0], 3.5, [0.0, 2.0, 0.0], 2.0, 0.0);
+        assert_eq!(dry, [10.0, 3.5, 20.0]);
+
+        let wet = resolve_dry_recovery_pos([10.0, 20.0], -4.5, [5.0, 2.5, 6.0], 2.5, 0.0);
+        assert_eq!(wet, [5.0, 2.5, 6.0]);
+
+        let nan_rec = resolve_dry_recovery_pos([f32::NAN, 20.0], 1.0, [5.0, 2.5, 6.0], 2.5, 0.0);
+        assert_eq!(nan_rec, [5.0, 2.5, 6.0]);
+    }
+
+    #[test]
+    fn ragdoll_launch_spin_scales_linearly_with_time_scale() {
+        let kick = [12.0, 5.0, -4.0];
+        let (lin_full, ang_full) = compute_scaled_ragdoll_launch(kick, 1.0, 1.0);
+        let slow = 0.25_f32;
+        let (lin_slow, ang_slow) = compute_scaled_ragdoll_launch(kick, 1.0, slow);
+
+        let full_lin_mag = (lin_full[0][0].powi(2) + lin_full[0][1].powi(2) + lin_full[0][2].powi(2)).sqrt();
+        let slow_lin_mag = (lin_slow[0][0].powi(2) + lin_slow[0][1].powi(2) + lin_slow[0][2].powi(2)).sqrt();
+        let full_ang_mag = (ang_full[0].powi(2) + ang_full[1].powi(2) + ang_full[2].powi(2)).sqrt();
+        let slow_ang_mag = (ang_slow[0].powi(2) + ang_slow[1].powi(2) + ang_slow[2].powi(2)).sqrt();
+
+        assert!(full_ang_mag > 1.0);
+        assert!((slow_lin_mag / full_lin_mag - slow).abs() < 1e-4);
+        assert!(
+            (slow_ang_mag / full_ang_mag - slow).abs() < 1e-4,
+            "spin must scale by time_scale ({slow}), got ratio {}",
+            slow_ang_mag / full_ang_mag
+        );
     }
 }

@@ -7,32 +7,32 @@
 [ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/suburban_culdesac_09/suburban_culdesac_09_bulb.res" id="5_jfvgo"]
 [ext_resource type="ArrayMesh" path="res://assets/world/networks/roads/suburban_culdesac_09/suburban_culdesac_09_bulb_curb.res" id="6_u35mw"]
 
-[node name="SuburbanCulDeSac_09" type="Node3D" unique_id=980002468]
+[node name="SuburbanCulDeSac_09" type="Node3D" unique_id=1453045675]
 
-[node name="Stem" type="Node3D" parent="." unique_id=432162348]
+[node name="Stem" type="Node3D" parent="." unique_id=1426658643]
 
-[node name="Seg_01" type="MeshInstance3D" parent="Stem" unique_id=47767286]
+[node name="Seg_01" type="MeshInstance3D" parent="Stem" unique_id=1263452581]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.70639, -0.066833496, -12.089172)
 material_override = ExtResource("1_p2drh")
 cast_shadow = 0
 mesh = ExtResource("2_v11rq")
 
-[node name="StemCurbs" type="Node3D" parent="." unique_id=1116659685]
+[node name="StemCurbs" type="Node3D" parent="." unique_id=1820891735]
 
-[node name="Curb_01" type="MeshInstance3D" parent="StemCurbs" unique_id=261891416]
+[node name="Curb_01" type="MeshInstance3D" parent="StemCurbs" unique_id=789071965]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.542053, 0.2801962, -9.876648)
 material_override = ExtResource("3_m0ds6")
 cast_shadow = 0
 visibility_range_end = 750.0
 mesh = ExtResource("4_8pb0t")
 
-[node name="Bulb" type="MeshInstance3D" parent="." unique_id=1647232094]
+[node name="Bulb" type="MeshInstance3D" parent="." unique_id=1526622521]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.709961, -0.78087616, 19.711731)
 material_override = ExtResource("1_p2drh")
 cast_shadow = 0
 mesh = ExtResource("5_jfvgo")
 
-[node name="BulbCurb" type="MeshInstance3D" parent="." unique_id=33532804]
+[node name="BulbCurb" type="MeshInstance3D" parent="." unique_id=947895882]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.709961, -0.83049774, 19.711731)
 material_override = ExtResource("3_m0ds6")
 cast_shadow = 0

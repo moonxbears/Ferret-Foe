@@ -9,7 +9,7 @@ bounce = 0.68
 [sub_resource type="SphereShape3D" id="SphereShape3D_lgq1h"]
 radius = 0.55
 
-[node name="Prop_PlanetOrb" type="RigidBody3D" unique_id=552478431]
+[node name="Prop_PlanetOrb" type="RigidBody3D" unique_id=634357609]
 mass = 4.2
 physics_material_override = SubResource("PhysicsMaterial_4bbrl")
 linear_damp = 0.12
@@ -17,11 +17,11 @@ angular_damp = 0.18
 metadata/prop_kind = "planet_orb"
 metadata/_edit_group_ = true
 
-[node name="Collision" type="CollisionShape3D" parent="." unique_id=530962123]
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1662577401]
 shape = SubResource("SphereShape3D_lgq1h")
 
-[node name="Visuals" type="Node3D" parent="." unique_id=113804391]
+[node name="Visuals" type="Node3D" parent="." unique_id=319441332]
 
-[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=980240885]
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=1966223231]
 visibility_range_end = 85.0
 mesh = ExtResource("1_4bbrl")

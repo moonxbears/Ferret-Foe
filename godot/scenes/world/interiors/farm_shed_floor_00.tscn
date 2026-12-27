@@ -10,86 +10,86 @@
 [ext_resource type="PackedScene" path="res://scenes/catalog/decor/storage_drum_steel.tscn" id="8_blag7"]
 [ext_resource type="PackedScene" path="res://scenes/catalog/lighting/ceiling_lantern.tscn" id="9_x5kwa"]
 
-[node name="farm_shed_floor_00" type="Node3D" unique_id=454648276]
+[node name="farm_shed_floor_00" type="Node3D" unique_id=1062664423]
 
-[node name="Architecture" type="Node3D" parent="." unique_id=1943477643]
+[node name="Architecture" type="Node3D" parent="." unique_id=151557205]
 
-[node name="ArchMesh" type="MeshInstance3D" parent="Architecture" unique_id=1947682166]
+[node name="ArchMesh" type="MeshInstance3D" parent="Architecture" unique_id=682603000]
 cast_shadow = 0
 visibility_range_end = 85.0
 mesh = ExtResource("1_svwd7")
 
-[node name="InteriorCollision" type="StaticBody3D" parent="Architecture" unique_id=492374576]
+[node name="InteriorCollision" type="StaticBody3D" parent="Architecture" unique_id=326324668]
 
-[node name="Objects" type="Node3D" parent="." unique_id=1854538291]
+[node name="Objects" type="Node3D" parent="." unique_id=1517330338]
 
-[node name="Workbench_01" type="StaticBody3D" parent="Objects" unique_id=2108794744 instance=ExtResource("2_tvbtb")]
+[node name="Workbench_01" type="StaticBody3D" parent="Objects" unique_id=1726202526 instance=ExtResource("2_tvbtb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -1.5500002)
 metadata/_edit_group_ = true
 metadata/catalog_id = "workbench"
 metadata/catalog_category = "furniture"
 
-[node name="BenchVise_02" type="Node3D" parent="Objects" unique_id=1756334973 instance=ExtResource("3_qvykx")]
+[node name="BenchVise_02" type="Node3D" parent="Objects" unique_id=40005643 instance=ExtResource("3_qvykx")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.22, 0.89, -1.2900002)
 metadata/_edit_group_ = true
 metadata/catalog_id = "bench_vise"
 metadata/catalog_category = "decor"
 
-[node name="ToolboxRed_03" type="Node3D" parent="Objects" unique_id=1070582892 instance=ExtResource("4_fd7gc")]
+[node name="ToolboxRed_03" type="Node3D" parent="Objects" unique_id=1151024072 instance=ExtResource("4_fd7gc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.98, 0.89, -1.6900002)
 metadata/_edit_group_ = true
 metadata/catalog_id = "toolbox_red"
 metadata/catalog_category = "decor"
 
-[node name="StorageRack_04" type="StaticBody3D" parent="Objects" unique_id=276991501 instance=ExtResource("5_wuuxw")]
+[node name="StorageRack_04" type="StaticBody3D" parent="Objects" unique_id=1474583015 instance=ExtResource("5_wuuxw")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -1.5500002)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_rack"
 metadata/catalog_category = "furniture"
 
-[node name="StorageBoxCardboard_05" type="Node3D" parent="Objects" unique_id=287569160 instance=ExtResource("6_t0c8i")]
+[node name="StorageBoxCardboard_05" type="Node3D" parent="Objects" unique_id=2056797655 instance=ExtResource("6_t0c8i")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.03, 0.23, -1.5300002)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_box_cardboard"
 metadata/catalog_category = "decor"
 
-[node name="StorageCrateWood_06" type="Node3D" parent="Objects" unique_id=1373388337 instance=ExtResource("7_t3slf")]
+[node name="StorageCrateWood_06" type="Node3D" parent="Objects" unique_id=951283090 instance=ExtResource("7_t3slf")]
 transform = Transform3D(0.990216, 0, 0.13954312, 0, 1, 0, -0.13954312, 0, 0.990216, 1.6800001, 0.23, -1.5700002)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_crate_wood"
 metadata/catalog_category = "decor"
 
-[node name="StorageDrumSteel_07" type="Node3D" parent="Objects" unique_id=508578831 instance=ExtResource("8_blag7")]
+[node name="StorageDrumSteel_07" type="Node3D" parent="Objects" unique_id=914559103 instance=ExtResource("8_blag7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.13, 0.23, -1.5500002)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_drum_steel"
 metadata/catalog_category = "decor"
 
-[node name="StorageBoxCardboard_08" type="Node3D" parent="Objects" unique_id=1664295191 instance=ExtResource("6_t0c8i")]
+[node name="StorageBoxCardboard_08" type="Node3D" parent="Objects" unique_id=42355090 instance=ExtResource("6_t0c8i")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1800001, 0.87, -1.5500002)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_box_cardboard"
 metadata/catalog_category = "decor"
 
-[node name="StorageBoxCardboard_09" type="Node3D" parent="Objects" unique_id=1571827506 instance=ExtResource("6_t0c8i")]
+[node name="StorageBoxCardboard_09" type="Node3D" parent="Objects" unique_id=2005514821 instance=ExtResource("6_t0c8i")]
 transform = Transform3D(0.9950042, 0, -0.09983342, 0, 1, 0, 0.09983342, 0, 0.9950042, 1.9, 0.87, -1.5300002)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_box_cardboard"
 metadata/catalog_category = "decor"
 
-[node name="StorageCrateWood_10" type="Node3D" parent="Objects" unique_id=2124121300 instance=ExtResource("7_t3slf")]
+[node name="StorageCrateWood_10" type="Node3D" parent="Objects" unique_id=521242464 instance=ExtResource("7_t3slf")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 1.51, -1.5500002)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_crate_wood"
 metadata/catalog_category = "decor"
 
-[node name="CeilingLantern_11" type="Node3D" parent="Objects" unique_id=82101826 instance=ExtResource("9_x5kwa")]
+[node name="CeilingLantern_11" type="Node3D" parent="Objects" unique_id=1817703424 instance=ExtResource("9_x5kwa")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 3.3700001, 0)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_lantern"
 metadata/catalog_category = "lighting"
 
-[node name="CeilingLantern_12" type="Node3D" parent="Objects" unique_id=1794778844 instance=ExtResource("9_x5kwa")]
+[node name="CeilingLantern_12" type="Node3D" parent="Objects" unique_id=1867662554 instance=ExtResource("9_x5kwa")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 3.3700001, 0)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_lantern"

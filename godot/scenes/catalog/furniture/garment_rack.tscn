@@ -5,15 +5,15 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_jidnj"]
 size = Vector3(1.75, 0.12, 0.56)
 
-[node name="GarmentRack" type="StaticBody3D" unique_id=1431000592]
+[node name="GarmentRack" type="StaticBody3D" unique_id=1523024166]
 metadata/_edit_group_ = true
 metadata/catalog_id = "garment_rack"
 metadata/catalog_category = "furniture"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1861746926]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1256087985]
 visibility_range_end = 95.0
 mesh = ExtResource("1_jidnj")
 
-[node name="PlinthCol" type="CollisionShape3D" parent="." unique_id=1481803651]
+[node name="PlinthCol" type="CollisionShape3D" parent="." unique_id=502306036]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
 shape = SubResource("BoxShape3D_jidnj")

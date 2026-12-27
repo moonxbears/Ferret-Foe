@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode blend_mix, depth_draw_opaque, cull_disabled, specular_schlick_ggx;
+render_mode blend_mix, depth_draw_never, cull_disabled, specular_schlick_ggx;
 
 // Stylized vertical waterfall sheet & geyser spray shader aligned with water.gdshader's linear
 // jewel turquoise-to-sapphire palette. Features multi-layer domain-warped cascading ribbons,
@@ -50,10 +50,14 @@ float eval_curtain(vec2 uv, float t, float scale) {
 void vertex() {
 	v_uv = UV;
 	float bottom_mask = smoothstep(0.55, 1.0, UV.y);
+	// Pin top crest lip and taper side margins so animated wobble stays welded to cliff/river edges.
+	float crest_pin = smoothstep(0.0, 0.18, UV.y);
+	float side_pin = smoothstep(0.0, 0.14, UV.x) * (1.0 - smoothstep(0.86, 1.0, UV.x));
+	float motion_mask = crest_pin * mix(0.25, 1.0, side_pin);
 	float t = TIME * flow_speed;
 	float wave = sin(UV.x * 16.0 + t * 2.1) * 0.5 + cos(UV.y * 10.0 - t * 3.8) * 0.5;
 	float billow = bottom_mask * billow_strength * (0.5 + 0.5 * sin(t * 2.6 + UV.x * 11.0));
-	VERTEX += NORMAL * (wave * wobble_amp + billow * wobble_amp);
+	VERTEX += NORMAL * ((wave * wobble_amp + billow * wobble_amp) * motion_mask);
 }
 
 void fragment() {
@@ -111,8 +115,18 @@ void fragment() {
 	ROUGHNESS = mix(0.10, 0.46, foam);
 	METALLIC = 0.02;
 	SPECULAR = 0.58;
+	float side_alpha = clamp(
+		side_fade + side_spray * 0.50 * smoothstep(0.0, 0.04, v_uv.x) * (1.0 - smoothstep(0.96, 1.0, v_uv.x)),
+		0.0,
+		1.0
+	);
+	float bottom_alpha = clamp(
+		bottom_fade + bottom_foam * (1.0 - smoothstep(0.93, 1.0, v_uv.y)) * 0.55,
+		0.0,
+		1.0
+	);
 	ALPHA = clamp(
-		mix(max(deep_color.a, 0.86), 0.98, foam * 0.84) * crest_fade * mix(0.55, 1.0, bottom_fade) * mix(0.28, 1.0, side_fade),
+		mix(max(deep_color.a, 0.86), 0.98, foam * 0.84) * crest_fade * bottom_alpha * side_alpha,
 		0.0,
 		1.0
 	);

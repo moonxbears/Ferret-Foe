@@ -1,5 +1,5 @@
 shader_type canvas_item;
-render_mode blend_mix;
+render_mode blend_mix, unshaded;
 
 // Storybook island minimap color-grading shader for the top-right toy-box HUD frame.
 // Gently lifts saturation, coastal cerulean-turquoise depth, shoreline foam collar,
@@ -20,12 +20,15 @@ void fragment() {
 	float is_ocean = ocean_weight(col);
 
 	// Cheap 4-tap cardinal shoreline check creates a crisp white-aqua coastal foam halo.
-	vec2 px = TEXTURE_PIXEL_SIZE * 1.45;
-	float n_ocean = ocean_weight(texture(TEXTURE, UV + vec2(px.x, 0.0)).rgb)
-		+ ocean_weight(texture(TEXTURE, UV - vec2(px.x, 0.0)).rgb)
-		+ ocean_weight(texture(TEXTURE, UV + vec2(0.0, px.y)).rgb)
-		+ ocean_weight(texture(TEXTURE, UV - vec2(0.0, px.y)).rgb);
-	float coast_foam = is_ocean * smoothstep(0.05, 0.65, 1.0 - n_ocean * 0.25);
+	float coast_foam = 0.0;
+	if (is_ocean > 0.001) {
+		vec2 px = TEXTURE_PIXEL_SIZE * 1.45;
+		float n_ocean = ocean_weight(texture(TEXTURE, UV + vec2(px.x, 0.0)).rgb)
+			+ ocean_weight(texture(TEXTURE, UV - vec2(px.x, 0.0)).rgb)
+			+ ocean_weight(texture(TEXTURE, UV + vec2(0.0, px.y)).rgb)
+			+ ocean_weight(texture(TEXTURE, UV - vec2(0.0, px.y)).rgb);
+		coast_foam = is_ocean * smoothstep(0.05, 0.65, 1.0 - n_ocean * 0.25);
+	}
 
 	// Lift saturation around perceptual luminance.
 	float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));

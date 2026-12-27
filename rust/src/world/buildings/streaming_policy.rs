@@ -147,6 +147,7 @@ struct LoadCandidate {
     key: FloorKey,
     edge_dist_m: f32,
     floor_delta: usize,
+    is_priority: bool,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -172,6 +173,7 @@ pub struct BuildingStreamingPolicy {
     load_candidates_scratch: Vec<LoadCandidate>,
     unload_candidates_scratch: Vec<EvictCandidate>,
     last_plan_loaded_building_count: usize,
+    elevator_priority_floor: Option<FloorKey>,
 }
 
 impl Default for BuildingStreamingPolicy {
@@ -197,6 +199,7 @@ impl BuildingStreamingPolicy {
             load_candidates_scratch: Vec::new(),
             unload_candidates_scratch: Vec::new(),
             last_plan_loaded_building_count: 0,
+            elevator_priority_floor: None,
         }
     }
 
@@ -243,6 +246,38 @@ impl BuildingStreamingPolicy {
         self.buildings.get(idx)
     }
 
+    /// Returns `true` when world-space `pos_m` lies inside any registered building footprint
+    /// and vertical floor span (O(1) spatial-hash cell lookup).
+    pub fn is_pos_in_building(&self, pos_m: [f32; 3]) -> bool {
+        if !pos_m[0].is_finite() || !pos_m[1].is_finite() || !pos_m[2].is_finite() {
+            return false;
+        }
+        let cx = cell_coord(pos_m[0]);
+        let cz = cell_coord(pos_m[2]);
+        let Some(bucket) = self.spatial_grid.get(&(cx, cz)) else {
+            return false;
+        };
+        for &idx in bucket {
+            let b = &self.buildings[idx];
+            let dx = pos_m[0] - b.origin_m[0];
+            let dz = pos_m[2] - b.origin_m[2];
+            if dx * dx + dz * dz > b.footprint_radius_m * b.footprint_radius_m {
+                continue;
+            }
+            let min_y = b.origin_m[1] + b.base_floor_y_m - 0.5;
+            let top_floor_local = b
+                .floor_heights_m
+                .last()
+                .copied()
+                .unwrap_or(b.base_floor_y_m);
+            let max_y = b.origin_m[1] + top_floor_local + 8.0;
+            if pos_m[1] >= min_y && pos_m[1] <= max_y {
+                return true;
+            }
+        }
+        false
+    }
+
     /// Total number of registered buildings.
     pub fn registered_buildings(&self) -> usize {
         self.buildings.len()
@@ -268,6 +303,44 @@ impl BuildingStreamingPolicy {
         self.loaded_floors.contains_key(&key)
     }
 
+    /// Pins an active elevator destination floor so it is loaded first and never evicted while
+    /// en route or arriving. Pass `None` to release the pin cleanly.
+    pub fn set_elevator_priority_floor(&mut self, key: Option<FloorKey>) {
+        self.elevator_priority_floor = key;
+    }
+
+    /// Returns the currently pinned elevator destination floor, if any.
+    pub fn elevator_priority_floor(&self) -> Option<FloorKey> {
+        self.elevator_priority_floor
+    }
+
+    /// Marks `key` as loaded outside a regular `plan_tick` (e.g., synchronous elevator arrival
+    /// mount). If `loaded_floors` is already at [`MAX_ACTIVE_FLOORS`], evicts and returns the
+    /// worst non-priority loaded floor so the global cap always holds.
+    pub fn mark_floor_loaded(&mut self, key: FloorKey) -> Option<FloorKey> {
+        let building = self.buildings.get(key.building_idx)?;
+        if key.floor_idx >= building.floor_count() {
+            return None;
+        }
+        if let Some(meta) = self.loaded_floors.get_mut(&key) {
+            meta.last_touched_tick = self.tick_counter;
+            meta.is_wanted = true;
+            return None;
+        }
+
+        let mut evicted = None;
+        if self.loaded_floors.len() >= MAX_ACTIVE_FLOORS {
+            let protected = self.valid_priority_key();
+            if let Some(worst) = self.find_worst_wanted_or_unwanted_floor(protected) {
+                self.remove_loaded_floor(worst.key);
+                evicted = Some(worst.key);
+            }
+        }
+        self.insert_loaded_floor(key, 0.0, self.tick_counter);
+        self.last_plan_loaded_building_count = self.active_building_indices.len();
+        evicted
+    }
+
     /// Iterates over all currently loaded floor keys (zero allocations).
     pub fn loaded_floor_keys(&self) -> impl Iterator<Item = FloorKey> + '_ {
         self.loaded_floors.keys().copied()
@@ -277,6 +350,14 @@ impl BuildingStreamingPolicy {
     /// (zero allocations; used to enqueue background `ResourceLoader` preloads ahead of mount).
     pub fn desired_floor_keys(&self) -> impl Iterator<Item = FloorKey> + '_ {
         self.desired_scratch.iter().copied()
+    }
+
+    /// Returns `true` when at least one desired floor from the latest tick is not yet loaded.
+    #[inline]
+    pub fn has_pending_desired_floors(&self) -> bool {
+        self.desired_scratch
+            .iter()
+            .any(|key| !self.loaded_floors.contains_key(key))
     }
 
     /// Reverts a floor that failed to load in the engine bridge so policy state matches reality.
@@ -305,6 +386,20 @@ impl BuildingStreamingPolicy {
     /// When `sync_all` is `true`, per-tick load and unload throttles are bypassed so teleports
     /// and initial boot converge in a single tick while still enforcing `MAX_ACTIVE_FLOORS`.
     pub fn plan_tick(&mut self, focus_pos_m: [f32; 3], sync_all: bool) -> StreamPlan {
+        self.plan_tick_filtered(focus_pos_m, sync_all, |_| true)
+    }
+
+    /// Runs one deterministic scheduling tick while checking `is_ready_to_mount` for async floor
+    /// loads so a still-pending background threaded load never head-of-line blocks a ready floor.
+    pub fn plan_tick_filtered<F>(
+        &mut self,
+        focus_pos_m: [f32; 3],
+        sync_all: bool,
+        mut is_ready_to_mount: F,
+    ) -> StreamPlan
+    where
+        F: FnMut(FloorKey) -> bool,
+    {
         if !focus_pos_m[0].is_finite()
             || !focus_pos_m[1].is_finite()
             || !focus_pos_m[2].is_finite()
@@ -365,8 +460,9 @@ impl BuildingStreamingPolicy {
             plan.to_unload.push(candidate.key);
         }
 
-        // Collect desired floors that are not yet loaded, prioritizing nearest building edge and
-        // vertical proximity to the player's current floor.
+        // Collect desired floors that are not yet loaded, prioritizing any active elevator target
+        // first, then nearest building edge and vertical proximity to the player's current floor.
+        let priority_key = self.valid_priority_key();
         let mut load_candidates = std::mem::take(&mut self.load_candidates_scratch);
         load_candidates.clear();
         for &key in &self.desired_scratch {
@@ -381,11 +477,13 @@ impl BuildingStreamingPolicy {
                 key,
                 edge_dist_m,
                 floor_delta,
+                is_priority: priority_key == Some(key),
             });
         }
         load_candidates.sort_unstable_by(|a, b| {
-            a.edge_dist_m
-                .total_cmp(&b.edge_dist_m)
+            b.is_priority
+                .cmp(&a.is_priority)
+                .then_with(|| a.edge_dist_m.total_cmp(&b.edge_dist_m))
                 .then_with(|| a.floor_delta.cmp(&b.floor_delta))
                 .then_with(|| a.key.floor_idx.cmp(&b.key.floor_idx))
                 .then_with(|| a.key.building_idx.cmp(&b.key.building_idx))
@@ -398,6 +496,9 @@ impl BuildingStreamingPolicy {
             if loads_done >= load_budget {
                 break;
             }
+            if !sync_all && !is_ready_to_mount(candidate.key) {
+                continue;
+            }
             if loaded_count >= MAX_ACTIVE_FLOORS {
                 // First evict any remaining unwanted floor deferred by the normal unload budget.
                 if let Some(evict) = unload_candidates.first().copied() {
@@ -406,9 +507,9 @@ impl BuildingStreamingPolicy {
                     plan.to_unload.push(evict.key);
                     loaded_count -= 1;
                 } else {
-                    // Evict farthest / oldest wanted floor only if the candidate is strictly closer
-                    // (or strictly closer vertically on the same edge distance tie).
-                    let worst_wanted = self.find_worst_wanted_floor();
+                    // Evict farthest / oldest non-pinned wanted floor when the candidate is
+                    // pinned or strictly closer (or strictly closer vertically on a distance tie).
+                    let worst_wanted = self.find_worst_wanted_floor(priority_key);
                     let Some(worst) = worst_wanted else {
                         break;
                     };
@@ -417,7 +518,8 @@ impl BuildingStreamingPolicy {
                         .key
                         .floor_idx
                         .abs_diff(worst_b.player_floor_index(focus_pos_m[1]));
-                    let candidate_wins = candidate.edge_dist_m + 0.01 < worst.edge_dist_m
+                    let candidate_wins = candidate.is_priority
+                        || candidate.edge_dist_m + 0.01 < worst.edge_dist_m
                         || ((candidate.edge_dist_m - worst.edge_dist_m).abs() <= 0.01
                             && candidate.floor_delta < worst_delta);
                     if !candidate_wins {
@@ -441,7 +543,7 @@ impl BuildingStreamingPolicy {
 
         // Enforce strict global cap even if loaded count somehow exceeded it before this tick.
         while self.loaded_floors.len() > MAX_ACTIVE_FLOORS {
-            let Some(worst) = self.find_worst_wanted_or_unwanted_floor() else {
+            let Some(worst) = self.find_worst_wanted_or_unwanted_floor(priority_key) else {
                 break;
             };
             self.remove_loaded_floor(worst.key);
@@ -513,6 +615,15 @@ impl BuildingStreamingPolicy {
                 });
             }
         }
+        if let Some(pkey) = self.valid_priority_key() {
+            self.desired_scratch.insert(pkey);
+        }
+    }
+
+    fn valid_priority_key(&self) -> Option<FloorKey> {
+        let pkey = self.elevator_priority_floor?;
+        let building = self.buildings.get(pkey.building_idx)?;
+        (pkey.floor_idx < building.floor_count()).then_some(pkey)
     }
 
     fn insert_loaded_floor(&mut self, key: FloorKey, edge_dist_m: f32, tick: u64) {
@@ -543,10 +654,10 @@ impl BuildingStreamingPolicy {
         }
     }
 
-    fn find_worst_wanted_floor(&self) -> Option<EvictCandidate> {
+    fn find_worst_wanted_floor(&self, protected: Option<FloorKey>) -> Option<EvictCandidate> {
         let mut worst: Option<EvictCandidate> = None;
         for (&key, meta) in &self.loaded_floors {
-            if !meta.is_wanted {
+            if !meta.is_wanted || protected == Some(key) {
                 continue;
             }
             let cand = EvictCandidate {
@@ -561,10 +672,16 @@ impl BuildingStreamingPolicy {
         worst
     }
 
-    fn find_worst_wanted_or_unwanted_floor(&self) -> Option<EvictCandidate> {
+    fn find_worst_wanted_or_unwanted_floor(
+        &self,
+        protected: Option<FloorKey>,
+    ) -> Option<EvictCandidate> {
         let mut worst_unwanted: Option<EvictCandidate> = None;
         let mut worst_wanted: Option<EvictCandidate> = None;
         for (&key, meta) in &self.loaded_floors {
+            if protected == Some(key) {
+                continue;
+            }
             let cand = EvictCandidate {
                 key,
                 edge_dist_m: meta.edge_dist_m,
@@ -826,5 +943,126 @@ mod tests {
         let mut enabled = [false; 5];
         select_nearest_light_indices(&mut candidates, 3, &mut enabled);
         assert_eq!(enabled, [false, true, false, true, true]);
+    }
+
+    #[test]
+    fn elevator_priority_floor_loads_first_resists_eviction_and_releases_cleanly() {
+        let mut policy = BuildingStreamingPolicy::new();
+        // Saturate MAX_ACTIVE_FLOORS with dense nearby buildings.
+        for i in 0..14 {
+            policy
+                .register_building(make_building(i as f32 * 2.0, 0.0, 0.0, 5.0, 4))
+                .expect("valid dense building");
+        }
+        let far_tower = policy
+            .register_building(make_building(300.0, 0.0, 0.0, 8.0, 20))
+            .expect("valid far tower");
+        let pinned_key = FloorKey {
+            building_idx: far_tower,
+            floor_idx: 15,
+        };
+
+        drain_sync(&mut policy, [0.0, 0.0, 0.0]);
+        assert_eq!(policy.loaded_floors(), MAX_ACTIVE_FLOORS);
+        assert!(!policy.is_floor_loaded(pinned_key));
+
+        // Pin far elevator destination: loads first even on a normal 1-load tick and stays <= cap.
+        policy.set_elevator_priority_floor(Some(pinned_key));
+        let p_pin = policy.plan_tick([0.0, 0.0, 0.0], false);
+        assert_eq!(p_pin.to_load, vec![pinned_key]);
+        assert!(policy.is_floor_loaded(pinned_key));
+        assert_eq!(policy.loaded_floors(), MAX_ACTIVE_FLOORS);
+
+        // Moving to another cluster keeps the pinned floor loaded until released.
+        drain_sync(&mut policy, [-1450.0, 0.0, -450.0]);
+        assert!(policy.is_floor_loaded(pinned_key));
+        assert_eq!(policy.loaded_floors(), 1);
+
+        // Releasing the pin allows Frontier teleport to unload cleanly to 0 floors.
+        policy.set_elevator_priority_floor(None);
+        drain_sync(&mut policy, [-1450.0, 0.0, -450.0]);
+        assert!(!policy.is_floor_loaded(pinned_key));
+        assert_eq!(policy.loaded_floors(), 0);
+        assert_eq!(policy.loaded_buildings(), 0);
+
+        // Out-of-bounds priority keys are ignored safely without panicking.
+        policy.set_elevator_priority_floor(Some(FloorKey {
+            building_idx: 999,
+            floor_idx: 0,
+        }));
+        drain_sync(&mut policy, [-1450.0, 0.0, -450.0]);
+        assert_eq!(policy.loaded_floors(), 0);
+        policy.set_elevator_priority_floor(Some(FloorKey {
+            building_idx: far_tower,
+            floor_idx: 999,
+        }));
+        drain_sync(&mut policy, [-1450.0, 0.0, -450.0]);
+        assert_eq!(policy.loaded_floors(), 0);
+    }
+
+    #[test]
+    fn mark_floor_loaded_enforces_global_cap_and_protects_priority_floor() {
+        let mut policy = BuildingStreamingPolicy::new();
+        for i in 0..14 {
+            policy
+                .register_building(make_building(i as f32 * 2.0, 0.0, 0.0, 5.0, 4))
+                .expect("valid dense building");
+        }
+        let far_tower = policy
+            .register_building(make_building(300.0, 0.0, 0.0, 8.0, 20))
+            .expect("valid far tower");
+        let pinned = FloorKey {
+            building_idx: far_tower,
+            floor_idx: 12,
+        };
+        let extra = FloorKey {
+            building_idx: far_tower,
+            floor_idx: 13,
+        };
+
+        drain_sync(&mut policy, [0.0, 0.0, 0.0]);
+        assert_eq!(policy.loaded_floors(), MAX_ACTIVE_FLOORS);
+
+        policy.set_elevator_priority_floor(Some(pinned));
+        let evicted_for_pinned = policy.mark_floor_loaded(pinned);
+        assert!(evicted_for_pinned.is_some());
+        assert!(policy.is_floor_loaded(pinned));
+        assert_eq!(policy.loaded_floors(), MAX_ACTIVE_FLOORS);
+
+        // Already-loaded key returns None with no eviction.
+        assert_eq!(policy.mark_floor_loaded(pinned), None);
+
+        // Loading another floor while pinned evicts a non-priority floor, never `pinned`.
+        let evicted_for_extra = policy.mark_floor_loaded(extra);
+        assert!(evicted_for_extra.is_some());
+        assert_ne!(evicted_for_extra, Some(pinned));
+        assert!(policy.is_floor_loaded(pinned));
+        assert!(policy.is_floor_loaded(extra));
+        assert_eq!(policy.loaded_floors(), MAX_ACTIVE_FLOORS);
+        assert_eq!(policy.loaded_buildings(), policy.active_building_indices.len());
+    }
+
+    #[test]
+    fn plan_tick_filtered_skips_pending_floor_without_blocking_ready_floor() {
+        let mut policy = BuildingStreamingPolicy::new();
+        let b0 = policy
+            .register_building(make_building(0.0, 0.0, 0.0, 5.0, 4))
+            .expect("valid building");
+        let pending_key = FloorKey {
+            building_idx: b0,
+            floor_idx: 0,
+        };
+        let ready_key = FloorKey {
+            building_idx: b0,
+            floor_idx: 1,
+        };
+
+        // Floor 0 is highest priority (delta 0) but still pending on background loader thread;
+        // floor 1 is ready and must mount immediately instead of head-of-line stalling.
+        let plan = policy.plan_tick_filtered([0.0, 0.0, 0.0], false, |k| k != pending_key);
+        assert_eq!(plan.to_load, vec![ready_key]);
+        assert!(policy.is_floor_loaded(ready_key));
+        assert!(!policy.is_floor_loaded(pending_key));
+        assert!(policy.has_pending_desired_floors());
     }
 }

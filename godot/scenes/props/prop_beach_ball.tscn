@@ -9,7 +9,7 @@ bounce = 0.84
 [sub_resource type="SphereShape3D" id="SphereShape3D_ysvsx"]
 radius = 0.42
 
-[node name="Prop_BeachBall" type="RigidBody3D" unique_id=1226391620]
+[node name="Prop_BeachBall" type="RigidBody3D" unique_id=1277996775]
 mass = 0.6
 physics_material_override = SubResource("PhysicsMaterial_fgiy7")
 gravity_scale = 0.55
@@ -18,12 +18,12 @@ angular_damp = 0.28
 metadata/prop_kind = "beach_ball"
 metadata/_edit_group_ = true
 
-[node name="Collision" type="CollisionShape3D" parent="." unique_id=584658737]
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1833371094]
 shape = SubResource("SphereShape3D_ysvsx")
 
-[node name="Visuals" type="Node3D" parent="." unique_id=1662008230]
+[node name="Visuals" type="Node3D" parent="." unique_id=2077066440]
 
-[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=1690827673]
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=1584769889]
 cast_shadow = 0
 visibility_range_end = 85.0
 mesh = ExtResource("1_fgiy7")

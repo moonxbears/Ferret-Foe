@@ -11,23 +11,23 @@ size = Vector3(0.3, 3, 0.3)
 [sub_resource type="BoxShape3D" id="BoxShape3D_al4jh"]
 size = Vector3(4.2, 0.28, 14.3)
 
-[node name="RailStationCanopy" type="StaticBody3D" unique_id=557817033]
+[node name="RailStationCanopy" type="StaticBody3D" unique_id=535594113]
 metadata/_edit_group_ = true
 metadata/catalog_id = "rail_station_canopy"
 metadata/catalog_category = "outdoor"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=514430641]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1061971476]
 visibility_range_end = 360.0
 mesh = ExtResource("1_ov4qk")
 
-[node name="PostNorthCol" type="CollisionShape3D" parent="." unique_id=541093674]
+[node name="PostNorthCol" type="CollisionShape3D" parent="." unique_id=1489578383]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 2.55, -5.2)
 shape = SubResource("BoxShape3D_ov4qk")
 
-[node name="PostSouthCol" type="CollisionShape3D" parent="." unique_id=807325466]
+[node name="PostSouthCol" type="CollisionShape3D" parent="." unique_id=1869894054]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 2.55, 5.2)
 shape = SubResource("BoxShape3D_382op")
 
-[node name="CanopyRoofCol" type="CollisionShape3D" parent="." unique_id=848325599]
+[node name="CanopyRoofCol" type="CollisionShape3D" parent="." unique_id=1790972345]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 4.05, 0)
 shape = SubResource("BoxShape3D_al4jh")

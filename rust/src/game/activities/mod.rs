@@ -71,6 +71,17 @@ impl MedalTier {
         self as u8
     }
 
+    /// Converts a persisted numeric rank back into a [`MedalTier`].
+    #[inline]
+    pub const fn from_rank(rank: u8) -> Self {
+        match rank {
+            1 => Self::Bronze,
+            2 => Self::Silver,
+            3 => Self::Gold,
+            _ => Self::None,
+        }
+    }
+
     /// Returns `true` when at least Bronze has been earned.
     #[inline]
     pub const fn is_earned(self) -> bool {

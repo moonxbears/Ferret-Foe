@@ -20,6 +20,9 @@ const MAX_CART_FRICTION: float = 0.25
 const MIN_BUST_FRICTION: float = 0.45
 
 const MIN_RUN_DISP_M: float = 1.2
+const MAX_TUNED_SPRINT_SPEED_MPS: float = 28.0
+const MAX_GROUNDED_UP_VEL_MPS: float = 0.05
+const MAX_RIG_SYNC_DRIFT_M: float = 0.55
 const MIN_JUMP_RISE_M: float = 0.45
 const MIN_AIR_FLIP_RISE_M: float = 0.15
 const MIN_CROUCH_SLIDE_SPEED_MPS: float = 7.0
@@ -137,6 +140,84 @@ func _check_prop_material_diversity() -> void:
 		cart_node.free()
 
 
+func _check_ferret_interpolation_and_grounding(game_root: Node3D) -> void:
+	var ok: bool = true
+	if not physics_interpolation:
+		_fail("SceneTree physics_interpolation is disabled (expected true in project.godot)")
+		ok = false
+
+	var body: CharacterBody3D = game_root.get_node_or_null("FerretPlayer") as CharacterBody3D
+	if body == null:
+		_fail("Missing FerretPlayer CharacterBody3D under FrizzyFoeGame")
+		return
+	var rig: Node3D = body.get_node_or_null("FerretRig") as Node3D
+	if rig == null:
+		_fail("Missing FerretRig Node3D under FerretPlayer")
+		return
+
+	if not rig.top_level:
+		_fail("Expected FerretRig.top_level == true to prevent double interpolation")
+		ok = false
+	if rig.physics_interpolation_mode != Node.PHYSICS_INTERPOLATION_MODE_OFF:
+		_fail("Expected FerretRig.physics_interpolation_mode == OFF, got %d" % rig.physics_interpolation_mode)
+		ok = false
+
+	game_root.call("teleport_to_landmark_slug", "apple_orchard_market")
+	await _step_frames(TELEPORT_SETTLE_FRAMES)
+	for _settle in range(16):
+		if body.is_on_floor():
+			break
+		await physics_frame
+	await process_frame
+
+	var teleport_drift_m: float = rig.global_position.distance_to(body.global_position)
+	if teleport_drift_m > MAX_RIG_SYNC_DRIFT_M:
+		_fail("FerretRig drifted from FerretPlayer after teleport: %.3fm" % teleport_drift_m)
+		ok = false
+
+	# Sprint across apple_orchard_market checking for phantom upward vel.y spikes on ground & speed cap.
+	game_root.call("debug_set_ferret_input", 0.0, 1.0, true, false, false, false)
+	var max_grounded_vy: float = 0.0
+	var max_hspeed: float = 0.0
+	var max_rig_drift_m: float = 0.0
+	var grounded_ticks: int = 0
+	for _tick in range(20):
+		await physics_frame
+		var fs: Dictionary = _get_ferret_state(game_root)
+		var v: Vector3 = fs["vel"] as Vector3
+		var hspeed: float = Vector2(v.x, v.z).length()
+		max_hspeed = maxf(max_hspeed, hspeed)
+		if body.is_on_floor():
+			grounded_ticks += 1
+			max_grounded_vy = maxf(max_grounded_vy, v.y)
+		await process_frame
+		max_rig_drift_m = maxf(max_rig_drift_m, rig.global_position.distance_to(body.global_position))
+
+	game_root.call("debug_clear_input")
+	await _step_frames(4)
+
+	if grounded_ticks < 18:
+		_fail("Ferret lost ground unexpectedly during flat sprint interpolation check: grounded_ticks=%d/20" % grounded_ticks)
+		ok = false
+	if max_grounded_vy > MAX_GROUNDED_UP_VEL_MPS:
+		_fail("Phantom upward vel.y while grounded during sprint: %.3f m/s" % max_grounded_vy)
+		ok = false
+	if max_hspeed > MAX_TUNED_SPRINT_SPEED_MPS + 0.5:
+		_fail("Ferret sprint exceeded 80%% tuned speed cap: %.2f m/s" % max_hspeed)
+		ok = false
+	if max_rig_drift_m > MAX_RIG_SYNC_DRIFT_M:
+		_fail("FerretRig drifted from FerretPlayer while sprinting: %.3fm" % max_rig_drift_m)
+		ok = false
+
+	if ok:
+		_pass(
+			"ferret_interpolation_and_grounding",
+			"grounded_ticks=%d max_grounded_vy=%.3f m/s max_hspeed=%.2f m/s max_rig_drift=%.3fm" % [
+				grounded_ticks, max_grounded_vy, max_hspeed, max_rig_drift_m,
+			]
+		)
+
+
 func _check_ferret_locomotion_and_jump(game_root: Node3D) -> void:
 	game_root.call("teleport_to_landmark_slug", "apple_orchard_market")
 	await _step_frames(TELEPORT_SETTLE_FRAMES)
@@ -147,9 +228,9 @@ func _check_ferret_locomotion_and_jump(game_root: Node3D) -> void:
 		_fail("Ferret start pos is non-finite: %s" % str(p0))
 		return
 
-	# Sprint forward along +Z to build speed cleanly.
+	# Sprint forward along +Z to build speed cleanly (20 ticks clears before OrchardTrickScooter at ~9.8m).
 	game_root.call("debug_set_ferret_input", 0.0, 1.0, true, false, false, false)
-	await _step_frames(28)
+	await _step_frames(20)
 	var s_run: Dictionary = _get_ferret_state(game_root)
 	var p_run: Vector3 = s_run["pos"] as Vector3
 	var v_run: Vector3 = s_run["vel"] as Vector3
@@ -830,12 +911,17 @@ func _check_vehicle_collisions(game_root: Node3D) -> void:
 			if not _verify_solid_vehicle_body(child, cname):
 				ok = false
 		elif cname.begins_with("Train_"):
-			for tchild in child.get_children():
-				var tname: String = String(tchild.name)
-				if tname == "Locomotive" or tname.begins_with("PassengerCar_"):
-					train_body_count += 1
-					if not _verify_solid_vehicle_body(tchild, "%s/%s" % [cname, tname]):
-						ok = false
+			if cname.contains("_PassengerCar_"):
+				train_body_count += 1
+				if not _verify_solid_vehicle_body(child, cname):
+					ok = false
+			else:
+				for tchild in child.get_children():
+					var tname: String = String(tchild.name)
+					if tname == "Locomotive" or tname.begins_with("PassengerCar_"):
+						train_body_count += 1
+						if not _verify_solid_vehicle_body(tchild, "%s/%s" % [cname, tname]):
+							ok = false
 		elif cname == "OrchardTrickScooter" or cname == "OrchardBmxBike" or cname == "SkateParkTrickScooter" or cname == "SkateParkBmxBike":
 			trick_body_count += 1
 			if not _verify_solid_vehicle_body(child, cname):
@@ -1033,6 +1119,7 @@ func _run_checks() -> void:
 
 	await _step_frames(SETTLE_PHYSICS_FRAMES)
 
+	await _check_ferret_interpolation_and_grounding(game_root)
 	await _check_ferret_locomotion_and_jump(game_root)
 	await _check_ferret_prop_push(game_root)
 	await _check_ferret_ragdoll_bounds_and_recovery(game_root)

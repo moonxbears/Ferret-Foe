@@ -9,7 +9,7 @@ bounce = 0.18
 [sub_resource type="BoxShape3D" id="BoxShape3D_b4elq"]
 size = Vector3(0.62, 1.02, 0.52)
 
-[node name="Prop_MarbleBust" type="RigidBody3D" unique_id=393108228]
+[node name="Prop_MarbleBust" type="RigidBody3D" unique_id=998784632]
 mass = 14.0
 physics_material_override = SubResource("PhysicsMaterial_wkyw2")
 linear_damp = 0.14
@@ -17,12 +17,12 @@ angular_damp = 0.34
 metadata/prop_kind = "marble_bust"
 metadata/_edit_group_ = true
 
-[node name="Collision" type="CollisionShape3D" parent="." unique_id=204083798]
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1129432072]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 shape = SubResource("BoxShape3D_b4elq")
 
-[node name="Visuals" type="Node3D" parent="." unique_id=346300752]
+[node name="Visuals" type="Node3D" parent="." unique_id=346185301]
 
-[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=1822355895]
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=1162617612]
 visibility_range_end = 85.0
 mesh = ExtResource("1_wkyw2")

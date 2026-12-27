@@ -88,11 +88,64 @@ pub enum StickerIcon {
     GearCaptainHat,
     // Active-state corner sparkle
     Sparkle,
+    // Menus & System
+    MenuPlay,
+    MenuPause,
+    MenuSave,
+    MenuLoad,
+    MenuSettingsGear,
+    MenuQuitDoor,
+    MenuBackArrow,
+    MenuTrash,
+    MenuMultiplayer,
+    MenuCopy,
+    MenuSignal,
+    MenuRefresh,
+    // HUD & Activities
+    Megaphone,
+    Stopwatch,
+    CheckeredFlag,
+    Target,
+    Checklist,
+    Magnifier,
+    MedalGold,
+    MedalSilver,
+    MedalBronze,
+    CheckBadge,
+    LockBadge,
+    CompassGo,
+    KeycapPrompt,
+    // Controls & Abilities
+    Gamepad,
+    KeyboardMouse,
+    CameraLens,
+    SoundSpeaker,
+    DisplayMonitor,
+    SprintBolt,
+    DookNote,
+    BombDetonate,
+    CycleArrows,
+    CancelCross,
+    // Wardrobe & Elevator
+    SlotHead,
+    SlotFace,
+    SlotBack,
+    SlotFeet,
+    SlotHand,
+    SlotFur,
+    ElevatorDoors,
+    ArrowUp,
+    ArrowDown,
+    ArrowLeft,
+    ArrowRight,
+    CrownTop,
+    LobbyDoor,
+    MedalEmpty,
 }
 
 impl StickerIcon {
     /// Complete ordered list of every icon variant (used in unit tests).
-    pub const ALL: [Self; 24] = [
+    pub const ALL: [Self; 73] = [
         Self::LightningBurst,
         Self::ComboFlame,
         Self::PopupSodaCup,
@@ -117,6 +170,59 @@ impl StickerIcon {
         Self::GearSodaJetpack,
         Self::GearCaptainHat,
         Self::Sparkle,
+        // Menus & System
+        Self::MenuPlay,
+        Self::MenuPause,
+        Self::MenuSave,
+        Self::MenuLoad,
+        Self::MenuSettingsGear,
+        Self::MenuQuitDoor,
+        Self::MenuBackArrow,
+        Self::MenuTrash,
+        Self::MenuMultiplayer,
+        Self::MenuCopy,
+        Self::MenuSignal,
+        Self::MenuRefresh,
+        // HUD & Activities
+        Self::Megaphone,
+        Self::Stopwatch,
+        Self::CheckeredFlag,
+        Self::Target,
+        Self::Checklist,
+        Self::Magnifier,
+        Self::MedalGold,
+        Self::MedalSilver,
+        Self::MedalBronze,
+        Self::MedalEmpty,
+        Self::CheckBadge,
+        Self::LockBadge,
+        Self::CompassGo,
+        Self::KeycapPrompt,
+        // Controls & Abilities
+        Self::Gamepad,
+        Self::KeyboardMouse,
+        Self::CameraLens,
+        Self::SoundSpeaker,
+        Self::DisplayMonitor,
+        Self::SprintBolt,
+        Self::DookNote,
+        Self::BombDetonate,
+        Self::CycleArrows,
+        Self::CancelCross,
+        // Wardrobe & Elevator
+        Self::SlotHead,
+        Self::SlotFace,
+        Self::SlotBack,
+        Self::SlotFeet,
+        Self::SlotHand,
+        Self::SlotFur,
+        Self::ElevatorDoors,
+        Self::ArrowUp,
+        Self::ArrowDown,
+        Self::ArrowLeft,
+        Self::ArrowRight,
+        Self::CrownTop,
+        Self::LobbyDoor,
     ];
 }
 
@@ -285,6 +391,55 @@ fn sdf_triangle(px: f32, py: f32, p0: (f32, f32), p1: (f32, f32), p2: (f32, f32)
 #[inline]
 fn sdf_ring(px: f32, py: f32, cx: f32, cy: f32, r: f32, thickness: f32) -> f32 {
     (sdf_circle(px, py, cx, cy, r)).abs() - thickness * 0.5
+}
+
+/// Analytic SDF for a rounded box rotated by `angle_rad` around `(cx, cy)`.
+#[inline]
+fn sdf_oriented_box(
+    px: f32,
+    py: f32,
+    cx: f32,
+    cy: f32,
+    hw: f32,
+    hh: f32,
+    r: f32,
+    angle_rad: f32,
+) -> f32 {
+    let dx = px - cx;
+    let dy = py - cy;
+    let (s, c) = angle_rad.sin_cos();
+    let lx = dx * c + dy * s;
+    let ly = -dx * s + dy * c;
+    sdf_rounded_box(lx, ly, 0.0, 0.0, hw, hh, r)
+}
+
+/// Analytic SDF for a circular arc band centered at `(cx, cy)`, facing `center_ang`
+/// (radians, math convention `+X = 0, +Y = PI/2`) with angular half-width `half_aperture`.
+#[inline]
+fn sdf_arc(
+    px: f32,
+    py: f32,
+    cx: f32,
+    cy: f32,
+    r: f32,
+    thickness: f32,
+    center_ang: f32,
+    half_aperture: f32,
+) -> f32 {
+    let dx = px - cx;
+    let dy = py - cy;
+    let (sc, cc) = center_ang.sin_cos();
+    // Rotate into local frame where arc faces +Y (0, 1).
+    let lx = dx * sc - dy * cc;
+    let ly = dx * cc + dy * sc;
+    let ax = lx.abs();
+    let (sa, ca) = half_aperture.sin_cos();
+    let d = if ca * ax > sa * ly {
+        (ax - r * sa).hypot(ly - r * ca)
+    } else {
+        (ax.hypot(ly) - r).abs()
+    };
+    d - thickness * 0.5
 }
 
 #[inline]
@@ -871,7 +1026,60 @@ pub fn rasterize_sticker_icon(icon: StickerIcon) -> RgbaCanvas {
         StickerIcon::GearSpaceHelmet => draw_gear_space_helmet(&mut c, ink, aa),
         StickerIcon::GearSodaJetpack => draw_gear_soda_jetpack(&mut c, ink, aa),
         StickerIcon::GearCaptainHat => draw_gear_captain_hat(&mut c, ink, aa),
-        StickerIcon::Sparkle => draw_sparkle(&mut c, aa),
+        StickerIcon::Sparkle => draw_sparkle(&mut c, ink, aa),
+        // Menus & System
+        StickerIcon::MenuPlay => draw_menu_play(&mut c, ink, aa),
+        StickerIcon::MenuPause => draw_menu_pause(&mut c, ink, aa),
+        StickerIcon::MenuSave => draw_menu_save(&mut c, ink, aa),
+        StickerIcon::MenuLoad => draw_menu_load(&mut c, ink, aa),
+        StickerIcon::MenuSettingsGear => draw_menu_settings_gear(&mut c, ink, aa),
+        StickerIcon::MenuQuitDoor => draw_menu_quit_door(&mut c, ink, aa),
+        StickerIcon::MenuBackArrow => draw_menu_back_arrow(&mut c, ink, aa),
+        StickerIcon::MenuTrash => draw_menu_trash(&mut c, ink, aa),
+        StickerIcon::MenuMultiplayer => draw_menu_multiplayer(&mut c, ink, aa),
+        StickerIcon::MenuCopy => draw_menu_copy(&mut c, ink, aa),
+        StickerIcon::MenuSignal => draw_menu_signal(&mut c, ink, aa),
+        StickerIcon::MenuRefresh => draw_menu_refresh(&mut c, ink, aa),
+        // HUD & Activities
+        StickerIcon::Megaphone => draw_megaphone(&mut c, ink, aa),
+        StickerIcon::Stopwatch => draw_stopwatch(&mut c, ink, aa),
+        StickerIcon::CheckeredFlag => draw_checkered_flag(&mut c, ink, aa),
+        StickerIcon::Target => draw_target(&mut c, ink, aa),
+        StickerIcon::Checklist => draw_checklist(&mut c, ink, aa),
+        StickerIcon::Magnifier => draw_magnifier(&mut c, ink, aa),
+        StickerIcon::MedalGold => draw_medal(&mut c, ink, aa, MedalTint::Gold),
+        StickerIcon::MedalSilver => draw_medal(&mut c, ink, aa, MedalTint::Silver),
+        StickerIcon::MedalBronze => draw_medal(&mut c, ink, aa, MedalTint::Bronze),
+        StickerIcon::MedalEmpty => draw_medal(&mut c, ink, aa, MedalTint::Empty),
+        StickerIcon::CheckBadge => draw_check_badge(&mut c, ink, aa),
+        StickerIcon::LockBadge => draw_lock_badge(&mut c, ink, aa),
+        StickerIcon::CompassGo => draw_compass_go(&mut c, ink, aa),
+        StickerIcon::KeycapPrompt => draw_keycap_prompt(&mut c, ink, aa),
+        // Controls & Abilities
+        StickerIcon::Gamepad => draw_gamepad(&mut c, ink, aa),
+        StickerIcon::KeyboardMouse => draw_keyboard_mouse(&mut c, ink, aa),
+        StickerIcon::CameraLens => draw_camera_lens(&mut c, ink, aa),
+        StickerIcon::SoundSpeaker => draw_sound_speaker(&mut c, ink, aa),
+        StickerIcon::DisplayMonitor => draw_display_monitor(&mut c, ink, aa),
+        StickerIcon::SprintBolt => draw_sprint_bolt(&mut c, ink, aa),
+        StickerIcon::DookNote => draw_dook_note(&mut c, ink, aa),
+        StickerIcon::BombDetonate => draw_bomb_detonate(&mut c, ink, aa),
+        StickerIcon::CycleArrows => draw_cycle_arrows(&mut c, ink, aa),
+        StickerIcon::CancelCross => draw_cancel_cross(&mut c, ink, aa),
+        // Wardrobe & Elevator
+        StickerIcon::SlotHead => draw_slot_head(&mut c, ink, aa),
+        StickerIcon::SlotFace => draw_slot_face(&mut c, ink, aa),
+        StickerIcon::SlotBack => draw_slot_back(&mut c, ink, aa),
+        StickerIcon::SlotFeet => draw_slot_feet(&mut c, ink, aa),
+        StickerIcon::SlotHand => draw_slot_hand(&mut c, ink, aa),
+        StickerIcon::SlotFur => draw_slot_fur(&mut c, ink, aa),
+        StickerIcon::ElevatorDoors => draw_elevator_doors(&mut c, ink, aa),
+        StickerIcon::ArrowUp => draw_arrow_vertical(&mut c, ink, aa, true),
+        StickerIcon::ArrowDown => draw_arrow_vertical(&mut c, ink, aa, false),
+        StickerIcon::ArrowLeft => draw_arrow_horizontal(&mut c, ink, aa, false),
+        StickerIcon::ArrowRight => draw_arrow_horizontal(&mut c, ink, aa, true),
+        StickerIcon::CrownTop => draw_crown_top(&mut c, ink, aa),
+        StickerIcon::LobbyDoor => draw_lobby_door(&mut c, ink, aa),
     }
     let _ = s;
     c
@@ -1037,13 +1245,14 @@ fn draw_burger(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
 fn draw_popup_star(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
     for y in 0..c.height {
         let py = y as f32 + 0.5;
-        let vt = (py / c.height as f32).clamp(0.0, 1.0);
+        let vt = ((py - 8.0) / 50.0).clamp(0.0, 1.0);
+        // High-contrast ivory-lemon (#FFFCE6 -> #FFE055) pops cleanly even on gold buttons.
+        let col = lerp3([1.0, 0.988, 0.902], [1.0, 0.878, 0.333], vt);
         for x in 0..c.width {
             let px = x as f32 + 0.5;
-            let sd = sdf_star(px, py, 32.0, 33.0, 25.0, 0.48, 5) - 1.2;
-            let col = grad3([1.0, 0.96, 0.42], [1.0, 0.78, 0.16], [0.92, 0.56, 0.08], vt);
-            paint_outlined(c, x, y, sd, col, ink, 2.4, aa);
-            paint_specular_dot(c, x, y, px, py, 26.5, 24.5, 4.2, 2.2, -0.5, 0.72, aa);
+            let sd = sdf_star(px, py, 32.0, 33.0, 24.5, 0.50, 5) - 1.2;
+            paint_outlined(c, x, y, sd, col, ink, 2.8, aa);
+            paint_specular_dot(c, x, y, px, py, 26.5, 24.0, 4.6, 2.4, -0.5, 0.86, aa);
         }
     }
 }
@@ -1512,34 +1721,1317 @@ fn draw_gear_captain_hat(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
     }
 }
 
-fn draw_sparkle(c: &mut RgbaCanvas, aa: f32) {
+fn draw_sparkle(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
     let cx = c.width as f32 * 0.5;
     let cy = c.height as f32 * 0.5;
     for y in 0..c.height {
         let py = y as f32 + 0.5;
+        let vt = ((py - 5.0) / 30.0).clamp(0.0, 1.0);
+        let star_grad = grad3([1.0, 0.988, 0.88], [1.0, 0.85, 0.24], [0.98, 0.66, 0.08], vt);
         for x in 0..c.width {
             let px = x as f32 + 0.5;
-            // Warm amber-gold outer halo pops cleanly over bright grass & milky trays.
-            let sd_glow = sdf_circle(px, py, cx, cy, 12.0);
-            if sd_glow < 5.5 {
-                let t = 1.0 - ((sd_glow + 10.5) / 16.0).clamp(0.0, 1.0);
-                c.blend(x, y, [1.0, 0.78, 0.14], t * t * 0.80);
+            // Chunky 4-point star with bold warm-espresso outline so it pops on cream, tabs & cards.
+            let sd_main = sdf_star(px, py, cx, cy, 14.5, 0.36, 4);
+            let r = (px - cx).hypot(py - cy);
+            let core_col = lerp3([1.0, 0.996, 0.94], star_grad, (r / 11.5).clamp(0.0, 1.0));
+            paint_outlined(c, x, y, sd_main, core_col, ink, 2.2, aa);
+            paint_specular_dot(c, x, y, px, py, cx - 2.0, cy - 2.2, 2.4, 1.3, -0.6, 0.82, aa);
+
+            // Small twin sparkle dots with warm espresso outline.
+            let d1 = sdf_circle(px, py, cx + 10.6, cy - 10.2, 2.9);
+            paint_outlined(c, x, y, d1, [1.0, 0.96, 0.72], ink, 1.6, aa);
+            let d2 = sdf_circle(px, py, cx - 10.4, cy + 10.2, 2.1);
+            paint_outlined(c, x, y, d2, [1.0, 0.90, 0.42], ink, 1.4, aa);
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Menus & System Sticker Icons
+// ---------------------------------------------------------------------------
+
+fn draw_menu_play(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        let vt = ((py - 10.0) / 44.0).clamp(0.0, 1.0);
+        let fill = grad3([0.58, 0.93, 0.34], [0.31, 0.77, 0.15], [0.17, 0.58, 0.09], vt);
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            let sd = sdf_triangle(px, py, (20.0, 13.0), (20.0, 51.0), (51.0, 32.0)) - 3.6;
+            paint_outlined(c, x, y, sd, fill, ink, 2.4, aa);
+            paint_specular_dot(c, x, y, px, py, 27.0, 22.0, 5.2, 2.2, 0.52, 0.72, aa);
+        }
+    }
+}
+
+fn draw_menu_pause(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        let vt = ((py - 12.0) / 40.0).clamp(0.0, 1.0);
+        let fill = grad3([0.38, 0.89, 0.92], [0.10, 0.71, 0.75], [0.06, 0.52, 0.58], vt);
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            let left = sdf_rounded_box(px, py, 22.0, 32.0, 7.2, 19.0, 5.0);
+            let right = sdf_rounded_box(px, py, 42.0, 32.0, 7.2, 19.0, 5.0);
+            paint_outlined(c, x, y, left.min(right), fill, ink, 2.3, aa);
+            paint_specular_dot(c, x, y, px, py, 20.0, 19.5, 2.6, 5.2, 0.0, 0.70, aa);
+            paint_specular_dot(c, x, y, px, py, 40.0, 19.5, 2.6, 5.2, 0.0, 0.70, aa);
+        }
+    }
+}
+
+fn draw_menu_save(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        let vt = ((py - 10.0) / 44.0).clamp(0.0, 1.0);
+        let shell_col = grad3([0.40, 0.82, 0.98], [0.16, 0.62, 0.88], [0.09, 0.44, 0.72], vt);
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            let body = sdf_rounded_box(px, py, 32.0, 32.0, 21.0, 21.0, 6.0);
+            // Clip upper-right corner diagonally for classic floppy silhouette.
+            let chamfer = (px + py - 94.0) * std::f32::consts::FRAC_1_SQRT_2;
+            let sd_body = body.max(chamfer);
+            paint_outlined(c, x, y, sd_body, shell_col, ink, 2.4, aa);
+
+            // Silver sliding shutter at top.
+            let shutter = sdf_rounded_box(px, py, 28.5, 19.0, 11.5, 7.5, 2.8);
+            paint_outlined(c, x, y, shutter, [0.92, 0.94, 0.97], ink, 1.8, aa);
+            let slot = sdf_rounded_box(px, py, 34.0, 19.0, 2.8, 4.4, 1.4);
+            if coverage(slot, aa) > 0.0 {
+                c.blend(x, y, ink, coverage(slot, aa) * 0.85);
             }
-            // Main 4-point star with radiant pure-white core -> warm-gold tips.
-            let sd = sdf_star(px, py, cx, cy, 15.8, 0.21, 4);
-            let a = coverage(sd, aa);
-            if a > 0.0 {
-                let r = (px - cx).hypot(py - cy);
-                let col = lerp3([1.0, 1.0, 1.0], [1.0, 0.94, 0.62], (r / 15.8).clamp(0.0, 1.0));
-                c.blend(x, y, col, a);
+
+            // Warm cream write-on label at bottom.
+            let label = sdf_rounded_box(px, py, 32.0, 42.0, 14.5, 9.5, 3.0);
+            paint_outlined(c, x, y, label, [1.0, 0.98, 0.93], ink, 1.8, aa);
+            let l1 = sdf_capsule(px, py, 23.0, 39.5, 41.0, 39.5, 1.2);
+            let l2 = sdf_capsule(px, py, 23.0, 45.0, 36.0, 45.0, 1.2);
+            if coverage(l1.min(l2), aa) > 0.0 {
+                c.blend(x, y, [0.78, 0.63, 0.44], coverage(l1.min(l2), aa));
             }
-            // Two bright companion glint dots.
-            let d1 = sdf_circle(px, py, cx + 10.5, cy - 10.0, 2.2);
-            let d2 = sdf_circle(px, py, cx - 10.2, cy + 9.6, 1.8);
-            let dot_a = coverage(d1.min(d2), aa);
-            if dot_a > 0.0 {
-                c.blend(x, y, [1.0, 1.0, 0.98], dot_a);
+            paint_specular_dot(c, x, y, px, py, 16.0, 16.5, 2.6, 5.0, 0.1, 0.65, aa);
+        }
+    }
+}
+
+fn draw_menu_load(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        let vt = ((py - 14.0) / 38.0).clamp(0.0, 1.0);
+        let back_col = grad3([0.96, 0.72, 0.22], [0.86, 0.56, 0.10], [0.72, 0.44, 0.06], vt);
+        let front_col = grad3([1.0, 0.93, 0.46], [1.0, 0.78, 0.20], [0.92, 0.60, 0.10], vt);
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            // Back folder panel + rounded left tab.
+            let back = sdf_rounded_box(px, py, 32.0, 34.0, 22.0, 16.0, 5.0);
+            let tab = sdf_rounded_box(px, py, 20.0, 16.5, 10.0, 4.8, 3.6);
+            paint_outlined(c, x, y, back.min(tab), back_col, ink, 2.3, aa);
+
+            // Milky-white sheet peeking out of the folder.
+            let sheet = sdf_rounded_box(px, py, 33.0, 26.0, 16.0, 7.5, 2.6);
+            paint_outlined(c, x, y, sheet, [1.0, 0.99, 0.95], ink, 1.7, aa);
+
+            // Plump golden front flap.
+            let flap = sdf_oriented_box(px, py, 32.5, 39.0, 21.8, 12.2, 5.0, -0.04);
+            paint_outlined(c, x, y, flap, front_col, ink, 2.3, aa);
+            paint_specular_dot(c, x, y, px, py, 21.0, 32.5, 6.2, 2.2, -0.08, 0.72, aa);
+        }
+    }
+}
+
+fn draw_menu_settings_gear(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    let cx = 32.0_f32;
+    let cy = 32.0_f32;
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        let vt = ((py - 8.0) / 48.0).clamp(0.0, 1.0);
+        let metal = grad3([0.92, 0.95, 0.99], [0.68, 0.75, 0.86], [0.49, 0.57, 0.70], vt);
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            let mut sd = sdf_circle(px, py, cx, cy, 18.0);
+            for i in 0..8 {
+                let ang = (i as f32) * std::f32::consts::FRAC_PI_4;
+                let tx = cx + ang.cos() * 19.5;
+                let ty = cy + ang.sin() * 19.5;
+                let tooth = sdf_oriented_box(px, py, tx, ty, 5.2, 5.2, 2.2, ang);
+                sd = sd.min(tooth);
             }
+            let hole = sdf_circle(px, py, cx, cy, 7.6);
+            let sd_gear = sd.max(-hole);
+            paint_outlined(c, x, y, sd_gear, metal, ink, 2.2, aa);
+
+            // Golden inner hub ring around the transparent hole.
+            let ring = sdf_ring(px, py, cx, cy, 10.6, 4.2);
+            paint_outlined(c, x, y, ring, [1.0, 0.82, 0.24], ink, 1.3, aa);
+            paint_specular_dot(c, x, y, px, py, 22.0, 18.0, 4.2, 2.1, -0.65, 0.78, aa);
+        }
+    }
+}
+
+fn draw_menu_quit_door(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        let vt = ((py - 10.0) / 44.0).clamp(0.0, 1.0);
+        let door_col = grad3([1.0, 0.45, 0.63], [0.93, 0.26, 0.49], [0.76, 0.14, 0.36], vt);
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            // Outer rounded berry doorframe with warm butter-cream open interior.
+            let frame = sdf_rounded_box(px, py, 24.5, 32.0, 14.5, 20.5, 5.0);
+            paint_outlined(c, x, y, frame, door_col, ink, 2.3, aa);
+            let open = sdf_rounded_box(px, py, 26.0, 33.5, 9.2, 16.0, 3.0);
+            paint_outlined(c, x, y, open, [1.0, 0.96, 0.84], ink, 1.5, aa);
+
+            // Chunky golden exit arrow pointing right out of the door.
+            let shaft = sdf_rounded_box(px, py, 34.0, 32.0, 9.0, 4.6, 2.4);
+            let tip = sdf_triangle(px, py, (54.0, 32.0), (40.5, 21.0), (40.5, 43.0)) - 1.5;
+            let arrow_col = grad3([1.0, 0.94, 0.44], [1.0, 0.76, 0.16], [0.90, 0.56, 0.08], vt);
+            paint_outlined(c, x, y, shaft.min(tip), arrow_col, ink, 2.1, aa);
+            paint_specular_dot(c, x, y, px, py, 16.0, 19.0, 2.2, 5.0, 0.0, 0.62, aa);
+        }
+    }
+}
+
+fn draw_menu_back_arrow(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        let vt = ((py - 14.0) / 36.0).clamp(0.0, 1.0);
+        let fill = grad3([1.0, 0.95, 0.46], [1.0, 0.78, 0.18], [0.92, 0.54, 0.08], vt);
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            let shaft = sdf_rounded_box(px, py, 37.5, 32.0, 13.5, 6.8, 3.6);
+            let head = sdf_triangle(px, py, (10.5, 32.0), (30.5, 14.5), (30.5, 49.5)) - 2.0;
+            paint_outlined(c, x, y, shaft.min(head), fill, ink, 2.4, aa);
+            paint_specular_dot(c, x, y, px, py, 26.5, 22.5, 5.5, 2.2, -0.58, 0.75, aa);
+        }
+    }
+}
+
+fn draw_menu_trash(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        let vt = ((py - 14.0) / 40.0).clamp(0.0, 1.0);
+        // Bright ivory to cool-silver (#F8F5EE -> #DCE3EC) pops vividly on berry-pink buttons.
+        let can_col = lerp3([0.973, 0.961, 0.933], [0.863, 0.890, 0.925], vt);
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            let t = ((py - 22.0) / 30.0).clamp(0.0, 1.0);
+            let hw = lerp(16.0, 12.8, t);
+            let bin = sdf_rounded_box(px, py, 32.0, 38.0, hw, 15.0, 4.5);
+            paint_outlined(c, x, y, bin, can_col, ink, 2.6, aa);
+
+            // Three crisp recessed cool-slate vertical slats inside the can.
+            for rx in [25.0_f32, 32.0_f32, 39.0_f32] {
+                let rib = sdf_capsule(px, py, rx, 29.0, rx, 46.5, 2.0);
+                if coverage(rib, aa) > 0.0 {
+                    c.blend(x, y, [0.48, 0.54, 0.64], coverage(rib, aa) * 0.88);
+                }
+            }
+
+            // Rounded top handle + crisp ivory-silver lid.
+            let handle = sdf_rounded_box(px, py, 32.0, 12.5, 6.2, 3.0, 2.4);
+            paint_outlined(c, x, y, handle, [0.973, 0.961, 0.933], ink, 2.3, aa);
+            let lid = sdf_rounded_box(px, py, 32.0, 19.0, 19.5, 4.4, 3.4);
+            let lid_col = lerp3([1.0, 0.992, 0.976], [0.863, 0.890, 0.925], ((py - 14.5) / 9.0).clamp(0.0, 1.0));
+            paint_outlined(c, x, y, lid, lid_col, ink, 2.5, aa);
+            paint_specular_dot(c, x, y, px, py, 21.0, 18.0, 5.5, 1.6, 0.0, 0.85, aa);
+        }
+    }
+}
+
+fn draw_menu_multiplayer(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        let vt = ((py - 12.0) / 42.0).clamp(0.0, 1.0);
+        let back_col = grad3([1.0, 0.86, 0.36], [1.0, 0.62, 0.16], [0.88, 0.44, 0.08], vt);
+        let front_col = grad3([0.36, 0.89, 0.92], [0.10, 0.71, 0.75], [0.06, 0.50, 0.56], vt);
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            // Back companion (warm tangerine-gold).
+            let b_ear1 = sdf_circle(px, py, 38.0, 16.0, 3.2);
+            let b_ear2 = sdf_circle(px, py, 48.0, 16.5, 3.2);
+            let b_head = sdf_circle(px, py, 42.5, 24.0, 8.8);
+            let b_body = sdf_ellipse(px, py, 42.5, 45.0, 13.0, 13.0, 0.0).max(py - 51.0);
+            paint_outlined(c, x, y, b_head.min(b_ear1).min(b_ear2).min(b_body), back_col, ink, 2.2, aa);
+
+            // Front companion (bright candy teal).
+            let f_ear1 = sdf_circle(px, py, 19.0, 17.5, 3.6);
+            let f_ear2 = sdf_circle(px, py, 31.0, 17.5, 3.6);
+            let f_head = sdf_circle(px, py, 25.0, 26.5, 10.2);
+            let f_body = sdf_ellipse(px, py, 25.0, 48.5, 14.8, 14.0, 0.0).max(py - 53.0);
+            paint_outlined(c, x, y, f_head.min(f_ear1).min(f_ear2).min(f_body), front_col, ink, 2.3, aa);
+
+            // Friendly glossy highlights.
+            paint_specular_dot(c, x, y, px, py, 20.5, 22.0, 3.2, 1.8, -0.5, 0.72, aa);
+            paint_specular_dot(c, x, y, px, py, 39.0, 20.0, 2.6, 1.5, -0.5, 0.65, aa);
+        }
+    }
+}
+
+fn draw_menu_copy(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            // Back aqua-cream sheet.
+            let back = sdf_rounded_box(px, py, 25.5, 25.5, 13.5, 16.5, 4.2);
+            paint_outlined(c, x, y, back, [0.76, 0.94, 0.96], ink, 2.2, aa);
+
+            // Front bright milky-white sheet with caramel text bars.
+            let front = sdf_rounded_box(px, py, 37.5, 36.5, 13.5, 16.5, 4.2);
+            paint_outlined(c, x, y, front, [1.0, 0.99, 0.95], ink, 2.3, aa);
+            for (ly, x1) in [(29.0_f32, 44.5_f32), (36.0_f32, 44.5_f32), (43.0_f32, 40.0_f32)] {
+                let line = sdf_capsule(px, py, 30.0, ly, x1, ly, 1.7);
+                if coverage(line, aa) > 0.0 {
+                    c.blend(x, y, [0.16, 0.68, 0.73], coverage(line, aa) * 0.85);
+                }
+            }
+            paint_specular_dot(c, x, y, px, py, 19.0, 15.0, 3.8, 1.8, -0.35, 0.70, aa);
+        }
+    }
+}
+
+fn draw_menu_signal(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    let cx = 32.0_f32;
+    let cy = 44.5_f32;
+    let up_ang = -std::f32::consts::FRAC_PI_2;
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        let vt = ((py - 10.0) / 40.0).clamp(0.0, 1.0);
+        let wave_col = grad3([0.36, 0.90, 0.92], [0.10, 0.71, 0.75], [0.06, 0.54, 0.60], vt);
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            let arc_out = sdf_arc(px, py, cx, cy, 27.5, 6.2, up_ang, 0.88);
+            let arc_mid = sdf_arc(px, py, cx, cy, 17.5, 6.0, up_ang, 0.84);
+            paint_outlined(c, x, y, arc_out.min(arc_mid), wave_col, ink, 2.0, aa);
+
+            // Glowing lime-gold signal dot at bottom.
+            let dot = sdf_circle(px, py, cx, cy, 7.2);
+            paint_outlined(c, x, y, dot, [1.0, 0.82, 0.22], ink, 2.2, aa);
+            paint_specular_dot(c, x, y, px, py, cx - 2.2, cy - 2.4, 2.4, 1.4, -0.5, 0.82, aa);
+        }
+    }
+}
+
+fn draw_menu_refresh(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    let cx = 32.0_f32;
+    let cy = 32.0_f32;
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        let vt = ((py - 10.0) / 44.0).clamp(0.0, 1.0);
+        // Ivory-cream to sunny-lemon (#FFFDF6 -> #FFE985) pops on teal, purple, pink & cream buttons.
+        let arrow_col = lerp3([1.0, 0.992, 0.965], [1.0, 0.914, 0.522], vt);
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            // Upper-left to top-right arc + arrowhead.
+            let a1 = sdf_arc(px, py, cx, cy, 17.5, 7.2, -1.9, 1.05);
+            let h1 = sdf_triangle(px, py, (47.5, 27.0), (36.5, 12.2), (52.5, 11.8)) - 1.2;
+            paint_outlined(c, x, y, a1.min(h1), arrow_col, ink, 2.6, aa);
+
+            // Lower-right to bottom-left arc + arrowhead.
+            let a2 = sdf_arc(px, py, cx, cy, 17.5, 7.2, 1.24, 1.05);
+            let h2 = sdf_triangle(px, py, (16.5, 37.0), (27.5, 51.8), (11.5, 52.2)) - 1.2;
+            paint_outlined(c, x, y, a2.min(h2), arrow_col, ink, 2.6, aa);
+            paint_specular_dot(c, x, y, px, py, 21.5, 17.5, 3.8, 1.8, -0.7, 0.85, aa);
+            paint_specular_dot(c, x, y, px, py, 42.5, 45.5, 3.2, 1.5, -0.7, 0.58, aa);
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// HUD & Activities Sticker Icons
+// ---------------------------------------------------------------------------
+
+fn draw_megaphone(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        let vt = ((py - 10.0) / 44.0).clamp(0.0, 1.0);
+        let cone_col = grad3([1.0, 0.45, 0.62], [0.94, 0.25, 0.45], [0.78, 0.14, 0.30], vt);
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            // Tilted wooden/cream handle beneath cone.
+            let handle = sdf_capsule(px, py, 23.0, 36.0, 27.5, 50.0, 4.2);
+            paint_outlined(c, x, y, handle, [0.95, 0.74, 0.32], ink, 2.1, aa);
+
+            // Cone body (wide on right, narrow on left).
+            let cone_tri = sdf_triangle(px, py, (10.5, 34.0), (41.0, 11.5), (47.0, 41.0)) - 2.4;
+            paint_outlined(c, x, y, cone_tri, cone_col, ink, 2.2, aa);
+
+            // Golden mouth rim on right edge.
+            let rim = sdf_ellipse(px, py, 44.0, 26.2, 5.2, 15.2, -0.22);
+            paint_outlined(c, x, y, rim, [1.0, 0.88, 0.34], ink, 2.0, aa);
+
+            // Back mouthpiece cap.
+            let cap = sdf_circle(px, py, 12.5, 33.5, 6.2);
+            paint_outlined(c, x, y, cap, [1.0, 0.96, 0.90], ink, 2.0, aa);
+
+            // Two cheerful shout rays.
+            let r1 = sdf_capsule(px, py, 51.0, 16.0, 56.5, 11.5, 1.9);
+            let r2 = sdf_capsule(px, py, 52.0, 25.0, 57.5, 24.5, 1.9);
+            paint_outlined(c, x, y, r1.min(r2), [1.0, 0.84, 0.22], ink, 1.4, aa);
+            paint_specular_dot(c, x, y, px, py, 27.5, 24.5, 5.0, 2.0, -0.58, 0.72, aa);
+        }
+    }
+}
+
+fn draw_stopwatch(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    let cx = 32.0_f32;
+    let cy = 35.5_f32;
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        let vt = ((py - 12.0) / 44.0).clamp(0.0, 1.0);
+        let shell = grad3([0.40, 0.88, 0.94], [0.10, 0.68, 0.78], [0.06, 0.48, 0.58], vt);
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            // Side pusher + top crown button.
+            let side_btn = sdf_oriented_box(px, py, 46.5, 19.5, 4.2, 3.0, 1.8, 0.75);
+            let stem = sdf_rounded_box(px, py, cx, 13.0, 3.6, 4.5, 1.6);
+            let plunger = sdf_rounded_box(px, py, cx, 8.8, 7.2, 3.0, 2.4);
+            paint_outlined(c, x, y, side_btn.min(stem).min(plunger), [1.0, 0.82, 0.24], ink, 2.0, aa);
+
+            // Round teal stopwatch body + milky-white dial face.
+            let body = sdf_circle(px, py, cx, cy, 19.5);
+            paint_outlined(c, x, y, body, shell, ink, 2.4, aa);
+            let face = sdf_circle(px, py, cx, cy, 14.0);
+            paint_outlined(c, x, y, face, [1.0, 0.99, 0.95], ink, 1.8, aa);
+
+            // Four cardinal tick dots.
+            for (tx, ty) in [(cx, cy - 10.6), (cx + 10.6, cy), (cx, cy + 10.6), (cx - 10.6, cy)] {
+                let tick = sdf_circle(px, py, tx, ty, 1.4);
+                if coverage(tick, aa) > 0.0 {
+                    c.blend(x, y, [0.58, 0.42, 0.28], coverage(tick, aa));
+                }
+            }
+
+            // Bold orange timer hand + espresso center pin.
+            let hand = sdf_capsule(px, py, cx, cy, cx + 6.8, cy - 6.8, 2.0);
+            if coverage(hand, aa) > 0.0 {
+                c.blend(x, y, [0.98, 0.36, 0.16], coverage(hand, aa));
+            }
+            let pin = sdf_circle(px, py, cx, cy, 2.6);
+            if coverage(pin, aa) > 0.0 {
+                c.blend(x, y, ink, coverage(pin, aa));
+            }
+            paint_specular_dot(c, x, y, px, py, 22.0, 24.5, 4.0, 2.0, -0.68, 0.68, aa);
+        }
+    }
+}
+
+fn draw_checkered_flag(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            // Wavy rounded flag cloth to the right of the pole.
+            let wave = ((px - 20.0) * 0.20).sin() * 2.2;
+            let cloth = sdf_rounded_box(px, py - wave, 37.0, 25.0, 17.5, 12.0, 3.0);
+            let col_idx = ((px - 19.0) / 8.75).floor() as i32;
+            let row_idx = ((py - wave - 13.0) / 8.0).floor() as i32;
+            let checker = if (col_idx + row_idx).rem_euclid(2) == 0 {
+                [1.0, 0.99, 0.95]
+            } else {
+                ink
+            };
+            paint_outlined(c, x, y, cloth, checker, ink, 2.3, aa);
+
+            // Sturdy caramel flagpole + gold top finial.
+            let pole = sdf_capsule(px, py, 18.0, 11.0, 18.0, 53.0, 3.0);
+            paint_outlined(c, x, y, pole, [0.76, 0.52, 0.28], ink, 2.1, aa);
+            let finial = sdf_circle(px, py, 18.0, 10.5, 4.5);
+            paint_outlined(c, x, y, finial, [1.0, 0.84, 0.24], ink, 1.9, aa);
+            paint_specular_dot(c, x, y, px, py, 27.0, 18.0, 4.2, 1.6, -0.2, 0.55, aa);
+        }
+    }
+}
+
+fn draw_target(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    let cx = 32.0_f32;
+    let cy = 32.0_f32;
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            let r1 = sdf_circle(px, py, cx, cy, 22.0);
+            paint_outlined(c, x, y, r1, [0.96, 0.24, 0.36], ink, 2.4, aa);
+            let r2 = sdf_circle(px, py, cx, cy, 15.2);
+            paint_outlined(c, x, y, r2, [1.0, 0.99, 0.95], ink, 1.3, aa);
+            let r3 = sdf_circle(px, py, cx, cy, 9.6);
+            paint_outlined(c, x, y, r3, [0.96, 0.24, 0.36], ink, 1.1, aa);
+            let bull = sdf_circle(px, py, cx, cy, 4.8);
+            paint_outlined(c, x, y, bull, [1.0, 0.86, 0.22], ink, 1.1, aa);
+
+            // Cute teal dart stuck right into the bullseye from upper right.
+            let shaft = sdf_capsule(px, py, cx + 1.5, cy - 1.5, 51.0, 13.0, 2.1);
+            let fletch = sdf_triangle(px, py, (44.0, 20.0), (50.0, 8.0), (57.0, 16.0)) - 1.0;
+            paint_outlined(c, x, y, shaft.min(fletch), [0.18, 0.80, 0.84], ink, 1.6, aa);
+            paint_specular_dot(c, x, y, px, py, 20.0, 20.5, 4.4, 2.2, -0.68, 0.72, aa);
+        }
+    }
+}
+
+fn draw_checklist(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        let vt = ((py - 10.0) / 44.0).clamp(0.0, 1.0);
+        let board_col = grad3([0.84, 0.62, 0.34], [0.71, 0.48, 0.22], [0.58, 0.36, 0.14], vt);
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            let board = sdf_rounded_box(px, py, 32.0, 34.0, 18.5, 20.5, 5.2);
+            paint_outlined(c, x, y, board, board_col, ink, 2.3, aa);
+            let page = sdf_rounded_box(px, py, 32.0, 35.5, 14.0, 15.8, 3.2);
+            paint_outlined(c, x, y, page, [1.0, 0.99, 0.95], ink, 1.6, aa);
+
+            // Metallic clip at top center.
+            let clip = sdf_rounded_box(px, py, 32.0, 13.5, 8.8, 4.2, 2.8);
+            paint_outlined(c, x, y, clip, [0.92, 0.94, 0.98], ink, 2.0, aa);
+
+            // Three lime check dots + caramel horizontal bar items.
+            for (i, ry) in [26.5_f32, 35.5_f32, 44.5_f32].iter().enumerate() {
+                let dot = sdf_circle(px, py, 23.5, *ry, 2.8);
+                let dot_col = if i < 2 {
+                    [0.31, 0.77, 0.15]
+                } else {
+                    [1.0, 0.78, 0.20]
+                };
+                paint_outlined(c, x, y, dot, dot_col, ink, 1.0, aa);
+                let line = sdf_capsule(px, py, 30.0, *ry, 41.5, *ry, 1.8);
+                if coverage(line, aa) > 0.0 {
+                    c.blend(x, y, [0.68, 0.52, 0.34], coverage(line, aa));
+                }
+            }
+            paint_specular_dot(c, x, y, px, py, 28.0, 12.2, 3.5, 1.2, 0.0, 0.78, aa);
+        }
+    }
+}
+
+fn draw_magnifier(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            // Warm wooden handle diagonal down-right.
+            let handle = sdf_capsule(px, py, 37.0, 37.0, 51.0, 51.0, 4.8);
+            paint_outlined(c, x, y, handle, [0.84, 0.48, 0.18], ink, 2.3, aa);
+
+            // Golden bezel ring + sky-glass lens.
+            let bezel = sdf_circle(px, py, 26.5, 26.5, 16.5);
+            paint_outlined(c, x, y, bezel, [1.0, 0.80, 0.22], ink, 2.4, aa);
+            let lens = sdf_circle(px, py, 26.5, 26.5, 11.4);
+            let lens_col = lerp3([0.74, 0.96, 1.0], [0.30, 0.80, 0.96], ((py - 15.0) / 22.0).clamp(0.0, 1.0));
+            paint_outlined(c, x, y, lens, lens_col, ink, 1.6, aa);
+            paint_specular_dot(c, x, y, px, py, 21.8, 21.5, 4.2, 2.0, -0.72, 0.86, aa);
+        }
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum MedalTint {
+    Gold,
+    Silver,
+    Bronze,
+    Empty,
+}
+
+fn draw_medal(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32, tint: MedalTint) {
+    let (top, mid, bot, rib_a, rib_b) = match tint {
+        MedalTint::Gold => (
+            [1.0, 0.95, 0.44],
+            [1.0, 0.78, 0.16],
+            [0.88, 0.54, 0.08],
+            [0.95, 0.24, 0.42],
+            [0.78, 0.14, 0.30],
+        ),
+        MedalTint::Silver => (
+            [0.96, 0.98, 1.0],
+            [0.74, 0.82, 0.92],
+            [0.52, 0.62, 0.75],
+            [0.18, 0.72, 0.84],
+            [0.09, 0.50, 0.66],
+        ),
+        MedalTint::Bronze => (
+            [0.96, 0.72, 0.46],
+            [0.82, 0.50, 0.22],
+            [0.62, 0.34, 0.12],
+            [0.62, 0.36, 0.92],
+            [0.44, 0.22, 0.72],
+        ),
+        MedalTint::Empty => (
+            [0.95, 0.90, 0.80],
+            [0.87, 0.79, 0.65],
+            [0.76, 0.66, 0.51],
+            [0.78, 0.69, 0.57],
+            [0.66, 0.57, 0.45],
+        ),
+    };
+    let is_empty = tint == MedalTint::Empty;
+    let cx = 32.0_f32;
+    let cy = 37.5_f32;
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        let vt = ((py - 20.0) / 36.0).clamp(0.0, 1.0);
+        let coin_col = grad3(top, mid, bot, vt);
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            // Twin ribbon straps fanning upward.
+            let rl = sdf_oriented_box(px, py, 24.0, 17.0, 6.2, 10.5, 2.5, -0.34);
+            let rr = sdf_oriented_box(px, py, 40.0, 17.0, 6.2, 10.5, 2.5, 0.34);
+            paint_outlined(c, x, y, rl, rib_a, ink, 2.0, aa);
+            paint_outlined(c, x, y, rr, rib_b, ink, 2.0, aa);
+
+            // Plump medallion disc + recessed inner rim.
+            let disc = sdf_circle(px, py, cx, cy, 17.5);
+            paint_outlined(c, x, y, disc, coin_col, ink, 2.3, aa);
+            let inner_rim = sdf_ring(px, py, cx, cy, 13.0, 1.6);
+            if coverage(inner_rim, aa) > 0.0 {
+                let rim_col = if is_empty {
+                    [0.66, 0.56, 0.42]
+                } else {
+                    [1.0, 0.98, 0.90]
+                };
+                c.blend(x, y, rim_col, coverage(inner_rim, aa) * 0.58);
+            }
+
+            // Center 5-point star (recessed silhouette when unearned).
+            let star = sdf_star(px, py, cx, cy, 9.2, 0.48, 5);
+            let (star_fill, star_outline_w) = if is_empty {
+                ([0.74, 0.64, 0.49], 1.1)
+            } else {
+                ([1.0, 0.99, 0.90], 1.2)
+            };
+            paint_outlined(c, x, y, star, star_fill, ink, star_outline_w, aa);
+            let spec_alpha = if is_empty { 0.42 } else { 0.72 };
+            paint_specular_dot(c, x, y, px, py, 22.5, 27.5, 4.0, 2.0, -0.68, spec_alpha, aa);
+        }
+    }
+}
+
+fn draw_check_badge(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    let cx = 32.0_f32;
+    let cy = 32.0_f32;
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        let vt = ((py - 10.0) / 44.0).clamp(0.0, 1.0);
+        let badge_col = grad3([0.56, 0.93, 0.32], [0.31, 0.77, 0.15], [0.17, 0.58, 0.08], vt);
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            let disc = sdf_circle(px, py, cx, cy, 21.5);
+            paint_outlined(c, x, y, disc, badge_col, ink, 2.4, aa);
+            paint_specular_dot(c, x, y, px, py, 22.0, 19.0, 5.2, 2.4, -0.65, 0.58, aa);
+
+            // Chunky milky-white checkmark.
+            let c1 = sdf_capsule(px, py, 21.0, 33.5, 28.5, 41.0, 4.1);
+            let c2 = sdf_capsule(px, py, 28.5, 41.0, 44.5, 23.0, 4.1);
+            paint_outlined(c, x, y, c1.min(c2), [1.0, 0.99, 0.96], ink, 1.8, aa);
+        }
+    }
+}
+
+fn draw_lock_badge(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        let vt = ((py - 26.0) / 28.0).clamp(0.0, 1.0);
+        let body_col = grad3([1.0, 0.92, 0.42], [1.0, 0.76, 0.18], [0.88, 0.56, 0.08], vt);
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            // Glossy silver U-shackle behind lock body.
+            let arch = sdf_arc(px, py, 32.0, 24.5, 10.5, 5.4, -std::f32::consts::FRAC_PI_2, 1.57);
+            let leg_l = sdf_capsule(px, py, 21.5, 24.5, 21.5, 31.0, 2.7);
+            let leg_r = sdf_capsule(px, py, 42.5, 24.5, 42.5, 31.0, 2.7);
+            paint_outlined(c, x, y, arch.min(leg_l).min(leg_r), [0.88, 0.92, 0.97], ink, 2.2, aa);
+
+            // Chubby golden padlock body.
+            let body = sdf_rounded_box(px, py, 32.0, 40.5, 16.5, 13.0, 5.2);
+            paint_outlined(c, x, y, body, body_col, ink, 2.3, aa);
+
+            // Espresso keyhole.
+            let kh_c = sdf_circle(px, py, 32.0, 38.5, 3.8);
+            let kh_s = sdf_capsule(px, py, 32.0, 39.5, 32.0, 45.8, 2.2);
+            if coverage(kh_c.min(kh_s), aa) > 0.0 {
+                c.blend(x, y, ink, coverage(kh_c.min(kh_s), aa));
+            }
+            paint_specular_dot(c, x, y, px, py, 21.5, 32.5, 4.2, 1.8, -0.3, 0.72, aa);
+        }
+    }
+}
+
+fn draw_compass_go(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    let cx = 32.0_f32;
+    let cy = 32.0_f32;
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        let vt = ((py - 10.0) / 44.0).clamp(0.0, 1.0);
+        let bezel_col = grad3([0.40, 0.90, 0.92], [0.10, 0.71, 0.75], [0.06, 0.50, 0.56], vt);
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            let outer = sdf_circle(px, py, cx, cy, 22.0);
+            paint_outlined(c, x, y, outer, bezel_col, ink, 2.4, aa);
+            let dial = sdf_circle(px, py, cx, cy, 16.5);
+            paint_outlined(c, x, y, dial, [1.0, 0.99, 0.95], ink, 1.8, aa);
+
+            // Red north-east needle + slate-cream south-west needle.
+            let north = sdf_triangle(px, py, (44.0, 20.0), (27.5, 27.5), (36.5, 36.5));
+            let south = sdf_triangle(px, py, (20.0, 44.0), (27.5, 27.5), (36.5, 36.5));
+            paint_outlined(c, x, y, south, [0.76, 0.84, 0.92], ink, 1.4, aa);
+            paint_outlined(c, x, y, north, [0.96, 0.24, 0.34], ink, 1.5, aa);
+            let rivet = sdf_circle(px, py, cx, cy, 3.0);
+            paint_outlined(c, x, y, rivet, [1.0, 0.86, 0.22], ink, 1.2, aa);
+            paint_specular_dot(c, x, y, px, py, 21.0, 20.0, 3.8, 1.8, -0.7, 0.72, aa);
+        }
+    }
+}
+
+fn draw_keycap_prompt(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            // Molded 3D lower key skirt (warm caramel).
+            let base = sdf_rounded_box(px, py, 32.0, 35.5, 21.5, 18.0, 8.0);
+            paint_outlined(c, x, y, base, [0.82, 0.69, 0.48], ink, 2.4, aa);
+
+            // Bright creamy-white top cap face.
+            let cap = sdf_rounded_box(px, py, 32.0, 29.0, 18.5, 15.0, 6.2);
+            let cap_col = lerp3([1.0, 1.0, 0.99], [0.97, 0.93, 0.84], ((py - 14.0) / 30.0).clamp(0.0, 1.0));
+            paint_outlined(c, x, y, cap, cap_col, ink, 1.9, aa);
+
+            // Tactile golden diamond tap emblem centered on top face.
+            let gem = sdf_star(px, py, 32.0, 29.0, 7.6, 0.52, 4);
+            paint_outlined(c, x, y, gem, [1.0, 0.78, 0.20], ink, 1.4, aa);
+            paint_specular_dot(c, x, y, px, py, 20.0, 20.0, 4.0, 1.7, -0.3, 0.80, aa);
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Controls & Abilities Sticker Icons
+// ---------------------------------------------------------------------------
+
+fn draw_gamepad(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        let vt = ((py - 16.0) / 32.0).clamp(0.0, 1.0);
+        let shell = grad3([0.74, 0.56, 1.0], [0.58, 0.32, 0.92], [0.42, 0.18, 0.74], vt);
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            // Soft rounded shoulder bumpers.
+            let lb = sdf_rounded_box(px, py, 20.0, 18.5, 6.5, 3.5, 2.5);
+            let rb = sdf_rounded_box(px, py, 44.0, 18.5, 6.5, 3.5, 2.5);
+            paint_outlined(c, x, y, lb.min(rb), [1.0, 0.82, 0.28], ink, 2.0, aa);
+
+            // Plump rounded grips + center bridge.
+            let grip_l = sdf_circle(px, py, 19.5, 34.0, 13.5);
+            let grip_r = sdf_circle(px, py, 44.5, 34.0, 13.5);
+            let mid = sdf_rounded_box(px, py, 32.0, 31.0, 15.0, 10.5, 6.0);
+            paint_outlined(c, x, y, grip_l.min(grip_r).min(mid), shell, ink, 2.4, aa);
+
+            // Golden D-pad on left.
+            let dh = sdf_rounded_box(px, py, 20.5, 33.0, 6.2, 2.4, 1.4);
+            let dv = sdf_rounded_box(px, py, 20.5, 33.0, 2.4, 6.2, 1.4);
+            paint_outlined(c, x, y, dh.min(dv), [1.0, 0.96, 0.82], ink, 1.2, aa);
+
+            // Candy face buttons on right.
+            let b_top = sdf_circle(px, py, 44.0, 28.5, 3.0);
+            let b_bot = sdf_circle(px, py, 44.0, 37.5, 3.0);
+            let b_r = sdf_circle(px, py, 48.6, 33.0, 3.0);
+            paint_outlined(c, x, y, b_top, [1.0, 0.84, 0.24], ink, 1.1, aa);
+            paint_outlined(c, x, y, b_bot, [0.36, 0.88, 0.24], ink, 1.1, aa);
+            paint_outlined(c, x, y, b_r, [1.0, 0.36, 0.56], ink, 1.1, aa);
+            paint_specular_dot(c, x, y, px, py, 24.0, 23.5, 4.8, 1.8, -0.18, 0.58, aa);
+        }
+    }
+}
+
+fn draw_keyboard_mouse(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            // Left chunky cream keyboard tray.
+            let kb = sdf_rounded_box(px, py, 24.5, 34.0, 15.5, 11.5, 4.0);
+            paint_outlined(c, x, y, kb, [1.0, 0.97, 0.90], ink, 2.2, aa);
+            // Top key rows + spacebar.
+            for kx in [15.5_f32, 21.5_f32, 27.5_f32, 33.5_f32] {
+                let k1 = sdf_rounded_box(px, py, kx, 29.0, 2.0, 2.0, 0.7);
+                let k2 = sdf_rounded_box(px, py, kx, 34.5, 2.0, 2.0, 0.7);
+                if coverage(k1.min(k2), aa) > 0.0 {
+                    c.blend(x, y, [0.76, 0.62, 0.44], coverage(k1.min(k2), aa));
+                }
+            }
+            let space = sdf_rounded_box(px, py, 24.5, 40.2, 9.0, 1.9, 0.9);
+            if coverage(space, aa) > 0.0 {
+                c.blend(x, y, [1.0, 0.76, 0.20], coverage(space, aa));
+            }
+
+            // Right cute rounded teal computer mouse.
+            let mouse = sdf_rounded_box(px, py, 49.0, 34.0, 7.6, 12.0, 7.0);
+            paint_outlined(c, x, y, mouse, [0.22, 0.80, 0.86], ink, 2.2, aa);
+            let wheel = sdf_capsule(px, py, 49.0, 26.5, 49.0, 31.0, 1.5);
+            paint_outlined(c, x, y, wheel, [1.0, 0.96, 0.84], ink, 0.9, aa);
+            paint_specular_dot(c, x, y, px, py, 46.0, 27.5, 2.0, 3.2, 0.2, 0.70, aa);
+        }
+    }
+}
+
+fn draw_camera_lens(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        let vt = ((py - 16.0) / 34.0).clamp(0.0, 1.0);
+        let body_col = grad3([1.0, 0.97, 0.90], [0.95, 0.89, 0.78], [0.85, 0.76, 0.62], vt);
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            // Coral shutter button + top flash bump.
+            let shutter = sdf_rounded_box(px, py, 19.0, 17.5, 4.2, 2.8, 1.6);
+            paint_outlined(c, x, y, shutter, [0.96, 0.30, 0.48], ink, 1.8, aa);
+            let bump = sdf_rounded_box(px, py, 32.0, 17.5, 8.8, 4.5, 3.0);
+            paint_outlined(c, x, y, bump, [0.22, 0.78, 0.84], ink, 2.1, aa);
+
+            // Retro camera body with teal center stripe.
+            let body = sdf_rounded_box(px, py, 32.0, 34.0, 21.5, 14.5, 6.2);
+            paint_outlined(c, x, y, body, body_col, ink, 2.4, aa);
+            if sd_inside_band(body, py, 27.5, 40.5) {
+                c.blend(x, y, [0.16, 0.72, 0.78], coverage(body + 0.8, aa));
+            }
+
+            // Big glossy lens ring + deep sapphire glass.
+            let ring = sdf_circle(px, py, 32.0, 34.0, 10.6);
+            paint_outlined(c, x, y, ring, [0.95, 0.97, 0.99], ink, 2.1, aa);
+            let glass = sdf_circle(px, py, 32.0, 34.0, 6.8);
+            let glass_col = lerp3([0.36, 0.66, 0.96], [0.18, 0.28, 0.54], ((py - 27.0) / 14.0).clamp(0.0, 1.0));
+            paint_outlined(c, x, y, glass, glass_col, ink, 1.2, aa);
+            paint_specular_dot(c, x, y, px, py, 29.0, 31.2, 2.6, 1.6, -0.6, 0.88, aa);
+        }
+    }
+}
+
+#[inline]
+fn sd_inside_band(sd: f32, py: f32, y0: f32, y1: f32) -> bool {
+    sd < -0.5 && py >= y0 && py <= y1
+}
+
+fn draw_sound_speaker(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        let vt = ((py - 12.0) / 40.0).clamp(0.0, 1.0);
+        let horn_col = grad3([0.40, 0.88, 0.92], [0.12, 0.71, 0.76], [0.07, 0.52, 0.58], vt);
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            // Speaker box + flared horn cone.
+            let rear = sdf_rounded_box(px, py, 16.5, 32.0, 6.5, 9.0, 3.0);
+            let cone = sdf_triangle(px, py, (12.0, 32.0), (34.0, 12.5), (34.0, 51.5)) - 2.2;
+            paint_outlined(c, x, y, rear.min(cone), horn_col, ink, 2.3, aa);
+
+            // Two cheerful golden curved sound waves.
+            let w1 = sdf_arc(px, py, 33.0, 32.0, 10.5, 4.6, 0.0, 0.86);
+            let w2 = sdf_arc(px, py, 33.0, 32.0, 19.5, 4.6, 0.0, 0.86);
+            paint_outlined(c, x, y, w1.min(w2), [1.0, 0.82, 0.22], ink, 1.8, aa);
+            paint_specular_dot(c, x, y, px, py, 27.0, 22.0, 3.6, 1.8, -0.6, 0.72, aa);
+        }
+    }
+}
+
+fn draw_display_monitor(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            // Chunky neck + base foot.
+            let neck = sdf_rounded_box(px, py, 32.0, 45.5, 4.8, 5.5, 1.8);
+            let foot = sdf_rounded_box(px, py, 32.0, 50.5, 12.5, 3.0, 2.4);
+            paint_outlined(c, x, y, neck.min(foot), [0.80, 0.84, 0.90], ink, 2.1, aa);
+
+            // Outer cream-silver monitor bezel.
+            let bezel = sdf_rounded_box(px, py, 32.0, 27.5, 22.5, 16.0, 5.0);
+            paint_outlined(c, x, y, bezel, [0.96, 0.95, 0.92], ink, 2.4, aa);
+
+            // Vibrant sky-aqua glossy display panel.
+            let screen = sdf_rounded_box(px, py, 32.0, 27.0, 18.0, 11.8, 2.8);
+            let sky = grad3([0.52, 0.90, 1.0], [0.24, 0.72, 0.95], [0.16, 0.54, 0.82], ((py - 15.0) / 24.0).clamp(0.0, 1.0));
+            paint_outlined(c, x, y, screen, sky, ink, 1.6, aa);
+            paint_specular_dot(c, x, y, px, py, 22.5, 21.0, 6.2, 2.0, -0.35, 0.76, aa);
+        }
+    }
+}
+
+fn draw_sprint_bolt(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    let top = (42.0, 10.0);
+    let l1 = (20.5, 34.0);
+    let m1 = (33.5, 34.0);
+    let bot = (25.5, 54.5);
+    let r1 = (49.0, 29.0);
+    let m2 = (35.5, 29.0);
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        let vt = ((py - 10.0) / 44.0).clamp(0.0, 1.0);
+        let bolt_col = grad3([1.0, 0.97, 0.44], [1.0, 0.78, 0.14], [1.0, 0.46, 0.10], vt);
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            // Trailing coral-sky speed dashes on the left.
+            let d1 = sdf_capsule(px, py, 9.5, 22.0, 21.0, 22.0, 2.6);
+            let d2 = sdf_capsule(px, py, 7.5, 32.5, 16.0, 32.5, 2.4);
+            let d3 = sdf_capsule(px, py, 11.0, 42.5, 19.5, 42.5, 2.2);
+            paint_outlined(c, x, y, d1.min(d2).min(d3), [0.36, 0.88, 0.92], ink, 1.6, aa);
+
+            // Plump electric lightning bolt.
+            let sd_bolt = sdf_triangle(px, py, top, l1, m2)
+                .min(sdf_triangle(px, py, l1, m1, m2))
+                .min(sdf_triangle(px, py, m1, r1, m2))
+                .min(sdf_triangle(px, py, m1, bot, r1))
+                - 1.0;
+            paint_outlined(c, x, y, sd_bolt, bolt_col, ink, 2.2, aa);
+            paint_specular_dot(c, x, y, px, py, 33.0, 24.5, 3.0, 1.5, -0.7, 0.78, aa);
+        }
+    }
+}
+
+fn draw_dook_note(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        let vt = ((py - 10.0) / 44.0).clamp(0.0, 1.0);
+        let note_col = grad3([1.0, 0.50, 0.74], [0.92, 0.28, 0.56], [0.68, 0.16, 0.56], vt);
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            let stem_l = sdf_capsule(px, py, 24.5, 21.0, 24.5, 44.0, 3.0);
+            let stem_r = sdf_capsule(px, py, 46.5, 16.5, 46.5, 39.5, 3.0);
+            let beam = sdf_oriented_box(px, py, 35.5, 18.8, 14.0, 4.4, 2.4, -0.20);
+            let head_l = sdf_ellipse(px, py, 19.0, 45.0, 7.6, 5.8, -0.35);
+            let head_r = sdf_ellipse(px, py, 41.0, 40.5, 7.6, 5.8, -0.35);
+            let sd = stem_l.min(stem_r).min(beam).min(head_l).min(head_r);
+            paint_outlined(c, x, y, sd, note_col, ink, 2.2, aa);
+            paint_specular_dot(c, x, y, px, py, 16.8, 43.2, 2.4, 1.3, -0.45, 0.78, aa);
+            paint_specular_dot(c, x, y, px, py, 38.8, 38.8, 2.4, 1.3, -0.45, 0.78, aa);
+        }
+    }
+}
+
+fn draw_bomb_detonate(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            // Curling fuse cord.
+            let fuse = sdf_arc(px, py, 38.0, 17.0, 7.0, 3.2, -1.9, 1.35);
+            paint_outlined(c, x, y, fuse, [0.95, 0.80, 0.52], ink, 1.6, aa);
+
+            // Golden brass neck collar.
+            let collar = sdf_oriented_box(px, py, 36.0, 21.5, 5.5, 3.2, 2.0, 0.52);
+            paint_outlined(c, x, y, collar, [1.0, 0.80, 0.24], ink, 1.9, aa);
+
+            // Plump glossy plum-espresso bomb body (warm tone, never pure black).
+            let sphere = sdf_circle(px, py, 27.5, 37.5, 16.8);
+            let bomb_col = grad3([0.50, 0.36, 0.48], [0.36, 0.25, 0.34], [0.27, 0.18, 0.24], ((py - 20.0) / 34.0).clamp(0.0, 1.0));
+            paint_outlined(c, x, y, sphere, bomb_col, ink, 2.4, aa);
+            paint_specular_dot(c, x, y, px, py, 20.5, 30.0, 4.4, 2.4, -0.68, 0.72, aa);
+
+            // Bright orange-yellow detonation spark burst at fuse tip.
+            let spark = sdf_star(px, py, 48.0, 13.5, 8.8, 0.42, 6);
+            paint_outlined(c, x, y, spark, [1.0, 0.84, 0.20], ink, 1.4, aa);
+            let spark_core = sdf_circle(px, py, 48.0, 13.5, 3.0);
+            if coverage(spark_core, aa) > 0.0 {
+                c.blend(x, y, [1.0, 0.99, 0.86], coverage(spark_core, aa));
+            }
+        }
+    }
+}
+
+fn draw_cycle_arrows(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        let vt = ((py - 12.0) / 40.0).clamp(0.0, 1.0);
+        let top_col = grad3([1.0, 0.86, 0.36], [1.0, 0.62, 0.14], [0.90, 0.42, 0.06], vt);
+        let bot_col = grad3([0.38, 0.90, 0.92], [0.10, 0.71, 0.75], [0.06, 0.50, 0.56], vt);
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            // Top horizontal swap arrow pointing right.
+            let s1 = sdf_rounded_box(px, py, 28.0, 22.5, 14.5, 4.8, 3.2);
+            let h1 = sdf_triangle(px, py, (52.5, 22.5), (39.5, 11.5), (39.5, 33.5)) - 1.5;
+            paint_outlined(c, x, y, s1.min(h1), top_col, ink, 2.2, aa);
+
+            // Bottom horizontal swap arrow pointing left.
+            let s2 = sdf_rounded_box(px, py, 36.0, 41.5, 14.5, 4.8, 3.2);
+            let h2 = sdf_triangle(px, py, (11.5, 41.5), (24.5, 30.5), (24.5, 52.5)) - 1.5;
+            paint_outlined(c, x, y, s2.min(h2), bot_col, ink, 2.2, aa);
+            paint_specular_dot(c, x, y, px, py, 24.0, 19.6, 5.5, 1.5, 0.0, 0.68, aa);
+            paint_specular_dot(c, x, y, px, py, 40.0, 38.6, 5.5, 1.5, 0.0, 0.68, aa);
+        }
+    }
+}
+
+fn draw_cancel_cross(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        let vt = ((py - 12.0) / 40.0).clamp(0.0, 1.0);
+        // Crisp bright ivory-white (#FFFDF9 -> #F4E6DA) pops vividly on berry-pink & cream buttons.
+        let fill = lerp3([1.0, 0.992, 0.976], [0.957, 0.902, 0.855], vt);
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            let a = sdf_capsule(px, py, 17.5, 17.5, 46.5, 46.5, 6.6);
+            let b = sdf_capsule(px, py, 46.5, 17.5, 17.5, 46.5, 6.6);
+            paint_outlined(c, x, y, a.min(b), fill, ink, 2.8, aa);
+            paint_specular_dot(c, x, y, px, py, 20.0, 18.0, 4.4, 1.9, 0.78, 0.92, aa);
+            paint_specular_dot(c, x, y, px, py, 44.0, 18.0, 4.4, 1.9, -0.78, 0.88, aa);
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Wardrobe & Elevator Sticker Icons
+// ---------------------------------------------------------------------------
+
+fn draw_slot_head(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        let vt = ((py - 14.0) / 36.0).clamp(0.0, 1.0);
+        let knit = grad3([0.40, 0.88, 0.92], [0.12, 0.71, 0.76], [0.06, 0.52, 0.58], vt);
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            // Fluffy golden pom-pom on top.
+            let pom = sdf_circle(px, py, 32.0, 13.5, 6.2);
+            paint_outlined(c, x, y, pom, [1.0, 0.88, 0.34], ink, 2.1, aa);
+
+            // Plump rounded beanie dome.
+            let dome = sdf_ellipse(px, py, 32.0, 38.0, 19.5, 22.0, 0.0).max(py - 41.0);
+            paint_outlined(c, x, y, dome, knit, ink, 2.3, aa);
+
+            // Folded warm-gold cuff brim.
+            let cuff = sdf_rounded_box(px, py, 32.0, 44.5, 21.5, 6.2, 5.2);
+            paint_outlined(c, x, y, cuff, [1.0, 0.82, 0.24], ink, 2.2, aa);
+            paint_specular_dot(c, x, y, px, py, 22.0, 26.5, 4.0, 2.2, -0.6, 0.72, aa);
+        }
+    }
+}
+
+fn draw_slot_face(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        let frame_col = lerp3([1.0, 0.46, 0.62], [0.90, 0.22, 0.46], ((py - 20.0) / 24.0).clamp(0.0, 1.0));
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            // Curved nose bridge connecting rounded lenses.
+            let bridge = sdf_capsule(px, py, 26.0, 27.5, 38.0, 27.5, 2.8);
+            paint_outlined(c, x, y, bridge, frame_col, ink, 2.1, aa);
+
+            // Left & right chunky sunglasses frames + glossy teal lenses.
+            let fl = sdf_rounded_box(px, py, 19.0, 32.5, 11.2, 9.8, 6.8);
+            let fr = sdf_rounded_box(px, py, 45.0, 32.5, 11.2, 9.8, 6.8);
+            paint_outlined(c, x, y, fl.min(fr), frame_col, ink, 2.3, aa);
+
+            let ll = sdf_rounded_box(px, py, 19.0, 32.5, 7.6, 6.4, 4.6);
+            let lr = sdf_rounded_box(px, py, 45.0, 32.5, 7.6, 6.4, 4.6);
+            let glass = lerp3([0.36, 0.80, 0.92], [0.16, 0.34, 0.52], ((py - 26.0) / 14.0).clamp(0.0, 1.0));
+            paint_outlined(c, x, y, ll.min(lr), glass, ink, 1.2, aa);
+            paint_specular_dot(c, x, y, px, py, 16.0, 29.6, 3.0, 1.4, -0.55, 0.85, aa);
+            paint_specular_dot(c, x, y, px, py, 42.0, 29.6, 3.0, 1.4, -0.55, 0.85, aa);
+        }
+    }
+}
+
+fn draw_slot_back(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        let vt = ((py - 14.0) / 40.0).clamp(0.0, 1.0);
+        let bag_col = grad3([1.0, 0.66, 0.32], [0.98, 0.44, 0.16], [0.84, 0.28, 0.08], vt);
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            // Top arched carry handle.
+            let handle = sdf_arc(px, py, 32.0, 17.5, 6.5, 4.0, -std::f32::consts::FRAC_PI_2, 1.5);
+            paint_outlined(c, x, y, handle, [0.98, 0.80, 0.26], ink, 2.0, aa);
+
+            // Side mini-pouches.
+            let sp_l = sdf_rounded_box(px, py, 13.0, 39.0, 3.2, 8.5, 2.5);
+            let sp_r = sdf_rounded_box(px, py, 51.0, 39.0, 3.2, 8.5, 2.5);
+            paint_outlined(c, x, y, sp_l.min(sp_r), [0.22, 0.78, 0.84], ink, 2.0, aa);
+
+            // Rounded main backpack body.
+            let body = sdf_rounded_box(px, py, 32.0, 34.5, 17.5, 19.0, 10.0);
+            paint_outlined(c, x, y, body, bag_col, ink, 2.4, aa);
+
+            // Front rounded zippered pocket.
+            let pocket = sdf_rounded_box(px, py, 32.0, 41.5, 11.8, 7.6, 4.2);
+            paint_outlined(c, x, y, pocket, [1.0, 0.84, 0.34], ink, 1.9, aa);
+            let zip = sdf_capsule(px, py, 24.0, 38.0, 40.0, 38.0, 1.3);
+            if coverage(zip, aa) > 0.0 {
+                c.blend(x, y, ink, coverage(zip, aa) * 0.75);
+            }
+            paint_specular_dot(c, x, y, px, py, 22.5, 23.0, 4.2, 2.0, -0.45, 0.72, aa);
+        }
+    }
+}
+
+fn draw_slot_feet(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        let vt = ((py - 18.0) / 30.0).clamp(0.0, 1.0);
+        let shoe_col = grad3([1.0, 0.44, 0.44], [0.94, 0.22, 0.26], [0.76, 0.12, 0.18], vt);
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            // High-top sneaker silhouette.
+            let ankle = sdf_rounded_box(px, py, 22.0, 29.5, 10.5, 12.5, 5.0);
+            let vamp = sdf_ellipse(px, py, 37.5, 39.0, 15.5, 8.2, 0.0);
+            paint_outlined(c, x, y, ankle.min(vamp), shoe_col, ink, 2.3, aa);
+
+            // Milky-white rubber toe cap + thick sole.
+            let toe = sdf_ellipse(px, py, 46.5, 41.5, 7.2, 6.2, 0.0);
+            paint_outlined(c, x, y, toe, [1.0, 0.99, 0.95], ink, 1.9, aa);
+            let sole = sdf_rounded_box(px, py, 32.0, 46.5, 21.5, 4.0, 3.2);
+            paint_outlined(c, x, y, sole, [1.0, 0.99, 0.95], ink, 2.1, aa);
+
+            // Two crisp white lace stripes.
+            for ly in [26.5_f32, 32.0_f32] {
+                let lace = sdf_capsule(px, py, 27.5, ly, 33.5, ly - 1.0, 1.4);
+                paint_outlined(c, x, y, lace, [1.0, 0.99, 0.96], ink, 0.9, aa);
+            }
+            paint_specular_dot(c, x, y, px, py, 19.5, 22.5, 3.2, 1.6, -0.3, 0.68, aa);
+        }
+    }
+}
+
+fn draw_slot_hand(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        let vt = ((py - 10.0) / 36.0).clamp(0.0, 1.0);
+        // Bright ivory cartoon glove with plump candy-purple cuff pops cleanly on cream & colored tabs.
+        let glove_col = grad3([1.0, 0.996, 0.985], [0.98, 0.955, 0.92], [0.90, 0.87, 0.88], vt);
+        let cuff_col = grad3([0.74, 0.52, 1.0], [0.58, 0.32, 0.92], [0.44, 0.19, 0.76], ((py - 42.0) / 11.0).clamp(0.0, 1.0));
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            let palm = sdf_rounded_box(px, py, 33.5, 34.0, 12.6, 10.5, 8.6);
+            let f_idx = sdf_capsule(px, py, 23.8, 28.5, 22.8, 15.8, 3.9);
+            let f_mid = sdf_capsule(px, py, 30.8, 26.5, 30.6, 12.6, 4.0);
+            let f_ring = sdf_capsule(px, py, 37.8, 27.5, 38.2, 14.8, 3.9);
+            let f_pink = sdf_capsule(px, py, 44.0, 31.0, 45.2, 21.2, 3.4);
+            let thumb = sdf_capsule(px, py, 22.0, 35.8, 13.8, 26.8, 4.2);
+            let hand = palm.min(f_idx).min(f_mid).min(f_ring).min(f_pink).min(thumb);
+            paint_outlined(c, x, y, hand, glove_col, ink, 2.3, aa);
+
+            // Subtle knuckle creases between fingers so the glove reads crisply at 16–20 px.
+            let c1 = sdf_capsule(px, py, 27.0, 20.5, 27.2, 28.0, 0.95);
+            let c2 = sdf_capsule(px, py, 34.2, 18.8, 34.2, 27.0, 0.95);
+            let c3 = sdf_capsule(px, py, 41.2, 22.0, 41.0, 29.0, 0.95);
+            let creases = c1.min(c2).min(c3);
+            if coverage(creases, aa) > 0.0 && hand < -0.5 {
+                c.blend(x, y, ink, coverage(creases, aa) * 0.55);
+            }
+
+            // Plump purple cuff + golden snap button.
+            let cuff = sdf_rounded_box(px, py, 33.5, 47.0, 12.8, 5.2, 4.2);
+            paint_outlined(c, x, y, cuff, cuff_col, ink, 2.3, aa);
+            let snap = sdf_circle(px, py, 39.5, 47.0, 2.2);
+            paint_outlined(c, x, y, snap, [1.0, 0.86, 0.28], ink, 1.0, aa);
+
+            paint_specular_dot(c, x, y, px, py, 25.0, 33.0, 3.2, 1.8, -0.5, 0.82, aa);
+            paint_specular_dot(c, x, y, px, py, 26.5, 44.6, 4.0, 1.3, 0.0, 0.65, aa);
+        }
+    }
+}
+
+fn draw_slot_fur(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        let vt = ((py - 12.0) / 40.0).clamp(0.0, 1.0);
+        let fur_col = grad3([1.0, 0.93, 0.72], [0.92, 0.72, 0.44], [0.68, 0.46, 0.24], vt);
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            // Plump sweeping fluffy ferret tail silhouette.
+            let tip = sdf_circle(px, py, 21.5, 21.0, 10.2);
+            let mid = sdf_oriented_box(px, py, 32.0, 33.0, 10.5, 16.0, 10.0, -0.68);
+            let base = sdf_circle(px, py, 44.5, 44.5, 8.8);
+            let sd = tip.min(mid).min(base);
+            paint_outlined(c, x, y, sd, fur_col, ink, 2.4, aa);
+
+            // Signature cozy cinnamon ferret fur band across the tail.
+            if sd < -1.0 {
+                let d_stripe = ((px + py) - 56.0).abs();
+                if d_stripe < 6.0 {
+                    let stripe_a = coverage(d_stripe - 6.0, 1.2) * coverage(sd + 1.0, aa);
+                    c.blend(x, y, [0.52, 0.31, 0.16], stripe_a * 0.85);
+                }
+            }
+            paint_specular_dot(c, x, y, px, py, 21.0, 16.5, 4.2, 2.0, -0.65, 0.76, aa);
+        }
+    }
+}
+
+fn draw_elevator_doors(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        let vt = ((py - 16.0) / 38.0).clamp(0.0, 1.0);
+        let door_col = grad3([0.82, 0.94, 0.98], [0.56, 0.78, 0.88], [0.40, 0.62, 0.74], vt);
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            // Outer warm-gold elevator portal casing.
+            let frame = sdf_rounded_box(px, py, 32.0, 32.0, 20.5, 22.0, 5.2);
+            paint_outlined(c, x, y, frame, [1.0, 0.80, 0.28], ink, 2.4, aa);
+
+            // Twin closed sliding doors.
+            let dl = sdf_rounded_box(px, py, 22.5, 36.0, 8.2, 14.2, 2.0);
+            let dr = sdf_rounded_box(px, py, 41.5, 36.0, 8.2, 14.2, 2.0);
+            paint_outlined(c, x, y, dl.min(dr), door_col, ink, 1.8, aa);
+
+            // Top glowing floor indicator badge.
+            let sign = sdf_rounded_box(px, py, 32.0, 15.5, 9.0, 3.0, 2.0);
+            paint_outlined(c, x, y, sign, ink, ink, 0.8, aa);
+            let lamp = sdf_circle(px, py, 32.0, 15.5, 1.8);
+            if coverage(lamp, aa) > 0.0 {
+                c.blend(x, y, [0.46, 0.96, 0.34], coverage(lamp, aa));
+            }
+            paint_specular_dot(c, x, y, px, py, 19.5, 29.0, 2.2, 5.8, 0.0, 0.62, aa);
+            paint_specular_dot(c, x, y, px, py, 38.5, 29.0, 2.2, 5.8, 0.0, 0.62, aa);
+        }
+    }
+}
+
+fn draw_arrow_vertical(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32, up: bool) {
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        let vt = ((py - 10.0) / 44.0).clamp(0.0, 1.0);
+        let fill = if up {
+            grad3([0.58, 0.94, 0.34], [0.31, 0.77, 0.15], [0.17, 0.58, 0.08], vt)
+        } else {
+            grad3([1.0, 0.68, 0.30], [0.98, 0.44, 0.16], [0.84, 0.28, 0.08], vt)
+        };
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            let sd = if up {
+                let shaft = sdf_rounded_box(px, py, 32.0, 38.5, 7.2, 12.5, 3.6);
+                let head = sdf_triangle(px, py, (32.0, 10.5), (14.5, 31.0), (49.5, 31.0)) - 2.0;
+                shaft.min(head)
+            } else {
+                let shaft = sdf_rounded_box(px, py, 32.0, 25.5, 7.2, 12.5, 3.6);
+                let head = sdf_triangle(px, py, (32.0, 53.5), (14.5, 33.0), (49.5, 33.0)) - 2.0;
+                shaft.min(head)
+            };
+            paint_outlined(c, x, y, sd, fill, ink, 2.4, aa);
+            let sy = if up { 22.5 } else { 20.5 };
+            paint_specular_dot(c, x, y, px, py, 26.5, sy, 3.8, 1.8, -0.55, 0.74, aa);
+        }
+    }
+}
+
+fn draw_arrow_horizontal(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32, right: bool) {
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        let vt = ((py - 12.0) / 40.0).clamp(0.0, 1.0);
+        let fill = if right {
+            // Bright candy teal/cyan fill matching ArrowUp/ArrowDown toy-box style.
+            grad3([0.42, 0.94, 0.96], [0.10, 0.72, 0.77], [0.05, 0.51, 0.58], vt)
+        } else {
+            // Bright sunny gold fill distinct from right arrow.
+            grad3([1.0, 0.95, 0.46], [1.0, 0.78, 0.18], [0.92, 0.55, 0.08], vt)
+        };
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            let sd = if right {
+                let shaft = sdf_rounded_box(px, py, 25.5, 32.0, 12.5, 7.2, 3.6);
+                let head = sdf_triangle(px, py, (53.5, 32.0), (33.0, 14.5), (33.0, 49.5)) - 2.0;
+                shaft.min(head)
+            } else {
+                let shaft = sdf_rounded_box(px, py, 38.5, 32.0, 12.5, 7.2, 3.6);
+                let head = sdf_triangle(px, py, (10.5, 32.0), (31.0, 14.5), (31.0, 49.5)) - 2.0;
+                shaft.min(head)
+            };
+            paint_outlined(c, x, y, sd, fill, ink, 2.4, aa);
+            let (sx, ang) = if right { (39.0, 0.55) } else { (25.0, -0.55) };
+            paint_specular_dot(c, x, y, px, py, sx, 22.0, 4.2, 1.8, ang, 0.76, aa);
+        }
+    }
+}
+
+fn draw_crown_top(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        let vt = ((py - 16.0) / 34.0).clamp(0.0, 1.0);
+        let gold = grad3([1.0, 0.96, 0.44], [1.0, 0.78, 0.16], [0.90, 0.56, 0.08], vt);
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            // Royal 3-peak crown body.
+            let base = sdf_rounded_box(px, py, 32.0, 40.5, 20.5, 7.8, 3.6);
+            let p_l = sdf_triangle(px, py, (11.5, 19.0), (11.5, 42.0), (28.0, 38.0)) - 1.4;
+            let p_m = sdf_triangle(px, py, (32.0, 14.5), (20.0, 39.0), (44.0, 39.0)) - 1.4;
+            let p_r = sdf_triangle(px, py, (52.5, 19.0), (36.0, 38.0), (52.5, 42.0)) - 1.4;
+            paint_outlined(c, x, y, base.min(p_l).min(p_m).min(p_r), gold, ink, 2.2, aa);
+
+            // Glossy orb tips on the three peaks.
+            let orb_l = sdf_circle(px, py, 12.0, 18.0, 4.0);
+            let orb_m = sdf_circle(px, py, 32.0, 13.5, 4.6);
+            let orb_r = sdf_circle(px, py, 52.0, 18.0, 4.0);
+            paint_outlined(c, x, y, orb_l.min(orb_m).min(orb_r), [1.0, 0.97, 0.76], ink, 1.8, aa);
+
+            // Candy jewels embedded along the crown band.
+            let j_l = sdf_circle(px, py, 20.5, 41.0, 3.2);
+            let j_m = sdf_circle(px, py, 32.0, 41.0, 3.8);
+            let j_r = sdf_circle(px, py, 43.5, 41.0, 3.2);
+            paint_outlined(c, x, y, j_l, [0.18, 0.80, 0.86], ink, 1.1, aa);
+            paint_outlined(c, x, y, j_m, [0.96, 0.24, 0.48], ink, 1.2, aa);
+            paint_outlined(c, x, y, j_r, [0.34, 0.84, 0.22], ink, 1.1, aa);
+            paint_specular_dot(c, x, y, px, py, 29.0, 26.5, 2.6, 4.2, 0.22, 0.62, aa);
+        }
+    }
+}
+
+fn draw_lobby_door(c: &mut RgbaCanvas, ink: [f32; 3], aa: f32) {
+    for y in 0..c.height {
+        let py = y as f32 + 0.5;
+        let vt = ((py - 12.0) / 40.0).clamp(0.0, 1.0);
+        let wood_col = grad3([0.84, 0.56, 0.28], [0.70, 0.42, 0.18], [0.54, 0.30, 0.12], vt);
+        for x in 0..c.width {
+            let px = x as f32 + 0.5;
+            paint_contact_shadow(c, x, y, px, py);
+            // Welcoming butter-cream arched frame.
+            let arch_f = sdf_ellipse(px, py, 32.0, 30.0, 18.5, 19.5, 0.0).max(py - 51.0);
+            let rect_f = sdf_rounded_box(px, py, 32.0, 39.5, 18.5, 12.0, 3.2);
+            paint_outlined(c, x, y, arch_f.min(rect_f), [1.0, 0.86, 0.46], ink, 2.4, aa);
+
+            // Cozy warm wooden door leaf.
+            let arch_d = sdf_ellipse(px, py, 32.0, 30.5, 13.5, 14.5, 0.0).max(py - 49.0);
+            let rect_d = sdf_rounded_box(px, py, 32.0, 40.0, 13.5, 9.5, 1.8);
+            paint_outlined(c, x, y, arch_d.min(rect_d), wood_col, ink, 1.9, aa);
+
+            // Sunny transom window arch at top of door.
+            let win = sdf_ellipse(px, py, 32.0, 27.0, 7.6, 5.2, 0.0).max(py - 28.5);
+            paint_outlined(c, x, y, win, [0.98, 0.94, 0.66], ink, 1.3, aa);
+
+            // Golden round doorknob on right.
+            let knob = sdf_circle(px, py, 40.0, 38.0, 2.8);
+            paint_outlined(c, x, y, knob, [1.0, 0.84, 0.24], ink, 1.1, aa);
+            paint_specular_dot(c, x, y, px, py, 22.0, 35.5, 2.2, 5.0, 0.0, 0.48, aa);
         }
     }
 }
@@ -1959,7 +3451,9 @@ mod tests {
 
     #[test]
     fn sticker_icons_are_valid_transparent_edged_and_never_pure_black() {
+        let mut seen = std::collections::HashSet::new();
         for icon in StickerIcon::ALL {
+            assert!(seen.insert(icon), "duplicate StickerIcon in ALL: {icon:?}");
             let canvas = rasterize_sticker_icon(icon);
             let (w, h) = icon_size_px(icon);
             assert_eq!(canvas.width, w);
@@ -1969,6 +3463,8 @@ mod tests {
             // Corner pixels must be transparent.
             assert_eq!(canvas.pixel(0, 0)[3], 0, "{icon:?} top-left not transparent");
             assert_eq!(canvas.pixel(w - 1, 0)[3], 0, "{icon:?} top-right not transparent");
+            assert_eq!(canvas.pixel(0, h - 1)[3], 0, "{icon:?} bottom-left not transparent");
+            assert_eq!(canvas.pixel(w - 1, h - 1)[3], 0, "{icon:?} bottom-right not transparent");
 
             let mut opaque = 0_usize;
             for chunk in canvas.pixels.chunks_exact(4) {
@@ -1981,6 +3477,26 @@ mod tests {
                 }
             }
             assert!(opaque > 40, "{icon:?} has too few opaque pixels ({opaque})");
+        }
+        assert_eq!(seen.len(), StickerIcon::ALL.len());
+    }
+
+    #[test]
+    fn sticker_icons_are_deterministic_and_include_warm_espresso_ink() {
+        let ink_r = (STICKER_INK_RGB[0] * 255.0).round() as i32;
+        let ink_g = (STICKER_INK_RGB[1] * 255.0).round() as i32;
+        let ink_b = (STICKER_INK_RGB[2] * 255.0).round() as i32;
+        for icon in StickerIcon::ALL {
+            let a = rasterize_sticker_icon(icon);
+            let b = rasterize_sticker_icon(icon);
+            assert_eq!(a.pixels, b.pixels, "{icon:?} rasterizer must be deterministic");
+            let has_ink = a.pixels.chunks_exact(4).any(|px| {
+                px[3] >= 230
+                    && (px[0] as i32 - ink_r).abs() <= 4
+                    && (px[1] as i32 - ink_g).abs() <= 4
+                    && (px[2] as i32 - ink_b).abs() <= 4
+            });
+            assert!(has_ink, "{icon:?} should contain warm espresso outline pixels");
         }
     }
 
@@ -2021,6 +3537,80 @@ mod tests {
         assert_eq!(classify_stunt_popup_icon("FLOP MODE!"), StickerIcon::PopupPaw);
         assert_eq!(classify_stunt_popup_icon("GOLDEN TROPHY!"), StickerIcon::Trophy);
         assert_eq!(classify_stunt_popup_icon("CHAOS BONUS"), StickerIcon::PopupStar);
+    }
+
+    #[test]
+    fn high_contrast_icons_and_new_variants_meet_luma_and_outline_invariants() {
+        assert_eq!(StickerIcon::ALL.len(), 73);
+        for new_icon in [
+            StickerIcon::ArrowLeft,
+            StickerIcon::ArrowRight,
+            StickerIcon::SlotHand,
+            StickerIcon::MedalEmpty,
+        ] {
+            assert!(
+                StickerIcon::ALL.contains(&new_icon),
+                "missing new icon {new_icon:?}"
+            );
+            assert_eq!(icon_size_px(new_icon), (64, 64));
+        }
+
+        for icon in [
+            StickerIcon::CancelCross,
+            StickerIcon::MenuTrash,
+            StickerIcon::MenuRefresh,
+            StickerIcon::Sparkle,
+            StickerIcon::PopupStar,
+        ] {
+            let canvas = rasterize_sticker_icon(icon);
+            let bright_count = canvas
+                .pixels
+                .chunks_exact(4)
+                .filter(|px| {
+                    px[3] >= 240
+                        && (0.2126 * px[0] as f32
+                            + 0.7152 * px[1] as f32
+                            + 0.0722 * px[2] as f32)
+                            / 255.0
+                            >= 0.85
+                })
+                .count();
+            assert!(
+                bright_count >= 60,
+                "{icon:?} should have abundant bright high-contrast fill pixels ({bright_count})"
+            );
+        }
+
+        // ArrowLeft and ArrowRight must be distinct mirrored silhouettes with different hues.
+        let left = rasterize_sticker_icon(StickerIcon::ArrowLeft);
+        let right = rasterize_sticker_icon(StickerIcon::ArrowRight);
+        assert_ne!(left.pixels, right.pixels);
+
+        // MedalEmpty must be distinctly softer/less saturated than MedalGold.
+        let empty = rasterize_sticker_icon(StickerIcon::MedalEmpty);
+        let gold = rasterize_sticker_icon(StickerIcon::MedalGold);
+        assert_ne!(empty.pixels, gold.pixels);
+        let avg_sat = |c: &RgbaCanvas| -> f32 {
+            let mut sum = 0.0_f32;
+            let mut n = 0_u32;
+            for px in c.pixels.chunks_exact(4) {
+                if px[3] >= 240 {
+                    let mx = px[0].max(px[1]).max(px[2]) as f32;
+                    let mn = px[0].min(px[1]).min(px[2]) as f32;
+                    if mx > 0.0 {
+                        sum += (mx - mn) / mx;
+                        n += 1;
+                    }
+                }
+            }
+            sum / n.max(1) as f32
+        };
+        assert!(
+            avg_sat(&empty) < avg_sat(&gold),
+            "MedalEmpty saturation ({:.3}) should be softer than MedalGold ({:.3})",
+            avg_sat(&empty),
+            avg_sat(&gold)
+        );
     }
 
     #[test]

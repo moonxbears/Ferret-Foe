@@ -5,15 +5,15 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_1te5t"]
 size = Vector3(2.8, 2.65, 1.85)
 
-[node name="NewsstandKiosk" type="StaticBody3D" unique_id=71915231]
+[node name="NewsstandKiosk" type="StaticBody3D" unique_id=476609932]
 metadata/_edit_group_ = true
 metadata/catalog_id = "newsstand_kiosk"
 metadata/catalog_category = "outdoor"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=237459523]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1218029781]
 visibility_range_end = 120.0
 mesh = ExtResource("1_1te5t")
 
-[node name="KioskCol" type="CollisionShape3D" parent="." unique_id=32092203]
+[node name="KioskCol" type="CollisionShape3D" parent="." unique_id=1370243605]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.325, 0)
 shape = SubResource("BoxShape3D_1te5t")

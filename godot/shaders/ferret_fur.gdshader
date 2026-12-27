@@ -55,7 +55,9 @@ float fur_field_aa(vec2 uv, float fine_weight, float wet_t) {
 
 	float clump = value_noise_tiled(uv * p_clump + vec2(3.7, 11.4), p_clump);
 	float mid = value_noise_tiled(uv * p_mid, p_mid);
-	float fine = value_noise_tiled(uv * p_fine + vec2(19.3, 7.1), p_fine);
+	float fine = (fine_weight > 0.005)
+		? value_noise_tiled(uv * p_fine + vec2(19.3, 7.1), p_fine)
+		: 0.5;
 
 	float mid_blend = mix(0.5, mid, clamp(fine_weight * 1.25, 0.0, 1.0));
 	float fine_blend = mix(0.5, fine, fine_weight);

@@ -5,15 +5,15 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_hm4na"]
 size = Vector3(0.78, 1.8, 0.78)
 
-[node name="ArcadeCabinetCoral" type="StaticBody3D" unique_id=1077547467]
+[node name="ArcadeCabinetCoral" type="StaticBody3D" unique_id=500603105]
 metadata/_edit_group_ = true
 metadata/catalog_id = "arcade_cabinet_coral"
 metadata/catalog_category = "electronics"
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1407390240]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1226159009]
 visibility_range_end = 95.0
 mesh = ExtResource("1_hm4na")
 
-[node name="CabinetCol" type="CollisionShape3D" parent="." unique_id=1969623740]
+[node name="CabinetCol" type="CollisionShape3D" parent="." unique_id=606586170]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("BoxShape3D_hm4na")

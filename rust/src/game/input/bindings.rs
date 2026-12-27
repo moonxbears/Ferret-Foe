@@ -3,9 +3,10 @@
 
 use crate::game::input::actions::{
     BindingSlot, ControllerFamily, ControllerGlyphStyle, GameAction, GamepadBinding,
-    InputDeviceKind, KeyMouseBinding,
+    InputDeviceKind, KeyMouseBinding, PadAxis, PadButton,
 };
 use crate::game::input::presets::{ControllerPreset, apply_preset_to_profile, default_bindings};
+use crate::game::input::touch_policy::TouchControlsMode;
 
 pub const MIN_DEADZONE: f32 = 0.05;
 pub const MAX_DEADZONE: f32 = 0.45;
@@ -55,6 +56,7 @@ pub struct InputSettings {
     pub rumble_enabled: bool,
     pub rumble_strength: f32,
     pub glyph_style: ControllerGlyphStyle,
+    pub touch_controls_mode: TouchControlsMode,
 }
 
 impl Default for InputSettings {
@@ -70,6 +72,7 @@ impl Default for InputSettings {
             rumble_enabled: true,
             rumble_strength: DEFAULT_RUMBLE_STRENGTH,
             glyph_style: ControllerGlyphStyle::Auto,
+            touch_controls_mode: TouchControlsMode::Auto,
         }
     }
 }
@@ -153,7 +156,80 @@ impl InputProfile {
     pub fn reset_action(&mut self, action: GameAction) {
         let defaults = default_bindings();
         self.bindings[action.index()] = defaults[action.index()];
+        if self.settings.southpaw_sticks && action.is_axis_action() {
+            self.sync_move_stick_bindings();
+        }
         self.bump_revision();
+    }
+
+    /// Toggle southpaw stick layout while keeping `MoveForward..MoveRight` stick bindings
+    /// synchronized (`LeftX/Y` <-> `RightX/Y`) so Controls UI badges match live stick mapping.
+    pub fn set_southpaw_sticks(&mut self, enabled: bool) {
+        if self.settings.southpaw_sticks == enabled {
+            return;
+        }
+        self.settings.southpaw_sticks = enabled;
+        self.sync_move_stick_bindings();
+        self.bump_revision();
+    }
+
+    /// Ensure standard stick bindings on `MoveForward..MoveRight` match `settings.southpaw_sticks`.
+    pub fn sync_move_stick_bindings(&mut self) {
+        let southpaw = self.settings.southpaw_sticks;
+        let pairs: [(GameAction, PadAxis, bool); 4] = [
+            (GameAction::MoveForward, if southpaw { PadAxis::RightY } else { PadAxis::LeftY }, false),
+            (GameAction::MoveBackward, if southpaw { PadAxis::RightY } else { PadAxis::LeftY }, true),
+            (GameAction::MoveLeft, if southpaw { PadAxis::RightX } else { PadAxis::LeftX }, false),
+            (GameAction::MoveRight, if southpaw { PadAxis::RightX } else { PadAxis::LeftX }, true),
+        ];
+        for (action, axis, positive) in pairs {
+            let slot = &mut self.bindings[action.index()].gamepad;
+            if slot.is_some_and(GamepadBinding::is_stick_axis) {
+                *slot = Some(if positive {
+                    GamepadBinding::AxisPos(axis)
+                } else {
+                    GamepadBinding::AxisNeg(axis)
+                });
+            }
+        }
+    }
+
+    /// Compact movement stick hint respecting `southpaw_sticks` (`"RS Move"` or `"LS Move"`).
+    #[inline]
+    pub const fn move_stick_label(&self) -> &'static str {
+        if self.settings.southpaw_sticks {
+            "RS Move"
+        } else {
+            "LS Move"
+        }
+    }
+
+    /// Compact camera look stick hint respecting `southpaw_sticks` (`"LS Look"` or `"RS Look"`).
+    #[inline]
+    pub const fn look_stick_label(&self) -> &'static str {
+        if self.settings.southpaw_sticks {
+            "LS Look"
+        } else {
+            "RS Look"
+        }
+    }
+
+    /// Resolve the effective gamepad binding for `action` under `family`.
+    /// For protected `PauseBack` left at default `East`, Nintendo resolves to physical `South` (`B`).
+    #[inline]
+    pub fn effective_gamepad_binding(
+        &self,
+        action: GameAction,
+        family: ControllerFamily,
+    ) -> Option<GamepadBinding> {
+        let raw = self.bindings[action.index()].gamepad?;
+        if action == GameAction::PauseBack
+            && family == ControllerFamily::Nintendo
+            && raw == GamepadBinding::Button(PadButton::East)
+        {
+            return Some(GamepadBinding::Button(family.ui_cancel_button()));
+        }
+        Some(raw)
     }
 
     /// Rebind an action's primary keyboard/mouse binding, smart-swapping with any
@@ -254,7 +330,7 @@ impl InputProfile {
         self.bump_revision();
     }
 
-    /// Zero-allocation badge append into `out` (e.g. `[E]`, `[X]`, `[□]`, `[LT]`, `[Unbound]`).
+    /// Zero-allocation badge append into `out` (e.g. `[E]`, `[X]`, `[□]`, `[Hold L3]`, `[Jump]`).
     pub fn write_action_badge(
         &self,
         action: GameAction,
@@ -273,11 +349,14 @@ impl InputProfile {
                 }
             }
             InputDeviceKind::Gamepad => {
-                if let Some(pad) = binding.gamepad {
+                if let Some(pad) = self.effective_gamepad_binding(action, family) {
                     out.push_str(pad.label(family));
                 } else {
                     out.push_str("Unbound");
                 }
+            }
+            InputDeviceKind::Touch => {
+                out.push_str(action.touch_label());
             }
         }
         out.push(']');
@@ -308,7 +387,7 @@ impl InputProfile {
 
     /// Display label for an action's gamepad binding using the resolved controller family.
     pub fn binding_label_gamepad(&self, action: GameAction, family: ControllerFamily) -> String {
-        match self.bindings[action.index()].gamepad {
+        match self.effective_gamepad_binding(action, family) {
             Some(pad) => pad.label(family).to_string(),
             None => "Unbound".to_string(),
         }
@@ -398,5 +477,12 @@ impl NavRepeater {
 
     pub fn is_repeating(&self) -> bool {
         self.repeating
+    }
+
+    /// Clear any latched direction and repeat timers (called on controller disconnect).
+    pub fn reset(&mut self) {
+        self.last_dir = (0, 0);
+        self.hold_timer_secs = 0.0;
+        self.repeating = false;
     }
 }

@@ -415,6 +415,78 @@ pub const fn episode_for_landmark(lm: LandmarkId) -> EpisodeId {
     }
 }
 
+/// Pure-Rust decoupled snapshot of Host-authoritative story progression, landmark moods,
+/// episodic barriers, hoard den stage, and `ObservationDome` climax set-piece flags.
+///
+/// Kept free of `crate::net` imports so `game/app.rs` converts cleanly to/from wire messages.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct WorldStorySyncSnapshot {
+    pub landmark_moods: [u8; LandmarkId::COUNT],
+    pub ep1_dog_gate_open: bool,
+    pub ep2_skate_barricade_open: bool,
+    pub ep2_cloche_popped: bool,
+    pub ep3_vault_open: bool,
+    pub ep3_photo_taken: bool,
+    pub ep4_turnstile_jammed: bool,
+    pub ep4_atrium_unlocked: bool,
+    pub ep4_trophy_taken: bool,
+    pub dome_frosted_shutters_raised: bool,
+    pub hoard_den_stage: u8,
+    pub climax_vent_dumped: bool,
+    pub climax_drawer_open: bool,
+    pub climax_console_shattered: bool,
+    pub climax_postgame_dressing: bool,
+}
+
+impl Default for WorldStorySyncSnapshot {
+    fn default() -> Self {
+        Self::default_order()
+    }
+}
+
+impl WorldStorySyncSnapshot {
+    /// Baseline `Order`-mood snapshot with all barriers closed and finale unplayed.
+    pub const fn default_order() -> Self {
+        Self {
+            landmark_moods: [0; LandmarkId::COUNT],
+            ep1_dog_gate_open: false,
+            ep2_skate_barricade_open: false,
+            ep2_cloche_popped: false,
+            ep3_vault_open: false,
+            ep3_photo_taken: false,
+            ep4_turnstile_jammed: false,
+            ep4_atrium_unlocked: false,
+            ep4_trophy_taken: false,
+            dome_frosted_shutters_raised: false,
+            hoard_den_stage: 0,
+            climax_vent_dumped: false,
+            climax_drawer_open: false,
+            climax_console_shattered: false,
+            climax_postgame_dressing: false,
+        }
+    }
+}
+
+/// Compact `u8` encoding for [`BiomeMood`] inside [`WorldStorySyncSnapshot`].
+#[inline]
+pub const fn biome_mood_to_u8(mood: BiomeMood) -> u8 {
+    match mood {
+        BiomeMood::Order => 0,
+        BiomeMood::Madness => 1,
+        BiomeMood::Celebration => 2,
+    }
+}
+
+/// Decode a compact `u8` back to [`BiomeMood`] (unknown values default to `Order`).
+#[inline]
+pub const fn biome_mood_from_u8(raw: u8) -> BiomeMood {
+    match raw {
+        1 => BiomeMood::Madness,
+        2 => BiomeMood::Celebration,
+        _ => BiomeMood::Order,
+    }
+}
+
 /// Snapshot telemetry for headless verification and debug overlays.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct StoryOverlayStats {
@@ -2457,6 +2529,53 @@ impl StoryWorldOverlay {
         } else if lm == LandmarkId::ObservationDome {
             self.apply_ep4_trophy_lock_state();
             self.apply_ep4_trophy_display_state();
+        }
+    }
+
+    /// Export current landmark moods and episodic overlay flags into a decoupled sync snapshot.
+    pub fn export_sync_state(&self, out: &mut WorldStorySyncSnapshot) {
+        for lm in LandmarkId::ALL {
+            out.landmark_moods[lm as usize] = biome_mood_to_u8(self.mood_state.mood_for(lm));
+        }
+        out.ep1_dog_gate_open = self.ep1_dog_gate_open;
+        out.ep2_skate_barricade_open = self.ep2_skate_barricade_open;
+        out.ep2_cloche_popped = self.ep2_cloche_popped;
+        out.ep3_vault_open = self.ep3_vault_open;
+        out.ep3_photo_taken = self.ep3_photo_taken;
+        out.ep4_turnstile_jammed = self.ep4_turnstile_jammed;
+        out.ep4_atrium_unlocked = self.ep4_atrium_unlocked;
+        out.ep4_trophy_taken = self.ep4_trophy_taken;
+        out.dome_frosted_shutters_raised = self.dome_frosted_shutters_raised;
+    }
+
+    /// Mirror Host-authoritative landmark moods and episodic overlay flags with zero rebuilds.
+    pub fn apply_sync_state(&mut self, snap: &WorldStorySyncSnapshot) {
+        self.ep1_dog_gate_open = snap.ep1_dog_gate_open;
+        self.ep2_skate_barricade_open = snap.ep2_skate_barricade_open;
+        self.ep2_cloche_popped = snap.ep2_cloche_popped;
+        self.ep3_vault_open = snap.ep3_vault_open;
+        self.ep3_photo_taken = snap.ep3_photo_taken;
+        self.ep4_turnstile_jammed = snap.ep4_turnstile_jammed;
+        self.ep4_atrium_unlocked = snap.ep4_atrium_unlocked;
+        self.ep4_trophy_taken = snap.ep4_trophy_taken;
+        self.dome_frosted_shutters_raised = snap.dome_frosted_shutters_raised;
+
+        self.apply_ep1_dog_gate_state();
+        self.apply_ep2_skate_barricade_state();
+        self.apply_ep2_cloche_state();
+        self.apply_ep3_vault_grate_state();
+        self.apply_ep3_photo_display_state();
+        self.apply_ep4_turnstile_state();
+        self.apply_ep4_trophy_lock_state();
+        self.apply_ep4_trophy_display_state();
+        self.apply_dome_frosted_shutters_state();
+        self.apply_ep4_stations_mood_state();
+
+        if self.mounted {
+            for lm in LandmarkId::ALL {
+                let mood = biome_mood_from_u8(snap.landmark_moods[lm as usize]);
+                self.on_landmark_activated(lm, mood);
+            }
         }
     }
 

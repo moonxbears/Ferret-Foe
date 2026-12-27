@@ -12,7 +12,7 @@ bounce = 0.28
 [sub_resource type="BoxShape3D" id="BoxShape3D_ktx6d"]
 size = Vector3(0.58, 0.84, 0.34)
 
-[node name="Prop_ChecklistBoard" type="RigidBody3D" unique_id=904376209]
+[node name="Prop_ChecklistBoard" type="RigidBody3D" unique_id=866203842]
 mass = 2.0
 physics_material_override = SubResource("PhysicsMaterial_rsrxc")
 linear_damp = 0.18
@@ -20,19 +20,19 @@ angular_damp = 0.24
 metadata/prop_kind = "checklist_board"
 metadata/_edit_group_ = true
 
-[node name="Collision" type="CollisionShape3D" parent="." unique_id=780358751]
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=134801594]
 shape = SubResource("BoxShape3D_ktx6d")
 
-[node name="Visuals" type="Node3D" parent="." unique_id=186052955]
+[node name="Visuals" type="Node3D" parent="." unique_id=1604147823]
 
-[node name="Board" type="MeshInstance3D" parent="Visuals" unique_id=81940006]
+[node name="Board" type="MeshInstance3D" parent="Visuals" unique_id=2037525470]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.42, 0)
 material_override = ExtResource("1_t5a5k")
 cast_shadow = 0
 visibility_range_end = 85.0
 mesh = ExtResource("2_bisk8")
 
-[node name="Sheet" type="MeshInstance3D" parent="Visuals" unique_id=595455351]
+[node name="Sheet" type="MeshInstance3D" parent="Visuals" unique_id=796201443]
 transform = Transform3D(0.46, 0, 0, 0, 0.62, 0, 0, 0, 0.01, 0, 0.03, 0.042)
 material_override = ExtResource("3_t45ku")
 cast_shadow = 0

@@ -518,8 +518,10 @@ fn build_wooden_cider_vat() -> CatalogMeshBatch {
     // Tapered wooden stave barrel tub & top rim collar.
     b.push_tapered_cyl_from_y(MaterialKey::WoodLog, 0.0, 0.16, 0.0, 1.56, 1.38, 2.76, WIDE_DRUM_SEGS);
     b.push_tapered_cyl_from_y(MaterialKey::WoodPlank, 0.0, 2.90, 0.0, 1.59, 1.56, 0.10, WIDE_DRUM_SEGS);
-    // Three cast-iron tension hoops.
-    for (y0, diam) in [(0.62_f32, 2.88_f32), (1.52, 3.00), (2.46, 3.14)] {
+    // Three cast-iron tension hoops (diameters in meters along barrel taper; 3.14 m is not PI).
+    #[allow(clippy::approx_constant)]
+    let hoops: [(f32, f32); 3] = [(0.62, 2.88), (1.52, 3.00), (2.46, 3.14)];
+    for (y0, diam) in hoops {
         b.push_cyl_from_y(MaterialKey::SteelDark, 0.0, y0, 0.0, diam, 0.12, WIDE_DRUM_SEGS);
     }
     // Front brass cider spigot tap.

@@ -57,10 +57,11 @@ pub enum GameAction {
     ToggleWardrobe = 22,
     ToggleControls = 23,
     PauseBack = 24,
+    PauseMenu = 25,
 }
 
 impl GameAction {
-    pub const COUNT: usize = 25;
+    pub const COUNT: usize = 26;
 
     pub const ALL: [GameAction; Self::COUNT] = [
         Self::MoveForward,
@@ -88,6 +89,7 @@ impl GameAction {
         Self::ToggleWardrobe,
         Self::ToggleControls,
         Self::PauseBack,
+        Self::PauseMenu,
     ];
 
     #[inline]
@@ -122,6 +124,7 @@ impl GameAction {
             Self::ToggleWardrobe => "toggle_wardrobe",
             Self::ToggleControls => "toggle_controls",
             Self::PauseBack => "pause_back",
+            Self::PauseMenu => "pause_menu",
         }
     }
 
@@ -157,6 +160,7 @@ impl GameAction {
             Self::ToggleWardrobe => "Toggle Wardrobe",
             Self::ToggleControls => "Controls Menu",
             Self::PauseBack => "Pause / Back",
+            Self::PauseMenu => "Pause / Escape Menu",
         }
     }
 
@@ -187,6 +191,7 @@ impl GameAction {
             Self::ToggleWardrobe => "Open or close the wearable wardrobe studio.",
             Self::ToggleControls => "Open or close the Controls & Keybinds menu.",
             Self::PauseBack => "Close the active menu or return back (protected).",
+            Self::PauseMenu => "Open or close the Pause / Escape menu (Save, Load, Settings).",
         }
     }
 
@@ -216,7 +221,40 @@ impl GameAction {
             | Self::ToggleJournal
             | Self::ToggleWardrobe
             | Self::ToggleControls
-            | Self::PauseBack => ActionCategory::Menus,
+            | Self::PauseBack
+            | Self::PauseMenu => ActionCategory::Menus,
+        }
+    }
+
+    /// Concise on-screen touch button label used when `InputDeviceKind::Touch` is active.
+    pub const fn touch_label(self) -> &'static str {
+        match self {
+            Self::MoveForward => "Stick ↑",
+            Self::MoveBackward => "Stick ↓",
+            Self::MoveLeft => "Stick ←",
+            Self::MoveRight => "Stick →",
+            Self::Jump => "Jump",
+            Self::Sprint => "Sprint",
+            Self::Crouch => "Crouch",
+            Self::Interact => "Bite",
+            Self::Attack => "Attack",
+            Self::Dook => "Dook",
+            Self::Ragdoll => "Flop",
+            Self::Respawn => "Respawn",
+            Self::WearableAbility => "Ability",
+            Self::CycleAbility => "Cycle",
+            Self::DetonateSplatiens => "Detonate",
+            Self::CameraZoomIn => "Zoom +",
+            Self::CameraZoomOut => "Zoom -",
+            Self::CameraZoomCycle => "Zoom",
+            Self::CancelEvent => "Cancel",
+            Self::NextLandmark => "Next Pin",
+            Self::ToggleMap => "Map",
+            Self::ToggleJournal => "Journal",
+            Self::ToggleWardrobe => "Wardrobe",
+            Self::ToggleControls => "Controls",
+            Self::PauseBack => "Back",
+            Self::PauseMenu => "Pause",
         }
     }
 
@@ -234,11 +272,30 @@ impl GameAction {
     }
 }
 
-/// Active player input modality used to choose prompt badges and focus indicators.
+/// Active player input modality used to choose prompt badges, touch visibility, and focus indicators.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum InputDeviceKind {
     KeyboardMouse,
     Gamepad,
+    Touch,
+}
+
+impl InputDeviceKind {
+    pub const fn id(self) -> &'static str {
+        match self {
+            Self::KeyboardMouse => "KeyboardMouse",
+            Self::Gamepad => "Gamepad",
+            Self::Touch => "Touch",
+        }
+    }
+
+    pub const fn display_name(self) -> &'static str {
+        match self {
+            Self::KeyboardMouse => "Keyboard & Mouse",
+            Self::Gamepad => "Controller",
+            Self::Touch => "Touch",
+        }
+    }
 }
 
 /// Detected or overridden controller glyph family.
@@ -248,6 +305,75 @@ pub enum ControllerFamily {
     PlayStation,
     Nintendo,
     Generic,
+}
+
+impl ControllerFamily {
+    pub const fn display_name(self) -> &'static str {
+        match self {
+            Self::Xbox => "Xbox",
+            Self::PlayStation => "PlayStation",
+            Self::Nintendo => "Nintendo",
+            Self::Generic => "Gamepad",
+        }
+    }
+
+    /// Physical button used for menu Confirm (Nintendo uses East = `A`; Xbox/PS use South = `A`/`✕`).
+    pub const fn ui_confirm_button(self) -> PadButton {
+        match self {
+            Self::Nintendo => PadButton::East,
+            Self::Xbox | Self::PlayStation | Self::Generic => PadButton::South,
+        }
+    }
+
+    /// Physical button used for menu Back/Cancel (Nintendo uses South = `B`; Xbox/PS use East = `B`/`○`).
+    pub const fn ui_cancel_button(self) -> PadButton {
+        match self {
+            Self::Nintendo => PadButton::South,
+            Self::Xbox | Self::PlayStation | Self::Generic => PadButton::East,
+        }
+    }
+
+    /// Physical button used for secondary menu action (Delete / Reset / Test Sound).
+    pub const fn ui_secondary_button(self) -> PadButton {
+        PadButton::West
+    }
+
+    /// Physical button used for tertiary menu action (Unbind / Defaults / Replay).
+    pub const fn ui_tertiary_button(self) -> PadButton {
+        PadButton::North
+    }
+
+    pub const fn ui_tab_prev_button(self) -> PadButton {
+        PadButton::LeftShoulder
+    }
+
+    pub const fn ui_tab_next_button(self) -> PadButton {
+        PadButton::RightShoulder
+    }
+
+    pub const fn ui_confirm_label(self) -> &'static str {
+        self.ui_confirm_button().label(self)
+    }
+
+    pub const fn ui_cancel_label(self) -> &'static str {
+        self.ui_cancel_button().label(self)
+    }
+
+    pub const fn ui_secondary_label(self) -> &'static str {
+        self.ui_secondary_button().label(self)
+    }
+
+    pub const fn ui_tertiary_label(self) -> &'static str {
+        self.ui_tertiary_button().label(self)
+    }
+
+    pub const fn ui_tab_prev_label(self) -> &'static str {
+        self.ui_tab_prev_button().label(self)
+    }
+
+    pub const fn ui_tab_next_label(self) -> &'static str {
+        self.ui_tab_next_button().label(self)
+    }
 }
 
 /// Detect controller family from Godot/SDL joypad name (case-insensitive substring match).
@@ -795,6 +921,49 @@ impl PadButton {
             (Self::DpadRight, _) => "D-Right",
         }
     }
+
+    /// Zero-allocation hold-to-trigger glyph label (e.g. `Hold L3`, `Hold LS`, `Hold D-Left`).
+    pub const fn hold_label(self, family: ControllerFamily) -> &'static str {
+        match (self, family) {
+            (Self::South, ControllerFamily::PlayStation) => "Hold ✕",
+            (Self::East, ControllerFamily::PlayStation) => "Hold ○",
+            (Self::West, ControllerFamily::PlayStation) => "Hold □",
+            (Self::North, ControllerFamily::PlayStation) => "Hold △",
+            (Self::LeftShoulder, ControllerFamily::PlayStation) => "Hold L1",
+            (Self::RightShoulder, ControllerFamily::PlayStation) => "Hold R1",
+            (Self::LeftStick, ControllerFamily::PlayStation) => "Hold L3",
+            (Self::RightStick, ControllerFamily::PlayStation) => "Hold R3",
+            (Self::Back, ControllerFamily::PlayStation) => "Hold Share",
+            (Self::Start, ControllerFamily::PlayStation) => "Hold Options",
+
+            (Self::South, ControllerFamily::Nintendo) => "Hold B",
+            (Self::East, ControllerFamily::Nintendo) => "Hold A",
+            (Self::West, ControllerFamily::Nintendo) => "Hold Y",
+            (Self::North, ControllerFamily::Nintendo) => "Hold X",
+            (Self::LeftShoulder, ControllerFamily::Nintendo) => "Hold L",
+            (Self::RightShoulder, ControllerFamily::Nintendo) => "Hold R",
+            (Self::LeftStick, ControllerFamily::Nintendo) => "Hold LS",
+            (Self::RightStick, ControllerFamily::Nintendo) => "Hold RS",
+            (Self::Back, ControllerFamily::Nintendo) => "Hold -",
+            (Self::Start, ControllerFamily::Nintendo) => "Hold +",
+
+            (Self::South, ControllerFamily::Xbox | ControllerFamily::Generic) => "Hold A",
+            (Self::East, ControllerFamily::Xbox | ControllerFamily::Generic) => "Hold B",
+            (Self::West, ControllerFamily::Xbox | ControllerFamily::Generic) => "Hold X",
+            (Self::North, ControllerFamily::Xbox | ControllerFamily::Generic) => "Hold Y",
+            (Self::LeftShoulder, ControllerFamily::Xbox | ControllerFamily::Generic) => "Hold LB",
+            (Self::RightShoulder, ControllerFamily::Xbox | ControllerFamily::Generic) => "Hold RB",
+            (Self::LeftStick, ControllerFamily::Xbox | ControllerFamily::Generic) => "Hold L3",
+            (Self::RightStick, ControllerFamily::Xbox | ControllerFamily::Generic) => "Hold R3",
+            (Self::Back, ControllerFamily::Xbox | ControllerFamily::Generic) => "Hold View",
+            (Self::Start, ControllerFamily::Xbox | ControllerFamily::Generic) => "Hold Menu",
+
+            (Self::DpadUp, _) => "Hold D-Up",
+            (Self::DpadDown, _) => "Hold D-Down",
+            (Self::DpadLeft, _) => "Hold D-Left",
+            (Self::DpadRight, _) => "Hold D-Right",
+        }
+    }
 }
 
 /// Portable gamepad analog axis identifiers.
@@ -836,6 +1005,10 @@ impl PadAxis {
         matches!(self, Self::TriggerLeft | Self::TriggerRight)
     }
 
+    pub const fn is_stick(self) -> bool {
+        matches!(self, Self::LeftX | Self::LeftY | Self::RightX | Self::RightY)
+    }
+
     pub const fn label(self, family: ControllerFamily, positive: bool) -> &'static str {
         match (self, family, positive) {
             (Self::TriggerLeft, ControllerFamily::PlayStation, _) => "L2",
@@ -856,10 +1029,11 @@ impl PadAxis {
     }
 }
 
-/// Gamepad digital button or half-axis binding descriptor.
+/// Gamepad digital button, hold-to-trigger button, or half-axis binding descriptor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum GamepadBinding {
     Button(PadButton),
+    HoldButton(PadButton),
     AxisPos(PadAxis),
     AxisNeg(PadAxis),
 }
@@ -868,6 +1042,7 @@ impl GamepadBinding {
     pub fn serialize(self) -> String {
         match self {
             Self::Button(btn) => format!("btn:{}", btn.as_str()),
+            Self::HoldButton(btn) => format!("hold_btn:{}", btn.as_str()),
             Self::AxisPos(axis) => format!("axis_pos:{}", axis.as_str()),
             Self::AxisNeg(axis) => format!("axis_neg:{}", axis.as_str()),
         }
@@ -877,6 +1052,9 @@ impl GamepadBinding {
         let trimmed = s.trim();
         if let Some(rest) = trimmed.strip_prefix("btn:") {
             return PadButton::from_str_id(rest).map(Self::Button);
+        }
+        if let Some(rest) = trimmed.strip_prefix("hold_btn:") {
+            return PadButton::from_str_id(rest).map(Self::HoldButton);
         }
         if let Some(rest) = trimmed.strip_prefix("axis_pos:") {
             return PadAxis::from_str_id(rest).map(Self::AxisPos);
@@ -890,8 +1068,16 @@ impl GamepadBinding {
     pub const fn label(self, family: ControllerFamily) -> &'static str {
         match self {
             Self::Button(btn) => btn.label(family),
+            Self::HoldButton(btn) => btn.hold_label(family),
             Self::AxisPos(axis) => axis.label(family, true),
             Self::AxisNeg(axis) => axis.label(family, false),
+        }
+    }
+
+    pub const fn is_stick_axis(self) -> bool {
+        match self {
+            Self::AxisPos(axis) | Self::AxisNeg(axis) => axis.is_stick(),
+            Self::Button(_) | Self::HoldButton(_) => false,
         }
     }
 }

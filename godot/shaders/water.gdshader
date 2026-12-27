@@ -29,6 +29,7 @@ uniform vec3 sun_dir = vec3(0.55, 0.52, 0.65);
 global uniform float g_wind_strength;
 global uniform vec3 g_ferret_pos;
 global uniform float g_time_of_day;
+global uniform float g_shader_quality;
 
 varying vec3 world_pos;
 
@@ -62,35 +63,39 @@ float ocean_vnoise(vec2 p) {
 float caustic_cell(vec2 p, float t) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);
-	float min_d = 1.0;
+	float min_d_sq = 1.0;
 	for (int oy = -1; oy <= 1; oy++) {
 		for (int ox = -1; ox <= 1; ox++) {
 			vec2 g = vec2(float(ox), float(oy));
 			vec2 h = caustic_hash22(i + g);
 			vec2 pt = 0.5 + 0.38 * sin(t + TAU_F * h);
-			min_d = min(min_d, length(g + pt - f));
+			vec2 d = g + pt - f;
+			min_d_sq = min(min_d_sq, dot(d, d));
 		}
 	}
-	return smoothstep(0.46, 0.90, min_d);
+	return smoothstep(0.46, 0.90, sqrt(min_d_sq));
 }
 
-// Dual-layer counter-drifting sunlit caustic web matched identically to terrain.gdshader.
-float eval_caustics(vec2 xz, float t) {
+// Sunlit caustic web matched to terrain.gdshader (dual-layer on High, single-layer when g_shader_quality < 0.75).
+float eval_caustics(vec2 xz, float t, bool high_quality) {
 	vec2 warp = vec2(
 		sin(xz.y * 0.38 + t * 0.45) * 0.32,
 		cos(xz.x * 0.34 - t * 0.38) * 0.32
 	);
 	vec2 wxz = xz + warp;
-	mat2 rot_b = mat2(vec2(0.80, -0.60), vec2(0.60, 0.80));
 	float c1 = caustic_cell(wxz * 0.58 + vec2(t * 0.06, -t * 0.04), t * 0.95);
+	if (!high_quality) {
+		return clamp(smoothstep(0.38, 1.00, c1 * 0.95), 0.0, 1.0);
+	}
+	mat2 rot_b = mat2(vec2(0.80, -0.60), vec2(0.60, 0.80));
 	float c2 = caustic_cell((rot_b * wxz) * 0.94 + vec2(-t * 0.05, t * 0.07) + vec2(3.7, 1.9), -t * 0.78 + 2.1);
 	float web = max(c1 * 0.78, c2 * 0.64) + (c1 * c2) * 0.45;
 	return clamp(smoothstep(0.38, 1.00, web), 0.0, 1.0);
 }
 
-// Evaluate 5 diverse diagonal wave octaves with generous liquid domain warp and fwidth-based
-// Nyquist anti-aliasing (eliminates corduroy rows, leopard spots, and pond stipple moire).
-vec3 eval_waves(vec2 p, float t, bool river_flow, bool small_pool, vec2 fdir, float flow_v, float fine_fade, float mid_fade) {
+// Evaluate 5 diverse diagonal wave octaves (3 octaves when g_shader_quality < 0.75) with generous
+// liquid domain warp and fwidth-based Nyquist anti-aliasing.
+vec3 eval_waves(vec2 p, float p_fw, float t, bool river_flow, bool small_pool, vec2 fdir, float flow_v, float fine_fade, float mid_fade, bool high_quality) {
 	float warp_amp = river_flow ? 0.34 : (small_pool ? 0.42 : 0.88);
 	vec2 wp = p + vec2(
 		sin(p.y * 0.48 + p.x * 0.22 + t * 0.32) * 0.62 + cos(p.x * 0.31 - p.y * 0.43 + t * 0.24) * 0.38,
@@ -101,49 +106,49 @@ vec3 eval_waves(vec2 p, float t, bool river_flow, bool small_pool, vec2 fdir, fl
 	vec2 k1 = vec2( 0.88,  0.48) * 0.92;
 	vec2 k2 = vec2(-0.52,  0.85) * 1.48;
 	vec2 k3 = vec2( 0.36, -0.93) * 2.25;
-	vec2 k4 = vec2(-0.94, -0.34) * 3.15;
-	vec2 k5 = vec2( 0.64,  0.77) * 4.35;
 
 	vec2 p1 = river_flow ? (wp + fdir * (flow_v * t * 0.55)) : (wp + vec2( t * 0.20,  t * 0.14));
 	vec2 p2 = river_flow ? (wp + fdir * (flow_v * t * 0.82) + vec2(-t * 0.08, t * 0.05)) : (wp + vec2(-t * 0.16,  t * 0.22));
 	vec2 p3 = river_flow ? (wp + fdir * (flow_v * t * 1.12) + vec2( t * 0.12, 0.0)) : (wp + vec2( t * 0.18, -t * 0.15));
-	vec2 p4 = river_flow ? (wp + fdir * (flow_v * t * 1.45) + vec2(-t * 0.10, 0.0)) : (wp + vec2(-t * 0.19, -t * 0.13));
-	vec2 p5 = river_flow ? (wp + fdir * (flow_v * t * 1.65) + vec2( t * 0.07, -t * 0.05)) : (wp + vec2( t * 0.14,  t * 0.19));
 
 	float ph1 = dot(p1, k1);
 	float ph2 = dot(p2, k2);
 	float ph3 = dot(p3, k3);
-	float ph4 = dot(p4, k4);
-	float ph5 = dot(p5, k5);
 
 	// Analytic Nyquist frequency fade per octave so oblique ponds and distant bays never stipple.
-	float p_fw = max(length(fwidth(p)), 0.001);
 	float aa1 = 1.0 - smoothstep(0.65, 1.55, p_fw * length(k1));
 	float aa2 = 1.0 - smoothstep(0.65, 1.55, p_fw * length(k2));
 	float aa3 = 1.0 - smoothstep(0.65, 1.55, p_fw * length(k3));
-	float aa4 = 1.0 - smoothstep(0.65, 1.55, p_fw * length(k4));
-	float aa5 = 1.0 - smoothstep(0.65, 1.55, p_fw * length(k5));
 
 	float w1 = 0.28 * aa1;
 	float w2 = 0.25 * aa2;
 	float w3 = 0.21 * mix(0.26, 1.0, mid_fade) * aa3;
-	float w4 = 0.15 * fine_fade * aa4;
-	float w5 = 0.11 * fine_fade * aa5;
-	float wsum = max(w1 + w2 + w3 + w4 + w5, 0.001);
-	float total_cov = clamp(w1 + w2 + w3 + w4 + w5, 0.0, 1.0);
+	float wsum_raw = w1 + w2 + w3;
+	float h_num = (sin(ph1) * 0.5 + 0.5) * w1
+		+ (sin(ph2) * 0.5 + 0.5) * w2
+		+ (sin(ph3) * 0.5 + 0.5) * w3;
+	vec2 grad_num = k1 * (cos(ph1) * w1)
+		+ k2 * (cos(ph2) * w2)
+		+ k3 * (cos(ph3) * w3);
 
-	float h = ((sin(ph1) * 0.5 + 0.5) * w1
-			+ (sin(ph2) * 0.5 + 0.5) * w2
-			+ (sin(ph3) * 0.5 + 0.5) * w3
-			+ (sin(ph4) * 0.5 + 0.5) * w4
-			+ (sin(ph5) * 0.5 + 0.5) * w5) / wsum;
-	h = mix(0.5, h, total_cov);
+	if (high_quality && fine_fade > 0.001) {
+		vec2 k4 = vec2(-0.94, -0.34) * 3.15;
+		vec2 k5 = vec2( 0.64,  0.77) * 4.35;
+		vec2 p4 = river_flow ? (wp + fdir * (flow_v * t * 1.45) + vec2(-t * 0.10, 0.0)) : (wp + vec2(-t * 0.19, -t * 0.13));
+		vec2 p5 = river_flow ? (wp + fdir * (flow_v * t * 1.65) + vec2( t * 0.07, -t * 0.05)) : (wp + vec2( t * 0.14,  t * 0.19));
+		float ph4 = dot(p4, k4);
+		float ph5 = dot(p5, k5);
+		float w4 = 0.15 * fine_fade * (1.0 - smoothstep(0.65, 1.55, p_fw * length(k4)));
+		float w5 = 0.11 * fine_fade * (1.0 - smoothstep(0.65, 1.55, p_fw * length(k5)));
+		wsum_raw += w4 + w5;
+		h_num += (sin(ph4) * 0.5 + 0.5) * w4 + (sin(ph5) * 0.5 + 0.5) * w5;
+		grad_num += k4 * (cos(ph4) * w4) + k5 * (cos(ph5) * w5);
+	}
 
-	vec2 grad = (k1 * (cos(ph1) * w1)
-			  + k2 * (cos(ph2) * w2)
-			  + k3 * (cos(ph3) * w3)
-			  + k4 * (cos(ph4) * w4)
-			  + k5 * (cos(ph5) * w5)) * (0.5 / wsum);
+	float wsum = max(wsum_raw, 0.001);
+	float total_cov = clamp(wsum_raw, 0.0, 1.0);
+	float h = mix(0.5, h_num / wsum, total_cov);
+	vec2 grad = grad_num * (0.5 / wsum);
 
 	return vec3(h, grad.x, grad.y);
 }
@@ -189,11 +194,23 @@ void vertex() {
 	float t = TIME * wave_speed * wind_mul;
 	float w = sin(wp.x * wave_scale * 3.1 + wp.z * wave_scale * 1.4 + t) * 0.5
 			+ cos(wp.z * wave_scale * 2.7 - wp.x * wave_scale * 1.6 - t * 1.15) * 0.5;
-	VERTEX.y += w * wave_height * 0.55 * dist_fade;
+	// Pin river bank edges (river_mesh.rs UV.x = +-hw / 14.0) and damp small-basin vertical bob
+	// so water surfaces never heave above tight carved banks, coping walls, or glass tanks.
+	bool use_river_flow = abs(flow_speed_y) > 0.001;
+	bool is_small_pool = (!use_river_flow) && (wave_scale > 0.15);
+	float vert_amp = 0.55;
+	if (use_river_flow) {
+		float bank_pin = 1.0 - smoothstep(0.32, 0.78, abs(UV.x));
+		vert_amp = 0.24 * bank_pin;
+	} else if (is_small_pool) {
+		vert_amp = 0.18;
+	}
+	VERTEX.y += w * wave_height * vert_amp * dist_fade;
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
 void fragment() {
+	bool high_quality = g_shader_quality >= 0.75;
 	float cam_dist = length(CAMERA_POSITION_WORLD - world_pos);
 	float dist_fade = 1.0 - smoothstep(280.0, 1300.0, cam_dist);
 	float mid_fade = 1.0 - smoothstep(95.0, 380.0, cam_dist);
@@ -213,7 +230,11 @@ void fragment() {
 	float eff_scale = is_small_pool ? min(wave_scale, 0.072) : wave_scale;
 	float uv_scale = use_river_flow ? wave_scale * 14.0 : eff_scale * 4.4;
 
-	vec3 wv = eval_waves(base_coord * uv_scale, t, use_river_flow, is_small_pool, fdir, flow_speed_y, fine_fade, mid_fade);
+	vec2 wave_p = base_coord * uv_scale;
+	float wave_p_fw = max(length(fwidth(wave_p)), 0.001);
+	vec3 wv = (wave_fade > 0.001)
+		? eval_waves(wave_p, wave_p_fw, t, use_river_flow, is_small_pool, fdir, flow_speed_y, fine_fade, mid_fade, high_quality)
+		: vec3(0.5, 0.0, 0.0);
 	float h0 = mix(0.5, wv.x, wave_fade * (use_river_flow ? 0.28 : (is_small_pool ? 0.45 : 1.0)));
 	float grad_scale = mix(0.014, 0.048, fine_fade) * wave_fade * (use_river_flow ? 0.46 : (is_small_pool ? 0.34 : 1.0));
 	vec3 world_slope = vec3(-wv.y * grad_scale, 0.0, -wv.z * grad_scale);
@@ -282,12 +303,19 @@ void fragment() {
 		float rim_ring = smoothstep(0.48, 0.60, ndv) * (1.0 - smoothstep(0.62, 0.78, ndv));
 		under_col = mix(under_col, srgb_to_lin(vec3(0.68, 0.96, 1.0)), rim_ring * 0.36);
 
+		// Soft shoreline contact feathering on the underwater underside so submerged banks join cleanly
+		// without masking genuine floating geometry (where scene depth behind the surface is large).
+		vec3 under_scene_vp;
+		bool under_has_scene = reconstruct_scene_view_pos(SCREEN_UV, INV_PROJECTION_MATRIX, under_scene_vp);
+		float under_depth_diff = under_has_scene ? clamp(VERTEX.z - under_scene_vp.z, 0.0, 40.0) : 40.0;
+		float under_edge_fade = smoothstep(0.0, 0.16, under_depth_diff);
+
 		ALBEDO = vec3(0.0);
 		EMISSION = under_col;
 		ROUGHNESS = 0.08;
 		METALLIC = 0.0;
 		SPECULAR = 0.0;
-		ALPHA = 1.0;
+		ALPHA = under_edge_fade;
 		NORMAL = under_n;
 	} else {
 		// Above-water surface (FRONT_FACING): reverse-Z depth difference & guarded refraction.
@@ -297,18 +325,22 @@ void fragment() {
 
 		float refract_strength = use_river_flow ? 0.22 : (is_small_pool ? 0.16 : 0.30);
 		vec2 refract_offset = world_slope.xz * refract_strength * smoothstep(0.0, 0.70, depth_diff) * dist_fade;
-		vec2 refract_uv = clamp(SCREEN_UV + refract_offset, vec2(0.002), vec2(0.998));
-
-		vec3 refract_view_pos;
-		bool refract_has_surface = reconstruct_scene_view_pos(refract_uv, INV_PROJECTION_MATRIX, refract_view_pos);
-		float refract_depth_diff = refract_has_surface ? clamp(VERTEX.z - refract_view_pos.z, 0.0, 40.0) : 40.0;
-
-		// Strict guard: never bleed above-water piers, boats, or the ferret into refracted water.
-		if (refract_depth_diff <= 0.03) {
-			refract_uv = SCREEN_UV;
-			refract_depth_diff = depth_diff;
-			refract_view_pos = base_view_pos;
-			refract_has_surface = base_has_surface;
+		vec2 refract_uv = SCREEN_UV;
+		vec3 refract_view_pos = base_view_pos;
+		bool refract_has_surface = base_has_surface;
+		float refract_depth_diff = depth_diff;
+		if (dot(refract_offset, refract_offset) > 1.0e-10) {
+			vec2 candidate_uv = clamp(SCREEN_UV + refract_offset, vec2(0.002), vec2(0.998));
+			vec3 cand_vp;
+			bool cand_has_surface = reconstruct_scene_view_pos(candidate_uv, INV_PROJECTION_MATRIX, cand_vp);
+			float cand_depth_diff = cand_has_surface ? clamp(VERTEX.z - cand_vp.z, 0.0, 40.0) : 40.0;
+			// Strict guard: never bleed above-water piers, boats, or the ferret into refracted water.
+			if (cand_depth_diff > 0.03) {
+				refract_uv = candidate_uv;
+				refract_view_pos = cand_vp;
+				refract_has_surface = cand_has_surface;
+				refract_depth_diff = cand_depth_diff;
+			}
 		}
 
 		// Estimate submerged surface normal from depth derivatives so vertical rocks never get zebra-striped by caustics.
@@ -335,7 +367,7 @@ void fragment() {
 			vec3 scene_world_pos = (INV_VIEW_MATRIX * vec4(refract_view_pos, 1.0)).xyz;
 			float c_depth = smoothstep(0.08, 0.34, refract_depth_diff) * (1.0 - smoothstep(5.0, 11.0, refract_depth_diff));
 			float c_dist = 1.0 - smoothstep(75.0, 145.0, cam_dist);
-			float c_val = eval_caustics(scene_world_pos.xz, TIME);
+			float c_val = eval_caustics(scene_world_pos.xz, TIME, high_quality);
 			vec3 c_tint = mix(srgb_to_lin(vec3(0.92, 1.0, 0.88)), srgb_to_lin(vec3(0.38, 0.92, 1.0)), smoothstep(1.2, 6.0, refract_depth_diff));
 			caustics = c_tint * (c_val * c_depth * c_dist * c_aa * caustic_up_guard * (use_river_flow ? 0.16 : (is_small_pool ? 0.12 : 0.24)));
 		}
@@ -343,40 +375,43 @@ void fragment() {
 		vec3 transmitted = mix(refracted_scene * absorption_tint, jewel_deep, depth_t * (is_small_pool ? 0.68 : 0.54)) + caustics;
 
 		// Tight, organic, noise-broken shoreline & pier foam lace (zero frosted pond halos or zebra rock rings!).
-		float edge_fade = smoothstep(0.0, is_small_pool ? 0.18 : (use_river_flow ? 0.16 : 0.12), depth_diff);
+		float edge_fade = smoothstep(0.0, is_small_pool ? 0.20 : (use_river_flow ? 0.22 : 0.14), depth_diff);
 		float foam_reach = use_river_flow
 			? (min(max(foam_distance, 0.35), 0.95) * 0.42)
 			: (is_small_pool ? 0.36 : min(max(foam_distance, 0.45), 1.45) * 0.58);
-		float lace_n1 = ocean_vnoise(world_pos.xz * 1.45 + vec2(t * 0.18, -t * 0.14));
-		float lace_n2 = ocean_vnoise(world_pos.xz * 3.10 + vec2(-t * 0.24, t * 0.20) + vec2(7.3, 4.1));
-		float lace = lace_n1 * 0.62 + lace_n2 * 0.38;
+		float shore_foam = 0.0;
+		if (foam_vis > 0.001 && depth_diff < foam_reach + 0.30) {
+			float lace_n1 = ocean_vnoise(world_pos.xz * 1.45 + vec2(t * 0.18, -t * 0.14));
+			float lace_n2 = ocean_vnoise(world_pos.xz * 3.10 + vec2(-t * 0.24, t * 0.20) + vec2(7.3, 4.1));
+			float lace = lace_n1 * 0.62 + lace_n2 * 0.38;
 
-		float norm_d = clamp((depth_diff + (lace - 0.5) * 0.22) / max(foam_reach, 0.1), 0.0, 1.0);
-		float inner_collar = (1.0 - smoothstep(0.06, 0.34, norm_d))
-			* edge_fade
-			* smoothstep(0.30, 0.72, lace + (1.0 - norm_d) * 0.42)
-			* (is_small_pool ? 0.58 : 0.86);
+			float norm_d = clamp((depth_diff + (lace - 0.5) * 0.22) / max(foam_reach, 0.1), 0.0, 1.0);
+			float inner_collar = (1.0 - smoothstep(0.06, 0.34, norm_d))
+				* edge_fade
+				* smoothstep(0.30, 0.72, lace + (1.0 - norm_d) * 0.42)
+				* (is_small_pool ? 0.58 : 0.86);
 
-		// Subtle broken secondary receding ocean curl (disabled on rivers & small pools).
-		float trail_band = smoothstep(0.56, 0.70, norm_d) * (1.0 - smoothstep(0.76, 0.92, norm_d));
-		float trail_break = smoothstep(0.52, 0.82, lace_n2 * 0.65 + (0.5 + 0.5 * sin(depth_diff * 4.2 - TIME * 1.6)) * 0.35);
-		float outer_collar = (use_river_flow || is_small_pool)
-			? 0.0
-			: (trail_band * trail_break * 0.42);
+			// Subtle broken secondary receding ocean curl (disabled on rivers & small pools).
+			float trail_band = smoothstep(0.56, 0.70, norm_d) * (1.0 - smoothstep(0.76, 0.92, norm_d));
+			float trail_break = smoothstep(0.52, 0.82, lace_n2 * 0.65 + (0.5 + 0.5 * sin(depth_diff * 4.2 - TIME * 1.6)) * 0.35);
+			float outer_collar = (use_river_flow || is_small_pool)
+				? 0.0
+				: (trail_band * trail_break * 0.42);
 
-		// Flowing white rapid streaks hugging shallow river banks.
-		float river_rapids = 0.0;
-		if (use_river_flow) {
-			float bank_zone = (1.0 - smoothstep(0.18, 0.92, norm_d)) * edge_fade;
-			float streak = sin(UV.y * wave_scale * 54.0 - TIME * flow_speed_y * 4.4 + lace * 3.8) * 0.5 + 0.5;
-			river_rapids = bank_zone * smoothstep(0.68, 0.94, streak * 0.62 + lace * 0.52) * 0.48;
+			// Flowing white rapid streaks hugging shallow river banks.
+			float river_rapids = 0.0;
+			if (use_river_flow) {
+				float bank_zone = (1.0 - smoothstep(0.18, 0.92, norm_d)) * edge_fade;
+				float streak = sin(UV.y * wave_scale * 54.0 - TIME * flow_speed_y * 4.4 + lace * 3.8) * 0.5 + 0.5;
+				river_rapids = bank_zone * smoothstep(0.68, 0.94, streak * 0.62 + lace * 0.52) * 0.48;
+			}
+
+			shore_foam = clamp(max(max(inner_collar, outer_collar), river_rapids), 0.0, 1.0)
+				* foam_vis
+				* (use_river_flow ? 0.78 : 0.88);
 		}
-
-		float shore_foam = clamp(max(max(inner_collar, outer_collar), river_rapids), 0.0, 1.0)
-			* foam_vis
-			* (use_river_flow ? 0.78 : 0.88);
 		float crest_foam = (use_river_flow || is_small_pool) ? 0.0 : (smoothstep(0.84, 0.97, h0) * fine_fade * 0.14);
-		float foam = clamp(max(max(shore_foam, crest_foam), ferret_ripple_foam), 0.0, 1.0);
+		float foam = clamp(max(max(shore_foam, crest_foam), ferret_ripple_foam * edge_fade), 0.0, 1.0);
 
 		// Jewel turquoise-to-sapphire water body with soft organic wave highlights.
 		vec3 surface_col = mix(jewel_shallow, jewel_deep, smoothstep(0.0, 0.92, depth_t));
@@ -409,8 +444,12 @@ void fragment() {
 		// Twinkling AGX-safe sun sparkles modulated by fine capillary wave shimmer.
 		vec3 half_v = normalize(view_sun + VIEW);
 		float ndh = max(dot(water_n, half_v), 0.0);
-		float sparkle_n = 0.65 + 0.55 * ocean_vnoise(world_pos.xz * 2.2 + vec2(t * 0.8, -t * 0.6));
-		float glint = (pow(ndh, 240.0) * specular_intensity * 1.15 * sparkle_n + pow(ndh, 36.0) * specular_intensity * 0.14)
+		float sparkle_term = 0.0;
+		if (ndh > 0.85) {
+			float sparkle_n = 0.65 + 0.55 * ocean_vnoise(world_pos.xz * 2.2 + vec2(t * 0.8, -t * 0.6));
+			sparkle_term = pow(ndh, 240.0) * specular_intensity * 1.15 * sparkle_n;
+		}
+		float glint = (sparkle_term + pow(ndh, 36.0) * specular_intensity * 0.14)
 			* mix(0.22, 1.0, fine_fade)
 			* (1.0 - foam * 0.82);
 

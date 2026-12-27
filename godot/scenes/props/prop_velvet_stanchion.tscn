@@ -10,7 +10,7 @@ bounce = 0.26
 height = 0.92
 radius = 0.2
 
-[node name="Prop_VelvetStanchion" type="RigidBody3D" unique_id=1208209017]
+[node name="Prop_VelvetStanchion" type="RigidBody3D" unique_id=1999707801]
 mass = 5.0
 physics_material_override = SubResource("PhysicsMaterial_56lwm")
 linear_damp = 0.14
@@ -18,12 +18,12 @@ angular_damp = 0.28
 metadata/prop_kind = "velvet_stanchion"
 metadata/_edit_group_ = true
 
-[node name="Collision" type="CollisionShape3D" parent="." unique_id=244067919]
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=279243940]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
 shape = SubResource("CylinderShape3D_6pe6l")
 
-[node name="Visuals" type="Node3D" parent="." unique_id=1776006423]
+[node name="Visuals" type="Node3D" parent="." unique_id=738141978]
 
-[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=970687389]
+[node name="Mesh" type="MeshInstance3D" parent="Visuals" unique_id=1826788205]
 visibility_range_end = 85.0
 mesh = ExtResource("1_56lwm")

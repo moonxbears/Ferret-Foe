@@ -235,318 +235,318 @@ bounce = 0.46
 friction = 0.54
 bounce = 0.24
 
-[node name="LM_HeritageAmphitheater" type="Node3D" unique_id=81003431]
+[node name="LM_HeritageAmphitheater" type="Node3D" unique_id=1216053667]
 
-[node name="BackstageHall" type="Node3D" parent="." unique_id=1969323764]
+[node name="BackstageHall" type="Node3D" parent="." unique_id=688323848]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10.5)
 
-[node name="Floor" type="StaticBody3D" parent="BackstageHall" unique_id=1098005621]
+[node name="Floor" type="StaticBody3D" parent="BackstageHall" unique_id=1703864167]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="BackstageHall/Floor" unique_id=277530987]
+[node name="Mesh" type="MeshInstance3D" parent="BackstageHall/Floor" unique_id=112036445]
 material_override = ExtResource("3_mvgaw")
 visibility_range_end = 130.0
 mesh = SubResource("BoxMesh_5c5u2")
 
-[node name="Collision" type="CollisionShape3D" parent="BackstageHall/Floor" unique_id=545590386]
+[node name="Collision" type="CollisionShape3D" parent="BackstageHall/Floor" unique_id=896516754]
 shape = SubResource("BoxShape3D_uae8c")
 
-[node name="Roof" type="StaticBody3D" parent="BackstageHall" unique_id=1096698861]
+[node name="Roof" type="StaticBody3D" parent="BackstageHall" unique_id=2128155498]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.58, 0)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="BackstageHall/Roof" unique_id=422544410]
+[node name="Mesh" type="MeshInstance3D" parent="BackstageHall/Roof" unique_id=143512361]
 material_override = ExtResource("7_marpb")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_fxt0h")
 
-[node name="Collision" type="CollisionShape3D" parent="BackstageHall/Roof" unique_id=485561188]
+[node name="Collision" type="CollisionShape3D" parent="BackstageHall/Roof" unique_id=1004470975]
 shape = SubResource("BoxShape3D_fegqw")
 
-[node name="FrontWallLeft" type="StaticBody3D" parent="BackstageHall" unique_id=1682005182]
+[node name="FrontWallLeft" type="StaticBody3D" parent="BackstageHall" unique_id=1679349304]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.05, 2.7, 3.75)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="BackstageHall/FrontWallLeft" unique_id=1741723191]
+[node name="Mesh" type="MeshInstance3D" parent="BackstageHall/FrontWallLeft" unique_id=214273972]
 material_override = ExtResource("1_e4ynp")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_76di5")
 
-[node name="Collision" type="CollisionShape3D" parent="BackstageHall/FrontWallLeft" unique_id=1578919896]
+[node name="Collision" type="CollisionShape3D" parent="BackstageHall/FrontWallLeft" unique_id=309829001]
 shape = SubResource("BoxShape3D_b60nh")
 
-[node name="FrontWallRight" type="StaticBody3D" parent="BackstageHall" unique_id=774949873]
+[node name="FrontWallRight" type="StaticBody3D" parent="BackstageHall" unique_id=2127916360]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.05, 2.7, 3.75)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="BackstageHall/FrontWallRight" unique_id=941552926]
+[node name="Mesh" type="MeshInstance3D" parent="BackstageHall/FrontWallRight" unique_id=818864539]
 material_override = ExtResource("1_e4ynp")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_mxlni")
 
-[node name="Collision" type="CollisionShape3D" parent="BackstageHall/FrontWallRight" unique_id=1822151683]
+[node name="Collision" type="CollisionShape3D" parent="BackstageHall/FrontWallRight" unique_id=397562311]
 shape = SubResource("BoxShape3D_cxmhp")
 
-[node name="FrontLintel" type="StaticBody3D" parent="BackstageHall" unique_id=496633873]
+[node name="FrontLintel" type="StaticBody3D" parent="BackstageHall" unique_id=761089321]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.3, 3.75)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="BackstageHall/FrontLintel" unique_id=1174980028]
+[node name="Mesh" type="MeshInstance3D" parent="BackstageHall/FrontLintel" unique_id=1678028964]
 material_override = ExtResource("1_e4ynp")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_geoke")
 
-[node name="Collision" type="CollisionShape3D" parent="BackstageHall/FrontLintel" unique_id=1520413966]
+[node name="Collision" type="CollisionShape3D" parent="BackstageHall/FrontLintel" unique_id=323460543]
 shape = SubResource("BoxShape3D_6tbcw")
 
-[node name="BackWall" type="StaticBody3D" parent="BackstageHall" unique_id=1040952901]
+[node name="BackWall" type="StaticBody3D" parent="BackstageHall" unique_id=13661727]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, -3.75)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="BackstageHall/BackWall" unique_id=971512074]
+[node name="Mesh" type="MeshInstance3D" parent="BackstageHall/BackWall" unique_id=587153787]
 material_override = ExtResource("1_e4ynp")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_t6po1")
 
-[node name="Collision" type="CollisionShape3D" parent="BackstageHall/BackWall" unique_id=581455892]
+[node name="Collision" type="CollisionShape3D" parent="BackstageHall/BackWall" unique_id=1646687427]
 shape = SubResource("BoxShape3D_liq1v")
 
-[node name="LeftWallFront" type="StaticBody3D" parent="BackstageHall" unique_id=1213395444]
+[node name="LeftWallFront" type="StaticBody3D" parent="BackstageHall" unique_id=1029721545]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 2.7, 2.15)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="BackstageHall/LeftWallFront" unique_id=288539333]
+[node name="Mesh" type="MeshInstance3D" parent="BackstageHall/LeftWallFront" unique_id=1005739467]
 material_override = ExtResource("1_e4ynp")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_0y0em")
 
-[node name="Collision" type="CollisionShape3D" parent="BackstageHall/LeftWallFront" unique_id=904653523]
+[node name="Collision" type="CollisionShape3D" parent="BackstageHall/LeftWallFront" unique_id=308691861]
 shape = SubResource("BoxShape3D_jnm8r")
 
-[node name="LeftWallBack" type="StaticBody3D" parent="BackstageHall" unique_id=1031201746]
+[node name="LeftWallBack" type="StaticBody3D" parent="BackstageHall" unique_id=1447173510]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 2.7, -2.15)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="BackstageHall/LeftWallBack" unique_id=1901396983]
+[node name="Mesh" type="MeshInstance3D" parent="BackstageHall/LeftWallBack" unique_id=1070110827]
 material_override = ExtResource("1_e4ynp")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_ttuor")
 
-[node name="Collision" type="CollisionShape3D" parent="BackstageHall/LeftWallBack" unique_id=168255601]
+[node name="Collision" type="CollisionShape3D" parent="BackstageHall/LeftWallBack" unique_id=1230872009]
 shape = SubResource("BoxShape3D_rfwlh")
 
-[node name="LeftVentLintel" type="StaticBody3D" parent="BackstageHall" unique_id=1108736172]
+[node name="LeftVentLintel" type="StaticBody3D" parent="BackstageHall" unique_id=131756009]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 3.2250001, 0)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="BackstageHall/LeftVentLintel" unique_id=1663378166]
+[node name="Mesh" type="MeshInstance3D" parent="BackstageHall/LeftVentLintel" unique_id=503867039]
 material_override = ExtResource("1_e4ynp")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_yhna4")
 
-[node name="Collision" type="CollisionShape3D" parent="BackstageHall/LeftVentLintel" unique_id=1982909593]
+[node name="Collision" type="CollisionShape3D" parent="BackstageHall/LeftVentLintel" unique_id=839903704]
 shape = SubResource("BoxShape3D_wt6qo")
 
-[node name="RightWall" type="StaticBody3D" parent="BackstageHall" unique_id=1046298557]
+[node name="RightWall" type="StaticBody3D" parent="BackstageHall" unique_id=1583217401]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2.7, 0)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="BackstageHall/RightWall" unique_id=1480663847]
+[node name="Mesh" type="MeshInstance3D" parent="BackstageHall/RightWall" unique_id=1545867938]
 material_override = ExtResource("1_e4ynp")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_nkasu")
 
-[node name="Collision" type="CollisionShape3D" parent="BackstageHall/RightWall" unique_id=650513084]
+[node name="Collision" type="CollisionShape3D" parent="BackstageHall/RightWall" unique_id=1591420633]
 shape = SubResource("BoxShape3D_4vpyg")
 
-[node name="VentFrame" type="Node3D" parent="BackstageHall" unique_id=1048363119]
+[node name="VentFrame" type="Node3D" parent="BackstageHall" unique_id=1827041439]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 0)
 
-[node name="TopTrim" type="MeshInstance3D" parent="BackstageHall/VentFrame" unique_id=1512268054]
+[node name="TopTrim" type="MeshInstance3D" parent="BackstageHall/VentFrame" unique_id=219286771]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1099999, 0)
 material_override = ExtResource("11_dr6id")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_rp00b")
 
-[node name="LeftTrim" type="MeshInstance3D" parent="BackstageHall/VentFrame" unique_id=651383010]
+[node name="LeftTrim" type="MeshInstance3D" parent="BackstageHall/VentFrame" unique_id=1422425376]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0.61)
 material_override = ExtResource("11_dr6id")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_we2ql")
 
-[node name="RightTrim" type="MeshInstance3D" parent="BackstageHall/VentFrame" unique_id=1801361223]
+[node name="RightTrim" type="MeshInstance3D" parent="BackstageHall/VentFrame" unique_id=1241975899]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, -0.61)
 material_override = ExtResource("11_dr6id")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_mq7lk")
 
-[node name="ShellTrim" type="Node3D" parent="BackstageHall" unique_id=88692910]
+[node name="ShellTrim" type="Node3D" parent="BackstageHall" unique_id=814842177]
 
-[node name="DoorJambLeft" type="MeshInstance3D" parent="BackstageHall/ShellTrim" unique_id=1361925602]
+[node name="DoorJambLeft" type="MeshInstance3D" parent="BackstageHall/ShellTrim" unique_id=638310936]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1999998, 1.6, 3.75)
 material_override = ExtResource("3_mvgaw")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_r18aw")
 
-[node name="DoorJambRight" type="MeshInstance3D" parent="BackstageHall/ShellTrim" unique_id=560424178]
+[node name="DoorJambRight" type="MeshInstance3D" parent="BackstageHall/ShellTrim" unique_id=1623842454]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1999998, 1.6, 3.75)
 material_override = ExtResource("3_mvgaw")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_gntbp")
 
-[node name="DoorLintel" type="MeshInstance3D" parent="BackstageHall/ShellTrim" unique_id=802967215]
+[node name="DoorLintel" type="MeshInstance3D" parent="BackstageHall/ShellTrim" unique_id=1113874559]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.31, 3.75)
 material_override = ExtResource("3_mvgaw")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_4hoxi")
 
-[node name="DoorLintelCap" type="MeshInstance3D" parent="BackstageHall/ShellTrim" unique_id=164425686]
+[node name="DoorLintelCap" type="MeshInstance3D" parent="BackstageHall/ShellTrim" unique_id=537862551]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4650002, 3.75)
 material_override = ExtResource("3_mvgaw")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_p3fbn")
 
-[node name="ThresholdStepUpper" type="MeshInstance3D" parent="BackstageHall/ShellTrim" unique_id=1782289740]
+[node name="ThresholdStepUpper" type="MeshInstance3D" parent="BackstageHall/ShellTrim" unique_id=1882851401]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 4.175)
 material_override = ExtResource("5_gntbp")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_h8rio")
 
-[node name="ThresholdStepLower" type="MeshInstance3D" parent="BackstageHall/ShellTrim" unique_id=1769755057]
+[node name="ThresholdStepLower" type="MeshInstance3D" parent="BackstageHall/ShellTrim" unique_id=397774774]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 4.645)
 material_override = ExtResource("5_gntbp")
 cast_shadow = 0
 visibility_range_end = 72.0
 mesh = SubResource("BoxMesh_glop1")
 
-[node name="CornerPilaster_NW" type="MeshInstance3D" parent="BackstageHall/ShellTrim" unique_id=1254627930]
+[node name="CornerPilaster_NW" type="MeshInstance3D" parent="BackstageHall/ShellTrim" unique_id=949145483]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.063, 2.7, -3.813)
 material_override = ExtResource("3_mvgaw")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_q0a53")
 
-[node name="CornerPilaster_NE" type="MeshInstance3D" parent="BackstageHall/ShellTrim" unique_id=1554722876]
+[node name="CornerPilaster_NE" type="MeshInstance3D" parent="BackstageHall/ShellTrim" unique_id=2079660467]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.063, 2.7, -3.813)
 material_override = ExtResource("3_mvgaw")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_jyd1n")
 
-[node name="CornerPilaster_SW" type="MeshInstance3D" parent="BackstageHall/ShellTrim" unique_id=1496040185]
+[node name="CornerPilaster_SW" type="MeshInstance3D" parent="BackstageHall/ShellTrim" unique_id=1917538244]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.063, 2.7, 3.813)
 material_override = ExtResource("3_mvgaw")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_vrqql")
 
-[node name="CornerPilaster_SE" type="MeshInstance3D" parent="BackstageHall/ShellTrim" unique_id=1991930943]
+[node name="CornerPilaster_SE" type="MeshInstance3D" parent="BackstageHall/ShellTrim" unique_id=922739026]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.063, 2.7, 3.813)
 material_override = ExtResource("3_mvgaw")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_cgaaw")
 
-[node name="CorniceFront" type="MeshInstance3D" parent="BackstageHall/ShellTrim" unique_id=163374866]
+[node name="CorniceFront" type="MeshInstance3D" parent="BackstageHall/ShellTrim" unique_id=147370687]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.3076, 3.97)
 material_override = ExtResource("3_mvgaw")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_1wksd")
 
-[node name="CorniceBack" type="MeshInstance3D" parent="BackstageHall/ShellTrim" unique_id=1566934742]
+[node name="CorniceBack" type="MeshInstance3D" parent="BackstageHall/ShellTrim" unique_id=1096879185]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.3076, -3.97)
 material_override = ExtResource("3_mvgaw")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_7feoe")
 
-[node name="CorniceLeft" type="MeshInstance3D" parent="BackstageHall/ShellTrim" unique_id=491530097]
+[node name="CorniceLeft" type="MeshInstance3D" parent="BackstageHall/ShellTrim" unique_id=575316013]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.22, 5.3076, 0)
 material_override = ExtResource("3_mvgaw")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_oq1t1")
 
-[node name="CorniceRight" type="MeshInstance3D" parent="BackstageHall/ShellTrim" unique_id=1551746155]
+[node name="CorniceRight" type="MeshInstance3D" parent="BackstageHall/ShellTrim" unique_id=496613371]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.22, 5.3076, 0)
 material_override = ExtResource("3_mvgaw")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_l67ta")
 
-[node name="CorniceLipFront" type="MeshInstance3D" parent="BackstageHall/ShellTrim" unique_id=1297153836]
+[node name="CorniceLipFront" type="MeshInstance3D" parent="BackstageHall/ShellTrim" unique_id=916253986]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.1476, 3.89)
 material_override = ExtResource("3_mvgaw")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_iai18")
 
-[node name="CorniceLipBack" type="MeshInstance3D" parent="BackstageHall/ShellTrim" unique_id=505112527]
+[node name="CorniceLipBack" type="MeshInstance3D" parent="BackstageHall/ShellTrim" unique_id=1856081149]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.1476, -3.89)
 material_override = ExtResource("3_mvgaw")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_vcqq5")
 
-[node name="CorniceLipLeft" type="MeshInstance3D" parent="BackstageHall/ShellTrim" unique_id=936204533]
+[node name="CorniceLipLeft" type="MeshInstance3D" parent="BackstageHall/ShellTrim" unique_id=750129681]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.14, 5.1476, 0)
 material_override = ExtResource("3_mvgaw")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_ex3fl")
 
-[node name="CorniceLipRight" type="MeshInstance3D" parent="BackstageHall/ShellTrim" unique_id=409070757]
+[node name="CorniceLipRight" type="MeshInstance3D" parent="BackstageHall/ShellTrim" unique_id=428876810]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.14, 5.1476, 0)
 material_override = ExtResource("3_mvgaw")
 cast_shadow = 0
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_15ciw")
 
-[node name="Interior" type="Node3D" parent="BackstageHall" unique_id=20069259]
+[node name="Interior" type="Node3D" parent="BackstageHall" unique_id=78982822]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0)
 
-[node name="ArchMesh" type="MeshInstance3D" parent="BackstageHall/Interior" unique_id=133458418]
+[node name="ArchMesh" type="MeshInstance3D" parent="BackstageHall/Interior" unique_id=1969144564]
 cast_shadow = 0
 visibility_range_end = 150.0
 mesh = ExtResource("6_uae8c")
 
-[node name="InteriorCollision" type="StaticBody3D" parent="BackstageHall/Interior" unique_id=1254338436]
+[node name="InteriorCollision" type="StaticBody3D" parent="BackstageHall/Interior" unique_id=1604553623]
 
-[node name="WallCol_01" type="CollisionShape3D" parent="BackstageHall/Interior/InteriorCollision" unique_id=1131358350]
+[node name="WallCol_01" type="CollisionShape3D" parent="BackstageHall/Interior/InteriorCollision" unique_id=1394604109]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.601, 2.5800002, -2.1490002)
 shape = SubResource("BoxShape3D_21ku8")
 
-[node name="WallCol_02" type="CollisionShape3D" parent="BackstageHall/Interior/InteriorCollision" unique_id=599845755]
+[node name="WallCol_02" type="CollisionShape3D" parent="BackstageHall/Interior/InteriorCollision" unique_id=520339164]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.601, 2.5800002, 2.349)
 shape = SubResource("BoxShape3D_wgjk0")
 
-[node name="WallCol_03" type="CollisionShape3D" parent="BackstageHall/Interior/InteriorCollision" unique_id=187761240]
+[node name="WallCol_03" type="CollisionShape3D" parent="BackstageHall/Interior/InteriorCollision" unique_id=1768321492]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.601, 3.9050002, 0.20000002)
 shape = SubResource("BoxShape3D_myjek")
 
-[node name="WallCol_04" type="CollisionShape3D" parent="BackstageHall/Interior/InteriorCollision" unique_id=360565863]
+[node name="WallCol_04" type="CollisionShape3D" parent="BackstageHall/Interior/InteriorCollision" unique_id=366253376]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.601, 2.5800002, -2.1490002)
 shape = SubResource("BoxShape3D_thsv1")
 
-[node name="WallCol_05" type="CollisionShape3D" parent="BackstageHall/Interior/InteriorCollision" unique_id=2081810434]
+[node name="WallCol_05" type="CollisionShape3D" parent="BackstageHall/Interior/InteriorCollision" unique_id=1771480542]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.601, 2.5800002, 2.349)
 shape = SubResource("BoxShape3D_meqgk")
 
-[node name="WallCol_06" type="CollisionShape3D" parent="BackstageHall/Interior/InteriorCollision" unique_id=1662859992]
+[node name="WallCol_06" type="CollisionShape3D" parent="BackstageHall/Interior/InteriorCollision" unique_id=1220596895]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.601, 3.9050002, 0.20000002)
 shape = SubResource("BoxShape3D_y4tah")
 
-[node name="InteriorProbe" type="ReflectionProbe" parent="BackstageHall" unique_id=263324087]
+[node name="InteriorProbe" type="ReflectionProbe" parent="BackstageHall" unique_id=704983454]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0780003, 0)
 intensity = 0.84
 size = Vector3(15.900001, 5.9600005, 7.4)
@@ -556,7 +556,7 @@ ambient_mode = 2
 ambient_color = Color(1, 0.8, 0.44, 1)
 ambient_color_energy = 0.42
 
-[node name="InteriorFillLight" type="OmniLight3D" parent="BackstageHall" unique_id=279563477]
+[node name="InteriorFillLight" type="OmniLight3D" parent="BackstageHall" unique_id=1961513018]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.978, 3.1296003, 0)
 light_color = Color(1, 0.78, 0.42, 1)
 light_energy = 0.6336
@@ -565,9 +565,9 @@ light_specular = 0.12
 omni_range = 11.448001
 omni_attenuation = 0.85
 
-[node name="InteriorFillWing_1" type="Node3D" parent="BackstageHall" unique_id=540990163]
+[node name="InteriorFillWing_1" type="Node3D" parent="BackstageHall" unique_id=426143258]
 
-[node name="InteriorFillLight" type="OmniLight3D" parent="BackstageHall/InteriorFillWing_1" unique_id=538287040]
+[node name="InteriorFillLight" type="OmniLight3D" parent="BackstageHall/InteriorFillWing_1" unique_id=1229412250]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.978, 3.1296003, 0)
 light_color = Color(1, 0.78, 0.42, 1)
 light_energy = 0.6336
@@ -576,7 +576,7 @@ light_specular = 0.12
 omni_range = 11.448001
 omni_attenuation = 0.85
 
-[node name="DoorwayGlowLight" type="OmniLight3D" parent="BackstageHall" unique_id=2068590848]
+[node name="DoorwayGlowLight" type="OmniLight3D" parent="BackstageHall" unique_id=1927913795]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5440001, 3.18)
 light_color = Color(1, 0.74, 0.3, 1)
 light_energy = 1.85
@@ -586,374 +586,374 @@ distance_fade_begin = 55.0
 distance_fade_length = 18.0
 omni_range = 9.5
 
-[node name="BackstageHallObjects" type="Node3D" parent="." unique_id=851456489]
+[node name="BackstageHallObjects" type="Node3D" parent="." unique_id=990637970]
 
-[node name="SofaVelvet_01" type="StaticBody3D" parent="BackstageHallObjects" unique_id=1223822887 instance=ExtResource("7_fxt0h")]
+[node name="SofaVelvet_01" type="StaticBody3D" parent="BackstageHallObjects" unique_id=1743033310 instance=ExtResource("7_fxt0h")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1255, 0.24, -13.22)
 metadata/_edit_group_ = true
 metadata/catalog_id = "sofa_velvet"
 metadata/catalog_category = "furniture"
 
-[node name="CoffeeTableWood_02" type="StaticBody3D" parent="BackstageHallObjects" unique_id=1174314769 instance=ExtResource("8_fegqw")]
+[node name="CoffeeTableWood_02" type="StaticBody3D" parent="BackstageHallObjects" unique_id=21365591 instance=ExtResource("8_fegqw")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1255, 0.24, -10.1)
 metadata/_edit_group_ = true
 metadata/catalog_id = "coffee_table_wood"
 metadata/catalog_category = "furniture"
 
-[node name="BookStack_03" type="Node3D" parent="BackstageHallObjects" unique_id=341091786 instance=ExtResource("9_76di5")]
+[node name="BookStack_03" type="Node3D" parent="BackstageHallObjects" unique_id=1342900597 instance=ExtResource("9_76di5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.3855, 0.415, -10.08)
 metadata/_edit_group_ = true
 metadata/catalog_id = "book_stack"
 metadata/catalog_category = "decor"
 
-[node name="ServingTray_04" type="Node3D" parent="BackstageHallObjects" unique_id=645439891 instance=ExtResource("10_b60nh")]
+[node name="ServingTray_04" type="Node3D" parent="BackstageHallObjects" unique_id=830510950 instance=ExtResource("10_b60nh")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4055004, 0.7, -10.1)
 metadata/_edit_group_ = true
 metadata/catalog_id = "serving_tray"
 metadata/catalog_category = "decor"
 
-[node name="FloorLamp_05" type="StaticBody3D" parent="BackstageHallObjects" unique_id=1344358077 instance=ExtResource("11_mxlni")]
+[node name="FloorLamp_05" type="StaticBody3D" parent="BackstageHallObjects" unique_id=885875398 instance=ExtResource("11_mxlni")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.15, 0.24, -13.4)
 metadata/_edit_group_ = true
 metadata/catalog_id = "floor_lamp"
 metadata/catalog_category = "lighting"
 
-[node name="VanityTable_06" type="StaticBody3D" parent="BackstageHallObjects" unique_id=1724993910 instance=ExtResource("12_cxmhp")]
+[node name="VanityTable_06" type="StaticBody3D" parent="BackstageHallObjects" unique_id=2089616561 instance=ExtResource("12_cxmhp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, -13.280001)
 metadata/_edit_group_ = true
 metadata/catalog_id = "vanity_table"
 metadata/catalog_category = "furniture"
 
-[node name="HollywoodMirror_07" type="Node3D" parent="BackstageHallObjects" unique_id=950872814 instance=ExtResource("13_geoke")]
+[node name="HollywoodMirror_07" type="Node3D" parent="BackstageHallObjects" unique_id=1369631676 instance=ExtResource("13_geoke")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0799999, -13.530001)
 metadata/_edit_group_ = true
 metadata/catalog_id = "hollywood_mirror"
 metadata/catalog_category = "decor"
 
-[node name="VanityStool_08" type="StaticBody3D" parent="BackstageHallObjects" unique_id=40886874 instance=ExtResource("14_6tbcw")]
+[node name="VanityStool_08" type="StaticBody3D" parent="BackstageHallObjects" unique_id=1473074390 instance=ExtResource("14_6tbcw")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, -12.72)
 metadata/_edit_group_ = true
 metadata/catalog_id = "vanity_stool"
 metadata/catalog_category = "furniture"
 
-[node name="StorageRack_09" type="StaticBody3D" parent="BackstageHallObjects" unique_id=276991501 instance=ExtResource("15_t6po1")]
+[node name="StorageRack_09" type="StaticBody3D" parent="BackstageHallObjects" unique_id=1474583015 instance=ExtResource("15_t6po1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.1255, 0.24, -13.35)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_rack"
 metadata/catalog_category = "furniture"
 
-[node name="StorageBoxCardboard_10" type="Node3D" parent="BackstageHallObjects" unique_id=287569160 instance=ExtResource("16_liq1v")]
+[node name="StorageBoxCardboard_10" type="Node3D" parent="BackstageHallObjects" unique_id=2056797655 instance=ExtResource("16_liq1v")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6555004, 0.47, -13.33)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_box_cardboard"
 metadata/catalog_category = "decor"
 
-[node name="StorageCrateWood_11" type="Node3D" parent="BackstageHallObjects" unique_id=1373388337 instance=ExtResource("17_0y0em")]
+[node name="StorageCrateWood_11" type="Node3D" parent="BackstageHallObjects" unique_id=951283090 instance=ExtResource("17_0y0em")]
 transform = Transform3D(0.990216, 0, 0.13954312, 0, 1, 0, -0.13954312, 0, 0.990216, 5.3055, 0.47, -13.37)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_crate_wood"
 metadata/catalog_category = "decor"
 
-[node name="StorageDrumSteel_12" type="Node3D" parent="BackstageHallObjects" unique_id=508578831 instance=ExtResource("18_jnm8r")]
+[node name="StorageDrumSteel_12" type="Node3D" parent="BackstageHallObjects" unique_id=914559103 instance=ExtResource("18_jnm8r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.7555003, 0.47, -13.35)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_drum_steel"
 metadata/catalog_category = "decor"
 
-[node name="StorageBoxCardboard_13" type="Node3D" parent="BackstageHallObjects" unique_id=553212054 instance=ExtResource("16_liq1v")]
+[node name="StorageBoxCardboard_13" type="Node3D" parent="BackstageHallObjects" unique_id=1849309610 instance=ExtResource("16_liq1v")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8055, 1.11, -13.35)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_box_cardboard"
 metadata/catalog_category = "decor"
 
-[node name="StorageBoxCardboard_14" type="Node3D" parent="BackstageHallObjects" unique_id=447400928 instance=ExtResource("16_liq1v")]
+[node name="StorageBoxCardboard_14" type="Node3D" parent="BackstageHallObjects" unique_id=2123237874 instance=ExtResource("16_liq1v")]
 transform = Transform3D(0.9950042, 0, -0.09983342, 0, 1, 0, 0.09983342, 0, 0.9950042, 5.5255003, 1.11, -13.33)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_box_cardboard"
 metadata/catalog_category = "decor"
 
-[node name="StorageCrateWood_15" type="Node3D" parent="BackstageHallObjects" unique_id=918916025 instance=ExtResource("17_0y0em")]
+[node name="StorageCrateWood_15" type="Node3D" parent="BackstageHallObjects" unique_id=2007670895 instance=ExtResource("17_0y0em")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5255003, 1.75, -13.35)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_crate_wood"
 metadata/catalog_category = "decor"
 
-[node name="StorageRack_16" type="StaticBody3D" parent="BackstageHallObjects" unique_id=1814428794 instance=ExtResource("15_t6po1")]
+[node name="StorageRack_16" type="StaticBody3D" parent="BackstageHallObjects" unique_id=319471588 instance=ExtResource("15_t6po1")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.1, 0.24, -10.5)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_rack"
 metadata/catalog_category = "furniture"
 
-[node name="StorageBoxCardboard_17" type="Node3D" parent="BackstageHallObjects" unique_id=471935841 instance=ExtResource("16_liq1v")]
+[node name="StorageBoxCardboard_17" type="Node3D" parent="BackstageHallObjects" unique_id=335532987 instance=ExtResource("16_liq1v")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.08, 0.47, -10.97)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_box_cardboard"
 metadata/catalog_category = "decor"
 
-[node name="StorageCrateWood_18" type="Node3D" parent="BackstageHallObjects" unique_id=1067315342 instance=ExtResource("17_0y0em")]
+[node name="StorageCrateWood_18" type="Node3D" parent="BackstageHallObjects" unique_id=328219388 instance=ExtResource("17_0y0em")]
 transform = Transform3D(0.13954306, 0, -0.990216, 0, 1, 0, 0.990216, 0, 0.13954306, 7.12, 0.47, -10.32)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_crate_wood"
 metadata/catalog_category = "decor"
 
-[node name="StorageDrumSteel_19" type="Node3D" parent="BackstageHallObjects" unique_id=659551640 instance=ExtResource("18_jnm8r")]
+[node name="StorageDrumSteel_19" type="Node3D" parent="BackstageHallObjects" unique_id=784157014 instance=ExtResource("18_jnm8r")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.1, 0.47, -9.87)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_drum_steel"
 metadata/catalog_category = "decor"
 
-[node name="StorageBoxCardboard_20" type="Node3D" parent="BackstageHallObjects" unique_id=1014618315 instance=ExtResource("16_liq1v")]
+[node name="StorageBoxCardboard_20" type="Node3D" parent="BackstageHallObjects" unique_id=2136521314 instance=ExtResource("16_liq1v")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.1, 1.11, -10.82)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_box_cardboard"
 metadata/catalog_category = "decor"
 
-[node name="StorageBoxCardboard_21" type="Node3D" parent="BackstageHallObjects" unique_id=1145166748 instance=ExtResource("16_liq1v")]
+[node name="StorageBoxCardboard_21" type="Node3D" parent="BackstageHallObjects" unique_id=117230213 instance=ExtResource("16_liq1v")]
 transform = Transform3D(-0.09983348, 0, -0.9950042, 0, 1, 0, 0.9950042, 0, -0.09983348, 7.08, 1.11, -10.1)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_box_cardboard"
 metadata/catalog_category = "decor"
 
-[node name="StorageCrateWood_22" type="Node3D" parent="BackstageHallObjects" unique_id=1725298020 instance=ExtResource("17_0y0em")]
+[node name="StorageCrateWood_22" type="Node3D" parent="BackstageHallObjects" unique_id=151643641 instance=ExtResource("17_0y0em")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.1, 1.75, -10.1)
 metadata/_edit_group_ = true
 metadata/catalog_id = "storage_crate_wood"
 metadata/catalog_category = "decor"
 
-[node name="WallArtLandscape04_23" type="Node3D" parent="BackstageHallObjects" unique_id=111543978 instance=ExtResource("19_ttuor")]
+[node name="WallArtLandscape04_23" type="Node3D" parent="BackstageHallObjects" unique_id=375613051 instance=ExtResource("19_ttuor")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.0505, 2.02, -13.872)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_art_landscape_04"
 metadata/catalog_category = "decor"
 
-[node name="WallSconceBrass_24" type="Node3D" parent="BackstageHallObjects" unique_id=522464405 instance=ExtResource("20_rfwlh")]
+[node name="WallSconceBrass_24" type="Node3D" parent="BackstageHallObjects" unique_id=249347093 instance=ExtResource("20_rfwlh")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.9005, 2.1, -13.872)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallSconceBrass_25" type="Node3D" parent="BackstageHallObjects" unique_id=1903461771 instance=ExtResource("20_rfwlh")]
+[node name="WallSconceBrass_25" type="Node3D" parent="BackstageHallObjects" unique_id=1445278326 instance=ExtResource("20_rfwlh")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2005, 2.1, -13.872)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallArtLandscape01_26" type="Node3D" parent="BackstageHallObjects" unique_id=731196075 instance=ExtResource("21_yhna4")]
+[node name="WallArtLandscape01_26" type="Node3D" parent="BackstageHallObjects" unique_id=580447869 instance=ExtResource("21_yhna4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.02, -13.872)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_art_landscape_01"
 metadata/catalog_category = "decor"
 
-[node name="WallSconceBrass_27" type="Node3D" parent="BackstageHallObjects" unique_id=666180336 instance=ExtResource("20_rfwlh")]
+[node name="WallSconceBrass_27" type="Node3D" parent="BackstageHallObjects" unique_id=1833763011 instance=ExtResource("20_rfwlh")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.85, 2.1, -13.872)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallSconceBrass_28" type="Node3D" parent="BackstageHallObjects" unique_id=2063300768 instance=ExtResource("20_rfwlh")]
+[node name="WallSconceBrass_28" type="Node3D" parent="BackstageHallObjects" unique_id=1126102081 instance=ExtResource("20_rfwlh")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85, 2.1, -13.872)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallArtLandscape02_29" type="Node3D" parent="BackstageHallObjects" unique_id=1228093083 instance=ExtResource("22_wt6qo")]
+[node name="WallArtLandscape02_29" type="Node3D" parent="BackstageHallObjects" unique_id=1519693558 instance=ExtResource("22_wt6qo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.0505, 2.02, -13.872)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_art_landscape_02"
 metadata/catalog_category = "decor"
 
-[node name="WallSconceBrass_30" type="Node3D" parent="BackstageHallObjects" unique_id=232686512 instance=ExtResource("20_rfwlh")]
+[node name="WallSconceBrass_30" type="Node3D" parent="BackstageHallObjects" unique_id=564138347 instance=ExtResource("20_rfwlh")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2005, 2.1, -13.872)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallSconceBrass_31" type="Node3D" parent="BackstageHallObjects" unique_id=1399003263 instance=ExtResource("20_rfwlh")]
+[node name="WallSconceBrass_31" type="Node3D" parent="BackstageHallObjects" unique_id=951257256 instance=ExtResource("20_rfwlh")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.9005, 2.1, -13.872)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallArtLandscape02_32" type="Node3D" parent="BackstageHallObjects" unique_id=276480385 instance=ExtResource("22_wt6qo")]
+[node name="WallArtLandscape02_32" type="Node3D" parent="BackstageHallObjects" unique_id=1692408150 instance=ExtResource("22_wt6qo")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.622, 2.02, -11.68)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_art_landscape_02"
 metadata/catalog_category = "decor"
 
-[node name="WallSconceBrass_33" type="Node3D" parent="BackstageHallObjects" unique_id=2127010530 instance=ExtResource("20_rfwlh")]
+[node name="WallSconceBrass_33" type="Node3D" parent="BackstageHallObjects" unique_id=306050772 instance=ExtResource("20_rfwlh")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.622, 2.1, -12.53)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallSconceBrass_34" type="Node3D" parent="BackstageHallObjects" unique_id=1749497741 instance=ExtResource("20_rfwlh")]
+[node name="WallSconceBrass_34" type="Node3D" parent="BackstageHallObjects" unique_id=1604899392 instance=ExtResource("20_rfwlh")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.622, 2.1, -10.83)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallArtLandscape03_35" type="Node3D" parent="BackstageHallObjects" unique_id=422589859 instance=ExtResource("23_nkasu")]
+[node name="WallArtLandscape03_35" type="Node3D" parent="BackstageHallObjects" unique_id=1591147538 instance=ExtResource("23_nkasu")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.622, 2.02, -9.32)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_art_landscape_03"
 metadata/catalog_category = "decor"
 
-[node name="WallSconceBrass_36" type="Node3D" parent="BackstageHallObjects" unique_id=1648310946 instance=ExtResource("20_rfwlh")]
+[node name="WallSconceBrass_36" type="Node3D" parent="BackstageHallObjects" unique_id=436493987 instance=ExtResource("20_rfwlh")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.622, 2.1, -10.17)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallSconceBrass_37" type="Node3D" parent="BackstageHallObjects" unique_id=459712318 instance=ExtResource("20_rfwlh")]
+[node name="WallSconceBrass_37" type="Node3D" parent="BackstageHallObjects" unique_id=1190539335 instance=ExtResource("20_rfwlh")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.622, 2.1, -8.469999)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallArtLandscape03_38" type="Node3D" parent="BackstageHallObjects" unique_id=32415252 instance=ExtResource("23_nkasu")]
+[node name="WallArtLandscape03_38" type="Node3D" parent="BackstageHallObjects" unique_id=1433688368 instance=ExtResource("23_nkasu")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -7.622, 2.02, -12.46)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_art_landscape_03"
 metadata/catalog_category = "decor"
 
-[node name="WallArtLandscape04_39" type="Node3D" parent="BackstageHallObjects" unique_id=546055323 instance=ExtResource("19_ttuor")]
+[node name="WallArtLandscape04_39" type="Node3D" parent="BackstageHallObjects" unique_id=818673185 instance=ExtResource("19_ttuor")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -7.622, 2.02, -8.54)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_art_landscape_04"
 metadata/catalog_category = "decor"
 
-[node name="WallArtLandscape01_40" type="Node3D" parent="BackstageHallObjects" unique_id=234149570 instance=ExtResource("21_yhna4")]
+[node name="WallArtLandscape01_40" type="Node3D" parent="BackstageHallObjects" unique_id=107195541 instance=ExtResource("21_yhna4")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.5210001, 2.02, -12.649)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_art_landscape_01"
 metadata/catalog_category = "decor"
 
-[node name="WallSconceBrass_41" type="Node3D" parent="BackstageHallObjects" unique_id=717785329 instance=ExtResource("20_rfwlh")]
+[node name="WallSconceBrass_41" type="Node3D" parent="BackstageHallObjects" unique_id=1856895714 instance=ExtResource("20_rfwlh")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.5210001, 2.1, -8.151)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WallArtLandscape03_42" type="Node3D" parent="BackstageHallObjects" unique_id=2143185172 instance=ExtResource("23_nkasu")]
+[node name="WallArtLandscape03_42" type="Node3D" parent="BackstageHallObjects" unique_id=1952311834 instance=ExtResource("23_nkasu")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2.5210001, 2.02, -12.649)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_art_landscape_03"
 metadata/catalog_category = "decor"
 
-[node name="WallSconceBrass_43" type="Node3D" parent="BackstageHallObjects" unique_id=297569236 instance=ExtResource("20_rfwlh")]
+[node name="WallSconceBrass_43" type="Node3D" parent="BackstageHallObjects" unique_id=2120069682 instance=ExtResource("20_rfwlh")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2.5210001, 2.1, -8.151)
 metadata/_edit_group_ = true
 metadata/catalog_id = "wall_sconce_brass"
 metadata/catalog_category = "lighting"
 
-[node name="WelcomeMatVelvet_44" type="Node3D" parent="BackstageHallObjects" unique_id=1843236670 instance=ExtResource("24_4vpyg")]
+[node name="WelcomeMatVelvet_44" type="Node3D" parent="BackstageHallObjects" unique_id=1105585598 instance=ExtResource("24_4vpyg")]
 transform = Transform3D(2.2, 0, 0, 0, 1, 0, 0, 0, 0.86, 0, 0.255, -7.69)
 metadata/_edit_group_ = true
 metadata/catalog_id = "welcome_mat_velvet"
 metadata/catalog_category = "decor"
 
-[node name="CeilingPendantBrass_45" type="Node3D" parent="BackstageHallObjects" unique_id=8076981 instance=ExtResource("25_rp00b")]
+[node name="CeilingPendantBrass_45" type="Node3D" parent="BackstageHallObjects" unique_id=392376686 instance=ExtResource("25_rp00b")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1255, 5.37, -10.5)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_pendant_brass"
 metadata/catalog_category = "lighting"
 
-[node name="CeilingPendantBrass_46" type="Node3D" parent="BackstageHallObjects" unique_id=1609616325 instance=ExtResource("25_rp00b")]
+[node name="CeilingPendantBrass_46" type="Node3D" parent="BackstageHallObjects" unique_id=2063419860 instance=ExtResource("25_rp00b")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.37, -10.5)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_pendant_brass"
 metadata/catalog_category = "lighting"
 
-[node name="CeilingPendantBrass_47" type="Node3D" parent="BackstageHallObjects" unique_id=2099027404 instance=ExtResource("25_rp00b")]
+[node name="CeilingPendantBrass_47" type="Node3D" parent="BackstageHallObjects" unique_id=1512290279 instance=ExtResource("25_rp00b")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.1254997, 5.37, -10.5)
 metadata/_edit_group_ = true
 metadata/catalog_id = "ceiling_pendant_brass"
 metadata/catalog_category = "lighting"
 
-[node name="StageDeck" type="StaticBody3D" parent="." unique_id=1181017190]
+[node name="StageDeck" type="StaticBody3D" parent="." unique_id=1879166296]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -2)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="StageDeck" unique_id=1772116892]
+[node name="Mesh" type="MeshInstance3D" parent="StageDeck" unique_id=928786412]
 material_override = ExtResource("3_mvgaw")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_clgut")
 
-[node name="Collision" type="CollisionShape3D" parent="StageDeck" unique_id=1464672702]
+[node name="Collision" type="CollisionShape3D" parent="StageDeck" unique_id=1559046596]
 shape = SubResource("BoxShape3D_g3lbb")
 
-[node name="SpeakerStackWest" type="StaticBody3D" parent="." unique_id=601702347 instance=ExtResource("26_we2ql")]
+[node name="SpeakerStackWest" type="StaticBody3D" parent="." unique_id=2012861668 instance=ExtResource("26_we2ql")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 1.4, -1)
 metadata/_edit_group_ = true
 metadata/catalog_id = "stage_speaker_stack"
 metadata/catalog_category = "electronics"
 
-[node name="SpeakerStackEast" type="StaticBody3D" parent="." unique_id=606514676 instance=ExtResource("26_we2ql")]
+[node name="SpeakerStackEast" type="StaticBody3D" parent="." unique_id=1408949382 instance=ExtResource("26_we2ql")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 1.4, -1)
 metadata/_edit_group_ = true
 metadata/catalog_id = "stage_speaker_stack"
 metadata/catalog_category = "electronics"
 
-[node name="BleacherRow_01" type="StaticBody3D" parent="." unique_id=1431768631]
+[node name="BleacherRow_01" type="StaticBody3D" parent="." unique_id=731517506]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 7)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="BleacherRow_01" unique_id=745203738]
+[node name="Mesh" type="MeshInstance3D" parent="BleacherRow_01" unique_id=505945283]
 material_override = ExtResource("9_tejhq")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_gusr1")
 
-[node name="Collision" type="CollisionShape3D" parent="BleacherRow_01" unique_id=2090408595]
+[node name="Collision" type="CollisionShape3D" parent="BleacherRow_01" unique_id=2058350773]
 shape = SubResource("BoxShape3D_bjh0f")
 
-[node name="BleacherRow_02" type="StaticBody3D" parent="." unique_id=1040043736]
+[node name="BleacherRow_02" type="StaticBody3D" parent="." unique_id=347929839]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 11.2)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="BleacherRow_02" unique_id=2001371145]
+[node name="Mesh" type="MeshInstance3D" parent="BleacherRow_02" unique_id=1503499302]
 material_override = ExtResource("9_tejhq")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_ss7we")
 
-[node name="Collision" type="CollisionShape3D" parent="BleacherRow_02" unique_id=1028829399]
+[node name="Collision" type="CollisionShape3D" parent="BleacherRow_02" unique_id=2040306048]
 shape = SubResource("BoxShape3D_bk03a")
 
-[node name="BleacherRow_03" type="StaticBody3D" parent="." unique_id=1521149608]
+[node name="BleacherRow_03" type="StaticBody3D" parent="." unique_id=1031652361]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 15.4)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="BleacherRow_03" unique_id=467547057]
+[node name="Mesh" type="MeshInstance3D" parent="BleacherRow_03" unique_id=404244411]
 material_override = ExtResource("9_tejhq")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_f4p8p")
 
-[node name="Collision" type="CollisionShape3D" parent="BleacherRow_03" unique_id=1337160006]
+[node name="Collision" type="CollisionShape3D" parent="BleacherRow_03" unique_id=485834729]
 shape = SubResource("BoxShape3D_215kb")
 
-[node name="BleacherRow_04" type="StaticBody3D" parent="." unique_id=1780646023]
+[node name="BleacherRow_04" type="StaticBody3D" parent="." unique_id=384286658]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5999999, 19.599998)
 metadata/_edit_group_ = true
 
-[node name="Mesh" type="MeshInstance3D" parent="BleacherRow_04" unique_id=1215281427]
+[node name="Mesh" type="MeshInstance3D" parent="BleacherRow_04" unique_id=561724755]
 material_override = ExtResource("9_tejhq")
 visibility_range_end = 285.0
 mesh = SubResource("BoxMesh_v314s")
 
-[node name="Collision" type="CollisionShape3D" parent="BleacherRow_04" unique_id=1244533434]
+[node name="Collision" type="CollisionShape3D" parent="BleacherRow_04" unique_id=882580373]
 shape = SubResource("BoxShape3D_sfs5l")
 
-[node name="TieInSocket_MegaAmp" type="Node3D" parent="." unique_id=1642310767]
+[node name="TieInSocket_MegaAmp" type="Node3D" parent="." unique_id=2050022208]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -1.5)
 
-[node name="HoardDen" type="Node3D" parent="." unique_id=801616731 instance=ExtResource("28_mq7lk")]
+[node name="HoardDen" type="Node3D" parent="." unique_id=192169073 instance=ExtResource("28_mq7lk")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, -10.5)
 metadata/_edit_group_ = true
 metadata/catalog_id = "hoard_den"
 metadata/catalog_category = "gags"
 
-[node name="ChaosProps" type="Node3D" parent="." unique_id=448378583]
+[node name="ChaosProps" type="Node3D" parent="." unique_id=1042002807]
 
-[node name="Instrument_01" type="RigidBody3D" parent="ChaosProps" unique_id=865503853 instance=ExtResource("8_0agxo")]
+[node name="Instrument_01" type="RigidBody3D" parent="ChaosProps" unique_id=930077780 instance=ExtResource("8_0agxo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 2, -1)
 mass = 3.2
 physics_material_override = SubResource("PhysicsMaterial_sb3dc")
@@ -962,7 +962,7 @@ angular_damp = 0.22
 metadata/prop_kind = "instrument"
 metadata/_edit_group_ = true
 
-[node name="Instrument_02" type="RigidBody3D" parent="ChaosProps" unique_id=1010175468 instance=ExtResource("8_0agxo")]
+[node name="Instrument_02" type="RigidBody3D" parent="ChaosProps" unique_id=1941986955 instance=ExtResource("8_0agxo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -1)
 mass = 3.2
 physics_material_override = SubResource("PhysicsMaterial_sb3dc")
@@ -971,7 +971,7 @@ angular_damp = 0.22
 metadata/prop_kind = "instrument"
 metadata/_edit_group_ = true
 
-[node name="Instrument_03" type="RigidBody3D" parent="ChaosProps" unique_id=1616769048 instance=ExtResource("8_0agxo")]
+[node name="Instrument_03" type="RigidBody3D" parent="ChaosProps" unique_id=328032817 instance=ExtResource("8_0agxo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 2, -1)
 mass = 3.2
 physics_material_override = SubResource("PhysicsMaterial_sb3dc")
@@ -980,7 +980,7 @@ angular_damp = 0.22
 metadata/prop_kind = "instrument"
 metadata/_edit_group_ = true
 
-[node name="TrashCan_04" type="RigidBody3D" parent="ChaosProps" unique_id=1238128961 instance=ExtResource("9_q55wl")]
+[node name="TrashCan_04" type="RigidBody3D" parent="ChaosProps" unique_id=2044146571 instance=ExtResource("9_q55wl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.6, 4)
 mass = 5.8
 physics_material_override = SubResource("PhysicsMaterial_5gku1")
@@ -989,7 +989,7 @@ angular_damp = 0.22
 metadata/prop_kind = "trash_can"
 metadata/_edit_group_ = true
 
-[node name="PizzaBox_05" type="RigidBody3D" parent="ChaosProps" unique_id=844016231 instance=ExtResource("10_vkndi")]
+[node name="PizzaBox_05" type="RigidBody3D" parent="ChaosProps" unique_id=1351751638 instance=ExtResource("10_vkndi")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.65, 6.2)
 mass = 1.2
 physics_material_override = SubResource("PhysicsMaterial_uqd6k")
@@ -998,7 +998,7 @@ angular_damp = 0.22
 metadata/prop_kind = "pizza_box"
 metadata/_edit_group_ = true
 
-[node name="RedSoloCupProp_06" type="RigidBody3D" parent="ChaosProps" unique_id=1777000213 instance=ExtResource("11_40ct4")]
+[node name="RedSoloCupProp_06" type="RigidBody3D" parent="ChaosProps" unique_id=931689504 instance=ExtResource("11_40ct4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0.6, 6)
 mass = 0.4
 physics_material_override = SubResource("PhysicsMaterial_fq7na")
@@ -1008,7 +1008,7 @@ metadata/prop_kind = "red_solo_cup_prop"
 metadata/_edit_group_ = true
 metadata/prop_scale = 1.1
 
-[node name="Balloon_07" type="RigidBody3D" parent="ChaosProps" unique_id=104888588 instance=ExtResource("12_lsgt5")]
+[node name="Balloon_07" type="RigidBody3D" parent="ChaosProps" unique_id=1720769325 instance=ExtResource("12_lsgt5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 1.6, -1)
 mass = 0.4
 physics_material_override = SubResource("PhysicsMaterial_7ok16")
@@ -1019,7 +1019,7 @@ metadata/prop_kind = "balloon"
 metadata/_edit_group_ = true
 metadata/prop_scale = 1.2
 
-[node name="Balloon_08" type="RigidBody3D" parent="ChaosProps" unique_id=664382835 instance=ExtResource("12_lsgt5")]
+[node name="Balloon_08" type="RigidBody3D" parent="ChaosProps" unique_id=1252960481 instance=ExtResource("12_lsgt5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 1.6, -1)
 mass = 0.4
 physics_material_override = SubResource("PhysicsMaterial_7ok16")
@@ -1030,7 +1030,7 @@ metadata/prop_kind = "balloon"
 metadata/_edit_group_ = true
 metadata/prop_scale = 1.2
 
-[node name="CoffeeCup_09" type="RigidBody3D" parent="ChaosProps" unique_id=1308514598 instance=ExtResource("35_gntbp")]
+[node name="CoffeeCup_09" type="RigidBody3D" parent="ChaosProps" unique_id=1777315378 instance=ExtResource("35_gntbp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4055004, 0.89, -10.1)
 mass = 0.8
 physics_material_override = SubResource("PhysicsMaterial_18gqo")
@@ -1039,7 +1039,7 @@ angular_damp = 0.18
 metadata/prop_kind = "coffee_cup"
 metadata/_edit_group_ = true
 
-[node name="PizzaBox_10" type="RigidBody3D" parent="ChaosProps" unique_id=8005713 instance=ExtResource("10_vkndi")]
+[node name="PizzaBox_10" type="RigidBody3D" parent="ChaosProps" unique_id=909690376 instance=ExtResource("10_vkndi")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8655005, 0.78, -10.06)
 mass = 1.2
 physics_material_override = SubResource("PhysicsMaterial_uqd6k")
@@ -1048,7 +1048,7 @@ angular_damp = 0.22
 metadata/prop_kind = "pizza_box"
 metadata/_edit_group_ = true
 
-[node name="Instrument_11" type="RigidBody3D" parent="ChaosProps" unique_id=175764765 instance=ExtResource("8_0agxo")]
+[node name="Instrument_11" type="RigidBody3D" parent="ChaosProps" unique_id=605885955 instance=ExtResource("8_0agxo")]
 transform = Transform3D(0.9553365, 0, 0.29552022, 0, 1, 0, -0.29552022, 0, 0.9553365, -4.3255, 0.48, -11.1)
 mass = 3.2
 physics_material_override = SubResource("PhysicsMaterial_sb3dc")
@@ -1057,7 +1057,7 @@ angular_damp = 0.22
 metadata/prop_kind = "instrument"
 metadata/_edit_group_ = true
 
-[node name="CoffeeCup_12" type="RigidBody3D" parent="ChaosProps" unique_id=262297704 instance=ExtResource("35_gntbp")]
+[node name="CoffeeCup_12" type="RigidBody3D" parent="ChaosProps" unique_id=1105424990 instance=ExtResource("35_gntbp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 1.1999999, -13.22)
 mass = 0.8
 physics_material_override = SubResource("PhysicsMaterial_18gqo")
@@ -1066,7 +1066,7 @@ angular_damp = 0.18
 metadata/prop_kind = "coffee_cup"
 metadata/_edit_group_ = true
 
-[node name="Instrument_13" type="RigidBody3D" parent="ChaosProps" unique_id=464564420 instance=ExtResource("8_0agxo")]
+[node name="Instrument_13" type="RigidBody3D" parent="ChaosProps" unique_id=171166514 instance=ExtResource("8_0agxo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7255, 2, -13.35)
 mass = 3.2
 physics_material_override = SubResource("PhysicsMaterial_sb3dc")
@@ -1075,7 +1075,7 @@ angular_damp = 0.22
 metadata/prop_kind = "instrument"
 metadata/_edit_group_ = true
 
-[node name="Barrel_14" type="RigidBody3D" parent="ChaosProps" unique_id=818027585 instance=ExtResource("37_p3fbn")]
+[node name="Barrel_14" type="RigidBody3D" parent="ChaosProps" unique_id=545059304 instance=ExtResource("37_p3fbn")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.1, 2.26, -10.9)
 mass = 5.5
 physics_material_override = SubResource("PhysicsMaterial_u31um")
@@ -1084,7 +1084,7 @@ angular_damp = 0.26
 metadata/prop_kind = "barrel"
 metadata/_edit_group_ = true
 
-[node name="Barrel_15" type="RigidBody3D" parent="ChaosProps" unique_id=332940284 instance=ExtResource("37_p3fbn")]
+[node name="Barrel_15" type="RigidBody3D" parent="ChaosProps" unique_id=32159799 instance=ExtResource("37_p3fbn")]
 transform = Transform3D(0.9800666, 0, 0.19866933, 0, 1, 0, -0.19866933, 0, 0.9800666, 5.7255, 0.74, -10.1)
 mass = 5.5
 physics_material_override = SubResource("PhysicsMaterial_u31um")

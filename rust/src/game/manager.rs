@@ -1,10 +1,12 @@
 //! Pure-Rust chaos score, combo multiplier, landmark discovery, hoard den, and quest tracker (Godot-free).
 
+use crate::game::save::ChaosSaveData;
 use crate::world::landmarks::{LANDMARKS, LandmarkId};
 use std::collections::VecDeque;
 
 #[derive(Debug, Clone)]
 pub struct StuntEntry {
+    pub seq: u64,
     pub label: String,
     pub points: u32,
     pub timer: f32,
@@ -17,6 +19,8 @@ pub struct ToastMessage {
     pub timer: f32,
     pub is_celebration: bool,
 }
+
+const MAX_PENDING_MP_STUNTS: usize = 32;
 
 #[derive(Debug, Clone)]
 pub struct ChaosManager {
@@ -31,8 +35,10 @@ pub struct ChaosManager {
     pub total_hoarded: u32,
     pub total_ragdolls: u32,
     pub stunt_feed: VecDeque<StuntEntry>,
+    next_stunt_seq: u64,
     pub toast: Option<ToastMessage>,
     pub current_landmark: Option<LandmarkId>,
+    pending_mp_stunts: Vec<(u32, String)>,
 }
 
 impl Default for ChaosManager {
@@ -55,8 +61,10 @@ impl ChaosManager {
             total_hoarded: 0,
             total_ragdolls: 0,
             stunt_feed: VecDeque::with_capacity(6),
+            next_stunt_seq: 1,
             toast: None,
             current_landmark: None,
+            pending_mp_stunts: Vec::with_capacity(MAX_PENDING_MP_STUNTS),
         }
     }
 
@@ -81,6 +89,43 @@ impl ChaosManager {
         }
     }
 
+    fn push_mp_stunt(&mut self, points: u32, label: &str) {
+        if points == 0 {
+            return;
+        }
+        if self.pending_mp_stunts.len() < MAX_PENDING_MP_STUNTS {
+            self.pending_mp_stunts.push((points, label.to_string()));
+        } else if let Some((last_pts, last_label)) = self.pending_mp_stunts.last_mut() {
+            *last_pts = last_pts.saturating_add(points);
+            last_label.clear();
+            last_label.push_str(label);
+        }
+    }
+
+    fn push_stunt_feed(&mut self, label: &str, points: u32) {
+        let seq = self.next_stunt_seq;
+        self.next_stunt_seq = self.next_stunt_seq.wrapping_add(1).max(1);
+        self.stunt_feed.push_back(StuntEntry {
+            seq,
+            label: label.to_string(),
+            points,
+            timer: 3.4,
+        });
+        while self.stunt_feed.len() > 5 {
+            self.stunt_feed.pop_front();
+        }
+    }
+
+    /// Drains local chaos events queued for multiplayer broadcast.
+    pub fn drain_mp_stunts(&mut self) -> std::vec::Drain<'_, (u32, String)> {
+        self.pending_mp_stunts.drain(..)
+    }
+
+    /// Clears any queued outbound multiplayer chaos events (e.g., on disconnect, load, or reset).
+    pub fn clear_mp_stunts(&mut self) {
+        self.pending_mp_stunts.clear();
+    }
+
     pub fn bank_combo(&mut self) {
         if self.combo_points > 0 {
             let earned = (self.combo_points as f32 * self.combo_mult).round() as u64;
@@ -88,6 +133,8 @@ impl ChaosManager {
             self.combo_points = 0;
             self.combo_mult = 1.0;
             self.combo_timer = 0.0;
+            let broadcast_pts = earned.min(u32::MAX as u64) as u32;
+            self.push_mp_stunt(broadcast_pts, "COMBO BANK");
         }
     }
 
@@ -97,19 +144,19 @@ impl ChaosManager {
         self.combo_timer = 4.5;
         // Immediate score feedback as well as banked multiplier bonus
         self.total_score += base_points as u64;
-
-        self.stunt_feed.push_back(StuntEntry {
-            label: label.to_string(),
-            points: base_points,
-            timer: 3.4,
-        });
-        while self.stunt_feed.len() > 5 {
-            self.stunt_feed.pop_front();
-        }
+        self.push_stunt_feed(label, base_points);
+        self.push_mp_stunt(base_points, label);
 
         if let Some(id) = landmark {
             self.advance_quest(id, 1);
         }
+    }
+
+    /// Applies a chaos stunt received from a remote multiplayer peer without feeding local combo
+    /// multipliers, quest progression, or the outbound multiplayer broadcast queue.
+    pub fn award_remote_stunt(&mut self, label: &str, points: u32) {
+        self.total_score += u64::from(points);
+        self.push_stunt_feed(label, points);
     }
 
     pub fn award_ragdoll(&mut self, label: &str, points: u32, landmark: Option<LandmarkId>) {
@@ -187,6 +234,7 @@ impl ChaosManager {
         if self.quest_progress[idx] >= spec.quest_target {
             self.quest_completed[idx] = true;
             self.total_score += 750;
+            self.push_mp_stunt(750, "QUEST COMPLETE");
             self.toast = Some(ToastMessage {
                 title: format!("QUEST COMPLETE: {}!", spec.quest_title),
                 subtitle: format!("+750 Chaos at {}", spec.short_name),
@@ -194,6 +242,36 @@ impl ChaosManager {
                 is_celebration: true,
             });
         }
+    }
+
+    /// Resets all score, discovery, hoard, quest, combo, and toast state for a new game.
+    pub fn reset(&mut self) {
+        *self = Self::new();
+    }
+
+    /// Snapshots persistent chaos progression fields for multi-slot saving.
+    pub fn to_save_data(&self) -> ChaosSaveData {
+        ChaosSaveData {
+            total_score: self.total_score,
+            total_hoarded: self.total_hoarded,
+            total_ragdolls: self.total_ragdolls,
+            discovered: self.discovered,
+            hoard_counts: self.hoard_counts,
+            quest_progress: self.quest_progress,
+            quest_completed: self.quest_completed,
+        }
+    }
+
+    /// Restores persistent chaos progression fields from a save snapshot and clears live combos/toasts.
+    pub fn apply_save_data(&mut self, data: &ChaosSaveData) {
+        *self = Self::new();
+        self.total_score = data.total_score;
+        self.total_hoarded = data.total_hoarded;
+        self.total_ragdolls = data.total_ragdolls;
+        self.discovered = data.discovered;
+        self.hoard_counts = data.hoard_counts;
+        self.quest_progress = data.quest_progress;
+        self.quest_completed = data.quest_completed;
     }
 
     pub fn discovered_count(&self) -> usize {
@@ -246,5 +324,33 @@ mod tests {
             mgr.toast.as_ref().map(|t| t.title.as_str()),
             Some("GOLDEN TROPHY!")
         );
+    }
+
+    #[test]
+    fn remote_stunt_skips_combo_and_outbound_mp_queue() {
+        let mut mgr = ChaosManager::new();
+        mgr.award_remote_stunt("PEER DOOK", 250);
+        assert_eq!(mgr.total_score, 250);
+        assert_eq!(mgr.combo_points, 0);
+        assert_eq!(mgr.combo_mult, 1.0);
+        assert_eq!(mgr.combo_timer, 0.0);
+        assert_eq!(mgr.stunt_feed.len(), 1);
+        assert!(mgr.drain_mp_stunts().collect::<Vec<_>>().is_empty());
+
+        mgr.update(10.0);
+        assert_eq!(mgr.total_score, 250);
+        assert!(mgr.drain_mp_stunts().collect::<Vec<_>>().is_empty());
+
+        // Local stunt, combo bank, and quest completion emit exact outbound MP labels.
+        mgr.award_stunt("LOCAL FLIP", 100, Some(LandmarkId::CityArtMuseum));
+        mgr.advance_quest(LandmarkId::CityArtMuseum, 10);
+        mgr.bank_combo();
+        let events: Vec<(u32, String)> = mgr.drain_mp_stunts().collect();
+        assert_eq!(events.len(), 3);
+        assert_eq!(events[0], (100, "LOCAL FLIP".to_owned()));
+        assert_eq!(events[1], (750, "QUEST COMPLETE".to_owned()));
+        assert_eq!(events[2].1, "COMBO BANK");
+        assert!(events[2].0 >= 100);
+        assert!(mgr.drain_mp_stunts().collect::<Vec<_>>().is_empty());
     }
 }
