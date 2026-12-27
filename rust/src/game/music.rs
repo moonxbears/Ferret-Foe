@@ -370,11 +370,24 @@ fn sample_crowd_cheer(t: f32, noise: f32, lp_fast: &mut f32, lp_slow: &mut f32) 
     (crowd_band * 1.15 + whoop_a + whoop_b) * swell * 0.38
 }
 
+/// Computes Godot 4's inclusive `AudioStreamWav::loop_end` sample frame index.
+///
+/// Godot's `AudioStreamPlaybackWAV::_mix_internal` treats `loop_end` as an inclusive
+/// `end_limit` (`aux = (end_limit - offset) / increment + 1`, matching `len - 1` for
+/// non-looping streams). Passing `sample_count` reads one frame past the PCM buffer on
+/// every loop wraparound, causing `SIGSEGV` (`SEGV_ACCERR`) under guard-paged allocators
+/// such as Android Scudo.
+pub fn wav_inclusive_loop_end(sample_count: usize) -> i32 {
+    sample_count.saturating_sub(1).min(i32::MAX as usize) as i32
+}
+
 fn pcm_to_looping_wav(pcm: &[i16]) -> Gd<AudioStreamWav> {
     let mut wav = pcm_to_wav(pcm);
-    wav.set_loop_mode(LoopMode::FORWARD);
-    wav.set_loop_begin(0);
-    wav.set_loop_end(pcm.len() as i32);
+    if pcm.len() >= 2 {
+        wav.set_loop_mode(LoopMode::FORWARD);
+        wav.set_loop_begin(0);
+        wav.set_loop_end(wav_inclusive_loop_end(pcm.len()));
+    }
     wav
 }
 
@@ -577,5 +590,15 @@ mod tests {
                 "stem {kind:?} loop edge not smoothed: first={first}, last={last}"
             );
         }
+    }
+
+    #[test]
+    fn wav_inclusive_loop_end_stays_strictly_within_pcm_bounds() {
+        assert_eq!(wav_inclusive_loop_end(0), 0);
+        assert_eq!(wav_inclusive_loop_end(1), 0);
+        assert_eq!(wav_inclusive_loop_end(2), 1);
+        let stem_end = wav_inclusive_loop_end(STEM_LOOP_SAMPLE_COUNT);
+        assert_eq!(stem_end, (STEM_LOOP_SAMPLE_COUNT - 1) as i32);
+        assert!((stem_end as usize) < STEM_LOOP_SAMPLE_COUNT);
     }
 }
