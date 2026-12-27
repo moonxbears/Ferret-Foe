@@ -32,6 +32,7 @@ on:
         options:
           - all
           - ios-only
+          - android-only
       macos_runner:
         description: "GitHub macOS runner for iOS/iPad build"
         required: true
@@ -53,7 +54,7 @@ env:
 jobs:
   build-linux:
     name: Linux (x86_64 portable)
-    if: github.event_name == 'push' || inputs.targets != 'ios-only'
+    if: github.event_name == 'push' || inputs.targets == 'all'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
@@ -114,7 +115,7 @@ jobs:
 
   build-android:
     name: Android (arm64-v8a APK & AAB)
-    if: github.event_name == 'push' || inputs.targets != 'ios-only'
+    if: github.event_name == 'push' || inputs.targets == 'all' || inputs.targets == 'android-only'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -141,13 +142,14 @@ jobs:
             godot/.cargo-target/aarch64-linux-android
           key: cargo-android-${{ hashFiles('Cargo.lock', 'rust/Cargo.toml') }}
 
-      - name: Install cargo-ndk & Android NDK r28
+      - name: Install cargo-ndk & Android NDK r28 + SDK 36
         run: |
           set -euo pipefail
           cargo install --locked cargo-ndk
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.2.13676358" "build-tools;35.0.0" "platforms;android-35"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.2.13676358" "build-tools;36.1.0" "platforms;android-36"
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
 
       - name: Download Godot 4.8 & export templates
         run: |
@@ -174,20 +176,16 @@ jobs:
           touch godot/android/.gdignore
           printf '%s\n' "${GODOT_TEMPLATE_DIR}" > godot/android/.build_version
 
-          # Enable android:largeHeap="true" so Android grants the full large-heap budget.
+          # Ephemerally bump Android version/code in CI so every build has a strictly increasing versionCode.
           python3 - <<'PY'
+          import os, re
           from pathlib import Path
-          import re
-          for manifest in [
-              Path("godot/android/build/AndroidManifest.xml"),
-              Path("godot/android/build/src/main/AndroidManifest.xml"),
-          ]:
-              if manifest.exists():
-                  text = manifest.read_text(encoding="utf-8")
-                  if "android:largeHeap=" not in text:
-                      text = re.sub(r"<application\b", '<application android:largeHeap="true"', text, count=1)
-                      manifest.write_text(text, encoding="utf-8")
-                      print(f"Patched largeHeap=true in {manifest}")
+          path = Path("godot/export_presets.cfg")
+          run_num = os.environ["GITHUB_RUN_NUMBER"]
+          text = path.read_text(encoding="utf-8")
+          text = re.sub(r'^version/code=\d+$', f'version/code={run_num}', text, flags=re.MULTILINE)
+          path.write_text(text, encoding="utf-8")
+          print(f"Set ephemeral Android version/code={run_num}")
           PY
 
           if [[ -n "${ANDROID_KEYSTORE_B64:-}" && -n "${ANDROID_KEYSTORE_USER:-}" && -n "${ANDROID_KEYSTORE_PASS:-}" ]]; then
@@ -258,6 +256,7 @@ jobs:
 
   build-ios-ipad:
     name: iOS / iPad 10th Gen (arm64 IPA)
+    if: github.event_name == 'push' || inputs.targets != 'android-only'
     runs-on: ${{ github.event_name == 'workflow_dispatch' && inputs.macos_runner || 'macos-26-intel' }}
     timeout-minutes: 60
     steps:
@@ -341,9 +340,10 @@ jobs:
     needs: [build-linux, build-android, build-ios-ipad]
     if: >-
       always()
-      && needs.build-ios-ipad.result == 'success'
       && (needs.build-linux.result == 'success' || needs.build-linux.result == 'skipped')
       && (needs.build-android.result == 'success' || needs.build-android.result == 'skipped')
+      && (needs.build-ios-ipad.result == 'success' || needs.build-ios-ipad.result == 'skipped')
+      && (needs.build-linux.result == 'success' || needs.build-android.result == 'success' || needs.build-ios-ipad.result == 'success')
       && (github.event_name == 'push' || inputs.publish_release == true)
     runs-on: ubuntu-24.04
     steps:
@@ -353,8 +353,11 @@ jobs:
           path: release-assets
           merge-multiple: true
 
-      - name: List release assets
-        run: ls -lh release-assets/
+      - name: Generate SHA-256 checksums & list assets
+        run: |
+          set -euo pipefail
+          (cd release-assets && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          ls -lh release-assets/
 
       - name: Create / update GitHub Release
         env:

@@ -2,12 +2,14 @@
 set -euo pipefail
 
 # Build Rust arm64-v8a GDExtension (.so), verify 16 KB ELF alignment (Google Play API 35+),
-# stage it into godot/bin/android/arm64-v8a/<profile>/, and export APK or AAB via Godot 4.8.
+# stage it into godot/bin/android/arm64-v8a/<profile>/, patch AndroidManifest.xml with
+# largeHeap="true" (when godot/android/build exists), export APK or AAB via Godot 4.8,
+# and verify final APK alignment (zipalign -P 16 4) + signature (apksigner verify).
 #
 # Usage:
 #   ./scripts/build_android.sh [debug|release] [apk|aab] [output_path]
 #
-# Optional release signing env vars (passed to Godot via env + ephemeral preset patch):
+# Release signing env vars (passed directly to Godot's Gradle exporter):
 #   GODOT_ANDROID_KEYSTORE_RELEASE_PATH
 #   GODOT_ANDROID_KEYSTORE_RELEASE_USER
 #   GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD
@@ -43,6 +45,45 @@ if [[ -z "${ANDROID_NDK_HOME:-}" ]]; then
   echo "ANDROID_NDK_HOME is unset. Install Android NDK r28+ and export ANDROID_NDK_HOME." >&2
   exit 1
 fi
+# Keep ANDROID_NDK_ROOT aligned with ANDROID_NDK_HOME so cargo-ndk uses the requested NDK cleanly.
+export ANDROID_NDK_ROOT="$ANDROID_NDK_HOME"
+
+# Ensure Godot never scans res://android/build/ and inject android:largeHeap="true" canonically.
+if [[ -d "$ROOT_DIR/godot/android" ]]; then
+  touch "$ROOT_DIR/godot/android/.gdignore"
+fi
+MANIFEST_XML="$ROOT_DIR/godot/android/build/src/main/AndroidManifest.xml"
+if [[ -f "$MANIFEST_XML" ]]; then
+  python3 - "$MANIFEST_XML" <<'PY'
+from pathlib import Path
+import re, sys
+
+path = Path(sys.argv[1])
+text = path.read_text(encoding="utf-8")
+# Match the real <application ...> opening tag outside XML comments.
+parts = re.split(r"(<!--.*?-->)", text, flags=re.DOTALL)
+patched = False
+for i in range(0, len(parts), 2):
+    if re.search(r"<application\b[^>]*android:largeHeap=", parts[i]):
+        print(f"largeHeap already set in {path}")
+        sys.exit(0)
+    updated, count = re.subn(
+        r"<application\b",
+        '<application android:largeHeap="true"',
+        parts[i],
+        count=1,
+    )
+    if count:
+        parts[i] = updated
+        patched = True
+        break
+if not patched:
+    print(f"ERROR: Could not find <application> tag in {path}", file=sys.stderr)
+    sys.exit(1)
+path.write_text("".join(parts), encoding="utf-8")
+print(f"Patched android:largeHeap=\"true\" in {path}")
+PY
+fi
 
 CARGO_FLAGS=()
 if [[ "$MODE" == "release" ]]; then
@@ -63,7 +104,14 @@ cp "$SRC_SO" "$STAGE_DIR/libfrizzy_foe.so"
 READELF="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
 if [[ -x "$READELF" ]]; then
   echo "Verifying 16 KB ELF LOAD alignment on $STAGE_DIR/libfrizzy_foe.so..."
-  "$READELF" --segments "$STAGE_DIR/libfrizzy_foe.so" | grep LOAD
+  LOAD_LINES="$("$READELF" --segments "$STAGE_DIR/libfrizzy_foe.so" | grep LOAD)"
+  echo "$LOAD_LINES"
+  BAD_LOAD="$(echo "$LOAD_LINES" | grep -v '0x4000$' || true)"
+  if [[ -n "$BAD_LOAD" ]]; then
+    echo "ERROR: Found LOAD segment(s) not aligned to 0x4000 (16 KB):" >&2
+    echo "$BAD_LOAD" >&2
+    exit 1
+  fi
 fi
 
 EXPORT_FLAG="--export-release"
@@ -73,4 +121,25 @@ fi
 
 echo "Exporting $OUT_FILE (preset='$PRESET_NAME') via Godot..."
 "$GODOT_BIN" --headless --path "$ROOT_DIR/godot" "$EXPORT_FLAG" "$PRESET_NAME" "$OUT_FILE"
+
+if [[ "$FORMAT" == "apk" ]]; then
+  SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+  BUILD_TOOLS_DIR=""
+  if [[ -n "$SDK_DIR" && -d "$SDK_DIR/build-tools" ]]; then
+    if [[ -d "$SDK_DIR/build-tools/36.1.0" ]]; then
+      BUILD_TOOLS_DIR="$SDK_DIR/build-tools/36.1.0"
+    else
+      BUILD_TOOLS_DIR="$(find "$SDK_DIR/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1 || true)"
+    fi
+  fi
+  if [[ -z "$BUILD_TOOLS_DIR" ]]; then
+    echo "ERROR: Could not locate Android SDK build-tools for zipalign/apksigner verification." >&2
+    exit 1
+  fi
+  echo "Verifying 16 KB zipalign via $BUILD_TOOLS_DIR/zipalign..."
+  "$BUILD_TOOLS_DIR/zipalign" -c -P 16 4 "$OUT_FILE"
+  echo "Verifying APK signature via $BUILD_TOOLS_DIR/apksigner..."
+  "$BUILD_TOOLS_DIR/apksigner" verify --verbose --min-sdk-version 24 "$OUT_FILE"
+fi
+
 ls -lh "$OUT_FILE"
