@@ -5,7 +5,7 @@
 //! uploads, ZERO per-frame heap allocations).
 
 use crate::world::grass_maps::{HEIGHT_MAP_H_PX, HEIGHT_MAP_STEP_M, HEIGHT_MAP_W_PX};
-use crate::world::map::{WORLD_HALF_D, WORLD_HALF_W};
+use crate::world::map::{SEA_LEVEL, WORLD_HALF_D, WORLD_HALF_W};
 use crate::world::materials::MaterialPalette;
 use godot::builtin::{
     Aabb, Color, PackedColorArray, PackedFloat32Array, PackedInt32Array, PackedVector2Array,
@@ -416,6 +416,7 @@ fn build_ring_material(base_mat: &Gd<ShaderMaterial>, spec: GrassRingSpec) -> Gd
     mat.set_shader_parameter("ring_outer_jitter_m", &spec.outer_jitter_m.to_variant());
     mat.set_shader_parameter("blade_scale", &spec.blade_scale.to_variant());
     mat.set_shader_parameter("reject_back_m", &spec.reject_back_m.to_variant());
+    mat.set_shader_parameter("sea_level", &SEA_LEVEL.to_variant());
     mat
 }
 
