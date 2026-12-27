@@ -973,7 +973,11 @@ impl StoryWorldOverlay {
             let pos = lm_node.get_position();
             if pos.y.abs() < 1e-4 {
                 let spec = lm.spec();
-                lm_node.set_position(Vector3::new(spec.x, map.height(spec.x, spec.z), spec.z));
+                lm_node.set_position(Vector3::new(
+                    spec.x,
+                    crate::world::baker::landmark_placement_y(map, lm),
+                    spec.z,
+                ));
             }
         }
     }
