@@ -1025,6 +1025,15 @@ fn push_base_plinth_and_ramp(
     );
 }
 
+/// Optional horizontal rustication trim bands emitted strictly across solid masonry piers
+/// (never crossing window panes or doorway openings).
+#[derive(Clone, Copy)]
+struct RusticationBandSpec<'a> {
+    ys_m: &'a [f32],
+    height_m: f32,
+    color: [f32; 4],
+}
+
 /// Pushes a Floor 0 ground perimeter wall preserving the `+Z` doorway and `-X` ferret crawl vent.
 #[allow(clippy::too_many_arguments)]
 fn push_ground_wall_with_openings(
@@ -1038,6 +1047,7 @@ fn push_ground_wall_with_openings(
     shopfront_windows: bool,
     arched: bool,
     skip_front_right_curve_r: f32,
+    rustication: Option<RusticationBandSpec<'_>>,
 ) {
     let Some(ground) = spec.tiers.first() else {
         return;
@@ -1058,7 +1068,7 @@ fn push_ground_wall_with_openings(
             spec.base_width_m, t, fy, fy + h, bays,
             if spec.base_width_m >= 18.0 { 2.8 } else { 1.9 },
             (h * 0.56).min(2.6), (h * 0.20).min(0.85),
-            wall_col, frame_col, sill_col, glass_col, arched, sill_col,
+            wall_col, frame_col, sill_col, glass_col, arched, sill_col, None,
         );
     } else {
         b.push_box_colored([0.0, cy, -hd + t * 0.5], [spec.base_width_m, h, t], [0.0; 3], wall_col);
@@ -1080,8 +1090,18 @@ fn push_ground_wall_with_openings(
             rx_len, t, fy, fy + h, bays,
             (rx_len / bays as f32 * 0.62).min(2.6),
             (h * 0.58).min(2.6), (h * 0.18).min(0.82),
-            wall_col, frame_col, sill_col, glass_col, arched, sill_col,
+            wall_col, frame_col, sill_col, glass_col, arched, sill_col, rustication,
         );
+        if let Some(band) = rustication {
+            // Corner masonry caps flush over the solid wall thickness outside `rx_z_min..rx_z_max`.
+            for &ry in band.ys_m {
+                for cz in [-hd + t * 0.5, hd - t * 0.5] {
+                    if skip_front_right_curve_r <= 0.0 || cz < 0.0 {
+                        b.push_box_colored([hw + 0.04, ry, cz], [0.14, band.height_m, t + 0.14], [0.0; 3], band.color);
+                    }
+                }
+            }
+        }
     } else {
         b.push_box_colored([hw - t * 0.5, cy, rx_cz], [t, h, rx_len], [0.0; 3], wall_col);
     }
@@ -1096,7 +1116,7 @@ fn push_ground_wall_with_openings(
             fx_left_w, t, fy, fy + h, bays,
             (fx_left_w / bays as f32 * 0.62).min(2.6),
             (h * 0.58).min(2.5), (h * 0.20).min(0.85),
-            wall_col, frame_col, sill_col, glass_col, arched, sill_col,
+            wall_col, frame_col, sill_col, glass_col, arched, sill_col, rustication,
         );
     } else {
         b.push_box_colored([fx_left_cx, cy, hd - t * 0.5], [fx_left_w, h, t], [0.0; 3], wall_col);
@@ -1113,7 +1133,7 @@ fn push_ground_wall_with_openings(
             fx_right_w, t, fy, fy + h, bays,
             (fx_right_w / bays as f32 * 0.62).min(2.6),
             (h * 0.58).min(2.5), (h * 0.20).min(0.85),
-            wall_col, frame_col, sill_col, glass_col, arched, sill_col,
+            wall_col, frame_col, sill_col, glass_col, arched, sill_col, rustication,
         );
     } else {
         b.push_box_colored([fx_right_cx, cy, hd - t * 0.5], [fx_right_w, h, t], [0.0; 3], wall_col);
@@ -1153,13 +1173,13 @@ fn push_ground_wall_with_openings(
             b, glass, [-hw + t * 0.5, lw_cz], [-1.0, 0.0], [0.0, 1.0],
             lw_seg, t, fy, fy + h, 1,
             (lw_seg * 0.56).min(2.2), (h * 0.56).min(2.4), (h * 0.22).min(0.85),
-            wall_col, frame_col, sill_col, glass_col, arched, sill_col,
+            wall_col, frame_col, sill_col, glass_col, arched, sill_col, None,
         );
         push_windowed_wall(
             b, glass, [-hw + t * 0.5, -lw_cz], [-1.0, 0.0], [0.0, 1.0],
             lw_seg, t, fy, fy + h, 1,
             (lw_seg * 0.56).min(2.2), (h * 0.56).min(2.4), (h * 0.22).min(0.85),
-            wall_col, frame_col, sill_col, glass_col, arched, sill_col,
+            wall_col, frame_col, sill_col, glass_col, arched, sill_col, None,
         );
     } else {
         b.push_box_colored([-hw + t * 0.5, cy, lw_cz], [t, h, lw_seg], [0.0; 3], wall_col);
@@ -1177,8 +1197,8 @@ fn push_ground_wall_with_openings(
 }
 
 /// Pushes a single hollow exterior wall slab punched with `bay_count` real see-through recessed
-/// window openings, dark window frames, pale exterior sills, optional arch keystones, and
-/// translucent panes added to `glass`.
+/// window openings, dark window frames, pale exterior sills, optional arch keystones, optional
+/// rustication bands trimmed strictly onto solid piers, and translucent panes added to `glass`.
 #[allow(clippy::too_many_arguments)]
 fn push_windowed_wall(
     b: &mut MeshBuffer,
@@ -1200,6 +1220,7 @@ fn push_windowed_wall(
     glass_col: [f32; 4],
     arched: bool,
     arch_col: [f32; 4],
+    rustication: Option<RusticationBandSpec<'_>>,
 ) {
     let rot_y = out_n_xz[0].atan2(out_n_xz[1]);
     let rot = [0.0, rot_y, 0.0];
@@ -1211,9 +1232,26 @@ fn push_windowed_wall(
             center_xz[1] + tan_xz[1] * u + out_n_xz[1] * n_off,
         ]
     };
+    let ext_face = wall_thick_m * 0.5;
+    let push_band_span = |b: &mut MeshBuffer, band: RusticationBandSpec<'_>, u0: f32, u1: f32, ry: f32| {
+        let span = u1 - u0;
+        if span > 0.02 {
+            b.push_box_colored(
+                place(0.5 * (u0 + u1), ry, ext_face + 0.04),
+                [span, band.height_m, 0.14],
+                rot,
+                band.color,
+            );
+        }
+    };
 
     if bay_count == 0 || wall_len_m < 1.2 || total_h < 1.2 {
         b.push_box_colored(place(0.0, (y_bot + y_top) * 0.5, 0.0), [wall_len_m, total_h, wall_thick_m], rot, wall_col);
+        if let Some(band) = rustication {
+            for &ry in band.ys_m {
+                push_band_span(b, band, -wall_len_m * 0.5, wall_len_m * 0.5, ry);
+            }
+        }
         return;
     }
 
@@ -1240,6 +1278,13 @@ fn push_windowed_wall(
         let pier_w = u_left - cursor;
         if pier_w > 0.02 {
             b.push_box_colored(place(cursor + pier_w * 0.5, mid_y, 0.0), [pier_w, h_mid, wall_thick_m], rot, wall_col);
+            if let Some(band) = rustication {
+                for &ry in band.ys_m {
+                    if ry + band.height_m * 0.5 > y_sill - 0.02 && ry - band.height_m * 0.5 < y_head + 0.30 {
+                        push_band_span(b, band, cursor, u_left, ry);
+                    }
+                }
+            }
         }
 
         // Translucent recessed glass pane + thin mullion cross inside the opening.
@@ -1248,7 +1293,6 @@ fn push_windowed_wall(
         b.push_box_colored(place(u_center, mid_y + h_mid * 0.08, 0.05), [w_win, 0.06, 0.06], rot, frame_col);
 
         // Pale exterior sill & head trim (protruding cleanly from outer face).
-        let ext_face = wall_thick_m * 0.5;
         b.push_box_colored(place(u_center, y_sill - 0.05, ext_face + 0.06), [w_win + 0.22, 0.12, 0.18], rot, sill_col);
         if arched {
             // Open 3-piece arch voussoir hood + keystone strictly above y_head so glass stays see-through.
@@ -1272,6 +1316,20 @@ fn push_windowed_wall(
     let tail_w = wall_len_m * 0.5 - cursor;
     if tail_w > 0.02 {
         b.push_box_colored(place(cursor + tail_w * 0.5, mid_y, 0.0), [tail_w, h_mid, wall_thick_m], rot, wall_col);
+        if let Some(band) = rustication {
+            for &ry in band.ys_m {
+                if ry + band.height_m * 0.5 > y_sill - 0.02 && ry - band.height_m * 0.5 < y_head + 0.30 {
+                    push_band_span(b, band, cursor, wall_len_m * 0.5, ry);
+                }
+            }
+        }
+    }
+    if let Some(band) = rustication {
+        for &ry in band.ys_m {
+            if ry + band.height_m * 0.5 <= y_sill - 0.02 || ry - band.height_m * 0.5 >= y_head + 0.30 {
+                push_band_span(b, band, -wall_len_m * 0.5, wall_len_m * 0.5, ry);
+            }
+        }
     }
 }
 
@@ -1577,10 +1635,10 @@ fn push_rect_windowed_story(
     let oz = tier.offset_z_m;
     let inner_d = tier.inner_depth_m();
 
-    push_windowed_wall(b, glass, [ox, oz + hd - t * 0.5], [0.0, 1.0], [1.0, 0.0], tier.width_m, t, y0, y1, bays_xz.0, win_w_m, win_h_m, sill_rel_y, wall_col, frame_col, sill_col, glass_col, arched, arch_col);
-    push_windowed_wall(b, glass, [ox, oz - hd + t * 0.5], [0.0, -1.0], [-1.0, 0.0], tier.width_m, t, y0, y1, bays_xz.0, win_w_m, win_h_m, sill_rel_y, wall_col, frame_col, sill_col, glass_col, arched, arch_col);
-    push_windowed_wall(b, glass, [ox + hw - t * 0.5, oz], [1.0, 0.0], [0.0, -1.0], inner_d, t, y0, y1, bays_xz.1, win_w_m, win_h_m, sill_rel_y, wall_col, frame_col, sill_col, glass_col, arched, arch_col);
-    push_windowed_wall(b, glass, [ox - hw + t * 0.5, oz], [-1.0, 0.0], [0.0, 1.0], inner_d, t, y0, y1, bays_xz.1, win_w_m, win_h_m, sill_rel_y, wall_col, frame_col, sill_col, glass_col, arched, arch_col);
+    push_windowed_wall(b, glass, [ox, oz + hd - t * 0.5], [0.0, 1.0], [1.0, 0.0], tier.width_m, t, y0, y1, bays_xz.0, win_w_m, win_h_m, sill_rel_y, wall_col, frame_col, sill_col, glass_col, arched, arch_col, None);
+    push_windowed_wall(b, glass, [ox, oz - hd + t * 0.5], [0.0, -1.0], [-1.0, 0.0], tier.width_m, t, y0, y1, bays_xz.0, win_w_m, win_h_m, sill_rel_y, wall_col, frame_col, sill_col, glass_col, arched, arch_col, None);
+    push_windowed_wall(b, glass, [ox + hw - t * 0.5, oz], [1.0, 0.0], [0.0, -1.0], inner_d, t, y0, y1, bays_xz.1, win_w_m, win_h_m, sill_rel_y, wall_col, frame_col, sill_col, glass_col, arched, arch_col, None);
+    push_windowed_wall(b, glass, [ox - hw + t * 0.5, oz], [-1.0, 0.0], [0.0, 1.0], inner_d, t, y0, y1, bays_xz.1, win_w_m, win_h_m, sill_rel_y, wall_col, frame_col, sill_col, glass_col, arched, arch_col, None);
 }
 
 // =================================================================================================
@@ -1594,32 +1652,19 @@ fn build_urban_midrise_brick(spec: &MultiFloorBuildingSpec) -> BusinessShellBuff
     let fy = spec.base_floor_y_m;
 
     push_base_plinth_and_ramp(&mut b, spec, CONCRETE_FOUNDATION, LOBBY_FLOOR_STONE);
+    // Rusticated limestone ground bands trimmed strictly onto solid masonry piers flanking the
+    // +Z doorway and +Z/+X ground-floor windows via `push_windowed_wall`.
+    let rustication_ys = [fy + 1.05, fy + 2.05, fy + 3.05];
     push_ground_wall_with_openings(
         &mut b, &mut glass, spec,
         BRICK_LIMESTONE, WALNUT_DARK, BRICK_LIMESTONE_BAND, GLASS_BLUE,
         true, true, 0.0,
+        Some(RusticationBandSpec {
+            ys_m: &rustication_ys,
+            height_m: 0.10,
+            color: BRICK_LIMESTONE_BAND,
+        }),
     );
-
-    // Rusticated limestone ground bands split strictly outside the +Z doorway jamb/lintel surround
-    // (entry sconces, sidewalk trees, and side awnings are emitted via `exterior_accessories_for_spec`).
-    let jamb_outer_x = spec.door_w_m * 0.5 + 0.28;
-    let band_outer_x = hw + 0.07;
-    let band_h_m = 0.10_f32;
-    let door_surround_top_y = fy + spec.door_h_m + 0.28;
-    for ry in [fy + 1.05, fy + 2.05, fy + 3.05] {
-        if ry - band_h_m * 0.5 < door_surround_top_y {
-            let seg_w = band_outer_x - jamb_outer_x;
-            if seg_w > 0.02 {
-                let seg_cx = jamb_outer_x + seg_w * 0.5;
-                for sx in [-1.0_f32, 1.0] {
-                    b.push_box_colored([sx * seg_cx, ry, hd + 0.04], [seg_w, band_h_m, 0.14], [0.0; 3], BRICK_LIMESTONE_BAND);
-                }
-            }
-        } else {
-            b.push_box_colored([0.0, ry, hd + 0.04], [spec.base_width_m + 0.14, band_h_m, 0.14], [0.0; 3], BRICK_LIMESTONE_BAND);
-        }
-        b.push_box_colored([hw + 0.04, ry, 0.0], [0.14, band_h_m, spec.base_depth_m + 0.14], [0.0; 3], BRICK_LIMESTONE_BAND);
-    }
 
     // Limestone belt course between ground arcade and brick middle stories.
     let upper = &spec.tiers[1];
@@ -1674,7 +1719,7 @@ fn build_urban_midrise_eco(spec: &MultiFloorBuildingSpec) -> BusinessShellBuffer
     push_ground_wall_with_openings(
         &mut b, &mut glass, spec,
         ECO_CREAM, CHARCOAL_FRAME, ECO_SAGE, GLASS_TEAL,
-        true, false, 0.0,
+        true, false, 0.0, None,
     );
     // Ground-floor modern canopy over +Z entrance (ground/terrace plants and rooftop HVAC are
     // emitted separately via `exterior_accessories_for_spec`).
@@ -1736,7 +1781,7 @@ fn build_urban_midrise_cream(spec: &MultiFloorBuildingSpec) -> BusinessShellBuff
     push_ground_wall_with_openings(
         &mut b, &mut glass, spec,
         NEOCLASS_STONE, BRONZE_DARK, NEOCLASS_TRIM, GLASS_BLUE,
-        true, true, 0.0,
+        true, true, 0.0, None,
     );
 
     // Wide limestone front portico steps (portico shrubs & corner mini trees are emitted
@@ -1847,7 +1892,7 @@ fn build_mega_block_art_deco(spec: &MultiFloorBuildingSpec) -> BusinessShellBuff
     push_ground_wall_with_openings(
         &mut b, &mut glass, spec,
         DECO_SAND, BRONZE_DARK, DECO_CREAM, GLASS_BLUE,
-        true, false, 0.0,
+        true, false, 0.0, None,
     );
     // Projecting cream Art Deco lobby marquee canopy above +Z entrance (entry shrubs and rooftop
     // wooden water tower are emitted separately via `exterior_accessories_for_spec`).
@@ -1927,7 +1972,7 @@ fn build_mega_block_glass(spec: &MultiFloorBuildingSpec) -> BusinessShellBuffers
     push_ground_wall_with_openings(
         &mut b, &mut glass, spec,
         GLASS_TOWER_WHITE, GLASS_TOWER_MULLION, GLASS_TOWER_SILVER, GLASS_TEAL,
-        true, false, r0,
+        true, false, r0, None,
     );
     push_curved_front_right_corner(&mut b, &mut glass, ground, fy, 1, GLASS_TOWER_WHITE, GLASS_TOWER_MULLION, GLASS_TEAL);
 
@@ -2005,7 +2050,7 @@ fn build_mega_block_slate(spec: &MultiFloorBuildingSpec) -> BusinessShellBuffers
     push_ground_wall_with_openings(
         &mut b, &mut glass, spec,
         SLATE_TAN_BASE, SLATE_FRAME, SLATE_CORAL, GLASS_BLUE,
-        true, false, 0.0,
+        true, false, 0.0, None,
     );
 
     // Lower podium body (Tier 1) + twin setback shoulder terraces + narrower upper shaft (Tier 2).
@@ -2201,6 +2246,40 @@ mod tests {
         assert_buffer_clear_of_aabb(&format!("{label}/glass/door"), &bufs.glass, door_min, door_max);
         assert_buffer_clear_of_aabb(&format!("{label}/opaque/vent"), &bufs.opaque, vent_min, vent_max);
         assert_buffer_clear_of_aabb(&format!("{label}/glass/vent"), &bufs.glass, vent_min, vent_max);
+
+        // Verify zero opaque exterior trim bands cross in front of UrbanMidriseBrick's +Z or +X glass panes
+        // (window outer face is hd / hw; mullions sit recessed at -0.18..-0.12 while bands sit at -0.03..+0.11).
+        if spec.style == BusinessBuildingStyle::UrbanMidriseBrick {
+            let ground_h = spec.tiers[0].clear_height_m + spec.tiers[0].slab_thick_m;
+            let fx_left_w = (spec.base_width_m - spec.door_w_m) * 0.5;
+            let fx_win_w = (fx_left_w * 0.62).min(2.6);
+            let fx_sill = fy + (ground_h * 0.20).min(0.85);
+            let fx_head = fx_sill + (ground_h * 0.58).min(2.5);
+            let eps = 0.12_f32;
+            for sx in [-1.0_f32, 1.0] {
+                let cx = sx * (spec.door_w_m * 0.5 + fx_left_w * 0.5);
+                assert_buffer_clear_of_aabb(
+                    &format!("{label}/opaque/front_window_band"),
+                    &bufs.opaque,
+                    [cx - fx_win_w * 0.5 + eps, fx_sill + eps, hd - 0.05],
+                    [cx + fx_win_w * 0.5 - eps, fx_head - eps, hd + 0.20],
+                );
+            }
+            let inner_d = spec.base_depth_m - 2.0 * wt;
+            let rx_step = inner_d / 2.0;
+            let rx_win_w = (rx_step * 0.62).min(2.6);
+            let rx_sill = fy + (ground_h * 0.18).min(0.82);
+            let rx_head = rx_sill + (ground_h * 0.58).min(2.6);
+            for i in 0..2 {
+                let cz = -inner_d * 0.5 + (i as f32 + 0.5) * rx_step;
+                assert_buffer_clear_of_aabb(
+                    &format!("{label}/opaque/right_window_band_{i}"),
+                    &bufs.opaque,
+                    [hw - 0.05, rx_sill + eps, cz - rx_win_w * 0.5 + eps],
+                    [hw + 0.20, rx_head - eps, cz + rx_win_w * 0.5 - eps],
+                );
+            }
+        }
     }
 
     #[test]
