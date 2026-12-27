@@ -74,18 +74,18 @@ const CROSSING_DECK_CORE_RADIUS_M: f32 = 3.5;
 const CROSSING_MAX_ELEV_ABOVE_ROAD_M: f32 = 2.5;
 const CROSSING_PLANE_HALF_W_M: f32 = CROSSING_HALF_W_M + 0.4;
 const CROSSING_PLANE_HALF_L_M: f32 = CROSSING_DECK_LEN_M * 0.5 + 0.5;
-const RAIL_SYMMETRIC_SMOOTH_PASSES: usize = 6;
+const RAIL_SYMMETRIC_SMOOTH_PASSES: usize = 14;
 const RAIL_ENVELOPE_SMOOTH_PASSES: usize = 16;
 const RAIL_SKIRT_SMOOTH_PASSES: usize = 8;
 const RAIL_ENVELOPE_MAX_LIFT_M: f32 = 0.45;
-// Kept strictly below `3.70 m` (distance from `rail_main` to parallel `urban_grid_u_12`)
-// so parallel streets never suppress ballast while every crossing finishes sinking before `clr = 0.0`.
-const CROSSING_BALLAST_SINK_RADIUS_M: f32 = 9.5;
-const CROSSING_BALLAST_SINK_START_M: f32 = 3.0;
-const CROSSING_BALLAST_SINK_END_M: f32 = 0.60;
+// Keep ballast and sleepers tight up to the wooden crossing deck overhang (`clr = 1.2 m` on UrbanGrid)
+// so bare steel rails never hover across hollow troughs while staying fully sunk beneath asphalt (`clr <= -0.10`).
+const CROSSING_BALLAST_SINK_RADIUS_M: f32 = 6.5;
+const CROSSING_BALLAST_SINK_START_M: f32 = 1.05;
+const CROSSING_BALLAST_SINK_END_M: f32 = -0.10;
 const CROSSING_BALLAST_EXTRA_SINK_M: f32 = 0.24;
 const CROSSING_BALLAST_MIN_ABOVE_GROUND_M: f32 = 0.035;
-const CROSSING_SLEEPER_HIDE_THRESHOLD: f32 = 0.45;
+const CROSSING_SLEEPER_HIDE_THRESHOLD: f32 = 0.85;
 const CROSSING_SLOPE_SAMPLE_M: f32 = 2.0;
 const I_RAIL_HEIGHT_M: f32 = 0.220;
 const BALLAST_CROWN_HALF_W_M: f32 = 1.62;
@@ -657,15 +657,25 @@ fn build_track_samples_with_crossings(
             }
         }
     }
-    // Re-clamp non-crossing land samples so hills never poke through track crests.
+    // Re-clamp non-crossing samples with a smooth `open_weight` ramp across `smooth_rail_blend`
+    // so open-land crests never poke through while crossing aprons taper continuously with zero cliff.
     for i in 0..n {
         if crossing_core_lock[i] {
             if let Some(bed_y) = crossing_bed_y[i] {
                 smooth_y[i] = bed_y;
             }
             smooth_rail_blend[i] = 1.0;
-        } else if !over_water[i] && crossing_ballast_blend[i] <= 0.0 && smooth_rail_blend[i] < 0.5 {
-            smooth_y[i] = smooth_y[i].max(max_sleeper_ground_y[i] + RAIL_OPEN_LAND_MIN_CLEAR_M);
+        } else if !over_water[i] {
+            let min_rail_bed_y =
+                rail_top_floor_l[i].max(rail_top_floor_r[i]) - I_RAIL_HEIGHT_M - TIE_HEIGHT_M;
+            let open_weight = (1.0 - smooth_rail_blend[i]).clamp(0.0, 1.0);
+            let floor_y = if crossing_ballast_blend[i] <= 0.0 && open_weight > 0.0 {
+                let open_floor = (max_sleeper_ground_y[i] + RAIL_OPEN_LAND_MIN_CLEAR_M).max(min_rail_bed_y);
+                lerp(min_rail_bed_y, open_floor, open_weight)
+            } else {
+                min_rail_bed_y
+            };
+            smooth_y[i] = smooth_y[i].max(floor_y);
         }
     }
     // Run 16 upward-only envelope relaxation passes on all non-water, non-crossing-core samples
@@ -805,7 +815,10 @@ fn track_ballast_center_y(s: &TrackSample) -> f32 {
     let open_deck_y = (rail_base_y - TIE_HEIGHT_M).max(clear_floor);
     let crossing_sink_y =
         s.crossing_road_y.min(s.ground_y + CROSSING_DECK_PROUD_OF_ROAD_M) - CROSSING_BALLAST_EXTRA_SINK_M;
-    lerp(open_deck_y, open_deck_y.min(crossing_sink_y), s.crossing_ballast_blend)
+    // Ease-in quadratically so pebble ballast stays full-height right up to the wooden deck lip
+    // before tucking cleanly below the planks (no hollow trough or floating rails).
+    let bb_ease = s.crossing_ballast_blend * s.crossing_ballast_blend;
+    lerp(open_deck_y, open_deck_y.min(crossing_sink_y), bb_ease)
 }
 
 fn build_ballast_profile(s: &TrackSample, right: [f32; 2], drop: f32) -> ([[f32; 3]; 9], [[f32; 3]; 9]) {
@@ -2406,6 +2419,7 @@ mod tests {
             let mut max_rail_d2 = 0.0_f32;
             let mut checked = 0_usize;
             let mut worst_b = (0.0_f32, 0.0_f32, 0.0_f32, 0.0_f32, 0.0_f32, 0.0_f32, 0.0_f32, 0.0_f32, 0.0_f32);
+            let mut worst_r = (0.0_f32, 0.0_f32, 0.0_f32, 0.0_f32, 0.0_f32, 0.0_f32, 0.0_f32, 0.0_f32, 0.0_f32, 0.0_f32, 0.0_f32);
             let mut d2s = Vec::with_capacity(n);
             for i in 0..n {
                 let il = (i + n - 1) % n;
@@ -2428,9 +2442,10 @@ mod tests {
                 let b_d2 = (track_ballast_center_y(s2) - 2.0 * track_ballast_center_y(s1)
                     + track_ballast_center_y(s0))
                 .abs();
-                let r_d2 = (track_rail_base_y(s2) - 2.0 * track_rail_base_y(s1)
-                    + track_rail_base_y(s0))
-                .abs();
+                let r0 = track_rail_base_y(s0);
+                let r1 = track_rail_base_y(s1);
+                let r2 = track_rail_base_y(s2);
+                let r_d2 = (r2 - 2.0 * r1 + r0).abs();
                 d2s.push(b_d2);
                 if b_d2 > worst_b.0 {
                     worst_b = (
@@ -2443,6 +2458,21 @@ mod tests {
                         s0.crossing_rail_blend,
                         s1.crossing_rail_blend,
                         s2.crossing_rail_blend,
+                    );
+                }
+                if r_d2 > worst_r.0 {
+                    worst_r = (
+                        r_d2,
+                        s1.x,
+                        s1.z,
+                        r0,
+                        r1,
+                        r2,
+                        s0.crossing_rail_blend,
+                        s1.crossing_rail_blend,
+                        s2.crossing_rail_blend,
+                        s1.y,
+                        s1.ground_y,
                     );
                 }
                 max_ballast_d2 = max_ballast_d2.max(b_d2);
@@ -2465,6 +2495,11 @@ mod tests {
             assert!(
                 max_ballast_d2 <= max_rail_d2 + 0.01,
                 "{label}: ballast floor re-injected sawtooth steps (ballast_d2={max_ballast_d2:.4}m > rail_d2={max_rail_d2:.4}m)"
+            );
+            assert!(
+                max_rail_d2 <= max_ballast_d2 + 0.30,
+                "{label}: rail floor clamp injected spike (rail_d2={max_rail_d2:.4}m vs ballast_d2={max_ballast_d2:.4}m) worst_r=({:.1},{:.1}) r=({:.2},{:.2},{:.2}) rb=({:.2},{:.2},{:.2}) y={:.2} g={:.2}",
+                worst_r.1, worst_r.2, worst_r.3, worst_r.4, worst_r.5, worst_r.6, worst_r.7, worst_r.8, worst_r.9, worst_r.10
             );
         }
     }
@@ -2690,7 +2725,7 @@ mod tests {
                 {
                     let grid_y = sample_asphalt_grid_y(&asphalt_grid, s.x, s.z);
                     let road_y = grid_y.unwrap_or(s.crossing_road_y);
-                    if in_ballast_sink {
+                    if in_ballast_sink && clr <= CROSSING_BALLAST_SINK_END_M {
                         let ballast_top = track_ballast_center_y(s) + BALLAST_CROWN_PROFILE[3][1];
                         assert!(
                             ballast_top <= road_y - 0.05,

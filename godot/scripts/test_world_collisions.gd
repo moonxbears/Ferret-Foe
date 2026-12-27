@@ -15,6 +15,9 @@ const CAMP_DECK_TOP_LOCAL_Y_M: float = 0.33
 const FOUNTAIN_TOP_LOCAL_Y_M: float = 2.90
 const RAIL_DECK_MIN_WIDTH_M: float = 4.5
 const RAIL_DECK_MAX_WIDTH_M: float = 6.0
+const LAND_RAIL_SAMPLE_COUNT: int = 5
+const CROSSING_MAX_COL_HEIGHT_M: float = 0.40
+const CROSSING_DECK_MIN_LEN_M: float = 8.0
 
 const REQUIRED_DRESSING_COLLIDER_PREFIXES: Array[String] = [
 	"Pines_",
@@ -67,6 +70,7 @@ func _run_checks() -> void:
 	var space: PhysicsDirectSpaceState3D = game_root.get_world_3d().direct_space_state
 	_verify_world_dressing_colliders(island, space)
 	_verify_cross_bay_rail_bridge(island, space)
+	_verify_land_rail_loops_and_grade_crossings(island, space)
 	_verify_seawall_and_boardwalk(island, space)
 	_verify_prefab_colliders(island)
 	var checked_shapes: int = _verify_all_island_collision_shapes(island)
@@ -268,6 +272,91 @@ func _verify_cross_bay_rail_bridge(island: Node3D, space: PhysicsDirectSpaceStat
 	var hit_y: float = (hit["position"] as Vector3).y
 	if absf(hit_y - top_pt.y) > DECK_HIT_TOLERANCE_M:
 		_fail("CrossBayRailBridge midpoint height mismatch: hit_y=%.2f expected_y=%.2f" % [hit_y, top_pt.y])
+
+
+func _verify_land_rail_loops_and_grade_crossings(island: Node3D, space: PhysicsDirectSpaceState3D) -> void:
+	for rel_path in ["Rails/MainRailLoop", "Rails/MegalopolisRailLoop"]:
+		var track: Node3D = island.get_node_or_null(rel_path) as Node3D
+		if track == null:
+			_fail("Missing IslandWorld/%s" % rel_path)
+			continue
+		var body: StaticBody3D = track.get_node_or_null("TrackCollision") as StaticBody3D
+		if body == null:
+			_fail("%s missing TrackCollision StaticBody3D" % rel_path)
+			continue
+		var boxes: Array[CollisionShape3D] = []
+		for child in body.get_children():
+			var cs: CollisionShape3D = child as CollisionShape3D
+			if cs != null and cs.shape is BoxShape3D:
+				boxes.append(cs)
+		if boxes.is_empty():
+			_fail("%s TrackCollision has zero BoxShape3D slabs" % rel_path)
+			continue
+		var count: int = boxes.size()
+		for k in range(LAND_RAIL_SAMPLE_COUNT):
+			var idx: int = mini(count - 1, int(round(float(k) * float(count - 1) / float(maxi(1, LAND_RAIL_SAMPLE_COUNT - 1)))))
+			var cs: CollisionShape3D = boxes[idx]
+			var bx: BoxShape3D = cs.shape as BoxShape3D
+			var top_pt: Vector3 = cs.global_transform * Vector3(0.0, bx.size.y * 0.5, 0.0)
+			var hit: Dictionary = _raycast_for_body(
+				space,
+				body.get_rid(),
+				top_pt + Vector3(0.0, 5.0, 0.0),
+				top_pt - Vector3(0.0, 5.0, 0.0)
+			)
+			if hit.is_empty():
+				_fail("Downward raycast missed %s/TrackCollision sample %d (%s)" % [rel_path, idx, str(top_pt)])
+				continue
+			var hit_y: float = (hit["position"] as Vector3).y
+			if absf(hit_y - top_pt.y) > DECK_HIT_TOLERANCE_M:
+				_fail("%s/TrackCollision sample %d height mismatch: hit_y=%.2f expected_y=%.2f" % [rel_path, idx, hit_y, top_pt.y])
+
+	var checked_crossings: int = 0
+	for rel_path in ["Rails/MainRailLoop", "Rails/MegalopolisRailLoop", "Bridges/CrossBayRailBridge"]:
+		var track: Node3D = island.get_node_or_null(rel_path) as Node3D
+		if track == null:
+			continue
+		var crossings_root: Node3D = track.get_node_or_null("GradeCrossings") as Node3D
+		if crossings_root == null:
+			continue
+		for child in crossings_root.get_children():
+			var crossing: Node3D = child as Node3D
+			if crossing == null:
+				continue
+			checked_crossings += 1
+			var deck_found: bool = false
+			var stack: Array[Node] = [crossing]
+			while not stack.is_empty():
+				var cur: Node = stack.pop_back()
+				if cur is CollisionShape3D:
+					var cs: CollisionShape3D = cur as CollisionShape3D
+					if cs.shape is CylinderShape3D:
+						var cyl: CylinderShape3D = cs.shape as CylinderShape3D
+						if cyl.height > CROSSING_MAX_COL_HEIGHT_M:
+							_fail("Grade crossing %s/%s has invisible pole CylinderShape3D height=%.2f" % [rel_path, String(crossing.name), cyl.height])
+					elif cs.shape is BoxShape3D:
+						var bx: BoxShape3D = cs.shape as BoxShape3D
+						if bx.size.y > CROSSING_MAX_COL_HEIGHT_M:
+							_fail("Grade crossing %s/%s has tall blocking BoxShape3D height=%.2f" % [rel_path, String(crossing.name), bx.size.y])
+						elif bx.size.x >= 4.0 and bx.size.z >= CROSSING_DECK_MIN_LEN_M:
+							deck_found = true
+							var body: StaticBody3D = cs.get_parent() as StaticBody3D
+							if body != null:
+								var top_pt: Vector3 = cs.global_transform * Vector3(0.0, bx.size.y * 0.5, 0.0)
+								var hit: Dictionary = _raycast_for_body(
+									space,
+									body.get_rid(),
+									top_pt + Vector3(0.0, 4.0, 0.0),
+									top_pt - Vector3(0.0, 4.0, 0.0)
+								)
+								if hit.is_empty():
+									_fail("Downward raycast missed DeckCol on %s/%s" % [rel_path, String(crossing.name)])
+				for sub in cur.get_children():
+					stack.append(sub)
+			if not deck_found:
+				_fail("Grade crossing %s/%s missing flat DeckCol BoxShape3D" % [rel_path, String(crossing.name)])
+	if checked_crossings == 0:
+		_fail("Found zero GradeCrossings nodes across rail tracks")
 
 
 func _verify_seawall_and_boardwalk(island: Node3D, space: PhysicsDirectSpaceState3D) -> void:
