@@ -49,7 +49,8 @@ const MIN_OUTDOOR_GROUND_Y_M: f32 = 0.85;
 const MIN_OUTDOOR_LAND_MASK: f32 = 0.05;
 const COVERED_BRIDGE_HALF_W_M: f32 = 5.4;
 const COVERED_BRIDGE_DECK_HALF_LEN_M: f32 = 18.0;
-const COVERED_BRIDGE_RAMP_END_M: f32 = 28.0;
+const COVERED_BRIDGE_RAMP_END_M: f32 = 36.0;
+const COVERED_BRIDGE_RAMP_FOOT_TOP_Y_M: f32 = 0.10;
 const COVERED_BRIDGE_DECK_TOP_Y_M: f32 = 2.15;
 
 // Urban bayfront seawall & boardwalk constants matching `road_mesh.rs`.
@@ -445,7 +446,7 @@ fn sample_covered_bridge_surface_y(map: &IslandMap, x: f32, z: f32) -> Option<f3
         let t = ((COVERED_BRIDGE_RAMP_END_M - abs_z)
             / (COVERED_BRIDGE_RAMP_END_M - COVERED_BRIDGE_DECK_HALF_LEN_M))
             .clamp(0.0, 1.0);
-        lerp(0.15, COVERED_BRIDGE_DECK_TOP_Y_M, t)
+        lerp(COVERED_BRIDGE_RAMP_FOOT_TOP_Y_M, COVERED_BRIDGE_DECK_TOP_Y_M, t)
     };
     Some((pad_y + local_y).max(map.height(x, z) + ROAD_SURFACE_OFFSET_M))
 }
@@ -871,7 +872,7 @@ impl<'a> GraphBuilder<'a> {
     fn add_covered_bridge_walkway(&mut self) {
         let spec = LandmarkId::CoveredBridge.spec();
         let origin = [spec.x, 0.0, spec.z];
-        let zs = [-30.0_f32, -22.0, -14.0, -6.0, 2.0, 10.0, 18.0, 24.0, 30.0];
+        let zs = [-37.0_f32, -30.0, -24.0, -18.0, -9.0, 0.0, 9.0, 18.0, 24.0, 30.0, 37.0];
         for side_x in [-3.8_f32, 3.8_f32] {
             let mut prev: Option<usize> = None;
             for (i, &lz) in zs.iter().enumerate() {
@@ -1415,13 +1416,13 @@ fn local_interior_layout(id: LandmarkId) -> (Vec<InteriorWaypoint>, Vec<(usize, 
             (wps, edges)
         }
         LandmarkId::CoveredBridge => {
-            // BridgeDeck top=2.15 z=-18..18, ramps z=±28, LoftRamp (-3.8,2.1,-10)->(-3.8,6.15,-1.5).
+            // BridgeDeck top=2.15 z=-18..18, ramps z=±36 (foot y=0.10), LoftRamp (-3.8,2.1,-10)->(-3.8,6.15,-1.5).
             let wps = vec![
-                wp(3.2, 0.15, -26.5, false, 0.5, 1.2), // 0: north ramp foot
-                wp(3.2, 2.15, -18.0, true, 0.4, 1.0),  // 1: north deck
-                wp(3.2, 2.15, 0.0, true, 1.2, 2.8),    // 2: mid deck east
-                wp(3.2, 2.15, 18.0, true, 0.4, 1.0),   // 3: south deck
-                wp(3.2, 0.15, 26.5, false, 0.5, 1.2),  // 4: south ramp foot
+                wp(3.2, 0.214, -35.0, false, 0.5, 1.2), // 0: north ramp foot
+                wp(3.2, 2.15, -18.0, true, 0.4, 1.0),   // 1: north deck
+                wp(3.2, 2.15, 0.0, true, 1.2, 2.8),     // 2: mid deck east
+                wp(3.2, 2.15, 18.0, true, 0.4, 1.0),    // 3: south deck
+                wp(3.2, 0.214, 35.0, false, 0.5, 1.2),  // 4: south ramp foot
                 wp(-3.2, 2.15, -14.0, true, 0.6, 1.5), // 5: west deck north
                 wp(-3.8, 2.15, -10.0, true, 0.0, 0.2), // 6: loft ramp bottom
                 wp(-3.8, 6.15, -1.5, true, 0.4, 1.0),  // 7: loft ramp top

@@ -175,6 +175,17 @@ const BRIDGE_TOWER_HEIGHT_M: f32 = 68.0;
 const BRIDGE_TOWER_SADDLE_HEIGHT_M: f32 = 56.0;
 const BRIDGE_TOWER_T0: f32 = 0.28;
 const BRIDGE_TOWER_T1: f32 = 0.72;
+const BRIDGE_CABLE_BACKSTAY_SEGS: usize = 8;
+const BRIDGE_CABLE_ANCHOR_BACK_M: f32 = 14.0;
+const BRIDGE_CABLE_ANCHOR_EMBED_M: f32 = 1.4;
+const BRIDGE_ANCHORAGE_WIDTH_M: f32 = 4.0;
+const BRIDGE_ANCHORAGE_DEPTH_M: f32 = 7.6;
+const BRIDGE_ANCHORAGE_DROP_M: f32 = 8.0;
+const BRIDGE_ANCHORAGE_CAP_H_M: f32 = 0.85;
+const BRIDGE_ANCHORAGE_DECK_OFFSET_M: f32 = 0.35;
+const BRIDGE_ANCHORAGE_MIN_ABOVE_GROUND_M: f32 = 2.8;
+const BRIDGE_ANCHORAGE_ENTRY_BELOW_TOP_M: f32 = 1.5;
+const BRIDGE_ANCHORAGE_COLLAR_H_M: f32 = 1.35;
 const BRIDGE_EMBANKMENT_BOTTOM_DROP_M: f32 = 5.0;
 const BRIDGE_EMBANKMENT_WIDTH_MULT: f32 = 2.04;
 const BRIDGE_PIER_BOTTOM_DROP_M: f32 = 8.0;
@@ -1412,13 +1423,19 @@ fn build_approach_section_buffers(
         fwd_hint,
     );
 
-    // 3. Plumb EmbankmentWall kept strictly below the rolled deck underside on both sides.
+    // 3. Plumb EmbankmentWall kept strictly below the rolled deck underside on both sides,
+    //    densely sampled and rooted below both local terrain and seabed so no gap opens at shorelines.
     let mut embankment = MeshBuffer::new();
     let emb_hw = spec.half_width * BRIDGE_EMBANKMENT_WIDTH_MULT * 0.5;
-    let mut min_g = f32::INFINITY;
-    for (bx, bz) in [(x0, z0), (x1, z1)] {
-        for lat in [-emb_hw, 0.0, emb_hw] {
-            min_g = min_g.min(map.height(bx + rx * lat, bz + rz * lat));
+    let mut min_g = SEA_LEVEL;
+    for long_u in [0.0_f32, 0.5, 1.0] {
+        let bx = lerp(x0, x1, long_u);
+        let bz = lerp(z0, z1, long_u);
+        for lat_i in -2..=2 {
+            let lat = (lat_i as f32 * 0.5) * emb_hw;
+            let px = bx + rx * lat;
+            let pz = bz + rz * lat;
+            min_g = min_g.min(sample_terrain_mesh_y(map, px, pz)).min(map.height(px, pz));
         }
     }
     let wall_top_dy = -BRIDGE_DECK_THICKNESS_M - BRIDGE_EMBANKMENT_DECK_CLEAR_M;
@@ -1959,7 +1976,8 @@ fn attach_suspension_towers_and_cables(
         bridge_node.add_child(&tower_node);
     }
 
-    // Continuous catenary main cables touching each tower saddle smoothly and sweeping to deck rails.
+    // Continuous catenary main cables touching each tower saddle smoothly and sweeping into
+    // grounded concrete/stone shore anchorage blocks beyond both bridge abutments.
     let anchor_h = BRIDGE_RAIL_Y_OFFSET_M + 1.4;
     let mid_sag_h = 13.5_f32;
     let saddle_h = BRIDGE_TOWER_SADDLE_HEIGHT_M;
@@ -1977,6 +1995,100 @@ fn attach_suspension_towers_and_cables(
             base + mid_sag_h + u * u * (saddle_h - mid_sag_h)
         }
     };
+
+    let anchorages = suspension_cable_anchorage_layout(map, spec);
+    for anc in &anchorages {
+        let mut anc_node = Node3D::new_alloc();
+        anc_node.set_name(&format!("{}{}Anchorage", anc.end_label, anc.side_label));
+        anc_node.set_position(Vector3::new(
+            anc.center_xz[0] - mid_xz[0],
+            0.0,
+            anc.center_xz[1] - mid_xz[1],
+        ));
+        let body_h = (anc.top_y - anc.bot_y).max(2.0);
+        add_box_part(
+            &mut anc_node,
+            "Pier",
+            Vector3::new(0.0, anc.bot_y + body_h * 0.5, 0.0),
+            Vector3::new(BRIDGE_ANCHORAGE_WIDTH_M, body_h, BRIDGE_ANCHORAGE_DEPTH_M),
+            yaw_rot,
+            stone_mat,
+            true,
+            true,
+            0.0,
+        );
+        // Wide stepped footing collar grounded into terrain/seabed.
+        let footing_top = anc.ground_y.max(SEA_LEVEL + 0.8) + 0.9;
+        let footing_h = (footing_top - anc.bot_y).max(2.2);
+        add_box_part(
+            &mut anc_node,
+            "Footing",
+            Vector3::new(0.0, anc.bot_y + footing_h * 0.5, 0.0),
+            Vector3::new(
+                BRIDGE_ANCHORAGE_WIDTH_M + 1.0,
+                footing_h,
+                BRIDGE_ANCHORAGE_DEPTH_M + 1.0,
+            ),
+            yaw_rot,
+            stone_mat,
+            true,
+            true,
+            0.0,
+        );
+        // Beveled masonry crown cap crowning the anchorage block.
+        add_box_part(
+            &mut anc_node,
+            "CapLower",
+            Vector3::new(0.0, anc.top_y + BRIDGE_ANCHORAGE_CAP_H_M * 0.3, 0.0),
+            Vector3::new(
+                BRIDGE_ANCHORAGE_WIDTH_M + 0.55,
+                BRIDGE_ANCHORAGE_CAP_H_M * 0.6,
+                BRIDGE_ANCHORAGE_DEPTH_M + 0.55,
+            ),
+            yaw_rot,
+            stone_mat,
+            true,
+            true,
+            0.0,
+        );
+        add_box_part(
+            &mut anc_node,
+            "CapTop",
+            Vector3::new(0.0, anc.top_y + BRIDGE_ANCHORAGE_CAP_H_M * 0.85, 0.0),
+            Vector3::new(
+                BRIDGE_ANCHORAGE_WIDTH_M + 0.15,
+                BRIDGE_ANCHORAGE_CAP_H_M * 0.5,
+                BRIDGE_ANCHORAGE_DEPTH_M + 0.15,
+            ),
+            yaw_rot,
+            stone_mat,
+            true,
+            false,
+            0.0,
+        );
+        // Terracotta-red cable saddle collar framing where the main cable enters the pier face.
+        let face_local = Vector3::new(
+            anc.face_xz[0] - anc.center_xz[0],
+            anc.entry_y,
+            anc.face_xz[1] - anc.center_xz[1],
+        );
+        add_box_part(
+            &mut anc_node,
+            "CableSaddleCollar",
+            face_local,
+            Vector3::new(
+                BRIDGE_CABLE_RADIUS_M * 3.4,
+                BRIDGE_ANCHORAGE_COLLAR_H_M,
+                1.05,
+            ),
+            yaw_rot,
+            bridge_red_mat,
+            true,
+            true,
+            BRIDGE_CABLE_VIS_RANGE_M,
+        );
+        bridge_node.add_child(&anc_node);
+    }
 
     for (cable_name, side) in [("LeftCable", -1.0_f32), ("RightCable", 1.0_f32)] {
         let mut cable_node = Node3D::new_alloc();
@@ -2039,7 +2151,139 @@ fn attach_suspension_towers_and_cables(
                 }
             }
         }
+
+        // Extend both backstays continuously from deck ends down into the concrete shore anchorages.
+        for anc in anchorages.iter().filter(|a| (a.side - side).abs() < 0.01) {
+            let s_end = if anc.is_start_end { 0.0 } else { 1.0 };
+            let p_start = Vector3::new(
+                sx + dir_x * s_end + rx * side * tower_lat - mid_xz[0],
+                cable_y(s_end),
+                sz + dir_z * s_end + rz * side * tower_lat - mid_xz[1],
+            );
+            let p_embed = Vector3::new(
+                anc.embed_xz[0] - mid_xz[0],
+                anc.entry_y,
+                anc.embed_xz[1] - mid_xz[1],
+            );
+            for bi in 0..BRIDGE_CABLE_BACKSTAY_SEGS {
+                let u0 = bi as f32 / BRIDGE_CABLE_BACKSTAY_SEGS as f32;
+                let u1 = (bi + 1) as f32 / BRIDGE_CABLE_BACKSTAY_SEGS as f32;
+                let b0 = p_start.lerp(p_embed, u0);
+                let b1 = p_start.lerp(p_embed, u1);
+                let diff = b1 - b0;
+                let clen = diff.length();
+                if clen > 0.05 {
+                    builders::add_cyl_part(
+                        &mut cable_node,
+                        &format!("{}Backstay_{:02}", anc.end_label, bi + 1),
+                        (b0 + b1) * 0.5,
+                        BRIDGE_CABLE_RADIUS_M,
+                        BRIDGE_CABLE_RADIUS_M,
+                        clen + 0.35,
+                        8,
+                        align_y_to_dir(diff),
+                        bridge_red_mat,
+                        false,
+                        false,
+                        BRIDGE_CABLE_VIS_RANGE_M,
+                    );
+                }
+            }
+        }
         bridge_node.add_child(&cable_node);
+    }
+}
+
+/// Pure-Rust geometric descriptor for one suspension bridge concrete cable anchorage pier.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SuspensionAnchorageLayout {
+    pub end_label: &'static str,
+    pub side_label: &'static str,
+    pub is_start_end: bool,
+    pub side: f32,
+    pub center_xz: [f32; 2],
+    pub face_xz: [f32; 2],
+    pub embed_xz: [f32; 2],
+    pub ground_y: f32,
+    pub top_y: f32,
+    pub bot_y: f32,
+    pub entry_y: f32,
+}
+
+/// Compute grounded masonry anchorage layouts for all 4 main-cable ends on a suspension bridge.
+pub fn suspension_cable_anchorage_layout(
+    map: &IslandMap,
+    spec: &BridgeSpec,
+) -> Vec<SuspensionAnchorageLayout> {
+    let u = bridge_unit_dir(spec);
+    let rx = -u[1];
+    let rz = u[0];
+    let tower_lat = spec.half_width + BRIDGE_TOWER_LAT_EXTRA_M;
+    let (start_touch, end_touch) = bridge_touchdown_points(spec);
+    let approach_t = (crate::world::map::networks::BRIDGE_APPROACH_LEN_M
+        - BRIDGE_CABLE_ANCHOR_BACK_M)
+        / crate::world::map::networks::BRIDGE_APPROACH_LEN_M;
+    let deck_sample_idx = (approach_t * BRIDGE_RAMP_SEGS as f32)
+        .round()
+        .clamp(0.0, BRIDGE_RAMP_SEGS as f32) as usize;
+
+    let mut out = Vec::with_capacity(4);
+    for (end_label, is_start_end, origin, touch, out_sign) in [
+        ("West", true, spec.start, start_touch, -1.0_f32),
+        ("East", false, spec.end, end_touch, 1.0_f32),
+    ] {
+        let out_x = u[0] * out_sign;
+        let out_z = u[1] * out_sign;
+        let profile = bay_bridge_approach_profile(map, touch, origin, spec);
+        let deck_y_at_anchor = profile[deck_sample_idx].center_y;
+
+        let cx = origin[0] + out_x * BRIDGE_CABLE_ANCHOR_BACK_M;
+        let cz = origin[1] + out_z * BRIDGE_CABLE_ANCHOR_BACK_M;
+        let g_l = map.height(cx - rx * tower_lat, cz - rz * tower_lat);
+        let g_r = map.height(cx + rx * tower_lat, cz + rz * tower_lat);
+        let max_g = g_l.max(g_r);
+        let min_g = g_l.min(g_r);
+        let top_y = (deck_y_at_anchor - BRIDGE_ANCHORAGE_DECK_OFFSET_M)
+            .max(max_g + BRIDGE_ANCHORAGE_MIN_ABOVE_GROUND_M);
+        let entry_y = top_y - BRIDGE_ANCHORAGE_ENTRY_BELOW_TOP_M;
+        let bot_y = min_g.min(SEA_LEVEL) - BRIDGE_ANCHORAGE_DROP_M;
+        let front_off = BRIDGE_ANCHORAGE_DEPTH_M * 0.5;
+
+        for (side_label, side, ground_y) in [("Left", -1.0_f32, g_l), ("Right", 1.0_f32, g_r)] {
+            let ax = cx + rx * side * tower_lat;
+            let az = cz + rz * side * tower_lat;
+            out.push(SuspensionAnchorageLayout {
+                end_label,
+                side_label,
+                is_start_end,
+                side,
+                center_xz: [ax, az],
+                face_xz: [ax - out_x * front_off, az - out_z * front_off],
+                embed_xz: [
+                    ax - out_x * (front_off - BRIDGE_CABLE_ANCHOR_EMBED_M),
+                    az - out_z * (front_off - BRIDGE_CABLE_ANCHOR_EMBED_M),
+                ],
+                ground_y,
+                top_y,
+                bot_y,
+                entry_y,
+            });
+        }
+    }
+    out
+}
+
+/// Canonical world-space placement elevation (meters) for a hero landmark.
+///
+/// `CoveredBridge` spans the carved `river_main` channel bed, so it uses its dry bank pad height
+/// rather than the submerged riverbed height at its center.
+pub fn landmark_placement_y(map: &IslandMap, id: LandmarkId) -> f32 {
+    match id {
+        LandmarkId::CoveredBridge => map.landmark_pad_heights[id as usize],
+        _ => {
+            let spec = id.spec();
+            map.height(spec.x, spec.z)
+        }
     }
 }
 
@@ -3062,7 +3306,7 @@ fn write_island_world_scene(
         format_args!("[node name=\"Landmarks\" type=\"Node3D\" parent=\".\"]\n\n"),
     )?;
     for spec in LANDMARKS.iter() {
-        let gy = map.height(spec.x, spec.z);
+        let gy = landmark_placement_y(map, spec.id);
         let slug = spec.id.slug();
         write_scene_fmt(
             &mut out,
@@ -3585,6 +3829,151 @@ mod tests {
                             edge_top - BRIDGE_DECK_THICKNESS_M
                         );
                     }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn covered_bridge_placement_clears_river_and_aligns_with_banks() {
+        let map = IslandMap::new();
+        let cb = LandmarkId::CoveredBridge.spec();
+        let y = landmark_placement_y(&map, LandmarkId::CoveredBridge);
+        let pad_y = map.landmark_pad_heights[LandmarkId::CoveredBridge as usize];
+        assert!((y - pad_y).abs() <= 1e-4, "CoveredBridge must place at pad_y={pad_y:.3}, got {y:.3}");
+        let river_y = map.river_water_y(cb.x, cb.z);
+        assert!(
+            y > river_y + 0.8,
+            "CoveredBridge origin {y:.3} must clear river_water_y {river_y:.3} by >0.8 m"
+        );
+        // Deck top (+2.15 m) clears water generously while ±36 m ramp toes meet dry banks flush.
+        assert!(y + 2.15 > river_y + 2.8, "CoveredBridge deck top too close to water");
+        for dx in [-36.0_f32, 36.0_f32] {
+            let bank_h = map.height(cb.x + dx, cb.z);
+            let bank_wy = map.river_water_y(cb.x + dx, cb.z);
+            assert!(
+                bank_h > bank_wy + 0.5 && (bank_h - y).abs() <= 0.15,
+                "CoveredBridge bank at dx={dx:+.0} h={bank_h:.3} mismatches pad_y={y:.3} (water={bank_wy:.3})"
+            );
+        }
+    }
+
+    #[test]
+    fn suspension_bridge_cable_anchorages_are_grounded_and_solid() {
+        let map = IslandMap::new();
+        let mut suspension_count = 0usize;
+        for b in &map.bridges {
+            if !b.has_suspension_towers {
+                continue;
+            }
+            suspension_count += 1;
+            let anchorages = suspension_cable_anchorage_layout(&map, b);
+            assert_eq!(anchorages.len(), 4, "{} must emit 4 cable anchorages", b.name);
+            let u = bridge_unit_dir(b);
+            let rx = -u[1];
+            let rz = u[0];
+            for anc in &anchorages {
+                let mask = map.land_mask(anc.center_xz[0], anc.center_xz[1]);
+                assert!(
+                    mask > 0.05,
+                    "{} {}{} anchorage ({:.1},{:.1}) off dry land (mask={mask:.3})",
+                    b.name,
+                    anc.end_label,
+                    anc.side_label,
+                    anc.center_xz[0],
+                    anc.center_xz[1]
+                );
+                assert!(
+                    anc.bot_y <= anc.ground_y.min(SEA_LEVEL) - 4.0,
+                    "{} {}{} anchorage bot_y={:.2} not deeply grounded (ground={:.2})",
+                    b.name,
+                    anc.end_label,
+                    anc.side_label,
+                    anc.bot_y,
+                    anc.ground_y
+                );
+                assert!(
+                    anc.entry_y > anc.ground_y + 0.5 && anc.entry_y < anc.top_y - 0.5,
+                    "{} {}{} entry_y={:.2} outside pier face [{:.2}, {:.2}]",
+                    b.name,
+                    anc.end_label,
+                    anc.side_label,
+                    anc.entry_y,
+                    anc.ground_y,
+                    anc.top_y
+                );
+                let ref_end = if anc.is_start_end { b.start } else { b.end };
+                let lat_abs = ((anc.center_xz[0] - ref_end[0]) * rx
+                    + (anc.center_xz[1] - ref_end[1]) * rz)
+                    .abs();
+                assert!(
+                    lat_abs - BRIDGE_ANCHORAGE_WIDTH_M * 0.5 >= b.half_width - 0.25,
+                    "{} {}{} anchorage encroaches onto deck (inner_lat={:.2} < hw={:.2})",
+                    b.name,
+                    anc.end_label,
+                    anc.side_label,
+                    lat_abs - BRIDGE_ANCHORAGE_WIDTH_M * 0.5,
+                    b.half_width
+                );
+                let embed_d = (anc.embed_xz[0] - anc.center_xz[0])
+                    .hypot(anc.embed_xz[1] - anc.center_xz[1]);
+                assert!(
+                    embed_d < BRIDGE_ANCHORAGE_DEPTH_M * 0.5 - 0.2,
+                    "{} {}{} cable embed point not inside anchorage depth ({embed_d:.2})",
+                    b.name,
+                    anc.end_label,
+                    anc.side_label
+                );
+            }
+        }
+        assert!(suspension_count >= 1, "Expected at least one suspension bridge");
+    }
+
+    #[test]
+    fn bay_bridge_embankment_walls_are_watertight_to_seabed() {
+        let map = IslandMap::new();
+        for b in &map.bridges {
+            let mid_xz = [(b.start[0] + b.end[0]) * 0.5, (b.start[1] + b.end[1]) * 0.5];
+            let (ts, te) = bridge_touchdown_points(b);
+            for (end_name, touch, deck) in [("start", ts, b.start), ("end", te, b.end)] {
+                let profile = bay_bridge_approach_profile(&map, touch, deck, b);
+                let yaw = (deck[0] - touch[0]).atan2(deck[1] - touch[1]);
+                let rx = yaw.cos();
+                let rz = -yaw.sin();
+                for s in 0..BRIDGE_RAMP_SEGS {
+                    let bufs = build_approach_section_buffers(
+                        &map,
+                        mid_xz,
+                        touch,
+                        deck,
+                        b,
+                        &profile[s],
+                        &profile[s + 1],
+                        s,
+                    );
+                    let mut min_y = f32::INFINITY;
+                    let mut max_lat = 0.0_f32;
+                    let mut min_lat = f32::INFINITY;
+                    let t0 = s as f32 / BRIDGE_RAMP_SEGS as f32;
+                    let x0 = lerp(touch[0], deck[0], t0);
+                    let z0 = lerp(touch[1], deck[1], t0);
+                    for p in &bufs.embankment.positions {
+                        min_y = min_y.min(p[1]);
+                        let lat = (p[0] + mid_xz[0] - x0) * rx + (p[2] + mid_xz[1] - z0) * rz;
+                        min_lat = min_lat.min(lat);
+                        max_lat = max_lat.max(lat);
+                    }
+                    assert!(
+                        min_y <= SEA_LEVEL - BRIDGE_EMBANKMENT_BOTTOM_DROP_M + 1e-3,
+                        "{} ({end_name}) s={s} EmbankmentWall min_y={min_y:.2} fails seabed seal",
+                        b.name
+                    );
+                    assert!(
+                        min_lat <= -b.half_width && max_lat >= b.half_width,
+                        "{} ({end_name}) s={s} EmbankmentWall lat [{min_lat:.2}..{max_lat:.2}] narrower than ±{:.2}",
+                        b.name,
+                        b.half_width
+                    );
                 }
             }
         }
