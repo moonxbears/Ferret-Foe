@@ -70,7 +70,8 @@ const CURB_INTERSECTION_PAD_M: f32 = 0.28;
 /// Margin outside rail ballast edges where road curbs and sidewalks open for grade crossings.
 const CURB_RAIL_PAD_M: f32 = 0.35;
 /// Minimum contiguous curb/sidewalk run length kept after intersection trimming (meters).
-const CURB_MIN_RUN_LEN_M: f32 = 1.8;
+/// Sized to eliminate tiny orphaned brick sidewalk mats stranded between intersections and rail crossings.
+const CURB_MIN_RUN_LEN_M: f32 = 4.5;
 /// Ramp length for sloped drop-curb end tapers at start/end of every curb/sidewalk run (meters).
 const CURB_TAPER_LEN_M: f32 = 0.75;
 /// Maximum allowed lateral cross-slope across brick sidewalks when conforming to outer ground.
@@ -7691,6 +7692,57 @@ mod tests {
                 "dead-end cap vertex ({:.2},{:.2}) intrudes into landmark footprint",
                 p[0], p[2]
             );
+        }
+        // Print exact world coordinates of genuine exposed Urban road dead-end caps for verification.
+        for (ri, r) in prepared.secondary.iter().enumerate() {
+            if let Some(meta) = map.secondary_road_meta.get(ri)
+                && meta.slug.starts_with("urban_")
+                && let (Some(first), Some(last)) = (r.samples.first(), r.samples.last())
+            {
+                let mut tmp_s = MeshBuffer::new();
+                let mut tmp_c = MeshBuffer::new();
+                emit_dressed_road_end_cap(
+                    &map, &prepared.index, r.ribbon_id, 0,
+                    &mut tmp_s, &mut tmp_c, first, SECONDARY_HALF_W_M, -1.0, r.lift_m,
+                );
+                if !tmp_s.is_empty() {
+                    println!("URBAN_END_CAP {}.start ({:.1}, {:.1})", meta.slug, first.x, first.z);
+                }
+                tmp_s.clear();
+                tmp_c.clear();
+                emit_dressed_road_end_cap(
+                    &map, &prepared.index, r.ribbon_id, (r.samples.len() - 2) as u32,
+                    &mut tmp_s, &mut tmp_c, last, SECONDARY_HALF_W_M, 1.0, r.lift_m,
+                );
+                if !tmp_s.is_empty() {
+                    println!("URBAN_END_CAP {}.end ({:.1}, {:.1})", meta.slug, last.x, last.z);
+                }
+            }
+        }
+        for st in &prepared.urban_grid_streets {
+            for (si, r) in st.ribbons.iter().enumerate() {
+                if let (Some(first), Some(last)) = (r.samples.first(), r.samples.last()) {
+                    let hw = corridor_profile(RoadCorridorKind::UrbanGrid).asphalt_half_w_m();
+                    let mut tmp_s = MeshBuffer::new();
+                    let mut tmp_c = MeshBuffer::new();
+                    emit_dressed_road_end_cap(
+                        &map, &prepared.index, r.ribbon_id, 0,
+                        &mut tmp_s, &mut tmp_c, first, hw, -1.0, r.lift_m,
+                    );
+                    if !tmp_s.is_empty() {
+                        println!("URBAN_END_CAP {}[{si}].start ({:.1}, {:.1})", st.slug, first.x, first.z);
+                    }
+                    tmp_s.clear();
+                    tmp_c.clear();
+                    emit_dressed_road_end_cap(
+                        &map, &prepared.index, r.ribbon_id, (r.samples.len() - 2) as u32,
+                        &mut tmp_s, &mut tmp_c, last, hw, 1.0, r.lift_m,
+                    );
+                    if !tmp_s.is_empty() {
+                        println!("URBAN_END_CAP {}[{si}].end ({:.1}, {:.1})", st.slug, last.x, last.z);
+                    }
+                }
+            }
         }
     }
 }
