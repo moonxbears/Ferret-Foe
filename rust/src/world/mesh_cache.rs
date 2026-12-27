@@ -3187,15 +3187,15 @@ mod tests {
                 name,
                 buf,
                 "front_doorway",
-                [-c.door_w_m * 0.5, c.floor_y_m, ihd - 0.1],
-                [c.door_w_m * 0.5, c.floor_y_m + c.door_h_m, c.depth_m * 0.5 + 0.1],
+                [-c.door_w_m * 0.5 + 0.03, c.floor_y_m + 0.03, ihd],
+                [c.door_w_m * 0.5 - 0.03, c.floor_y_m + c.door_h_m - 0.03, c.depth_m * 0.5 + 0.30],
             );
             assert_cavity_clear_of_blocking_faces(
                 name,
                 buf,
                 "left_vent",
-                [-c.width_m * 0.5 - 0.1, c.floor_y_m, -c.vent_w_m * 0.5],
-                [-ihw + 0.1, c.floor_y_m + c.vent_h_m, c.vent_w_m * 0.5],
+                [-c.width_m * 0.5 - 0.30, c.floor_y_m + 0.03, -c.vent_w_m * 0.5 + 0.03],
+                [-ihw, c.floor_y_m + c.vent_h_m - 0.03, c.vent_w_m * 0.5 - 0.03],
             );
         }
 

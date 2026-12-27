@@ -260,12 +260,29 @@ pub const fn coastal_lighthouse_vent_spec() -> AirVentDuctSpec<'static> {
     }
 }
 
+const LIGHTHOUSE_RISER_BRACKET_YS_M: [f32; 4] = [7.45, 14.8, 18.2, 21.2];
+const LIGHTHOUSE_RISER_PIER_CENTER_X_M: f32 = 9.50;
+const LIGHTHOUSE_RISER_PIER_WIDTH_M: f32 = 1.65;
+const LIGHTHOUSE_INTAKE_RAMP_TOP_Y_M: f32 = 5.00;
+const LIGHTHOUSE_STAIR_FLIGHT_HALF_THICK_M: f32 = 0.15;
+
+/// Tapered outer radius of `LighthouseTower` at local elevation `y_m`.
+#[inline]
+fn lighthouse_tower_radius_at_y(y_m: f32) -> f32 {
+    let t = (y_m / 24.0).clamp(0.0, 1.0);
+    5.2 + (3.4 - 5.2) * t
+}
+
+/// Add grounded structural steel pier, roof cradles, and tower wall-tie brackets for the
+/// exterior `CoastalLighthouse` air-vent riser plus a flush roof intake ramp.
 fn add_lighthouse_vent_riser(
     root: &mut Gd<Node3D>,
     mats: &MaterialPalette,
     mesh_cache: &MeshCache,
 ) -> Result<(), String> {
     let vent_mat = mat_ref(mats, MaterialKey::VentMetal);
+    let steel_dark = mat_ref(mats, MaterialKey::SteelDark);
+    let sidewalk = mat_ref(mats, MaterialKey::Sidewalk);
     let _ = add_air_vent_duct(
         root,
         &coastal_lighthouse_vent_spec(),
@@ -273,7 +290,7 @@ fn add_lighthouse_vent_riser(
         mesh_cache,
         VIS_RANGE_BUILDING_M,
     )?;
-    // Cap bottom and top of the exterior riser shaft and provide a flush roof-edge intake ramp.
+    // Cap bottom and top of the exterior riser shaft.
     add_box_part(
         root,
         "RiserBottomCap",
@@ -296,16 +313,305 @@ fn add_lighthouse_vent_riser(
         true,
         VIS_RANGE_BUILDING_M,
     );
+    // Grounded masonry support pier beneath the overhanging west face of the riser (clears StairFlight2 x <= 8.1
+    // and seats flush against MaritimeMuseum's outer west wall at x = 10.325).
+    add_box_part(
+        root,
+        "RiserSupportPier",
+        Vector3::new(LIGHTHOUSE_RISER_PIER_CENTER_X_M, 2.38, 0.0),
+        Vector3::new(LIGHTHOUSE_RISER_PIER_WIDTH_M, 5.18, 2.20),
+        Vector3::ZERO,
+        &sidewalk,
+        true,
+        true,
+        VIS_RANGE_BUILDING_M,
+    );
+    add_box_part(
+        root,
+        "RiserPierBaseCollar",
+        Vector3::new(LIGHTHOUSE_RISER_PIER_CENTER_X_M, 0.14, 0.0),
+        Vector3::new(LIGHTHOUSE_RISER_PIER_WIDTH_M + 0.18, 0.28, 2.44),
+        Vector3::ZERO,
+        &steel_dark,
+        true,
+        true,
+        VIS_RANGE_BUILDING_M,
+    );
+    add_box_part(
+        root,
+        "RiserPierCapCollar",
+        Vector3::new(LIGHTHOUSE_RISER_PIER_CENTER_X_M, 4.91, 0.0),
+        Vector3::new(LIGHTHOUSE_RISER_PIER_WIDTH_M + 0.10, 0.16, 2.36),
+        Vector3::ZERO,
+        &steel_dark,
+        true,
+        true,
+        VIS_RANGE_BUILDING_M,
+    );
+    // Roof steel saddles seating MuseumRoofIntake squarely on MaritimeMuseum's roof (y = 4.96).
+    for (i, cx) in [11.35_f32, 12.65].into_iter().enumerate() {
+        add_box_part(
+            root,
+            &format!("IntakeRoofCradle_{:02}", i + 1),
+            Vector3::new(cx, 4.97, 0.0),
+            Vector3::new(0.34, 0.16, 2.46),
+            Vector3::ZERO,
+            &steel_dark,
+            true,
+            true,
+            VIS_RANGE_BUILDING_M,
+        );
+    }
+    // Steel mounting collars and tower wall-tie brackets (clear above MuseumRoofIntake top y = 7.23,
+    // keeping > 3.2 m vertical headroom over StairFlight2 at z = 0, y ≈ 10.9).
+    for (i, by) in LIGHTHOUSE_RISER_BRACKET_YS_M.into_iter().enumerate() {
+        let idx = i + 1;
+        add_box_part(
+            root,
+            &format!("RiserCollar_{idx:02}"),
+            Vector3::new(9.80, by, 0.0),
+            Vector3::new(2.46, 0.28, 2.46),
+            Vector3::ZERO,
+            &steel_dark,
+            true,
+            true,
+            VIS_RANGE_BUILDING_M,
+        );
+        let x0 = lighthouse_tower_radius_at_y(by) - 0.28;
+        let x1 = 8.70_f32;
+        let beam_len = (x1 - x0).max(0.4);
+        let beam_cx = 0.5 * (x0 + x1);
+        for (side_label, sz) in [("S", 0.88_f32), ("N", -0.88_f32)] {
+            add_box_part(
+                root,
+                &format!("RiserWallBracket_{idx:02}_{side_label}"),
+                Vector3::new(beam_cx, by, sz),
+                Vector3::new(beam_len, 0.26, 0.22),
+                Vector3::ZERO,
+                &steel_dark,
+                true,
+                true,
+                VIS_RANGE_BUILDING_M,
+            );
+        }
+    }
+    // Flush roof-edge intake ramp (top y = 5.00 + RAMP_THICKNESS_M/2 = 5.15 matches bore floor).
     add_ramp_part(
         root,
         "IntakeAccessRamp",
         Vector3::new(15.60, 4.96, 0.0),
-        Vector3::new(13.20, 5.15, 0.0),
+        Vector3::new(13.20, LIGHTHOUSE_INTAKE_RAMP_TOP_Y_M, 0.0),
         2.0,
         &vent_mat,
         VIS_RANGE_BUILDING_M,
     );
     Ok(())
+}
+
+/// Add a grounded structural steel column from `y_bot` up to `y_top` at `(x, z)`.
+fn add_support_column(
+    root: &mut Gd<Node3D>,
+    name: &str,
+    x: f32,
+    z: f32,
+    y_bot: f32,
+    y_top: f32,
+    mat: &Gd<Material>,
+) {
+    let h = (y_top - y_bot).max(0.2);
+    add_box_part(
+        root,
+        name,
+        Vector3::new(x, y_bot + h * 0.5, z),
+        Vector3::new(0.32, h, 0.32),
+        Vector3::ZERO,
+        mat,
+        true,
+        true,
+        VIS_RANGE_BUILDING_M,
+    );
+}
+
+/// Add slim non-colliding exterior safety handrail and posts along one sloped stair edge.
+fn add_stair_outer_handrail(
+    root: &mut Gd<Node3D>,
+    name_prefix: &str,
+    bottom: Vector3,
+    top: Vector3,
+    mat: &Gd<Material>,
+) {
+    const RAIL_H_M: f32 = 0.95;
+    let diff = top - bottom;
+    let horiz = (diff.x * diff.x + diff.z * diff.z).sqrt();
+    let len = diff.length();
+    let yaw = diff.x.atan2(diff.z);
+    let pitch = -(diff.y.atan2(horiz.max(0.01)));
+    let mid = (bottom + top) * 0.5;
+    // Slim dark-steel structural stringer directly underneath the outer stair edge.
+    add_box_part(
+        root,
+        &format!("{name_prefix}_Stringer"),
+        Vector3::new(mid.x, mid.y - 0.16, mid.z),
+        Vector3::new(0.14, 0.36, len + 0.12),
+        Vector3::new(pitch, yaw, 0.0),
+        mat,
+        false,
+        false,
+        VIS_RANGE_BUILDING_M,
+    );
+    add_box_part(
+        root,
+        &format!("{name_prefix}_TopRail"),
+        Vector3::new(mid.x, mid.y + RAIL_H_M, mid.z),
+        Vector3::new(0.12, 0.10, len + 0.08),
+        Vector3::new(pitch, yaw, 0.0),
+        mat,
+        false,
+        false,
+        VIS_RANGE_BUILDING_M,
+    );
+    for (i, t) in [0.0_f32, 0.25, 0.5, 0.75, 1.0].into_iter().enumerate() {
+        let p = bottom.lerp(top, t);
+        add_box_part(
+            root,
+            &format!("{name_prefix}_Post_{:02}", i + 1),
+            Vector3::new(p.x, p.y + RAIL_H_M * 0.5, p.z),
+            Vector3::new(0.10, RAIL_H_M, 0.10),
+            Vector3::ZERO,
+            mat,
+            false,
+            false,
+            VIS_RANGE_BUILDING_M,
+        );
+    }
+}
+
+/// Build the 3-flight wrap-around exterior steel stair for `CoastalLighthouse` with grounded
+/// support columns, cross-braces, tower wall-ties, stringers, and slim outer safety handrails.
+fn add_lighthouse_exterior_stairs(
+    root: &mut Gd<Node3D>,
+    steel: &Gd<Material>,
+    steel_dark: &Gd<Material>,
+    sidewalk: &Gd<Material>,
+) {
+    const GROUND_SINK_Y_M: f32 = -0.35;
+
+    add_box_part(
+        root,
+        "StairFootPad",
+        Vector3::new(-5.5, 0.02, 7.0),
+        Vector3::new(1.7, 0.36, 2.5),
+        Vector3::ZERO,
+        sidewalk,
+        true,
+        true,
+        VIS_RANGE_BUILDING_M,
+    );
+
+    add_ramp_part(root, "StairFlight1", Vector3::new(-5.5, 0.2, 7.0), Vector3::new(6.8, 7.5, 7.0), 2.2, steel, VIS_RANGE_BUILDING_M);
+    add_box_part(root, "Landing1", Vector3::new(7.0, 7.45, 7.0), Vector3::new(2.6, 0.3, 2.6), Vector3::ZERO, steel_dark, true, true, VIS_RANGE_BUILDING_M);
+    add_ramp_part(root, "StairFlight2", Vector3::new(7.0, 7.5, 5.7), Vector3::new(7.0, 15.0, -6.8), 2.2, steel, VIS_RANGE_BUILDING_M);
+    add_box_part(root, "Landing2", Vector3::new(7.0, 14.95, -7.0), Vector3::new(2.6, 0.3, 2.6), Vector3::ZERO, steel_dark, true, true, VIS_RANGE_BUILDING_M);
+    add_ramp_part(root, "StairFlight3", Vector3::new(5.7, 15.0, -7.0), Vector3::new(0.0, 22.0, -7.0), 2.2, steel, VIS_RANGE_BUILDING_M);
+    add_box_part(root, "BalconyBridge", Vector3::new(0.0, 21.95, -6.1), Vector3::new(2.4, 0.3, 2.2), Vector3::ZERO, steel_dark, true, true, VIS_RANGE_BUILDING_M);
+
+    // Grounded corner legs + cross-bracing under Landing1 and Landing2 (top flush beneath slabs).
+    for (i, (lx, lz)) in [
+        (6.05_f32, 6.05_f32),
+        (7.95, 6.05),
+        (6.05, 7.95),
+        (7.95, 7.95),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        add_support_column(root, &format!("Landing1Col_{:02}", i + 1), lx, lz, GROUND_SINK_Y_M, 7.30, steel_dark);
+    }
+    add_box_part(root, "Landing1BraceS", Vector3::new(7.0, 3.65, 7.95), Vector3::new(1.9, 0.22, 0.22), Vector3::ZERO, steel_dark, false, false, VIS_RANGE_BUILDING_M);
+    add_box_part(root, "Landing1BraceE", Vector3::new(7.95, 3.65, 7.0), Vector3::new(0.22, 0.22, 1.9), Vector3::ZERO, steel_dark, false, false, VIS_RANGE_BUILDING_M);
+
+    for (i, (lx, lz)) in [
+        (6.05_f32, -6.05_f32),
+        (7.95, -6.05),
+        (6.05, -7.95),
+        (7.95, -7.95),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        add_support_column(root, &format!("Landing2Col_{:02}", i + 1), lx, lz, GROUND_SINK_Y_M, 14.80, steel_dark);
+    }
+    for (i, by) in [5.0_f32, 10.0].into_iter().enumerate() {
+        add_box_part(root, &format!("Landing2BraceN_{:02}", i + 1), Vector3::new(7.0, by, -7.95), Vector3::new(1.9, 0.22, 0.22), Vector3::ZERO, steel_dark, false, false, VIS_RANGE_BUILDING_M);
+        add_box_part(root, &format!("Landing2BraceE_{:02}", i + 1), Vector3::new(7.95, by, -7.0), Vector3::new(0.22, 0.22, 1.9), Vector3::ZERO, steel_dark, false, false, VIS_RANGE_BUILDING_M);
+    }
+
+    // Mid-flight grounded support frames + horizontal tie beams into LighthouseTower.
+    add_support_column(root, "Flight1MidCol", 0.65, 7.95, GROUND_SINK_Y_M, 3.70, steel_dark);
+    let f1_z0 = lighthouse_tower_radius_at_y(3.65) - 0.30;
+    add_box_part(
+        root,
+        "Flight1TowerTie",
+        Vector3::new(0.65, 3.60, 0.5 * (f1_z0 + 8.05)),
+        Vector3::new(0.28, 0.26, 8.05 - f1_z0),
+        Vector3::ZERO,
+        steel_dark,
+        true,
+        true,
+        VIS_RANGE_BUILDING_M,
+    );
+
+    for (name, lx) in [("Flight2MidColW", 6.05_f32), ("Flight2MidColE", 7.95)] {
+        add_support_column(root, name, lx, -0.55, GROUND_SINK_Y_M, 11.10, steel_dark);
+    }
+    add_box_part(root, "Flight2MidBrace", Vector3::new(7.0, 5.5, -0.55), Vector3::new(1.9, 0.22, 0.22), Vector3::ZERO, steel_dark, false, false, VIS_RANGE_BUILDING_M);
+    let f2_x0 = lighthouse_tower_radius_at_y(11.0) - 0.28;
+    add_box_part(
+        root,
+        "Flight2TowerTie",
+        Vector3::new(0.5 * (f2_x0 + 8.05), 11.00, -0.55),
+        Vector3::new(8.05 - f2_x0, 0.26, 0.28),
+        Vector3::ZERO,
+        steel_dark,
+        true,
+        true,
+        VIS_RANGE_BUILDING_M,
+    );
+
+    for (name, lz) in [("Flight3MidColN", -7.95_f32), ("Flight3MidColS", -6.05)] {
+        add_support_column(root, name, 2.85, lz, GROUND_SINK_Y_M, 18.35, steel_dark);
+    }
+    for (i, by) in [6.0_f32, 12.0].into_iter().enumerate() {
+        add_box_part(root, &format!("Flight3MidBrace_{:02}", i + 1), Vector3::new(2.85, by, -7.0), Vector3::new(0.22, 0.22, 1.9), Vector3::ZERO, steel_dark, false, false, VIS_RANGE_BUILDING_M);
+    }
+    // Diagonal knee-brace struts tying BalconyBridge underside back into LighthouseTower wall.
+    for (name, sx) in [("BalconyStrutW", -0.95_f32), ("BalconyStrutE", 0.95)] {
+        add_ramp_part(
+            root,
+            name,
+            Vector3::new(sx, 19.60, -3.50),
+            Vector3::new(sx, 21.80, -6.80),
+            0.24,
+            steel_dark,
+            VIS_RANGE_BUILDING_M,
+        );
+    }
+
+    // Slim non-colliding outer stringers and handrails along all 3 flights and exposed landing edges.
+    add_stair_outer_handrail(root, "Flight1Rail", Vector3::new(-5.5, 0.2, 8.05), Vector3::new(6.8, 7.5, 8.05), steel_dark);
+    add_stair_outer_handrail(root, "Flight2Rail", Vector3::new(8.05, 7.5, 5.7), Vector3::new(8.05, 15.0, -6.8), steel_dark);
+    add_stair_outer_handrail(root, "Flight3Rail", Vector3::new(5.7, 15.0, -8.05), Vector3::new(0.0, 22.0, -8.05), steel_dark);
+
+    for (name, pos, size) in [
+        ("Landing1RailS", Vector3::new(7.0, 8.40, 8.20), Vector3::new(2.6, 0.10, 0.12)),
+        ("Landing1RailE", Vector3::new(8.20, 8.40, 7.0), Vector3::new(0.12, 0.10, 2.6)),
+        ("Landing2RailN", Vector3::new(7.0, 15.90, -8.20), Vector3::new(2.6, 0.10, 0.12)),
+        ("Landing2RailE", Vector3::new(8.20, 15.90, -7.0), Vector3::new(0.12, 0.10, 2.6)),
+        ("Landing1PostSE", Vector3::new(8.20, 7.98, 8.20), Vector3::new(0.10, 0.95, 0.10)),
+        ("Landing2PostNE", Vector3::new(8.20, 15.48, -8.20), Vector3::new(0.10, 0.95, 0.10)),
+    ] {
+        add_box_part(root, name, pos, size, Vector3::ZERO, steel_dark, false, false, VIS_RANGE_BUILDING_M);
+    }
 }
 
 fn add_metro_ep4_fixtures(
@@ -653,13 +959,9 @@ pub fn build_megalopolis_static(
             );
             root.add_child(&beam_hub);
 
-            // Continuous 3-flight wrap-around exterior steel stair clearing the r_base=5.2 tower.
-            add_ramp_part(&mut root, "StairFlight1", Vector3::new(-5.5, 0.2, 7.0), Vector3::new(6.8, 7.5, 7.0), 2.2, &steel, VIS_RANGE_BUILDING_M);
-            add_box_part(&mut root, "Landing1", Vector3::new(7.0, 7.45, 7.0), Vector3::new(2.6, 0.3, 2.6), Vector3::ZERO, &steel_dark, true, true, VIS_RANGE_BUILDING_M);
-            add_ramp_part(&mut root, "StairFlight2", Vector3::new(7.0, 7.5, 5.7), Vector3::new(7.0, 15.0, -6.8), 2.2, &steel, VIS_RANGE_BUILDING_M);
-            add_box_part(&mut root, "Landing2", Vector3::new(7.0, 14.95, -7.0), Vector3::new(2.6, 0.3, 2.6), Vector3::ZERO, &steel_dark, true, true, VIS_RANGE_BUILDING_M);
-            add_ramp_part(&mut root, "StairFlight3", Vector3::new(5.7, 15.0, -7.0), Vector3::new(0.0, 22.0, -7.0), 2.2, &steel, VIS_RANGE_BUILDING_M);
-            add_box_part(&mut root, "BalconyBridge", Vector3::new(0.0, 21.95, -6.1), Vector3::new(2.4, 0.3, 2.2), Vector3::ZERO, &steel_dark, true, true, VIS_RANGE_BUILDING_M);
+            // Continuous 3-flight wrap-around exterior steel stair clearing the r_base=5.2 tower,
+            // fully grounded with structural columns, cross-bracing, tower brackets, and outer rails.
+            add_lighthouse_exterior_stairs(&mut root, &steel, &steel_dark, &sidewalk);
 
             let museum_origin = Vector3::new(16.5, 0.0, 4.0);
             let mut museum = add_enterable_room(
@@ -1480,6 +1782,30 @@ mod tests {
         let riser_half_outer = riser.inner_width_m * 0.5 + riser.wall_thick_m;
         assert!(riser.start[0] - riser_half_outer > 8.1);
         assert!(a_max[0] < 32.0 && b_max[1] < 32.0);
+
+        // Verify riser support pier clears StairFlight2 (x <= 8.1) and MaritimeMuseum's west wall outer face (x = 10.325).
+        let pier_min_x = LIGHTHOUSE_RISER_PIER_CENTER_X_M - LIGHTHOUSE_RISER_PIER_WIDTH_M * 0.5;
+        let pier_max_x = LIGHTHOUSE_RISER_PIER_CENTER_X_M + LIGHTHOUSE_RISER_PIER_WIDTH_M * 0.5;
+        assert!(pier_min_x > 8.1, "pier_min_x={pier_min_x} must clear StairFlight2");
+        assert!((pier_max_x - 10.325).abs() < 1e-3, "pier_max_x={pier_max_x} must meet museum west wall");
+
+        // Verify IntakeAccessRamp top surface meets MuseumRoofIntake bore floor (y = 5.15) flush.
+        let intake = &spec.segments[0];
+        let intake_bore_floor_y = intake.start[1] - intake.inner_height_m * 0.5;
+        let ramp_top_y = LIGHTHOUSE_INTAKE_RAMP_TOP_Y_M + LIGHTHOUSE_STAIR_FLIGHT_HALF_THICK_M;
+        assert!((ramp_top_y - intake_bore_floor_y).abs() < 1e-3, "ramp_top={ramp_top_y} != bore={intake_bore_floor_y}");
+
+        // Verify every riser wall-tie bracket clears MuseumRoofIntake top (7.23) and maintains > 2.8 m
+        // vertical clearance from StairFlight2 across z ∈ [-0.88, +0.88].
+        let intake_top_y = intake.start[1] + intake.inner_height_m * 0.5 + intake.wall_thick_m;
+        for by in LIGHTHOUSE_RISER_BRACKET_YS_M {
+            assert!(by - 0.14 > intake_top_y, "bracket y={by} overlaps MuseumRoofIntake top={intake_top_y}");
+            for sz in [-0.88_f32, 0.88] {
+                let stair_t = (5.7 - sz) / (5.7 - (-6.8));
+                let stair_y = 7.5 + stair_t * (15.0 - 7.5);
+                assert!((by - stair_y).abs() > 2.8, "bracket y={by} intrudes on StairFlight2 y={stair_y} at z={sz}");
+            }
+        }
     }
 
     #[test]
