@@ -4,12 +4,13 @@
 //! and riverbanks, upgrades shrub size/lushness, packs tight-LOD meadow grass & wildflower tufts
 //! into natural patches, lines rivers and coves with cattail reeds, and moors sailboats in bays.
 
+use crate::world::catalog::defs::TREE_PLANTER_TRUNK_SEAT_Y_M;
 use crate::world::districts::DistrictLayouts;
 use crate::world::dressing::macro_filler::GroveAnchors;
 use crate::world::dressing::spatial::{
     ExclusionIndex, GROUND_MIN_HEIGHT_M, GROUND_MIN_LAND_MASK, Obb2, SpatialDiskGrid,
     TREE_GRID_CELL_M, clears_landmarks, clears_transport_and_water, in_rural_vista_corridor,
-    near_any_bridge_or_approach,
+    is_natural_tree_ground, near_any_bridge_or_approach,
 };
 use crate::world::dressing::{DressingInstance, DressingKind, WorldDressingLayout};
 use crate::world::map::coastline::channel_center_x;
@@ -82,6 +83,17 @@ const BUSH_BIOME_DISK_RADIUS_M: f32 = 2.1;
 const BUSH_MAX_DISK_RADIUS_M: f32 = 2.5;
 const BUSH_SINK_M: f32 = 0.20;
 const SAILBOAT_WATERLINE_OFFSET_M: f32 = -0.35;
+const NATURAL_TREE_SINK_M: f32 = 0.28;
+
+/// Seat trees in the dark soil bed when placed on non-natural paved ground; bare-root otherwise.
+#[inline]
+fn scattered_tree_y(map: &IslandMap, x: f32, z: f32, ground_y: f32) -> f32 {
+    if is_natural_tree_ground(map, x, z) {
+        ground_y - NATURAL_TREE_SINK_M
+    } else {
+        ground_y + TREE_PLANTER_TRUNK_SEAT_Y_M
+    }
+}
 
 fn foliage_tint(rng: &mut StdRng, district: District, kind: DressingKind) -> [f32; 4] {
     match kind {
@@ -488,7 +500,7 @@ fn scatter_grove_edge_trees(
         layout.push(DressingInstance {
             kind,
             x,
-            y: h - 0.28,
+            y: scattered_tree_y(map, x, z, h),
             z,
             yaw_rad: rng.gen_range(0.0..TAU),
             scale_xz: s_xz,
@@ -557,7 +569,7 @@ fn scatter_trees(
         layout.push(DressingInstance {
             kind,
             x,
-            y: h - 0.28,
+            y: scattered_tree_y(map, x, z, h),
             z,
             yaw_rad: rng.gen_range(0.0..TAU),
             scale_xz: s_xz,
@@ -616,7 +628,7 @@ fn try_place_band_tree(
     layout.push(DressingInstance {
         kind,
         x,
-        y: h - 0.28,
+        y: scattered_tree_y(map, x, z, h),
         z,
         yaw_rad: rng.gen_range(0.0..TAU),
         scale_xz: s_xz,

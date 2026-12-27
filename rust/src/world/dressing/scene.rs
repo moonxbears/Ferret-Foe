@@ -8,7 +8,13 @@
 //! gazebo `+Z` doorway open, shared sub-resource pool across the whole island).
 
 use crate::physics::tuning::COLLISION_LAYER_WORLD;
+use crate::world::catalog::defs::{
+    TREE_PLANTER_OUTER_W_M, TREE_PLANTER_SKIRT_BOTTOM_M, TREE_PLANTER_WALL_H_M,
+};
+use crate::world::catalog::outdoor_meshes::build_tree_planter_buffer;
+use crate::world::dressing::spatial::is_natural_tree_ground;
 use crate::world::dressing::{DressingInstance, DressingKind, WorldDressingLayout};
+use crate::world::map::IslandMap;
 use crate::world::materials::MaterialPalette;
 use crate::world::mesh_cache::MeshCache;
 use crate::world::terrain_chunk::STATIC_TILE_SIZE_M;
@@ -26,6 +32,18 @@ use std::sync::OnceLock;
 
 /// Quantization bucket step (meters) for deduplicating `Shape3D` sub-resources across tiles.
 const SHAPE_QUANT_STEP_M: f32 = 0.05;
+const TREE_PLANTER_VIS_RANGE_M: f32 = 420.0;
+
+/// Canonical unscaled box collider matching [`CatalogAssetId::TreePlanter`] masonry bounds.
+pub const TREE_PLANTER_COLLIDER: LocalColliderSpec = LocalColliderSpec {
+    pos: [0.0, (TREE_PLANTER_WALL_H_M + TREE_PLANTER_SKIRT_BOTTOM_M) * 0.5, 0.0],
+    yaw_rad: 0.0,
+    shape: LocalColliderShape::Box([
+        TREE_PLANTER_OUTER_W_M,
+        TREE_PLANTER_WALL_H_M - TREE_PLANTER_SKIRT_BOTTOM_M,
+        TREE_PLANTER_OUTER_W_M,
+    ]),
+};
 
 /// Pure-Rust primitive shape specification emitted for solid dressing colliders.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -617,6 +635,94 @@ fn append_solid_colliders(
     }
 }
 
+fn append_tree_planter_collider(
+    body: &mut Gd<StaticBody3D>,
+    shape_pool: &mut ShapePool,
+    inst: &DressingInstance,
+    ground_y: f32,
+    tile_center_x: f32,
+    tile_center_z: f32,
+    solid_idx: &mut usize,
+) {
+    let spec = TREE_PLANTER_COLLIDER;
+    let LocalColliderShape::Box([bx, by, bz]) = spec.shape else {
+        return;
+    };
+    let (shape, top_align_dy) = shape_pool.get_box(bx * inst.scale_xz, by, bz * inst.scale_xz);
+    let mut col = CollisionShape3D::new_alloc();
+    col.set_name(&format!("TreePlanter_{}", *solid_idx));
+    col.set_shape(&shape);
+    col.set_position(Vector3::new(
+        inst.x - tile_center_x,
+        ground_y + spec.pos[1] + top_align_dy,
+        inst.z - tile_center_z,
+    ));
+    col.set_rotation(Vector3::new(0.0, inst.yaw_rad, 0.0));
+    body.add_child(&col);
+    *solid_idx += 1;
+}
+
+fn push_tree_planter_instance(
+    buffer: &mut Vec<f32>,
+    min_pt: &mut Vector3,
+    max_pt: &mut Vector3,
+    mesh_aabb: Aabb,
+    mesh_max_r_xz: f32,
+    inst: &DressingInstance,
+    ground_y: f32,
+    tile_center_x: f32,
+    tile_center_z: f32,
+) {
+    let basis = Basis::from_euler(EulerOrder::YXZ, Vector3::new(0.0, inst.yaw_rad, 0.0))
+        .scaled(Vector3::new(inst.scale_xz, 1.0, inst.scale_xz));
+    let origin = Vector3::new(inst.x - tile_center_x, ground_y, inst.z - tile_center_z);
+    let r0 = basis.rows[0];
+    let r1 = basis.rows[1];
+    let r2 = basis.rows[2];
+    buffer.extend_from_slice(&[
+        r0.x, r0.y, r0.z, origin.x, r1.x, r1.y, r1.z, origin.y, r2.x, r2.y, r2.z, origin.z,
+    ]);
+    let pad_xz = mesh_max_r_xz * inst.scale_xz;
+    min_pt.x = min_pt.x.min(origin.x - pad_xz);
+    max_pt.x = max_pt.x.max(origin.x + pad_xz);
+    min_pt.y = min_pt.y.min(origin.y + mesh_aabb.position.y);
+    max_pt.y = max_pt.y.max(origin.y + mesh_aabb.position.y + mesh_aabb.size.y);
+    min_pt.z = min_pt.z.min(origin.z - pad_xz);
+    max_pt.z = max_pt.z.max(origin.z + pad_xz);
+}
+
+fn emit_multimesh_node(
+    tile_node: &mut Gd<Node3D>,
+    name: &str,
+    mesh: &Gd<ArrayMesh>,
+    mat: &Gd<Material>,
+    instance_count: usize,
+    use_custom: bool,
+    buffer: &[f32],
+    min_pt: Vector3,
+    max_pt: Vector3,
+    shadow_setting: ShadowCastingSetting,
+    vis_range_end_m: f32,
+) {
+    let mut mm = MultiMesh::new_gd();
+    mm.set_transform_format(TransformFormat::TRANSFORM_3D);
+    mm.set_use_custom_data(use_custom);
+    mm.set_mesh(mesh);
+    mm.set_instance_count(instance_count as i32);
+    mm.set_buffer(&PackedFloat32Array::from(buffer));
+    if min_pt.x.is_finite() && max_pt.x.is_finite() {
+        mm.set_custom_aabb(Aabb::new(min_pt, max_pt - min_pt));
+    }
+
+    let mut mmi = MultiMeshInstance3D::new_alloc();
+    mmi.set_name(name);
+    mmi.set_multimesh(&mm);
+    mmi.set_material_override(mat);
+    mmi.set_cast_shadows_setting(shadow_setting);
+    mmi.set_visibility_range_end(vis_range_end_m);
+    tile_node.add_child(&mmi);
+}
+
 /// Build the tile-bucketed `WorldDressing` `Node3D` containing distance-culled `MultiMeshInstance3D`
 /// batches and consolidated `SolidFillerBody` colliders sharing a deduplicated `Shape3D` pool.
 pub fn build_world_dressing_scene(
@@ -627,6 +733,8 @@ pub fn build_world_dressing_scene(
     let mut root = Node3D::new_alloc();
     root.set_name("WorldDressing");
     let mut shape_pool = ShapePool::default();
+    let mut island_map: Option<IslandMap> = None;
+    let mut planter_mesh_opt: Option<Gd<ArrayMesh>> = None;
 
     for (&(tx, tz), kinds) in &layout.tiles {
         let center_x = (tx as f32 + 0.5) * STATIC_TILE_SIZE_M;
@@ -638,6 +746,10 @@ pub fn build_world_dressing_scene(
 
         let mut solid_body: Option<Gd<StaticBody3D>> = None;
         let mut solid_idx = 0usize;
+        let mut planter_buffer = Vec::<f32>::new();
+        let mut planter_count = 0usize;
+        let mut planter_min_pt = Vector3::new(f32::INFINITY, f32::INFINITY, f32::INFINITY);
+        let mut planter_max_pt = Vector3::new(f32::NEG_INFINITY, f32::NEG_INFINITY, f32::NEG_INFINITY);
 
         for &kind in &DressingKind::ALL {
             let Some(instances) = kinds.get(&kind) else {
@@ -670,6 +782,12 @@ pub fn build_world_dressing_scene(
             let mut max_pt = Vector3::new(f32::NEG_INFINITY, f32::NEG_INFINITY, f32::NEG_INFINITY);
 
             let add_solid = kind.has_solid_collider();
+            let is_single_tree = matches!(kind, DressingKind::Pine | DressingKind::Oak);
+            let map_ref: Option<&IslandMap> = if is_single_tree {
+                Some(&*island_map.get_or_insert_with(IslandMap::new))
+            } else {
+                None
+            };
             for inst in instances {
                 let basis = Basis::from_euler(EulerOrder::YXZ, Vector3::new(0.0, inst.yaw_rad, 0.0))
                     .scaled(Vector3::new(inst.scale_xz, inst.scale_y, inst.scale_xz));
@@ -710,23 +828,50 @@ pub fn build_world_dressing_scene(
                         center_z,
                         &mut solid_idx,
                     );
+                    if let Some(map) = map_ref
+                        && !is_natural_tree_ground(map, inst.x, inst.z)
+                    {
+                        let pmesh = planter_mesh_opt
+                            .get_or_insert_with(|| build_tree_planter_buffer().to_array_mesh());
+                        let paabb = pmesh.get_aabb();
+                        let p_max_r = paabb
+                            .position
+                            .x
+                            .abs()
+                            .max((paabb.position.x + paabb.size.x).abs())
+                            .hypot(
+                                paabb
+                                    .position
+                                    .z
+                                    .abs()
+                                    .max((paabb.position.z + paabb.size.z).abs()),
+                            );
+                        let ground_y = map.height(inst.x, inst.z);
+                        push_tree_planter_instance(
+                            &mut planter_buffer,
+                            &mut planter_min_pt,
+                            &mut planter_max_pt,
+                            paabb,
+                            p_max_r,
+                            inst,
+                            ground_y,
+                            center_x,
+                            center_z,
+                        );
+                        planter_count += 1;
+                        append_tree_planter_collider(
+                            body,
+                            &mut shape_pool,
+                            inst,
+                            ground_y,
+                            center_x,
+                            center_z,
+                            &mut solid_idx,
+                        );
+                    }
                 }
             }
 
-            let mut mm = MultiMesh::new_gd();
-            mm.set_transform_format(TransformFormat::TRANSFORM_3D);
-            mm.set_use_custom_data(use_custom);
-            mm.set_mesh(&mesh);
-            mm.set_instance_count(instances.len() as i32);
-            mm.set_buffer(&PackedFloat32Array::from(buffer.as_slice()));
-            if min_pt.x.is_finite() && max_pt.x.is_finite() {
-                mm.set_custom_aabb(Aabb::new(min_pt, max_pt - min_pt));
-            }
-
-            let mut mmi = MultiMeshInstance3D::new_alloc();
-            mmi.set_name(kind.node_name());
-            mmi.set_multimesh(&mm);
-            mmi.set_material_override(&mat);
             let shadow_setting = if matches!(
                 kind,
                 DressingKind::Pine | DressingKind::Oak | DressingKind::Bush
@@ -735,9 +880,38 @@ pub fn build_world_dressing_scene(
             } else {
                 ShadowCastingSetting::OFF
             };
-            mmi.set_cast_shadows_setting(shadow_setting);
-            mmi.set_visibility_range_end(kind.vis_range_end_m());
-            tile_node.add_child(&mmi);
+            emit_multimesh_node(
+                &mut tile_node,
+                kind.node_name(),
+                &mesh,
+                &mat,
+                instances.len(),
+                use_custom,
+                &buffer,
+                min_pt,
+                max_pt,
+                shadow_setting,
+                kind.vis_range_end_m(),
+            );
+        }
+
+        if planter_count > 0
+            && let Some(pmesh) = planter_mesh_opt.as_ref()
+        {
+            let pmat: Gd<Material> = mats.vertex_color_lit.clone().upcast();
+            emit_multimesh_node(
+                &mut tile_node,
+                "TreePlanters",
+                pmesh,
+                &pmat,
+                planter_count,
+                false,
+                &planter_buffer,
+                planter_min_pt,
+                planter_max_pt,
+                ShadowCastingSetting::ON,
+                TREE_PLANTER_VIS_RANGE_M,
+            );
         }
 
         if let Some(body) = solid_body {
@@ -850,5 +1024,18 @@ mod tests {
             dock.iter().all(|s| !spec_contains_xz_y(s, 0.0, 1.4, 0.0)),
             "dock walkway blocked"
         );
+    }
+
+    #[test]
+    fn tree_planter_collider_matches_skirt_and_rim_datum() {
+        let LocalColliderShape::Box([sx, sy, sz]) = TREE_PLANTER_COLLIDER.shape else {
+            panic!("expected Box collider for TreePlanter");
+        };
+        let min_y = TREE_PLANTER_COLLIDER.pos[1] - sy * 0.5;
+        let max_y = TREE_PLANTER_COLLIDER.pos[1] + sy * 0.5;
+        assert!((min_y - TREE_PLANTER_SKIRT_BOTTOM_M).abs() < 1e-4);
+        assert!((max_y - TREE_PLANTER_WALL_H_M).abs() < 1e-4);
+        assert!((sx - TREE_PLANTER_OUTER_W_M).abs() < 1e-4);
+        assert!((sz - TREE_PLANTER_OUTER_W_M).abs() < 1e-4);
     }
 }

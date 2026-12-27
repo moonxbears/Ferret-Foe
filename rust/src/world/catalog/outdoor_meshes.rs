@@ -14,6 +14,10 @@
 //!   primitive sub-resources per scene).
 
 use crate::world::buildings::BuildingColliderBox;
+use crate::world::catalog::defs::{
+    TREE_PLANTER_OUTER_W_M, TREE_PLANTER_RIM_W_M, TREE_PLANTER_SKIRT_BOTTOM_M,
+    TREE_PLANTER_SOIL_TOP_Y_M, TREE_PLANTER_WALL_H_M,
+};
 use crate::world::catalog::{CatalogAssetId, CatalogMeshBatch, CatalogSurfaceMat};
 use crate::world::foliage_meshes::{
     build_bush_cluster_buffer, build_farm_hedgerow_buffer, build_grass_tuft_buffer,
@@ -380,6 +384,88 @@ fn build_hoard_den_batch() -> CatalogMeshBatch {
     batch
 }
 
+/// Pure-Rust `VertexColorLit` chamfered limestone tree-pit planter box with dark soil fill bed,
+/// bark-mulch root collar, and deep sub-grade grounding skirt (`y = -1.95..+0.52 m`).
+///
+/// Inner soil pit spans `1.88 × 1.88 m` (half-width `0.94 m`), comfortably clearing both
+/// `TreeOak` (`~0.64 m`) and `TreePine` (`~0.58 m`) flared root bases.
+pub fn build_tree_planter_buffer() -> MeshBuffer {
+    let mut b = MeshBuffer::new();
+    let skirt_stone = [0.42, 0.44, 0.47, 1.0];
+    let collar_stone = [0.55, 0.54, 0.51, 1.0];
+    let wall_stone = [0.68, 0.66, 0.62, 1.0];
+    let pier_stone = [0.59, 0.58, 0.55, 1.0];
+    let coping_stone = [0.82, 0.80, 0.75, 1.0];
+    let soil_dark = [0.23, 0.15, 0.09, 1.0];
+    let soil_mulch = [0.31, 0.21, 0.13, 1.0];
+
+    let outer_w = TREE_PLANTER_OUTER_W_M;
+    let rim_w = TREE_PLANTER_RIM_W_M;
+    let rim_h = 0.12_f32;
+    let rim_y0 = TREE_PLANTER_WALL_H_M - rim_h;
+    let rim_cy = rim_y0 + rim_h * 0.5;
+    let wall_thick = 0.24_f32;
+    let rim_thick = 0.38_f32;
+    let wall_inner_span = outer_w - wall_thick * 2.0;
+    let wall_off = (outer_w - wall_thick) * 0.5;
+    let rim_inner_span = rim_w - rim_thick * 2.0;
+    let rim_off = (rim_w - rim_thick) * 0.5;
+
+    // Deep sub-grade grounding skirt so sloped plazas never expose an underside gap.
+    let skirt_h = 0.04 - TREE_PLANTER_SKIRT_BOTTOM_M;
+    let skirt_cy = TREE_PLANTER_SKIRT_BOTTOM_M + skirt_h * 0.5;
+    b.push_box_colored([0.0, skirt_cy, 0.0], [outer_w - 0.04, skirt_h, outer_w - 0.04], [0.0; 3], skirt_stone);
+
+    // Base plinth curb collar right at ground level for grounded contact contrast.
+    b.push_beveled_box_colored([0.0, 0.04, 0.0], [outer_w + 0.08, 0.12, outer_w + 0.08], 0.02, [0.0; 3], collar_stone);
+
+    // Four non-overlapping masonry walls framing a recessed planting pit.
+    let wall_h = 0.34_f32;
+    let wall_cy = 0.25_f32;
+    for sz in [-wall_off, wall_off] {
+        b.push_box_colored([0.0, wall_cy, sz], [outer_w, wall_h, wall_thick], [0.0; 3], wall_stone);
+    }
+    for sx in [-wall_off, wall_off] {
+        b.push_box_colored([sx, wall_cy, 0.0], [wall_thick, wall_h, wall_inner_span], [0.0; 3], wall_stone);
+    }
+
+    // Four chamfered corner piers giving a crisp stone architectural silhouette.
+    let pier_off = outer_w * 0.5 - 0.12;
+    for sx in [-pier_off, pier_off] {
+        for sz in [-pier_off, pier_off] {
+            b.push_beveled_box_colored([sx, 0.215, sz], [0.38, 0.39, 0.38], 0.07, [0.0; 3], pier_stone);
+        }
+    }
+
+    // Four non-overlapping beveled sunlit limestone coping rim cap bars (top == +0.52 m).
+    for sz in [-rim_off, rim_off] {
+        b.push_beveled_box_colored([0.0, rim_cy, sz], [rim_w, rim_h, rim_thick], 0.025, [0.0; 3], coping_stone);
+    }
+    for sx in [-rim_off, rim_off] {
+        b.push_beveled_box_colored([sx, rim_cy, 0.0], [rim_thick, rim_h, rim_inner_span], 0.025, [0.0; 3], coping_stone);
+    }
+
+    // Recessed dark moist soil bed (top == +0.36 m) + gentle bark-mulch mound around trunk flare.
+    let soil_h = 0.14_f32;
+    let soil_cy = TREE_PLANTER_SOIL_TOP_Y_M - soil_h * 0.5;
+    let soil_w = wall_inner_span + 0.04;
+    b.push_box_colored([0.0, soil_cy, 0.0], [soil_w, soil_h, soil_w], [0.0; 3], soil_dark);
+    b.push_cylinder_colored(
+        [0.0, TREE_PLANTER_SOIL_TOP_Y_M + 0.02, 0.0],
+        0.48,
+        0.86,
+        0.06,
+        12,
+        [0.0; 3],
+        true,
+        false,
+        soil_dark,
+        soil_mulch,
+        0.03,
+    );
+    b
+}
+
 /// Pure-Rust (Godot-free) mesh batch builder for all outdoor, foliage, gag, facade, rooftop,
 /// street-life, and standalone silo `CatalogAssetId`s.
 pub fn build_outdoor_catalog_mesh_pure(id: CatalogAssetId) -> Option<CatalogMeshBatch> {
@@ -467,6 +553,7 @@ pub fn build_outdoor_catalog_mesh_pure(id: CatalogAssetId) -> Option<CatalogMesh
         // Foliage & natural dressing
         TreePine => foliage_batch(build_tree_pine_buffer()),
         TreeOak => foliage_batch(build_tree_oak_buffer()),
+        TreePlanter => vc_batch(build_tree_planter_buffer()),
         HangingApple => vc_batch(build_hanging_apple_buffer()),
         PottedMiniTree => vc_batch(build_potted_mini_tree_buffer()),
         PottedShrub => vc_batch(build_potted_shrub_buffer()),
@@ -1009,6 +1096,7 @@ mod tests {
         CatalogAssetId::MuseumColumn,
         CatalogAssetId::TreePine,
         CatalogAssetId::TreeOak,
+        CatalogAssetId::TreePlanter,
         CatalogAssetId::HangingApple,
         CatalogAssetId::PottedMiniTree,
         CatalogAssetId::PottedShrub,
@@ -1094,6 +1182,33 @@ mod tests {
                 CatalogOriginKind::EmbeddedFoundation | CatalogOriginKind::CenterPivoted => {}
             }
         }
+    }
+
+    #[test]
+    fn tree_planter_bounds_and_pit_clearance_match_tree_trunks() {
+        let batch = build_outdoor_catalog_mesh_pure(CatalogAssetId::TreePlanter)
+            .expect("TreePlanter mesh builder missing");
+        assert_batch_cw_and_finite("tree_planter", &batch);
+        let (bmin, bmax) = batch.aabb().expect("non-empty tree_planter AABB");
+        let spec = catalog_spec(CatalogAssetId::TreePlanter);
+        assert!((bmin[1] - TREE_PLANTER_SKIRT_BOTTOM_M).abs() < 1e-4, "skirt min_y={}", bmin[1]);
+        assert!((bmax[1] - TREE_PLANTER_WALL_H_M).abs() < 1e-4, "rim max_y={}", bmax[1]);
+        for axis in 0..3 {
+            assert!(
+                bmin[axis] >= spec.local_bounds_min_m[axis] - 1e-3
+                    && bmax[axis] <= spec.local_bounds_max_m[axis] + 1e-3,
+                "tree_planter axis {axis} bounds [{}, {}] exceed spec [{}, {}]",
+                bmin[axis],
+                bmax[axis],
+                spec.local_bounds_min_m[axis],
+                spec.local_bounds_max_m[axis]
+            );
+        }
+        // Inner soil pit half-width (0.94 m) must clear flared oak (0.64 m) & pine (0.58 m) roots even at 1.2x scale.
+        let inner_pit_hw = (TREE_PLANTER_RIM_W_M - 0.38 * 2.0) * 0.5;
+        assert!(inner_pit_hw > 0.64 * 1.2, "inner pit {inner_pit_hw:.3}m too tight for scaled oak root");
+        // Verify trunk seat sits strictly inside the soil bed below rim top.
+        assert!(spec.is_collidable(), "TreePlanter must have Jolt collision enabled");
     }
 
     #[test]

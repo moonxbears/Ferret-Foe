@@ -12,8 +12,10 @@ use crate::world::catalog::companions::{
     LOG_PILE_RECIPE, MARKET_STALL_RECIPE, NEIGHBORHOOD_HOUSE_COMPANIONS, OUTDOOR_CAFE_TABLE_RECIPE,
     compose_anchor_transform,
 };
+use crate::world::catalog::defs::TREE_PLANTER_TRUNK_SEAT_Y_M;
 use crate::world::catalog::{CatalogAssetId, CatalogLibrary};
 use crate::world::caves::registry::SECRET_SITES;
+use crate::world::dressing::spatial::is_natural_tree_ground;
 use crate::world::landmarks::{LANDMARKS, LandmarkId};
 use crate::world::main_hoard_den::{in_main_hoard_den_clearing, in_main_hoard_den_pad};
 use crate::world::map::building_pads::BuildingPadSpec;
@@ -663,7 +665,39 @@ fn farm_silo_obb(x: f32, z: f32, yaw_rad: f32, scale: f32) -> PlacedObb {
     }
 }
 
-fn insert_item_obbs(
+/// Front doorway entry ramp OBB matching `placement_audit.rs::building_ramp_obb`, keeping props,
+/// tables, benches, and tree planters out of every enterable building's `+Z` entrance ramp
+/// (outer clearance margin is supplied by `OBB_CLEAR_PAD_M` in `item_overlaps_any`).
+fn building_ramp_clear_obb(
+    kind: DistrictItemKind,
+    x: f32,
+    z: f32,
+    yaw_rad: f32,
+    scale: f32,
+) -> Option<PlacedObb> {
+    let c = kind.shell_cavity()?;
+    let he = kind.footprint_half_extents();
+    let hd = he[1] * scale;
+    let ramp_d = c.ramp_depth_m * scale;
+    let ramp_hw = (c.door_w_m + 0.40) * 0.5 * scale;
+    let (rcx, rcz) = local_to_world_xz(x, z, yaw_rad, 0.0, hd + ramp_d * 0.5);
+    let cos_y = yaw_rad.cos();
+    let sin_y = yaw_rad.sin();
+    let rhd = ramp_d * 0.5;
+    Some(PlacedObb {
+        x: rcx,
+        z: rcz,
+        ax_x: cos_y,
+        ax_z: -sin_y,
+        az_x: sin_y,
+        az_z: cos_y,
+        hw: ramp_hw,
+        hd: rhd,
+        rad: ramp_hw.hypot(rhd),
+    })
+}
+
+fn insert_shell_obbs(
     obb_reg: &mut WorldObbRegistry,
     kind: DistrictItemKind,
     x: f32,
@@ -674,6 +708,20 @@ fn insert_item_obbs(
     obb_reg.insert(PlacedObb::from_item(kind, x, z, yaw_rad, scale));
     if kind == DistrictItemKind::FarmSiloShed {
         obb_reg.insert(farm_silo_obb(x, z, yaw_rad, scale));
+    }
+}
+
+fn insert_item_obbs(
+    obb_reg: &mut WorldObbRegistry,
+    kind: DistrictItemKind,
+    x: f32,
+    z: f32,
+    yaw_rad: f32,
+    scale: f32,
+) {
+    insert_shell_obbs(obb_reg, kind, x, z, yaw_rad, scale);
+    if let Some(ramp_obb) = building_ramp_clear_obb(kind, x, z, yaw_rad, scale) {
+        obb_reg.insert(ramp_obb);
     }
 }
 
@@ -688,6 +736,11 @@ fn item_overlaps_any(
 ) -> bool {
     let obb = PlacedObb::from_item(kind, x, z, yaw_rad, scale);
     if obb_reg.overlaps_any(&obb, pad_m) {
+        return true;
+    }
+    if let Some(ramp_obb) = building_ramp_clear_obb(kind, x, z, yaw_rad, scale)
+        && obb_reg.overlaps_any(&ramp_obb, 0.0)
+    {
         return true;
     }
     kind == DistrictItemKind::FarmSiloShed
@@ -707,7 +760,7 @@ impl BuildingFootprintIndex {
         for (_, _, items) in layouts.as_scenes() {
             for it in items {
                 if it.kind.is_building() {
-                    insert_item_obbs(&mut reg, it.kind, it.x, it.z, it.yaw_rad, it.scale);
+                    insert_shell_obbs(&mut reg, it.kind, it.x, it.z, it.yaw_rad, it.scale);
                 }
             }
         }
@@ -3797,7 +3850,7 @@ fn build_suburban_neighborhood(
             yaw_rad: lot.yaw_rad,
             scale: 1.0,
         };
-        obb_reg.insert(obb);
+        insert_item_obbs(obb_reg, kind, lot.x, lot.z, lot.yaw_rad, 1.0);
         house_grid.insert(lot.x, lot.z);
         tree_grid.insert(lot.x, lot.z);
         houses.push(p);
@@ -4460,7 +4513,7 @@ fn build_peri_urban_strip(
             break;
         }
         let a = truck_curbs[idx];
-        if truck_grid.has_within(a.x, a.z, 20.0) {
+        if truck_grid.has_within(a.x, a.z, 15.0) {
             continue;
         }
         let Some(truck) = try_place_item(
@@ -4886,7 +4939,7 @@ fn build_urban_city_blocks(
                     else {
                         continue;
                     };
-                    obb_reg.insert(obb);
+                    insert_item_obbs(obb_reg, kind, x, z, yaw, 1.0);
                     grid.insert(x, z);
                     let p = DistrictItemPlacement {
                         kind,
@@ -5312,10 +5365,10 @@ fn build_megalopolis_city_blocks(
                             break;
                         }
                     }
-                    let Some((yaw, obb, min_gy, max_gy)) = chosen else {
+                    let Some((yaw, _obb, min_gy, max_gy)) = chosen else {
                         continue;
                     };
-                    obb_reg.insert(obb);
+                    insert_item_obbs(obb_reg, kind, x, z, yaw, 1.0);
                     grid.insert(x, z);
                     let p = DistrictItemPlacement {
                         kind,
@@ -5413,7 +5466,7 @@ fn build_megalopolis_city_blocks(
             else {
                 continue;
             };
-            obb_reg.insert(obb);
+            insert_item_obbs(obb_reg, kind, a.x, a.z, yaw, 1.0);
             grid.insert(a.x, a.z);
             let p = DistrictItemPlacement {
                 kind,
@@ -5817,6 +5870,51 @@ fn apply_district_tree_overrides(node: &mut Gd<Node3D>, vis_range_end_m: f32) {
     }
 }
 
+/// Resolve whether a district tree sits inside a [`CatalogAssetId::TreePlanter`] and return
+/// `(needs_planter, planter_ground_y, tree_base_y)`.
+fn resolve_district_tree_placement(map: &IslandMap, item: &DistrictItemPlacement) -> (bool, f32, f32) {
+    if is_natural_tree_ground(map, item.x, item.z) {
+        return (false, item.y, item.y);
+    }
+    let surface_y = sample_terrain_mesh_y(map, item.x, item.z);
+    (true, surface_y, surface_y + TREE_PLANTER_TRUNK_SEAT_Y_M)
+}
+
+fn instantiate_district_tree(
+    root: &mut Gd<Node3D>,
+    item: &DistrictItemPlacement,
+    prefix: &str,
+    catalog: &CatalogLibrary,
+    map: &IslandMap,
+    asset: CatalogAssetId,
+    vis_override_m: Option<f32>,
+    companions: &[crate::world::catalog::CompanionOffset],
+) -> Result<(), String> {
+    let rot = Vector3::new(0.0, item.yaw_rad, 0.0);
+    let scale = Vector3::splat(item.scale);
+    let (needs_planter, planter_y, tree_y) = resolve_district_tree_placement(map, item);
+    if needs_planter {
+        let planter = catalog.instantiate_at(
+            CatalogAssetId::TreePlanter,
+            &format!("{prefix}_Planter"),
+            Vector3::new(item.x, planter_y, item.z),
+            rot,
+            Vector3::ONE,
+        )?;
+        root.add_child(&planter);
+    }
+    let tree_pos = Vector3::new(item.x, tree_y, item.z);
+    let mut child = catalog.instantiate_at(asset, prefix, tree_pos, rot, scale)?;
+    if let Some(vis_m) = vis_override_m {
+        apply_district_tree_overrides(&mut child, vis_m);
+    }
+    root.add_child(&child);
+    if !companions.is_empty() {
+        catalog.instantiate_companions(root, prefix, tree_pos, item.yaw_rad, item.scale, companions)?;
+    }
+    Ok(())
+}
+
 fn instantiate_district_item(
     root: &mut Gd<Node3D>,
     item: &DistrictItemPlacement,
@@ -5831,26 +5929,38 @@ fn instantiate_district_item(
 
     match item.kind {
         DistrictItemKind::TreePineForest => {
-            let mut child =
-                catalog.instantiate_at(CatalogAssetId::TreePine, prefix, pos, rot, scale)?;
-            apply_district_tree_overrides(&mut child, DISTRICT_TREE_PINE_FOREST_VIS_RANGE_M);
-            root.add_child(&child);
+            instantiate_district_tree(
+                root,
+                item,
+                prefix,
+                catalog,
+                map,
+                CatalogAssetId::TreePine,
+                Some(DISTRICT_TREE_PINE_FOREST_VIS_RANGE_M),
+                &[],
+            )?;
         }
         DistrictItemKind::TreeOakPark => {
-            let mut child =
-                catalog.instantiate_at(CatalogAssetId::TreeOak, prefix, pos, rot, scale)?;
-            apply_district_tree_overrides(&mut child, DISTRICT_TREE_OAK_PARK_VIS_RANGE_M);
-            root.add_child(&child);
+            instantiate_district_tree(
+                root,
+                item,
+                prefix,
+                catalog,
+                map,
+                CatalogAssetId::TreeOak,
+                Some(DISTRICT_TREE_OAK_PARK_VIS_RANGE_M),
+                &[],
+            )?;
         }
         DistrictItemKind::TreeApple => {
-            let child = catalog.instantiate_at(CatalogAssetId::TreeOak, prefix, pos, rot, scale)?;
-            root.add_child(&child);
-            catalog.instantiate_companions(
+            instantiate_district_tree(
                 root,
+                item,
                 prefix,
-                pos,
-                item.yaw_rad,
-                item.scale,
+                catalog,
+                map,
+                CatalogAssetId::TreeOak,
+                None,
                 &APPLE_TREE_RECIPE[1..],
             )?;
         }
@@ -6574,10 +6684,98 @@ mod tests {
                     floor_world_y >= max_gy + DISTRICT_FLOOR_TERRAIN_CLEAR_M - 1e-4,
                     "{kind:?} slope={slope}: floor {floor_world_y:.2} poked by max_gy={max_gy:.2}"
                 );
+        assert!(
+            skirt_bot_world_y <= min_gy - DISTRICT_SKIRT_BURY_MIN_M + 1e-4,
+            "{kind:?} slope={slope}: skirt {skirt_bot_world_y:.2} floats above min_gy={min_gy:.2}"
+        );
+            }
+        }
+    }
+
+    #[test]
+    fn paved_district_trees_get_planters_and_clear_roads_and_doors() {
+        use crate::world::catalog::defs::{
+            TREE_PLANTER_RIM_W_M, TREE_PLANTER_SKIRT_BOTTOM_M, TREE_PLANTER_TRUNK_SEAT_Y_M,
+        };
+        let map = IslandMap::new();
+        let layouts = compute_district_layouts(&map);
+        let planter_half = TREE_PLANTER_RIM_W_M * 0.5;
+        let mut planter_count = 0usize;
+        let mut mega_planters = 0usize;
+        let mut urban_planters = 0usize;
+
+        for (slug, _, items) in layouts.as_scenes() {
+            for (i, item) in items.iter().enumerate() {
+                if !matches!(
+                    item.kind,
+                    DistrictItemKind::TreePineForest
+                        | DistrictItemKind::TreeOakPark
+                        | DistrictItemKind::TreeApple
+                ) {
+                    continue;
+                }
+                let (needs_planter, planter_y, tree_y) = resolve_district_tree_placement(&map, item);
+                if !needs_planter {
+                    continue;
+                }
+                planter_count += 1;
+                if slug == "megalopolis_city_blocks" {
+                    mega_planters += 1;
+                } else if slug == "urban_city_blocks" {
+                    urban_planters += 1;
+                }
                 assert!(
-                    skirt_bot_world_y <= min_gy - DISTRICT_SKIRT_BURY_MIN_M + 1e-4,
-                    "{kind:?} slope={slope}: skirt {skirt_bot_world_y:.2} floats above min_gy={min_gy:.2}"
+                    (tree_y - (planter_y + TREE_PLANTER_TRUNK_SEAT_Y_M)).abs() < 1e-4,
+                    "{slug}[{i}] tree_y={tree_y} != planter_y + seat"
                 );
+                // Confirm planter coping rim stays strictly clear of road/sidewalk outer corridor & rails.
+                let (sy, cy) = item.yaw_rad.sin_cos();
+                for lx in [-planter_half, 0.0, planter_half] {
+                    for lz in [-planter_half, 0.0, planter_half] {
+                        let wx = item.x + lx * cy + lz * sy;
+                        let wz = item.z - lx * sy + lz * cy;
+                        let gy = sample_terrain_mesh_y(&map, wx, wz);
+                        assert!(
+                            planter_y + TREE_PLANTER_SKIRT_BOTTOM_M <= gy,
+                            "{slug}[{i}] planter skirt floats at ({wx:.1},{wz:.1}) planter_y={planter_y:.3} gy={gy:.3}"
+                        );
+                        let (road_clr, road_kind) = map.road_corridor.query_outer_clearance(wx, wz, 1.0);
+                        assert!(
+                            road_clr >= 0.05,
+                            "{slug}[{i}] planter corner clips {road_kind:?} at ({wx:.1},{wz:.1}) clr={road_clr:.2}"
+                        );
+                    }
+                }
+            }
+        }
+        assert!(planter_count >= 40, "expected >= 40 district trees in planters, got {planter_count}");
+        assert!(mega_planters >= 20, "expected >= 20 Megalopolis trees in planters, got {mega_planters}");
+        assert!(urban_planters >= 10, "expected >= 10 Urban trees in planters, got {urban_planters}");
+
+        // Confirm zero non-building props or tree planters block any enterable building's +Z entry ramp.
+        for (slug, _, items) in layouts.as_scenes() {
+            let ramps: Vec<(usize, PlacedObb)> = items
+                .iter()
+                .enumerate()
+                .filter_map(|(i, it)| {
+                    building_ramp_clear_obb(it.kind, it.x, it.z, it.yaw_rad, it.scale)
+                        .map(|obb| (i, obb))
+                })
+                .collect();
+            for (pi, prop) in items.iter().enumerate() {
+                if prop.kind.is_building() || prop.kind.is_water_item() {
+                    continue;
+                }
+                let p_obb = PlacedObb::from_item(prop.kind, prop.x, prop.z, prop.yaw_rad, prop.scale);
+                for &(bi, ref r_obb) in &ramps {
+                    assert!(
+                        !p_obb.overlaps(r_obb, 0.0),
+                        "{slug}[{pi}] {:?} at ({:.1},{:.1}) blocks building[{bi}] entry ramp",
+                        prop.kind,
+                        prop.x,
+                        prop.z
+                    );
+                }
             }
         }
     }
